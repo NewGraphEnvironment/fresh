@@ -15,6 +15,7 @@ Closes #253, #68, #306, #302. #304 stays open (its body corrected). Filed: #334,
 - **#306:** Tahtsa Reach simplified at 100 m, 20 calls on one connection: arm64 GEOS 3.9.0 gives 556 ×4 / 557 ×16 and two `frs_lake_fetch()` layers; GEOS 3.13.1 one answer (514). GEOS 3.11 gives 556, 3.12+ 514. Closed by doc note per the plan's outcome rule; the durable verdict is `research/fwa_fetch_determinism.md`, "Repeating within one database".
 - **GEOS 3.9.0 vertical line** (`research/fwa_downstream_walk.md`, "GEOS"): `LINESTRING EMPTY` for a line inside a box on 3.9.0, the line on GEOS 3.11 to 3.13 (arm64).
 - **#302:** the header's 40,495 / 40,769 are the every-25th population; #302's 50,417 / 51,698 are the whole fixture's. Identical on live and on the rebuild, and on a second run.
+- **link:** link's whole suite (link 153f615) against fresh `main` and against this branch, each from its own temporary library, on the local fwapg (2026-12-01): 1,645 test blocks, `FAIL 0 | WARN 7 | SKIP 11 | PASS 7121` on both, per-test results byte-identical, 15.4 min each.
 - **Gate (#336):** on a newgraph-built fwapg, `fwa_locatealong()` at a stream's head returns no row (fwapg#41's measure rework is absent), while `fwa_watershedatmeasure()` no longer errors at the swept position.
 
 ## Evidence
