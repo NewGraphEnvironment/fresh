@@ -14,7 +14,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | - [x] 1 | #318 | 1: watershed-group keying fixes (3 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/327 | A | — | opus |
 | - [x] 2 | #319 | 3: rules loading and persist validators (5 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/331 | A | 1 | opus |
 | - [ ] 3 | #320 | 4, 5: frs_habitat() job plumbing, frs_db_query read path (6 issues) | open | A | 1, 2, 4, 7 | opus |
-| - [ ] 4 | #321 | 9: docs, naming and research re-verification (7 issues) | open | B | 1, 7 | sonnet |
+| - [x] 4 | #321 | 9: docs, naming and research re-verification (7 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/343 | B | 1, 7 | sonnet |
 | - [ ] 5 | #322 | 2: id_segment identity at assignment (2 issues) | open | A | 1, 3, 4, 6 | fable then opus |
 | - [ ] 6 | #323 | 6: bcfishpass parity (4 issues) | open | A | 1, 2, 3 | fable then opus |
 | - [x] 7 | #324 | 7: docker image and loader rebuild (5 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/337 | D | — | opus |
@@ -104,7 +104,7 @@ One full rebuild verifies all five: the loader fix in the open PR #254 (closes #
 
 ### 9. Docs, naming and research re-verification
 
-- [ ] Carried by move 4, #321
+- [x] Carried by move 4, #321 (merged in https://github.com/NewGraphEnvironment/fresh/pull/343)
 
 **Touches:** `README.md`, `DESCRIPTION`, `_pkgdown.yml`, `data-raw/audit_persist_282.R`, `data-raw/audit_habitat_293.R`, `data-raw/pipeline_wsg.R`, `vignettes/`, `research/fwa_waterbody_key_polygons.md`, `research/fwapg_channel_width.md`, `research/id_segment_identity.md`
 
