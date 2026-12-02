@@ -73,12 +73,12 @@ No plan gate in this pane: parked for the coordinator's plan gate. Decisions bel
 
 ## Phase 4: research re-verification (#316, #317)
 
-- [ ] `data-raw/waterbody_key_polygons_check.R`: the polygon-key table for wetlands and lakes (keys, multi-polygon keys, max per key, straddling 1 ha and 0.5 ha, NULL keys) -> `data-raw/logs/waterbody_key_polygons_316/summary.csv`
-- [ ] `research/fwa_waterbody_key_polygons.md`: numbers revised in place where they moved; `**Verified:** <date> · **Issues:** #237, #316 · **Produced by:** data-raw/waterbody_key_polygons_check.R` header replacing the `Source:` line; the NATR BT figure kept, dated to #237
-- [ ] `data-raw/channel_width_check.R`: source counts, Bulkley order-1 counts, the formula parity by area input, the VCA crossovers -> `data-raw/logs/channel_width_317/summary.csv`
-- [ ] `research/fwapg_channel_width.md`: numbers revised in place; Verified line updated per section (the no-inputs section keeps its 2026-11-26 date); `**Produced by:**` names the script
-- [ ] `research/README.md` rows revised if a topic line changed
-- [ ] Commit with the ticks; review by `/code-check branch` in Phase 5
+- [x] `data-raw/waterbody_key_polygons_check.R`: the polygon-key table for wetlands and lakes (keys, multi-polygon keys, max per key, straddling 1 ha and 0.5 ha, NULL keys) -> `data-raw/logs/waterbody_key_polygons_316/summary.csv`
+- [x] `research/fwa_waterbody_key_polygons.md`: numbers revised in place where they moved; `**Verified:** <date> · **Issues:** #237, #316 · **Produced by:** data-raw/waterbody_key_polygons_check.R` header replacing the `Source:` line; the NATR BT figure kept, dated to #237
+- [x] `data-raw/channel_width_check.R`: source counts, Bulkley order-1 counts, the formula parity by area input, the VCA crossovers -> `data-raw/logs/channel_width_317/summary.csv`
+- [x] `research/fwapg_channel_width.md`: numbers revised in place; Verified line updated per section (the no-inputs section keeps its 2026-11-26 date); `**Produced by:**` names the script
+- [x] `research/README.md` rows revised if a topic line changed
+- [x] Commit with the ticks; review by `/code-check branch` in Phase 5
 
 ## Phase 5: release notes and PR
 

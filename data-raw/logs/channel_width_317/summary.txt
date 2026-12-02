@@ -1,0 +1,4 @@
+measured: 2026-12-02T14:51:55Z
+watershed group: BULK
+database: fwapg
+server: PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 10.2.1-6) 10.2.1 20210110, 64-bit

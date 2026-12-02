@@ -48,8 +48,23 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 - **Pre-knit pair check.** The plan's command strips `` ```r `` blocks from the knitted file, but knitr writes them as `` ``` r ``, so the diff is noisy. It still works as an invariant: compared on its `<` / `>` content lines (line numbers move when both files gain the same lines), the output on `origin/main` and on the branch is identical for both pairs.
 - **Rendered check.** Built into a scratch destination after installing the branch: 0 `@ref(` in every article, and each article's reference list has one entry per distinct `[@key]` in its source (8, 6, 14), none unresolved.
 
+## Phase 4: research re-verification, 2026-12-02
+
+Both scripts ran against the local `fresh-db` fwapg (PostgreSQL 17.5, aarch64), connected with `R_ENVIRON_USER=/dev/null` and the five `PG*` vars set for the run.
+
+- **#316:** every 2026-10-07 key count held (wetlands 333,526 keys / 19,510 multi / 1,688 max / 6,730 and 3,085 straddling; lakes 386,014 / 9 / 3 / 2 / 2). Added `fwa_manmade_waterbodies_poly`, which L rules read since #250: 1,812 keys, none multi-polygon. No NULL keys in any table.
+- **#317, held:** the source counts, Bulkley order counts, 11,334 / 3,445 group-max parity (median ratio 0.993), 366,377 of 4,907,441 excluded segments, 15,830 / 15,831, the 219 side channels (75 km, a Bulkley figure the file had left unscoped), and the VCA main crossings.
+- **#317, moved or corrected:**
+  - group-max within 5% is 10,649 (was 10,640);
+  - the second VCA crossing reaches 0.52 ha at 4,000 mm, not "below about 0.5 ha";
+  - the per-segment parity row (141 / 1,164) is not reproducible. #234 recorded no query, and two definitions measured today give 3,445 / 10,648 (lut) and 3,239 / 10,025 (midpoint polygon). The lut assigns one polygon per code pair in all but 1 of 8,529 Bulkley pairs, so a lut-joined per-segment area is the group-max area. The file now gives both measured definitions and says the old figure is unreproduced.
+- **11,334 against 11,337 reconciled:** the Bulkley has 11,337 MODELLED rows, and 11,334 have both group-max inputs. "Exact on fwapg's own inputs" is re-measured without `fwapg.channel_width_modelled`: fresh's `.frs_channel_width_sql()` and fwapg's formula text agree on all 11,334.
+- **`stream_order > 1`** is still in `channel_width.sql` on upstream fwapg main (88b5536) and on NewGraphEnvironment's fork main (6aa6c2d). The local database records no build commit.
+- The plan expected #324 to have rebuilt the local database. It did not: #324 built a second instance, and the live `fresh-db` stays as it was until #335. So stored MODELLED still drifts from today's inputs as before.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| The first VCA search took one bracket above 0.5 ha and found no root at 4,000 mm, where two roots sit inside it | Scan a log grid for every sign change, then refine each with `uniroot()` |
 | The zotero MCP did not connect this session | Read a copy of the local Zotero database for entries and citation keys |
