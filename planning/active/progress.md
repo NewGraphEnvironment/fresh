@@ -9,16 +9,16 @@
 
 ## Phase 1, 2026-12-02
 - Completed: a unit test for the one-segment LATERAL, and a live overlap test (upstream, downstream, link's `where` form). It fails on main with every sum doubled.
-- Commits: 5345d15
+- Commits: 5900a0a
 - Next: the fix
 
 ## Phase 2, 2026-12-02
-- Completed: `frs_aggregate()` resolves `ref` with `CROSS JOIN LATERAL ... ORDER BY s.downstream_route_measure DESC, s.linear_feature_id LIMIT 1`. Roxygen gains `@details`, and `where` now names `p` and `ref`. The test file's 24 assertions pass against the local fwapg.
+- Completed: `frs_aggregate()` resolves `ref` with `CROSS JOIN LATERAL ... ORDER BY s.downstream_route_measure DESC, s.linear_feature_id LIMIT 1`. Roxygen gains `@details`, and `where` now names `p` and `ref`. The test file's 41 expectations pass against the local fwapg.
 - Plan correction: one existing assertion matched `fwa_stream_networks_sp ref`, which the LATERAL changes to `... s ... ) ref`. It now matches both parts.
 - Next: link's suite, the vignette check, the cost measurement
 
 ## Phase 3, 2026-12-02
-- Completed: link's suite on main and the branch is identical (1,676 tests, 7,367 passes, 0 failed). The vignette's cached points each sit in one segment. Cost across ADMS's 11,520 segment starts: 6.7 s to 4.0 s, with 3,522 counts corrected and 9 points on unmapped segments now returning no row. Filed link#564.
+- Completed: link's suite on main and the branch is identical (1,676 tests, 7,367 passes, 0 failed). The vignette's cached points each sit in one segment. Cost across ADMS's 11,520 segment starts: 6.7 s to 4.0 s, with 3,522 counts corrected and 9 points on unmapped segments now returning no upstream row. Filed link#564.
 - Plan correction: NEWS has no development heading here (the release commit writes the entry), so the bullet goes in the PR body.
 - Lint, per file against main: R/frs_aggregate.R adds none. The test file adds 5 indentation lints on multi-line SQL strings, in the style of the 3 it already has.
 - Next: full suite, /code-check branch
