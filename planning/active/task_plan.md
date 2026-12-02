@@ -45,14 +45,14 @@ No plan gate in this pane: parked for the coordinator's plan gate. Decisions bel
 
 - [x] Before building: `bash "$T/skills/_shared/members_check.sh" <origin> 321 <branch> --batch 9` (T from `soul_published_tree`); on a non-zero exit or any line but `FREE`, build nothing of this batch, write the line under `## Open decisions` and stop
 - [x] Read the owner's answers in #321's body (`### Answered at the plan gate`) and record them in "Decided at the gate"
-- [ ] README: open with the approved line (Open decision 1), then the capability list as the full account
-- [ ] README: add shipped capabilities, each verified against NAMESPACE / NEWS before writing: `frs_channel_width()`, per-group channel-width and discharge (`cw`, `mad`) habitat models, lake and wetland rearing that requires spawning nearby, batch `frs_point_snap()`; say "intrinsic habitat potential"; "fish habitat definitions" in prose per #303
-- [ ] README: remove `frs_trace_downstream()` (internal) from the primitives list. The outputs list gains `wetland_rearing`. The wrapper list (README.md:83) gains the exported `frs_habitat_access`, `frs_habitat_overlay`, `frs_habitat_partition`, `frs_habitat_predicates` and `frs_habitat_species`, each checked against NAMESPACE. Drop "six-phase"
-- [ ] README links: check every URL by HTTP status (`curl -sL -o /dev/null -w '%{http_code}'`). Repoint or drop `lnk_source.html` (404), and repoint `reproducing-bcfishpass.html` (404) to link's site as it is today
-- [ ] README: remove the Roadmap section
-- [ ] DESCRIPTION `Description:` rewritten to match the opening (the GitHub About text waits for the merge)
-- [ ] `_pkgdown.yml`: `reference:` sections grouped by purpose, all 50 exports listed; `pkgdown::check_pkgdown()` clean
-- [ ] `/code-check` on the staged diff, commit with the ticks
+- [x] README: open with the approved line (Open decision 1), then the capability list as the full account
+- [x] README: add shipped capabilities, each verified against NAMESPACE / NEWS before writing: `frs_channel_width()`, per-group channel-width and discharge (`cw`, `mad`) habitat models, lake and wetland rearing that requires spawning nearby, batch `frs_point_snap()`; say "intrinsic habitat potential"; "fish habitat definitions" in prose per #303
+- [x] README: remove `frs_trace_downstream()` (internal) from the primitives list. The outputs list gains `wetland_rearing`. The wrapper list (README.md:83) gains the exported `frs_habitat_access`, `frs_habitat_overlay`, `frs_habitat_partition`, `frs_habitat_predicates` and `frs_habitat_species`, each checked against NAMESPACE. Drop "six-phase"
+- [x] README links: check every URL by HTTP status (`curl -sL -o /dev/null -w '%{http_code}'`). Repoint or drop `lnk_source.html` (404), and repoint `reproducing-bcfishpass.html` (404) to link's site as it is today
+- [x] README: remove the Roadmap section
+- [x] DESCRIPTION `Description:` rewritten to match the opening (the GitHub About text waits for the merge)
+- [x] `_pkgdown.yml`: `reference:` sections grouped by purpose, all 50 exports listed; `pkgdown::check_pkgdown()` clean
+- [x] Commit with the ticks; review by `/code-check branch` in Phase 5 (branch mode, `feature-workflow.md`)
 
 ## Phase 2: data-raw names and the BULK default (#299, #227)
 
@@ -60,7 +60,7 @@ No plan gate in this pane: parked for the coordinator's plan gate. Decisions bel
 - [ ] `data-raw/pipeline_wsg.R`: the argument is required and checked before `devtools::load_all()`. With none, print usage to stderr and exit 1. The header gets an example line, and the DB wording becomes generic
 - [ ] Verify: `Rscript data-raw/pipeline_wsg.R; echo $?` prints usage and `1` without loading the package or connecting
 - [ ] File one issue for the tunnel port and user text in the other four `data-raw/` scripts, written in general terms with no port number (this is a public repo)
-- [ ] `/code-check`, commit with the ticks
+- [ ] Commit with the ticks; review by `/code-check branch` in Phase 5
 
 ## Phase 3: vignette citations and references (#11)
 
@@ -69,7 +69,7 @@ No plan gate in this pane: parked for the coordinator's plan gate. Decisions bel
 - [ ] `habitat-pipeline.Rmd`: the dead link to link's `habitat-bcfishpass` article is repointed, and all 6 `\@ref()` are rewritten as prose. Every vignette URL is checked by HTTP status
 - [ ] Pre-knit pairs: the exact diff command above gives the same output on `origin/main` and the branch
 - [ ] Install the branch, then build the articles (`pkgdown::build_articles()`). Check that `grep -c '@ref(' docs/articles/*.html` is 0, and that each article's references div holds one entry per distinct `[@key]` in its source
-- [ ] `/code-check`, commit with the ticks
+- [ ] Commit with the ticks; review by `/code-check branch` in Phase 5
 
 ## Phase 4: research re-verification (#316, #317)
 
@@ -78,7 +78,7 @@ No plan gate in this pane: parked for the coordinator's plan gate. Decisions bel
 - [ ] `data-raw/channel_width_check.R`: source counts, Bulkley order-1 counts, the formula parity by area input, the VCA crossovers -> `data-raw/logs/channel_width_317/summary.csv`
 - [ ] `research/fwapg_channel_width.md`: numbers revised in place; Verified line updated per section (the no-inputs section keeps its 2026-11-26 date); `**Produced by:**` names the script
 - [ ] `research/README.md` rows revised if a topic line changed
-- [ ] `/code-check`, commit with the ticks
+- [ ] Commit with the ticks; review by `/code-check branch` in Phase 5
 
 ## Phase 5: release notes and PR
 
