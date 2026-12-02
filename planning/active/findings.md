@@ -57,3 +57,34 @@ Fixture: ADMS blue line 356172286. Segment 700243221 starts at 343.867921 m, and
 - Downstream on main: 974 and 400,716.1 m, against 487 and 200,358.1 m.
 - Every segment on this line has the same wscode and localcode, and `fwa_downstream()` leaves out the point's own stream. So the downstream half of the fixture also needs the group's ancestor-wscode segments.
 - link's form (`where = "ref.linear_feature_id = <a>"`) already passes on main. That restriction is link's workaround.
+
+## link's suite, main against the branch (Phase 3, 2026-12-02)
+
+link `origin/main` f0b02ad7 was run with fresh installed from main (749e141) into one temporary library and from the branch (72f8a13) into another, against the local Docker fwapg (`testthat::test_local`, about 16 min per side).
+- Both sides: 1,676 tests, 7,367 passes, 0 failed, 0 errors, 11 skipped. Every test's counts are identical between the two.
+- `test-lnk_aggregate.R`'s "a crossing where two FWA segments overlap is counted once (#478)" passes on both. link names the point's segment through `where` with the same rule fresh now uses, so its output cannot change.
+- Not run here: a full link pipeline per group, which needs link's provincial persist schema. link's `data-raw/pretest_run.sh` is the gate when link moves its fresh pin.
+- Filed link#564 to drop the `ref_lfid` restriction once the pin reaches this release.
+
+## Vignette (Phase 3)
+
+All six points cached in `inst/extdata/byman_ailport_habitat.rds` (`$agg`: five Byman crossings and the subbasin total) lie inside exactly one segment on the local fwapg. The cached numbers stand, and no regeneration is needed.
+
+## Cost and effect, every ADMS segment start (Phase 3, local fwapg, idle server)
+
+`data-raw` is not involved: the measurement was a psql script in the session scratchpad. Points: the start of each of ADMS's 11,520 segments. Features: the same 11,520 segments in a temp table with GiST and btree on `wscode_ltree`. Metric: `COUNT(*)` upstream. Runs interleaved A B B A:
+
+| SQL | run 1 | run 2 |
+|---|---|---|
+| old range join | 6.86 s | 6.55 s |
+| new LATERAL | 4.04 s | 4.00 s |
+
+The new SQL is about 40% faster.
+
+What changes:
+- 3,522 of 11,520 segment starts had a different count. In 1,756 the old count was exactly double. In the rest, the overlapping segment's codes differ, and the old count summed both walks.
+- 1,463,092 of the old query's 4,398,030 joined rows (33%) were extra.
+- 9 points returned a row before and return none now. Each sits at the start of a segment with a NULL `localcode` (unmapped; edge types 1100, 1350, 1450), and float overlap also put it in the mapped segment below, whose walk it used to borrow. It now resolves to its own segment, which yields no row, as any other point on an unmapped segment already did. link resolves these the same way.
+- Every segment start now resolves to its own segment (0 exceptions).
+
+So the doubling is far more common than the issue's crossing counts suggest: crossings rarely sit exactly at a segment start, but break positions and segment-start points often do.

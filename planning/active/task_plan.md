@@ -36,11 +36,11 @@ What exploration found:
 - [x] Phase 1 tests pass.
 
 ## Phase 3: link, vignette, cost
-- [ ] Run link's whole suite against fresh `main` and against this branch, each from its own temporary library, and compare test by test (#318's archive method). `test-lnk_aggregate.R`'s overlap test must pass on both.
-- [ ] Check whether any point the vignette caches (`data-raw/vignette_habitat_pipeline.R`, Byman crossings plus the subbasin total) sits inside an overlap on the local fwapg. If none does, the cached numbers stand. If one does, regenerate through the script.
-- [ ] Cost: `EXPLAIN ANALYZE` the old and new SQL over every segment-start point of one group (ADMS) with a `COUNT(*)` metric, run on an idle server and interleaved A B B A. Record the timings and the count difference in `findings.md`.
-- [ ] File a link issue: drop the `ref_lfid` restriction in `lnk_aggregate()` once link's fresh pin reaches the release that carries this fix.
-- [ ] NEWS bullet under the development heading. The PR body carries `Bump: patch`.
+- [x] Run link's whole suite against fresh `main` and against this branch, each from its own temporary library, and compare test by test (#318's archive method). `test-lnk_aggregate.R`'s overlap test must pass on both.
+- [x] Check whether any point the vignette caches (`data-raw/vignette_habitat_pipeline.R`, Byman crossings plus the subbasin total) sits inside an overlap on the local fwapg. If none does, the cached numbers stand. If one does, regenerate through the script.
+- [x] Cost: `EXPLAIN ANALYZE` the old and new SQL over every segment-start point of one group (ADMS) with a `COUNT(*)` metric, run on an idle server and interleaved A B B A. Record the timings and the count difference in `findings.md`.
+- [x] File a link issue: drop the `ref_lfid` restriction in `lnk_aggregate()` once link's fresh pin reaches the release that carries this fix.
+- [x] NEWS bullet: this repo has no development heading, and the release commit writes the entry, so the bullet goes in the PR body beside `Bump: patch` (plan correction).
 
 ## Phase 4: Wrap
 - [ ] `lintr::lint_package()`, compared per file against main. Then the full `devtools::test()` against the local fwapg, with all five `PG*` vars set by `Sys.setenv()` inside R, since a user `.Renviron` overrides the shell.
