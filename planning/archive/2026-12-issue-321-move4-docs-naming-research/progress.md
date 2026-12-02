@@ -65,3 +65,9 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 5, 2026-12-02
+- Completed: NEWS entry; NAMESPACE and `frs_trace_downstream` checks (found and fixed the stale `frs_waterbody_clip()` pointer in subbasin-query); lintr, `document()`, `check_pkgdown()`; full test suite on the local fwapg (FAIL 0 / PASS 2950); `/code-check branch`, five rounds ending in an enumeration (rounds 3-5 each found a defect inside the previous round's fix: quantified claims written from a restatement rather than the producer). The unmeasured explanation of the stored-MODELLED gap, the per-pair lut-area count and the vignettes' data-citation completeness claim were cut rather than reworded a third time.
+- Filed during the phase: #341 (lake-rearing vignette sentence; `frs_channel_width()` parity paragraph), #342 (`.Rmd.orig` in the tarball); #340 widened to the two `.Rmd.orig` setup comments.
+- Commits: 593315c, f839f95, 704de6c, 86750ee, fa02394, 8998fb8, 03e9d6f
+- Next: archive, PR with `Bump: patch`; after the merge, the GitHub About text.

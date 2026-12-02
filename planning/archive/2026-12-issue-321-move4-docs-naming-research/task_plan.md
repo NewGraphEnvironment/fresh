@@ -86,7 +86,7 @@ No plan gate in this pane: parked for the coordinator's plan gate. Decisions bel
 - [x] `git grep -n -w -e frs_trace_downstream -- README.md vignettes/` is empty, and every `frs_*()` that README.md and the vignettes name is in NAMESPACE (link unaffected; no `R/` change). The check found `frs_waterbody_clip()`, named in subbasin-query as a future helper for #12; #12 closed with `frs_clip()` / `frs_network(clip =)`, so the sentence now names those
 - [x] `lintr` on the touched `data-raw/` scripts (only hanging-indent hits remain, as in every existing `data-raw/` check script; `pipeline_wsg.R` 15 on main and on the branch); `devtools::document()` changes only `man/fresh-package.Rd`, which follows DESCRIPTION's `Description:`; `pkgdown::check_pkgdown()` clean
 - [x] `/code-check branch` (three-round floor): five rounds, ended by enumeration; a defect inside a previous fix in rounds 3, 4 and 5 (`review-round1.md`..`review-round5.md`, `review-verdict.md`)
-- [ ] `/planning-archive`, then `/gh-pr-push` with `Bump: patch`, `Closes` each of #303, #255, #299 (or as decision 2 says), #11, #227, #316, #317, #321
+- [x] `/planning-archive`, then `/gh-pr-push` with `Bump: patch`, `Closes` each of #303, #255, #299 (or as decision 2 says), #11, #227, #316, #317, #321
 
 ## Owed at the end (reported, done after merge)
 
@@ -95,8 +95,8 @@ No plan gate in this pane: parked for the coordinator's plan gate. Decisions bel
 ## Validation
 
 - [x] Tests pass (`devtools::test()`; no R/ code change, so a regression here is the environment): local fwapg, FAIL 0 / WARN 21 / SKIP 6 / PASS 2950, 2026-12-02
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 Verification by change: README claims each checked against NAMESPACE and the code path (`readme.md`, "Check each claim"); links by HTTP status; `check_pkgdown()` for the index; the rendered articles for citations; `pipeline_wsg.R`'s exit status; research numbers from the committed scripts' CSVs.
