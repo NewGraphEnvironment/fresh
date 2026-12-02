@@ -104,7 +104,10 @@ point, used in SELECT and GROUP BY. Default
 <dt id="arg-where">where<a class="anchor" aria-label="anchor" href="#arg-where"></a></dt>
 <dd><p>Character or <code>NULL</code>. Optional SQL predicate to filter
 features before aggregating (alias <code>f</code>). Example:
-<code>"f.accessible IS TRUE"</code> or <code>"f.co_spawning IS TRUE"</code>.</p></dd>
+<code>"f.accessible IS TRUE"</code> or <code>"f.co_spawning IS TRUE"</code>. The point is
+<code>p</code> and its FWA segment is <code>ref</code> (every column of
+<code>whse_basemapping.fwa_stream_networks_sp</code>), so a predicate can also
+compare a feature with the point's own position.</p></dd>
 
 
 <dt id="arg-to">to<a class="anchor" aria-label="anchor" href="#arg-to"></a></dt>
@@ -121,6 +124,18 @@ Default <code>TRUE</code>.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>If <code>to</code> is provided, <code>conn</code> invisibly (for piping). Otherwise,
 a data.frame with one row per point and one column per metric.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Each point is placed on one FWA segment of its blue line: the segment
+whose <code>[downstream_route_measure, upstream_route_measure)</code> range holds
+the point's measure. FWA segments can overlap by up to about a
+centimetre, so a point at or just above the start of one segment can
+also lie inside the segment below it. Such a point takes the segment with the highest
+<code>downstream_route_measure</code>, then the lowest <code>linear_feature_id</code>, the same
+rule <code><a href="frs_point_snap.html">frs_point_snap()</a></code> uses for a tie. Each feature on the network is
+then counted once per point. A point whose measure no segment's range
+holds returns no row.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

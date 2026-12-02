@@ -63,7 +63,9 @@ frs_aggregate(
 
   Character or `NULL`. Optional SQL predicate to filter features before
   aggregating (alias `f`). Example: `"f.accessible IS TRUE"` or
-  `"f.co_spawning IS TRUE"`.
+  `"f.co_spawning IS TRUE"`. The point is `p` and its FWA segment is
+  `ref` (every column of `whse_basemapping.fwa_stream_networks_sp`), so
+  a predicate can also compare a feature with the point's own position.
 
 - to:
 
@@ -78,6 +80,19 @@ frs_aggregate(
 
 If `to` is provided, `conn` invisibly (for piping). Otherwise, a
 data.frame with one row per point and one column per metric.
+
+## Details
+
+Each point is placed on one FWA segment of its blue line: the segment
+whose `[downstream_route_measure, upstream_route_measure)` range holds
+the point's measure. FWA segments can overlap by up to about a
+centimetre, so a point at or just above the start of one segment can
+also lie inside the segment below it. Such a point takes the segment
+with the highest `downstream_route_measure`, then the lowest
+`linear_feature_id`, the same rule
+[`frs_point_snap()`](https://newgraphenvironment.github.io/fresh/reference/frs_point_snap.md)
+uses for a tie. Each feature on the network is then counted once per
+point. A point whose measure no segment's range holds returns no row.
 
 ## See also
 
