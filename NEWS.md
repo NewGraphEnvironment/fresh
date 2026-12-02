@@ -1,4 +1,4 @@
-# fresh (development version)
+# fresh 0.57.3
 
 Fixes [#303](https://github.com/NewGraphEnvironment/fresh/issues/303), [#255](https://github.com/NewGraphEnvironment/fresh/issues/255), [#299](https://github.com/NewGraphEnvironment/fresh/issues/299), [#11](https://github.com/NewGraphEnvironment/fresh/issues/11), [#227](https://github.com/NewGraphEnvironment/fresh/issues/227), [#316](https://github.com/NewGraphEnvironment/fresh/issues/316) and [#317](https://github.com/NewGraphEnvironment/fresh/issues/317). Documentation and scripts only; no function changes.
 
