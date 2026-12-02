@@ -68,8 +68,7 @@ also lie inside the segment below it. Such a point takes the segment with the hi
 \code{downstream_route_measure}, then the lowest \code{linear_feature_id}, the same
 rule \code{\link[=frs_point_snap]{frs_point_snap()}} uses for a tie. Each feature on the network is
 then counted once per point. A point whose measure no segment's range
-holds returns no row: one past the top of its blue line, or in one of the
-gaps FWA leaves between some consecutive segments.
+holds returns no row.
 }
 \examples{
 # --- What frs_aggregate output looks like ---

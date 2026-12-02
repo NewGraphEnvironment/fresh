@@ -214,7 +214,8 @@ test_that("a point where two FWA segments overlap is counted once (#333)", {
   DBI::dbExecute(conn, "DROP TABLE IF EXISTS pg_temp.agg333_p")
   # The point's blue line, for the upstream walk, and the group's segments
   # on the streams it drains to (an ancestor wscode), for the downstream
-  # walk: fwa_downstream() leaves out the point's own stream.
+  # walk: on this line every segment's wscode equals its localcode, so
+  # fwa_downstream() finds none of the line's own segments.
   DBI::dbExecute(conn, sprintf(
     "CREATE TEMP TABLE agg333_f AS
      SELECT s.linear_feature_id, s.blue_line_key, s.downstream_route_measure,

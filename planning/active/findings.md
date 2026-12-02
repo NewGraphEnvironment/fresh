@@ -41,21 +41,21 @@ Pairs on one blue line where segment a's start lies inside segment b's `[downstr
 | 1e-6 to 1e-3 | 13,313 |
 | 1e-3 to 4.1e-3 | 766 |
 
-In these two groups every overlap is float noise under 4.2 mm. Province-wide (code-check round 1, same predicate): 1,563,719 pairs across 246 groups, 68,524 of them at 1 mm or more, the largest 9.27 mm, none at 1 cm. A point placed exactly at a segment's start is the one that matches two segments.
+In these two groups every overlap is float noise under 4.2 mm. Province-wide (code-check round 1, same predicate): 1,563,719 pairs across 246 groups, 68,524 of them at 1 mm or more, the largest 9.27 mm, none at 1 cm. A point from a segment's start up to the end of the segment below it matches both.
 Group totals (all overlap sizes): ADMS 3,693, BABL 8,974, BULK 10,430, LKEL 738, MORR 8,354.
 
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
-| Downstream half of the live test found 0 features | `fwa_downstream()` leaves out the point's own stream; the fixture now adds the group's ancestor-wscode segments |
+| Downstream half of the live test found 0 features | On the fixture's line every segment's wscode equals its localcode, so `fwa_downstream()` finds none of the line's own segments; the fixture now adds the group's ancestor-wscode segments |
 
 ## The overlap reproduced (Phase 1, local fwapg, 2026-12-02)
 
 Fixture: ADMS blue line 356172286. Segment 700243221 starts at 343.867921 m, and 700243248 below it ends at 343.868631 m, so they overlap by 0.7 mm. A point at 700243221's start sits in both segments.
 - Upstream on main: COUNT 4 and 787.6 m, against 2 and 393.8 m of distinct features.
 - Downstream on main: 974 and 400,716.1 m, against 487 and 200,358.1 m.
-- Every segment on this line has the same wscode and localcode, and `fwa_downstream()` leaves out the point's own stream. So the downstream half of the fixture also needs the group's ancestor-wscode segments.
+- Every segment on this line has wscode equal to localcode, so `fwa_downstream()` finds none of the line's own segments (on a stream with tributaries it would find those below the point). So the downstream half of the fixture also needs the group's ancestor-wscode segments.
 - link's form (`where = "ref.linear_feature_id = <a>"`) already passes on main. That restriction is link's workaround.
 
 ## link's suite, main against the branch (Phase 3, 2026-12-02)
@@ -87,4 +87,4 @@ What changes:
 - 9 points returned a row before and return none now. Each sits at the start of a segment with a NULL `localcode` (unmapped; edge type 1100 for 7 of them, 1350 for 2), and float overlap also put it in the mapped segment below, whose walk it used to borrow. It now resolves to its own segment, whose upstream walk finds nothing with a NULL local code, as it already did for any other point on such a segment. (A downstream walk from such a segment can still find rows, through `fwa_downstream()`'s arm that does not read the local code.) link resolves these the same way.
 - Every segment start now resolves to its own segment (0 exceptions).
 
-So the doubling is far more common than the issue's crossing counts suggest: crossings rarely sit exactly at a segment start, but break positions and segment-start points often do.
+So among points at segment starts the miscount is common (3,522 of ADMS's 11,520). The issue's counts are of crossings, a different population.

@@ -38,8 +38,7 @@
 #' `downstream_route_measure`, then the lowest `linear_feature_id`, the same
 #' rule [frs_point_snap()] uses for a tie. Each feature on the network is
 #' then counted once per point. A point whose measure no segment's range
-#' holds returns no row: one past the top of its blue line, or in one of the
-#' gaps FWA leaves between some consecutive segments.
+#' holds returns no row.
 #'
 #' @return If `to` is provided, `conn` invisibly (for piping). Otherwise,
 #'   a data.frame with one row per point and one column per metric.
@@ -171,7 +170,7 @@ frs_aggregate <- function(conn, points, features, metrics,
   # with just blk + measure). Resolve network position from FWA base
   # table via blk + measure range match, to ONE segment per point: FWA
   # segments can overlap (the next starts before the last ends), and a
-  # point there would match two and join every feature twice (#333).
+  # point there would match two and join each feature once per segment (#333).
   # Highest start, then lowest id: frs_point_snap()'s and fwapg's rule.
   sql <- sprintf(
     "SELECT %s,
