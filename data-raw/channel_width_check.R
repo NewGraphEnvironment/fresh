@@ -127,7 +127,9 @@ par <- q(sprintf(
      count(est_group) AS group_rows_with_inputs,
      count(*) FILTER (WHERE abs(est_group - stored::numeric) <= 0.01) AS group_exact,
      count(*) FILTER (WHERE abs(est_group - stored::numeric) <= 0.05 * stored::numeric) AS group_near,
-     percentile_cont(0.5) WITHIN GROUP (ORDER BY (est_group / nullif(stored::numeric, 0))::double precision) AS group_median_ratio,
+     percentile_cont(0.5) WITHIN GROUP (
+       ORDER BY (est_group / nullif(stored::numeric, 0))::double precision
+     ) AS group_median_ratio,
      count(*) FILTER (WHERE est_fresh IS NOT NULL AND est_fresh::numeric = est_group) AS fresh_equals_fwapg_formula,
      count(*) FILTER (WHERE est_fresh IS NOT NULL AND est_fresh::numeric <> est_group) AS fresh_differs_fwapg_formula
    FROM r", streams, cw_tbl, wsg_sql, fresh_expr))
@@ -227,8 +229,10 @@ crossings <- function(precip) {
   grid <- 10^seq(-6, 7, length.out = 5001)
   g <- gap(grid, precip)
   i <- which(diff(sign(g)) != 0)
-  sort(vapply(i, function(j) stats::uniroot(gap, grid[c(j, j + 1)],
-    precip = precip, tol = 1e-10)$root, numeric(1)), decreasing = TRUE)
+  roots <- vapply(i, function(j) {
+    stats::uniroot(gap, grid[c(j, j + 1)], precip = precip, tol = 1e-10)$root
+  }, numeric(1))
+  sort(roots, decreasing = TRUE)
 }
 precips <- c(12, 100, 1000, 4000)
 vca <- do.call(rbind, lapply(precips, function(pp) {

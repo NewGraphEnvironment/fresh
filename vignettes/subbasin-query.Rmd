@@ -35,8 +35,8 @@ registry [@gq].
 
 Note that lakes and wetlands returned by `frs_network()` can straddle watershed
 boundaries — they are matched by waterbody key on the stream network, not
-clipped spatially. A future `frs_waterbody_clip()` helper could handle this
-(see [issue #12](https://github.com/NewGraphEnvironment/fresh/issues/12)).
+clipped spatially. `frs_network(clip = aoi)` clips them to the subbasin
+polygon (see `frs_clip()`); this vignette leaves them whole.
 
 
 ``` r

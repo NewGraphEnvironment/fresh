@@ -82,9 +82,9 @@ No plan gate in this pane: parked for the coordinator's plan gate. Decisions bel
 
 ## Phase 5: release notes and PR
 
-- [ ] Add `# fresh (development version)` atop NEWS.md (no version change), with one bullet covering: the README, DESCRIPTION and reference index; the vignette citations; `pipeline_wsg.R` now requiring a group; and the renames under decision 2, old and new paths
-- [ ] `git grep -n -w -e frs_trace_downstream -- README.md vignettes/` is empty, and every `frs_*()` that README.md and the vignettes name is in NAMESPACE (link unaffected; no `R/` change)
-- [ ] `lintr` on the touched `data-raw/` scripts; `devtools::document()` no change; `pkgdown::check_pkgdown()` clean
+- [x] Add `# fresh (development version)` atop NEWS.md (no version change), with one bullet covering: the README, DESCRIPTION and reference index; the vignette citations; `pipeline_wsg.R` now requiring a group; and the renames under decision 2, old and new paths
+- [x] `git grep -n -w -e frs_trace_downstream -- README.md vignettes/` is empty, and every `frs_*()` that README.md and the vignettes name is in NAMESPACE (link unaffected; no `R/` change). The check found `frs_waterbody_clip()`, named in subbasin-query as a future helper for #12; #12 closed with `frs_clip()` / `frs_network(clip =)`, so the sentence now names those
+- [x] `lintr` on the touched `data-raw/` scripts (only hanging-indent hits remain, as in every existing `data-raw/` check script; `pipeline_wsg.R` 15 on main and on the branch); `devtools::document()` changes only `man/fresh-package.Rd`, which follows DESCRIPTION's `Description:`; `pkgdown::check_pkgdown()` clean
 - [ ] `/code-check branch` (three-round floor)
 - [ ] `/planning-archive`, then `/gh-pr-push` with `Bump: patch`, `Closes` each of #303, #255, #299 (or as decision 2 says), #11, #227, #316, #317, #321
 

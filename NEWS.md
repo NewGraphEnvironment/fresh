@@ -1,3 +1,13 @@
+# fresh (development version)
+
+Fixes [#303](https://github.com/NewGraphEnvironment/fresh/issues/303), [#255](https://github.com/NewGraphEnvironment/fresh/issues/255), [#299](https://github.com/NewGraphEnvironment/fresh/issues/299), [#11](https://github.com/NewGraphEnvironment/fresh/issues/11), [#227](https://github.com/NewGraphEnvironment/fresh/issues/227), [#316](https://github.com/NewGraphEnvironment/fresh/issues/316) and [#317](https://github.com/NewGraphEnvironment/fresh/issues/317). Documentation and scripts only; no function changes.
+
+* The README opens with what fresh is for, lists what has shipped since it was last revised (channel width for every segment, the per-group channel-width or discharge model, lake and wetland rearing, snapping a whole point dataset) and drops the roadmap. DESCRIPTION says the same, and the reference index groups the functions by purpose.
+* The vignettes cite the software and data they use (fwapg, bcfishpass, the Freshwater Atlas layers, the fish observation and road data, and the R packages) from one `references.bib`, and their cross-references are prose, which the website renders.
+* `data-raw/pipeline_wsg.R` needs a watershed group code, and prints its usage and exits when given none, rather than running BULK.
+* Two `data-raw/` scripts are renamed noun-first: `audit_persist_282.R` is now `persist_audit_282.R` (cited in 0.53.0 below) and `audit_habitat_293.R` is now `habitat_audit_293.R` (0.54.0).
+* `research/fwa_waterbody_key_polygons.md` and `research/fwapg_channel_width.md` are re-measured by two new scripts, `data-raw/waterbody_key_polygons_check.R` and `data-raw/channel_width_check.R`.
+
 # fresh 0.57.1
 
 Fixes [#253](https://github.com/NewGraphEnvironment/fresh/issues/253), [#68](https://github.com/NewGraphEnvironment/fresh/issues/68), [#306](https://github.com/NewGraphEnvironment/fresh/issues/306) and [#302](https://github.com/NewGraphEnvironment/fresh/issues/302). No package code changed.

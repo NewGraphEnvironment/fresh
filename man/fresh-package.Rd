@@ -8,7 +8,7 @@
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-Stream network-aware spatial operations via direct SQL against fwapg. Segment networks at break points, classify habitat by species, aggregate upstream features, and query network-referenced lakes, wetlands, and streams from the BC Freshwater Atlas. Requires PostgreSQL with fwapg.
+Places fish, habitat and crossing data on British Columbia's stream network and walks it upstream and downstream, so habitat models can be built and rerun anywhere on the Freshwater Atlas. It shows which streams fish can reach and how much spawning and rearing habitat each holds: the intrinsic habitat potential that conservation and restoration plans rank barriers and reaches by. Requires PostgreSQL with fwapg.
 }
 \seealso{
 Useful links:
