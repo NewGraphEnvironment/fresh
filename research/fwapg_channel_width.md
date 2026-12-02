@@ -16,7 +16,7 @@
 
 In the Bulkley group, order 1 has 18,257 segments and only 1,139 widths (measured or mapped); orders 2-8 all have one.
 
-- The regression is not order-limited: `extras/channel_width/sql/channel_width_modelled.sql` computes `fwapg.channel_width_modelled` for every `wscode_ltree` / `localcode_ltree` pair with a local code.
+- The regression is not order-limited: `extras/channel_width/sql/channel_width_modelled.sql` computes `fwapg.channel_width_modelled` for every `wscode_ltree` / `localcode_ltree` pair, whatever its order, that has a local code, an upstream area through the lut and a precipitation row (both inputs are inner joins).
 - The NULLs come from one filter, `WHERE s.stream_order > 1`, in the `cwmodel` CTE of `extras/channel_width/sql/channel_width.sql`. Read on fwapg's `main`, upstream and in NewGraphEnvironment's fork, 2026-12-02; the local database records no fwapg commit, so the build's own copy was not read, and it holds no `fwapg.channel_width_modelled` table.
 
 ## How MODELLED is computed
@@ -37,7 +37,8 @@ Parity of the same formula against stored MODELLED: the Bulkley has 11,337 MODEL
 
 - Through the lut, every MODELLED segment of a code pair has the same upstream area in all but 1 of 8,529 pairs, so the segment's own area and the group's largest are the same input.
 - #234 recorded 141 exact and 1,164 within 5% for "each segment's own watershed poly" (2026-10-07) without the query. Neither definition above reproduces that.
-- fresh's SQL (`.frs_channel_width_sql()`, poisson2021) and fwapg's formula as `channel_width_modelled.sql` writes it give the same width on all 11,334 rows, from the same group-max inputs. So the 70% of stored values that are not exact come from inputs other than today's, not from the formula: drift between the snapshot that built the table and the current one.
+- fresh's SQL (`.frs_channel_width_sql()`, poisson2021) gives the same width as fwapg's formula, as `channel_width_modelled.sql` writes it on fwapg's `main`, on all 11,334 rows from the same group-max inputs: fresh reproduces fwapg's current formula. That cannot say why stored values differ, since the build's own copy was not read.
+- #234 (2026-10-07) found the formula exact on every row of `fwapg.channel_width_modelled`, fwapg's own inputs, on a database that had that table; this one does not, so it was not re-run. On that measurement, the 70% of stored values that are not exact come from inputs, not the formula: drift between the snapshot that built the table and the current one.
 - `frs_channel_width()` documents the group-max `frs_col_join()` recipe for parity.
 
 ## Segments with no inputs

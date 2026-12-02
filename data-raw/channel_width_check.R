@@ -7,7 +7,7 @@
 #   orders    - in the watershed group: segments per stream order and how many
 #               have a width, by source
 #   parity    - the group's MODELLED rows against the poisson2021 formula on
-#               today's inputs, two ways of taking the area:
+#               today's inputs, three ways of taking the area:
 #                 own   - each segment's own watershed polygon (via the lut)
 #                 mid   - the watershed polygon the segment's midpoint is in
 #                 group - the largest area over the code pair's segments, as
@@ -214,7 +214,9 @@ exc <- q(sprintf(
    FROM %s s
    WHERE s.watershed_group_code = %s AND %s
    GROUP BY 1, 2, 3 ORDER BY 1, 2, 3", streams, wsg_sql, excluded))
-exc_long <- rbind(
+# A group with no placeholder or unmapped segments gives zero rows, which
+# transform() cannot label; it then adds nothing to the summary.
+exc_long <- if (nrow(exc) == 0) NULL else rbind(
   long("no_inputs", transform(exc, unit = "n"), c("kind", "edge_type", "waterbody", "unit"), "n"),
   long("no_inputs", transform(exc, unit = "km"), c("kind", "edge_type", "waterbody", "unit"), "km"))
 

@@ -13,7 +13,7 @@ What it does:
 - **Snap a whole dataset of points** to the network in one query (`frs_point_snap()`), and match two point datasets by in-stream distance.
 - **Aggregate** features upstream or downstream of any point, and join any per-segment value: channel width, mean annual discharge, precipitation.
 - **Fetch** streams, lakes and wetlands, and delineate the watershed above any point on the network.
-- **Run many watershed groups**, or any area of interest, with parallel workers.
+- **Run many watershed groups** with parallel workers, or any area of interest as one job.
 
 ## Installation
 

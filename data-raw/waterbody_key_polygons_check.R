@@ -3,8 +3,9 @@
 # floors a rule can set (a key with one polygon under the floor and another
 # at or over it).
 #
-# Covers the polygon tables a `waterbody_type` rule reads
-# (.frs_waterbody_tables(): W = wetlands, L = lakes and manmade waterbodies).
+# Covers the polygon tables of the two `waterbody_type` codes that carry an
+# area floor (.frs_waterbody_tables(): W = wetlands, L = lakes and manmade
+# waterbodies). R (rivers) takes no floor, so it is not measured.
 # Per table: rows, distinct keys, NULL-key rows, keys with more than one
 # polygon, the most polygons on one key, and keys straddling 1 ha and 0.5 ha.
 #
