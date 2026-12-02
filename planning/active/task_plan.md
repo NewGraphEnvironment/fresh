@@ -64,12 +64,12 @@ No plan gate in this pane: parked for the coordinator's plan gate. Decisions bel
 
 ## Phase 3: vignette citations and references (#11)
 
-- [ ] `vignettes/references.bib` holds every package each vignette calls (from its `citation()`), the data publishers (GeoBC for the FWA; FISS and PSCIS where used), and fwapg and bcfishpass. Its source is as decided above. Confirm `references.bib` is not matched by `.Rbuildignore`
-- [ ] `bibliography:` in the YAML of all three vignettes (both `.Rmd.orig` and `.Rmd` for the pre-knit two); `[@key]` at each first mention
-- [ ] `habitat-pipeline.Rmd`: the dead link to link's `habitat-bcfishpass` article is repointed, and all 6 `\@ref()` are rewritten as prose. Every vignette URL is checked by HTTP status
-- [ ] Pre-knit pairs: the exact diff command above gives the same output on `origin/main` and the branch
-- [ ] Install the branch, then build the articles (`pkgdown::build_articles()`). Check that `grep -c '@ref(' docs/articles/*.html` is 0, and that each article's references div holds one entry per distinct `[@key]` in its source
-- [ ] Commit with the ticks; review by `/code-check branch` in Phase 5
+- [x] `vignettes/references.bib` holds every package each vignette calls (from its `citation()`), the data publishers (GeoBC for the FWA; FISS and PSCIS where used), and fwapg and bcfishpass. Its source is as decided above. Confirm `references.bib` is not matched by `.Rbuildignore`
+- [x] `bibliography:` in the YAML of all three vignettes (both `.Rmd.orig` and `.Rmd` for the pre-knit two); `[@key]` at each first mention
+- [x] `habitat-pipeline.Rmd`: the dead link to link's `habitat-bcfishpass` article is repointed, and all 6 `\@ref()` are rewritten as prose. Every vignette URL is checked by HTTP status
+- [x] Pre-knit pairs: the exact diff command above gives the same output on `origin/main` and the branch
+- [x] Install the branch, then build the articles (`pkgdown::build_articles()`). Check that `grep -c '@ref(' docs/articles/*.html` is 0, and that each article's references div holds one entry per distinct `[@key]` in its source
+- [x] Commit with the ticks; review by `/code-check branch` in Phase 5
 
 ## Phase 4: research re-verification (#316, #317)
 

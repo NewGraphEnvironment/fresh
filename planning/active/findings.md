@@ -40,8 +40,16 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 - fresh is a public repo. `data-raw/` scripts name a tunnel port in five places.
 - `NEWS.md` tops out at released 0.57.1; it has no development heading.
 
+## Phase 3: vignette citations, 2026-12-02
+
+- **Bib sources.** The zotero MCP did not connect, so the entries come from a read-only copy of the local Zotero database, under Zotero's own citation keys: fwapg, bcfishpass, bcfishobs, FWA stream network / lakes / wetlands, Known BC Fish Observations, the Digital Road Atlas and Forest Tenure Road Section Lines. The railway layer (`gba_railway_tracks_sp`) is not in Zotero; its entry is written from the BC Data Catalogue page (Railway Track Line, GeoBC). The R package entries are each package's `citation()` first entry; fresh's and gq's drop the version, which changes every release.
+- **Packages cited are those the chunks call:** fresh, sf, gq, tmap, knitr. DBI and bookdown are not cited: no chunk calls DBI, and bookdown is only the output format.
+- **No place-name source.** The Office of the Wet'suwet'en site (Zotero `OfficeWetsuweten2021`) is live but does not name Neexdzii Kwa or Wedzin Kwa, so it attests no place name; none is cited, as the plan required.
+- **Pre-knit pair check.** The plan's command strips `` ```r `` blocks from the knitted file, but knitr writes them as `` ``` r ``, so the diff is noisy. It still works as an invariant: compared on its `<` / `>` content lines (line numbers move when both files gain the same lines), the output on `origin/main` and on the branch is identical for both pairs.
+- **Rendered check.** Built into a scratch destination after installing the branch: 0 `@ref(` in every article, and each article's reference list has one entry per distinct `[@key]` in its source (8, 6, 14), none unresolved.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
-| The zotero MCP did not connect this session | The bib sources entries from `citation()`, project metadata or `/zotero-api` at build time |
+| The zotero MCP did not connect this session | Read a copy of the local Zotero database for entries and citation keys |
