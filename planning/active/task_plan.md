@@ -6,7 +6,7 @@ This is move 4 of `planning/backlog.md` (#315): batch 9, members #303, #255, #29
 
 ## Decided at the gate
 
-No plan gate in this pane: parked for the coordinator's plan gate. Decisions below were taken while drafting, as mechanism (each with its reason); the owner's forks are under `## Open decisions`.
+No plan gate in this pane: parked for the coordinator's plan gate. Decisions below were taken while drafting, as mechanism (each with its reason); the owner's two forks were answered at the resume, 2026-12-02 (the last two entries).
 
 - **No R/ code changes.** The diff touches docs, vignettes, `data-raw/`, `research/`, `_pkgdown.yml`, `DESCRIPTION`, `NEWS.md`, so no link suite run is needed. The check that can fail is that no README or vignette names an unexported function (`frs_trace_downstream` is the known case); an empty `R/` diff is true by construction and proves nothing (review finding 14).
 - **NEWS gets a development heading.** `NEWS.md:1` is `# fresh 0.57.1`, tagged and released, so there is no development heading to write under: add `# fresh (development version)` at the top and change no version (review finding 7).
@@ -34,23 +34,17 @@ No plan gate in this pane: parked for the coordinator's plan gate. Decisions bel
 
   #324 rebuilt the local database, so stored MODELLED may now match the current inputs. The parity table and the "drift between snapshots" sentence may need rewriting rather than new numbers, and the file is revised to say whatever the measurement shows (review finding 8).
 - **Version bump: patch.** Docs and scripts only; `Bump: patch` in the PR body, NEWS bullet under the development heading.
-
-## Open decisions
-
-1. **The README's opening line (#303, #255).** Recommended draft, for the owner to accept or reword: "fresh places fish, habitat and crossing data on BC's stream network and walks it upstream and downstream, so a habitat model such as link can be built and rerun anywhere on the Freshwater Atlas. It tells you which streams fish can reach and how much spawning and rearing habitat each holds — the intrinsic habitat potential a restoration plan ranks barriers and reaches by." The capability list follows as the full account; DESCRIPTION's `Description:` and the GitHub About text are rewritten to say the same thing (`readme.md`, "Write the tagline … together").
-2. **#299: which audit scripts to rename, and which citations follow.** #299 itself says renaming while "leaving the other four citations behind" is not defensible, and names the #282 archive's `README.md` and `findings.md`, #282's body and PR #298's body. Options:
-   - (a, recommended) Rename both: `audit_persist_282.R` becomes `persist_audit_282.R`, and `audit_habitat_293.R` becomes `habitat_audit_293.R`.
-     - Update the live citations: `research/id_segment_identity.md:11` (it cites only the habitat script), each script's own usage lines, and the persist script's default output path (`audit_persist_282.R:47`). `data-raw/logs/habitat_293/` is committed and keeps its name.
-     - Update the path in the #282 archive `README.md` and `findings.md`, and in the #293 archive's `findings.md` / `task_plan.md`, as #299 asks.
-     - Edit #282's body and PR #298's body. NEWS gets a bullet naming old and new paths, so the released 0.53.0 and 0.54.0 entries still lead somewhere.
-     - Review rounds and `planning/backlog.md` stay as history.
-   - (b) The same, renaming only `audit_persist_282.R`, as #299 named.
-   - (c) Rename neither, and close #299 as accepted.
+- **README opening (Open decision 1, answered 2026-12-02): the draft, shortened, naming conservation and restoration.** The line: "fresh places fish, habitat and crossing data on BC's stream network and walks it upstream and downstream, so habitat models can be built and rerun anywhere on the Freshwater Atlas. It shows which streams fish can reach and how much spawning and rearing habitat each holds: the intrinsic habitat potential that conservation and restoration plans rank barriers and reaches by." DESCRIPTION's `Description:` and the GitHub About text say the same.
+- **#299 (Open decision 2, answered 2026-12-02): rename both** (option a): `audit_persist_282.R` becomes `persist_audit_282.R` and `audit_habitat_293.R` becomes `habitat_audit_293.R`, with every citation option (a) lists updated; `data-raw/logs/habitat_293/` keeps its name.
+  - Update the live citations: `research/id_segment_identity.md:11` (it cites only the habitat script), each script's own usage lines, and the persist script's default output path (`audit_persist_282.R:47`).
+  - Update the path in the #282 archive `README.md` and `findings.md`, and in the #293 archive's `findings.md` / `task_plan.md`, as #299 asks.
+  - Edit #282's body and PR #298's body. NEWS gets a bullet naming old and new paths, so the released 0.53.0 and 0.54.0 entries still lead somewhere.
+  - Review rounds and `planning/backlog.md` stay as history.
 
 ## Phase 1: README, DESCRIPTION and reference index (#303, #255)
 
-- [ ] Before building: `bash "$T/skills/_shared/members_check.sh" <origin> 321 <branch> --batch 9` (T from `soul_published_tree`); on a non-zero exit or any line but `FREE`, build nothing of this batch, write the line under `## Open decisions` and stop
-- [ ] Read the owner's answers in #321's body (`### Answered at the plan gate`) and record them in "Decided at the gate"
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" <origin> 321 <branch> --batch 9` (T from `soul_published_tree`); on a non-zero exit or any line but `FREE`, build nothing of this batch, write the line under `## Open decisions` and stop
+- [x] Read the owner's answers in #321's body (`### Answered at the plan gate`) and record them in "Decided at the gate"
 - [ ] README: open with the approved line (Open decision 1), then the capability list as the full account
 - [ ] README: add shipped capabilities, each verified against NAMESPACE / NEWS before writing: `frs_channel_width()`, per-group channel-width and discharge (`cw`, `mad`) habitat models, lake and wetland rearing that requires spawning nearby, batch `frs_point_snap()`; say "intrinsic habitat potential"; "fish habitat definitions" in prose per #303
 - [ ] README: remove `frs_trace_downstream()` (internal) from the primitives list. The outputs list gains `wetland_rearing`. The wrapper list (README.md:83) gains the exported `frs_habitat_access`, `frs_habitat_overlay`, `frs_habitat_partition`, `frs_habitat_predicates` and `frs_habitat_species`, each checked against NAMESPACE. Drop "six-phase"
