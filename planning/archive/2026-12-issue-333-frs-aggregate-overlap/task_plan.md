@@ -45,13 +45,13 @@ What exploration found:
 ## Phase 4: Wrap
 - [x] `lintr::lint_package()`, compared per file against main. Then the full `devtools::test()` against the local fwapg, with all five `PG*` vars set by `Sys.setenv()` inside R, since a user `.Renviron` overrides the shell.
 - [x] `/code-check branch`.
-- [ ] `/planning-archive`, then `/gh-pr-push`.
+- [x] `/planning-archive`, then `/gh-pr-push`.
 
 ## Validation
 - [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 - The live overlap test fails on main, with doubled sums, and passes on the branch. That is the bug restored and the guard shown to fire.
