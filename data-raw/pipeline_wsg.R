@@ -28,13 +28,15 @@
 # Checked before the package loads, so a call with no group connects to
 # nothing and runs nothing.
 args <- commandArgs(trailingOnly = TRUE)
+# stop(), not quit(): under Rscript both exit 1, and stop() leaves an
+# interactive session that source()d the script running.
 if (length(args) == 0) {
-  message(
+  stop(
     "Usage: Rscript data-raw/pipeline_wsg.R <WSG> [<WSG> ...]\n",
     "  e.g. Rscript data-raw/pipeline_wsg.R BULK\n",
-    "At least one watershed group code is required."
+    "At least one watershed group code is required.",
+    call. = FALSE
   )
-  quit(status = 1)
 }
 wsg_codes <- args
 

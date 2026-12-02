@@ -9,7 +9,7 @@ What it does:
 - **Segment** the network at barriers, falls, crossings and any other break points, and find gradient barriers from the network itself.
 - **Classify habitat per species** from fish habitat definitions, by gradient and channel width or by mean annual discharge, the model chosen per watershed group. The output says which segments each species can reach and where it can spawn and rear.
 - **Lake and wetland rearing** sized by polygon area, and able to require spawning connected to the waterbody.
-- **Give every segment a channel width**, first-order streams included, from a bankfull regression (`frs_channel_width()`).
+- **Fill missing channel widths**, first-order streams included, from a bankfull regression (`frs_channel_width()`). Placeholder and unmapped FWA segments have no upstream area, so they stay empty unless given a constant.
 - **Snap a whole dataset of points** to the network in one query (`frs_point_snap()`), and match two point datasets by in-stream distance.
 - **Aggregate** features upstream or downstream of any point, and join any per-segment value: channel width, mean annual discharge, precipitation.
 - **Fetch** streams, lakes and wetlands, and delineate the watershed above any point on the network.

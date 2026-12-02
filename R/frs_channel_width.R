@@ -77,8 +77,7 @@
 #' among that pair's watershed polygons. So every segment on a reach gets the
 #' width at its downstream end. To reproduce it, join that group maximum as
 #' the area column (second example). On the Bulkley group, that join
-#' puts 94% of `MODELLED` rows within 5%, against about 10% for each
-#' segment's own area.
+#' puts 94% of `MODELLED` rows within 5%.
 #'
 #' @family habitat
 #'

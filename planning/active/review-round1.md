@@ -1,0 +1,31 @@
+# Code-check round 1 — branch 321-backlog-move-4-docs-naming-and-research vs origin/main (merge-base 749e141)
+
+## Checklist read
+
+- code-check-infra.md: in full.
+- code-check.md: every H3 under `## Mechanisms` (prose, table rows skipped); "Documentation Staleness" by index line. Other headings under "Rules that stand alone", Security and Spreadsheets not read in full (not applicable to a docs/scripts diff beyond the public-repo check below).
+- code-check-r.md: read "A `data-raw/` script must load the source tree, not the installed package", "A database driver's value is not a base R type — and it fails twice", "Postgres row order is never fixed unless the query fixes it, so a pick, a float sum and a presence check can each depend on it", "Rscript reads a script as it runs, so never edit a script while a run of it is in flight"; index lines only for "`on.exit()` at a script's top level never fires", "`R CMD build` ships every top-level directory not in `.Rbuildignore`", "`.Rbuildignore` has no comment syntax", "`sprintf("%g", x)` writes `Inf` and `NA` into SQL". About 140 headings not read.
+- code-check-spatial.md: read "FWA lookup area follows watershed codes, so side channels get the river's", "A relation between FWA watershed codes is not a place", "FWA main flow is not edge type 1000 alone". About 120 headings not read.
+- code-check-shell.md: no heading read in full (the diff has no shell code); 0 of its headings apply.
+- index, diff and changed files read from file.
+
+What was checked against what: every `_pkgdown.yml` reference entry against `man/*.Rd` and `NAMESPACE` (50 exports, all listed, `fresh-package` is internal); every README-named function against `NAMESPACE`; every `[@key]` in the four vignettes against `vignettes/references.bib` (all 15 resolve); `.Rmd` vs `.Rmd.orig` added/removed lines (identical for both pairs); link's exports, article file and pkgdown pages (`git fetch` of link, HTTP 200 on all six www.newgraphenvironment.com/link URLs and the seven BC Data Catalogue URLs; both Zenodo DOIs resolve in the DOI handle API and match fresh's and gq's CITATION.cff); every number in the two revised research files against the committed `summary.csv` files (all match, including 94%, 70%, 7.5%, the edge-type breakdown and the VCA crossings); `frs_network(clip =)`, `requires_connected`, `params_method` per group, `wetland_rearing` in the habitat schema.
+
+## Findings
+
+- **[severity: fragile]** R/frs_channel_width.R:79-81 (rendered in man/frs_channel_width.Rd) — the roxygen still says the group-max join puts 94% of MODELLED rows within 5% "against about 10% for each segment's own area". This branch's own re-measurement (`data-raw/logs/channel_width_317/summary.csv`: `own_near` 10,648 of 11,333 rows through the lut, `mid_near` 10,025 of 11,022 by midpoint polygon) contradicts it, and `research/fwapg_channel_width.md` now says neither definition reproduces #234's 1,164. The research file was revised and the published function reference that makes the same claim was not, so the website now states a number the repo's own evidence refutes. No R/ change is needed to fix it beyond a roxygen sentence (or the branch can leave it and file it, but it should not ship silently contradicted).
+  - **Rule:** code-check.md "Documentation Staleness"
+
+- **[severity: bug]** README.md:13 (and NEWS.md:5, "channel width for every segment") — "**Give every segment a channel width**, first-order streams included, from a bankfull regression (`frs_channel_width()`)". The function's own docs (R/frs_channel_width.R:8-9) say FWA placeholder and unmapped segments have no upstream area and stay `NULL` unless `value` is given, and `value` writes an `ASSIGNED` width, not a regression one. Per the research file revised on this branch that is 366,377 of 4,907,441 segments (7.5%). "Every segment … from a bankfull regression" is false for that set; "every segment with both inputs" (the function's wording) is what the code does.
+  - **Rule:** readme.md "Check each claim against the code path a run takes"
+
+- **[severity: fragile]** data-raw/pipeline_wsg.R:31-38 — the no-argument guard calls `quit(status = 1)`. Under `Rscript` that is correct, but `source()`d from an interactive session (where `commandArgs(trailingOnly = TRUE)` is also empty, and which is exactly how the old BULK default was reachable) it ends the user's R session, discarding the workspace, instead of stopping the script. `stop(<usage message>, call. = FALSE)` gives the same exit status 1 under `Rscript` and only aborts the script when sourced.
+  - **Rule:** none
+
+- **[severity: security]** planning/active/task_plan.md:25 — in a PUBLIC repo, the line names one of the owner's machines and what a local env file on it is set to (kind: host name plus local env-file configuration). `planning/` is committed and will move to `planning/archive/` on archive, still public. The user-global rule keeps host names and local env files out of a public repo's `planning/`; restate it generically (e.g. "with all five `PG*` vars set inside R, since a user `.Renviron` can point elsewhere") or drop the parenthesis.
+  - **Rule:** none (feature-workflow.md "Public-repo text describes the package, and points nowhere private" is the governing convention; it is not in the code-check family)
+
+- **[severity: fragile]** research/fwapg_channel_width.md:91 — "The lut gives every MODELLED segment of a code pair the same polygon in all but 1 of 8,529 pairs". The producer (`data-raw/channel_width_check.R:171-184`, `code_pairs_lut_area_varies`) counts `count(DISTINCT ua.upstream_area_ha)` per pair, i.e. distinct *areas*, not distinct `watershed_feature_id`s, so the CSV supports "the same upstream area", not "the same polygon". The sentence's conclusion (own-via-lut and group-max are the same input) only needs the area and still holds; the stated quantity is about something the script did not measure.
+  - **Rule:** code-check.md "A proxy is not the property"
+
+No other issues: the reference index is complete, every citation key resolves, every changed link and DOI resolves, the paired vignette edits are identical, the renamed scripts' internal paths are updated, and every research number matches its committed CSV.
