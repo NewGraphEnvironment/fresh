@@ -1,6 +1,6 @@
 # FWA waterbody keys can span several polygons
 
-**Verified:** 2026-12-02, local fwapg (`whse_basemapping`); first measured 2026-10-07 · **Issues:** #237, #250, #316 · **Produced by:** `data-raw/waterbody_key_polygons_check.R` -> `data-raw/logs/waterbody_key_polygons_316/summary.csv`; the NATR BT figure from #237's `data-raw/rear_wetland_floor_check.R`
+**Verified:** 2026-12-02, local fwapg (`whse_basemapping`); first measured 2026-10-07 · **Issues:** #237, #250, #316 · **Produced by:** `data-raw/waterbody_key_polygons_check.R` -> `data-raw/logs/waterbody_key_polygons_316/summary.csv`; the NATR BT figure from a review probe recorded in `planning/archive/2026-10-issue-237-wetland-floor-rear/review-p3-round1.md`
 
 `waterbody_key` is not unique in the FWA polygon tables. Any per-key area test has to decide what "the wetland's area" means.
 

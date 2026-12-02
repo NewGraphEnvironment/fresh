@@ -24,7 +24,7 @@ In the Bulkley group, order 1 has 18,257 segments and only 1,139 widths (measure
 `round(exp(0.30713 + 0.4577882 * (ln(A) + ln(coalesce(P, 0) + 1) - ln(100) - ln(1000))), 2)` (Thorley & Irvine 2021b).
 
 - `P` is `map_upstream` (mm).
-- `A` is `max(coalesce(upstream_area_ha, 0)) + 1` over all of the code pair's watershed polygons.
+- `A` is `max(coalesce(upstream_area_ha, 0)) + 1` over the watershed polygons the lut assigns to the pair's segments, per watershed group.
 - So the value is constant per code pair, and every segment on a reach gets the width at its downstream end.
 
 Parity of the same formula against stored MODELLED: the Bulkley has 11,337 MODELLED rows, 11,334 of them with both group-max inputs today.
@@ -35,10 +35,10 @@ Parity of the same formula against stored MODELLED: the Bulkley has 11,337 MODEL
 | the watershed poly under each segment's midpoint | 11,022 | 3,239 | 10,025 |
 | largest area per code pair (fwapg's way) | 11,334 | 3,445 | 10,649 (94%) |
 
-- Through the lut, every MODELLED segment of a code pair has the same upstream area in all but 1 of 8,529 pairs, so the segment's own area and the group's largest are the same input.
+- Through the lut, the MODELLED segments of a code pair have one distinct upstream area in all but 1 of 8,529 pairs (a segment with no lut area is not counted), and the two inputs give the same exact count, 3,445.
 - #234 recorded 141 exact and 1,164 within 5% for "each segment's own watershed poly" (2026-10-07) without the query. Neither definition above reproduces that.
-- fresh's SQL (`.frs_channel_width_sql()`, poisson2021) gives the same width as fwapg's formula, as `channel_width_modelled.sql` writes it on fwapg's `main`, on all 11,334 rows from the same group-max inputs: fresh reproduces fwapg's current formula. That cannot say why stored values differ, since the build's own copy was not read.
-- #234 (2026-10-07) found the formula exact on every row of `fwapg.channel_width_modelled`, fwapg's own inputs, on a database that had that table; this one does not, so it was not re-run. On that measurement, the 70% of stored values that are not exact come from inputs, not the formula: drift between the snapshot that built the table and the current one.
+- fresh's SQL (`.frs_channel_width_sql()`, poisson2021) gives the same width as fwapg's formula, as `channel_width_modelled.sql` writes it on fwapg's `main`, on all 11,334 rows from the same group-max inputs: fresh reproduces fwapg's current formula.
+- Why 70% of stored values are not exact is not measured: input drift since the table was built and a different formula or aggregation at build time would both produce it, and the build's own SQL and inputs are not available here.
 - `frs_channel_width()` documents the group-max `frs_col_join()` recipe for parity.
 
 ## Segments with no inputs

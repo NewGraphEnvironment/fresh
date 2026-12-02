@@ -28,7 +28,7 @@
 # Checked before the package loads, so a call with no group connects to
 # nothing and runs nothing.
 args <- commandArgs(trailingOnly = TRUE)
-# stop(), not quit(): under Rscript both exit 1, and stop() leaves an
+# stop(), not quit(status = 1): under Rscript both exit 1, and stop() leaves an
 # interactive session that source()d the script running.
 if (length(args) == 0) {
   stop(
