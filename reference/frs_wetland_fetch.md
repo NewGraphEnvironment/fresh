@@ -101,9 +101,11 @@ map layers, `simplify_m` simplifies in the database with
 `ST_Normalize(ST_SimplifyPreserveTopology(geom, simplify_m))`;
 `ST_Normalize()` fixes the order of parts, rings and ring start vertices
 so equal polygons serialise equally. `area_ha` is the stored,
-unsimplified area. Two databases on different GEOS versions can still
-simplify a ring differently, so a caller that saves the result should
-record `postgis_full_version()` with it.
+unsimplified area. The simplified ring depends on the GEOS version (3.11
+and 3.12 to 3.13 gave different vertices), so a caller that saves the
+result should record `postgis_full_version()` with it. GEOS 3.9.0 on
+arm64 can also give different rings on two calls to one database; 3.11
+to 3.13 repeated (one lake, arm64).
 
 ## See also
 
