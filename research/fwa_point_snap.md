@@ -1,6 +1,6 @@
 # Snapping points to the FWA stream network
 
-**Verified:** 2026-10-31 (the sweep re-run at exact measures, fresh#289) · **Issues:** fresh#247, fresh#266, fresh#274, fresh#289 · **Produced by:** `data-raw/point_snap_parity_check.R`, `data-raw/point_snap_tie_sweep.R`
+**Verified:** 2026-12-02 for "A measure two segments hold" (fresh#333); 2026-10-31 for the rest (the sweep re-run at exact measures, fresh#289) · **Issues:** fresh#247, fresh#266, fresh#274, fresh#289, fresh#333 · **Produced by:** `data-raw/point_snap_parity_check.R`, `data-raw/point_snap_tie_sweep.R`; the SQL quoted in "A measure two segments hold"
 
 Source: measured 2026-10-07 on fwapg (`whse_basemapping`, 4,907,441 segments in `fwa_stream_networks_sp`), while working fresh#247. The parity run is `data-raw/point_snap_parity_check.R`, with logs in `data-raw/logs/point_snap_parity_247/`.
 
@@ -101,6 +101,25 @@ one the migration fixes (below).
 - `frs_cluster()`'s downstream trace starts are always a segment's own `downstream_route_measure`,
   inside its range under either rule, and a `CROSS JOIN LATERAL` drops a zero-row trace silently.
   Nothing to pin there; the sweep counts empty traces instead (2, unchanged across states).
+
+## A measure two segments hold
+
+A segment's `[downstream_route_measure, upstream_route_measure)` range can overlap the next segment's on the same blue line, so one measure lies in two segments. On the local docker fwapg (2026-12-02), pairs where segment `a` starts inside segment `b`:
+
+```sql
+SELECT count(*), max(b.upstream_route_measure - a.downstream_route_measure)
+  FROM whse_basemapping.fwa_stream_networks_sp a
+  JOIN whse_basemapping.fwa_stream_networks_sp b
+    ON b.blue_line_key = a.blue_line_key
+   AND a.downstream_route_measure > b.downstream_route_measure
+   AND a.downstream_route_measure < b.upstream_route_measure;
+```
+
+- 1,563,719 pairs in 246 watershed groups; 68,524 overlap by 1 mm or more; the largest is 9.27 mm; none reaches 1 cm. Each overlapping start lies in exactly one other segment, the one just below it.
+- The window is from `a`'s start up to `b`'s end, so a point there is in both.
+- Gaps run the other way: with `lead(downstream_route_measure) OVER (PARTITION BY blue_line_key ORDER BY downstream_route_measure) - upstream_route_measure`, 68,222 boundaries have a gap of 1 mm or more, the largest 35.65 m. A measure in a gap is in no segment.
+
+Any range join from a point to its segment has to pick one. `frs_aggregate()` now does it with the tie rule above, the highest `downstream_route_measure` and then the lowest `linear_feature_id`, in a `LATERAL ... LIMIT 1`; link's `lnk_aggregate()` resolves its points the same way. Before fresh#333, `frs_aggregate()` joined both, and each feature upstream or downstream joined once per segment. Over the starts of ADMS's 11,520 segments with an upstream `COUNT(*)`, 3,531 results changed: 3,522 counts (1,756 of them exactly double) and 9 points that now return no row, each at the start of a segment with no local code that the segment below also holds. The archive README for fresh#333 has the timings and the method. The same range join appears in `frs_break.R` and `.frs_enrich_breaks()`, where it does not aggregate.
 
 ## Parity (PSCIS, 150 m)
 
