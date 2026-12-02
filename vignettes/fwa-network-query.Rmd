@@ -13,9 +13,9 @@ vignette: >
 `fresh` [@fresh] wraps the network functions of
 [fwapg](https://github.com/smnorris/fwapg) [@norris2024smnorrisfwapg] in
 composable R functions for upstream/downstream network queries, habitat model
-filtering, and waterbody traversal. All functions accept `table` and `cols`
-parameters, so the same interface works across BC Freshwater Atlas (FWA) base
-tables
+filtering, and waterbody traversal. `frs_network()` and the upstream and
+downstream queries take the table to read as an argument, so the same calls
+work across BC Freshwater Atlas (FWA) base tables
 [@flnrord2021FreshwaterAtlasa; @flnrord2021FreshwaterAtlas; @flnrord2021FreshwaterAtlasc]
 and the model views that
 [bcfishpass](https://github.com/smnorris/bcfishpass)
