@@ -166,9 +166,8 @@ mid <- q(sprintf(
           count(*) FILTER (WHERE abs(est - stored::numeric) <= 0.05 * stored::numeric) AS mid_near
    FROM r", streams, cw_tbl, wsg_sql))
 par <- cbind(par, mid)
-# How many code pairs give their MODELLED segments more than one distinct lut
-# area. count(DISTINCT) ignores NULL, so a segment with no lut area of its own
-# is not counted here; it still differs from the group max (which has one).
+# Code pairs whose MODELLED segments carry more than one distinct lut area
+# (count(DISTINCT) ignores a NULL area).
 lut_pairs <- q(sprintf(
   "SELECT count(*) AS code_pairs,
           count(*) FILTER (WHERE n_area > 1) AS code_pairs_lut_area_varies

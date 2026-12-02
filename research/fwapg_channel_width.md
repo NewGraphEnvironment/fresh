@@ -35,7 +35,6 @@ Parity of the same formula against stored MODELLED: the Bulkley has 11,337 MODEL
 | the watershed poly under each segment's midpoint | 11,022 | 3,239 | 10,025 |
 | largest area per code pair (fwapg's way) | 11,334 | 3,445 | 10,649 (94%) |
 
-- Through the lut, the MODELLED segments of a code pair have one distinct upstream area in all but 1 of 8,529 pairs (a segment with no lut area is not counted), and the two inputs give the same exact count, 3,445.
 - #234 recorded 141 exact and 1,164 within 5% for "each segment's own watershed poly" (2026-10-07) without the query. Neither definition above reproduces that.
 - fresh's SQL (`.frs_channel_width_sql()`, poisson2021) gives the same width as fwapg's formula, as `channel_width_modelled.sql` writes it on fwapg's `main`, on all 11,334 rows from the same group-max inputs: fresh reproduces fwapg's current formula.
 - Why 70% of stored values are not exact is not measured: input drift since the table was built and a different formula or aggregation at build time would both produce it, and the build's own SQL and inputs are not available here.
