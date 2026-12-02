@@ -1,3 +1,10 @@
+# fresh 0.57.1
+
+Fixes [#253](https://github.com/NewGraphEnvironment/fresh/issues/253), [#68](https://github.com/NewGraphEnvironment/fresh/issues/68), [#306](https://github.com/NewGraphEnvironment/fresh/issues/306) and [#302](https://github.com/NewGraphEnvironment/fresh/issues/302). No package code changed.
+
+* `docker/` builds a local fwapg from current fwapg again. `load.sh` runs fwapg's `db/schema.sql`, sets the database `search_path`, then runs fwapg's `db/migrate.sh`; the compose file pins `imresamu/postgis:17-3.6.1-trixie` (PostGIS 3.6.1, GEOS 3.13.1), overridable with `FRESH_DB_IMAGE`, and takes its container name, port and data directory from the environment so a second instance can run beside the first. A database built on the old bullseye image keeps it with `FRESH_DB_IMAGE` in `docker/.env` until it is moved ([#335](https://github.com/NewGraphEnvironment/fresh/issues/335)).
+* `frs_lake_fetch()`, `frs_wetland_fetch()` and `frs_watershed_at_measure()` now say that a `simplify_m` result depends on the GEOS version (3.11 and 3.12 to 3.13 give different vertices), and that on GEOS 3.9.0 under arm64 two calls on one database can differ ([#306](https://github.com/NewGraphEnvironment/fresh/issues/306)).
+
 # fresh 0.57.0
 
 Fixes [#267](https://github.com/NewGraphEnvironment/fresh/issues/267), [#250](https://github.com/NewGraphEnvironment/fresh/issues/250), [#251](https://github.com/NewGraphEnvironment/fresh/issues/251), [#239](https://github.com/NewGraphEnvironment/fresh/issues/239) and [#222](https://github.com/NewGraphEnvironment/fresh/issues/222).
