@@ -8,6 +8,12 @@ Fixes [#303](https://github.com/NewGraphEnvironment/fresh/issues/303), [#255](ht
 * Two `data-raw/` scripts are renamed noun-first: `audit_persist_282.R` is now `persist_audit_282.R` (cited in 0.53.0 below) and `audit_habitat_293.R` is now `habitat_audit_293.R` (0.54.0).
 * `research/fwa_waterbody_key_polygons.md` and `research/fwapg_channel_width.md` are re-measured by two new scripts, `data-raw/waterbody_key_polygons_check.R` and `data-raw/channel_width_check.R`.
 
+# fresh 0.57.2
+
+Fixes [#333](https://github.com/NewGraphEnvironment/fresh/issues/333).
+
+* `frs_aggregate()` places each point on one FWA segment. A point at or just above a segment's start also lay in the segment below it, since FWA segments overlap by up to about a centimetre, and every feature upstream or downstream of it was counted once per segment, so sums and counts were too high (exactly double where the two segments share their codes). It now takes the segment with the highest start, then the lowest id, the rule `frs_point_snap()` uses. A point at the start of a segment with no local code, where the segment below also holds it, now returns no upstream row; before, it borrowed that segment's walk. **This changes output** for points at segment starts: in ADMS, 3,531 of the 11,520 segment starts ([#333](https://github.com/NewGraphEnvironment/fresh/issues/333)).
+
 # fresh 0.57.1
 
 Fixes [#253](https://github.com/NewGraphEnvironment/fresh/issues/253), [#68](https://github.com/NewGraphEnvironment/fresh/issues/68), [#306](https://github.com/NewGraphEnvironment/fresh/issues/306) and [#302](https://github.com/NewGraphEnvironment/fresh/issues/302). No package code changed.
