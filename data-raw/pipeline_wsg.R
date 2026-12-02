@@ -4,9 +4,8 @@
 # has channel_width, gradient, mad, wscode/localcode), then runs the fresh
 # pipeline (break → classify → categorize) per species.
 #
-# Usage:
-#   Rscript data-raw/pipeline_wsg.R              # default: BULK
-#   Rscript data-raw/pipeline_wsg.R MORR         # single WSG
+# Usage (at least one watershed group is required):
+#   Rscript data-raw/pipeline_wsg.R BULK         # e.g. one WSG
 #   Rscript data-raw/pipeline_wsg.R BULK MORR    # multiple WSGs (sequential)
 #
 # Parallelism:
@@ -19,20 +18,30 @@
 #
 # TODO: benchmark sequential vs parallel, profile PG-side bottlenecks
 #
-# Needs a connection with the bcfishpass schema (the shared tunnel DB).
-# frs_db_conn() reads standard PG* env vars; point them at the tunnel,
-# e.g. PGPORT=63333 PGDATABASE=bcfishpass, or pass args explicitly.
+# Needs a connection with the bcfishpass schema. frs_db_conn() reads the
+# standard PG* env vars: point them at a database that has it, or pass
+# args explicitly.
+
+# ============================================================================
+# Configuration
+# ============================================================================
+# Checked before the package loads, so a call with no group connects to
+# nothing and runs nothing.
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) == 0) {
+  message(
+    "Usage: Rscript data-raw/pipeline_wsg.R <WSG> [<WSG> ...]\n",
+    "  e.g. Rscript data-raw/pipeline_wsg.R BULK\n",
+    "At least one watershed group code is required."
+  )
+  quit(status = 1)
+}
+wsg_codes <- args
 
 devtools::load_all()
 library(sf)
 
 sf_use_s2(FALSE)
-
-# ============================================================================
-# Configuration
-# ============================================================================
-args <- commandArgs(trailingOnly = TRUE)
-wsg_codes <- if (length(args) > 0) args else "BULK"
 
 cat("=== fresh habitat pipeline ===\n")
 cat("Watershed groups:", paste(wsg_codes, collapse = ", "), "\n")

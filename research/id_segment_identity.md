@@ -8,7 +8,7 @@ NULL group refused), #277 (direct overlay held to the keys), #295, #218, #231,
 `R/utils.R` and `R/frs_break.R`, four aggregates over `fresh.streams`, and the
 Phase 0 measurements in `planning/archive/2026-11-issue-282-persist-delete-key/`,
 all on the database `frs_db_conn()` reaches, with
-`SET statement_timeout = 240000`, plus `data-raw/audit_habitat_293.R` for the
+`SET statement_timeout = 240000`, plus `data-raw/habitat_audit_293.R` for the
 sibling tables' shapes and `data-raw/barrier_span_294.R` for persisted barriers
 
 ## The short version

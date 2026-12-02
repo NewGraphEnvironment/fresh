@@ -56,11 +56,11 @@ No plan gate in this pane: parked for the coordinator's plan gate. Decisions bel
 
 ## Phase 2: data-raw names and the BULK default (#299, #227)
 
-- [ ] Rename per Open decision 2 and update the citations it names, issue and PR bodies included. Then `git grep` the old names: only the paths decision 2 leaves as history may remain
-- [ ] `data-raw/pipeline_wsg.R`: the argument is required and checked before `devtools::load_all()`. With none, print usage to stderr and exit 1. The header gets an example line, and the DB wording becomes generic
-- [ ] Verify: `Rscript data-raw/pipeline_wsg.R; echo $?` prints usage and `1` without loading the package or connecting
-- [ ] File one issue for the tunnel port and user text in the other four `data-raw/` scripts, written in general terms with no port number (this is a public repo)
-- [ ] Commit with the ticks; review by `/code-check branch` in Phase 5
+- [x] Rename per Open decision 2 and update the citations it names, issue and PR bodies included. Then `git grep` the old names: only the paths decision 2 leaves as history may remain
+- [x] `data-raw/pipeline_wsg.R`: the argument is required and checked before `devtools::load_all()`. With none, print usage to stderr and exit 1. The header gets an example line, and the DB wording becomes generic
+- [x] Verify: `Rscript data-raw/pipeline_wsg.R; echo $?` prints usage and `1` without loading the package or connecting
+- [x] File one issue for the tunnel port and user text in the other four `data-raw/` scripts, written in general terms with no port number (this is a public repo): #340
+- [x] Commit with the ticks; review by `/code-check branch` in Phase 5
 
 ## Phase 3: vignette citations and references (#11)
 

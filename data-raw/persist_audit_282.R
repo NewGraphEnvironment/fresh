@@ -3,9 +3,9 @@
 # Atlas — the damage shape fresh#282 describes, where a custom-AOI job deleted
 # rows another group's run had written and inserted only its own.
 #
-#   Rscript data-raw/audit_persist_282.R [table] [results.csv]
+#   Rscript data-raw/persist_audit_282.R [table] [results.csv]
 #
-# Defaults to fresh.streams and data-raw/audit_persist_282_results.csv.
+# Defaults to fresh.streams and data-raw/persist_audit_282_results.csv.
 #
 # Per watershed group present in the table, counts the FWA segments for that
 # group whose linear_feature_id is absent from the table. A group showing a
@@ -44,7 +44,7 @@ suppressMessages(pkgload::load_all(quiet = TRUE))
 args <- commandArgs(trailingOnly = TRUE)
 tbl <- if (length(args) >= 1) args[[1]] else "fresh.streams"
 out <- if (length(args) >= 2) args[[2]] else
-  "data-raw/audit_persist_282_results.csv"
+  "data-raw/persist_audit_282_results.csv"
 
 conn <- frs_db_conn()
 # on.exit() at a script's top level registers on the global environment and

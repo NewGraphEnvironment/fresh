@@ -3,7 +3,7 @@
 # watershed groups from a SHARED habitat or near_river table and reinserts only
 # the AOI's own rows, so the groups the AOI touches lose every row outside it.
 #
-#   Rscript data-raw/audit_habitat_293.R [out_dir]
+#   Rscript data-raw/habitat_audit_293.R [out_dir]
 #
 # Defaults the directory to data-raw/logs/habitat_293/, writing tables.csv,
 # summary.csv and ratio.csv into it. **Only summary.csv and ratio.csv are
