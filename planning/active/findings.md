@@ -84,7 +84,7 @@ The new SQL is about 40% faster.
 What changes:
 - 3,531 of 11,520 segment starts have a different result: 3,522 with a different count, and the 9 below with no row. Of the 3,522, 1,756 old counts were exactly double, and the rest summed two different walks.
 - The old query joined 4,398,030 rows and the new one 2,924,693, so 1,473,337 (33.5%) are gone.
-- 9 points returned a row before and return none now. Each sits at the start of a segment with a NULL `localcode` (unmapped; edge type 1100 for 7 of them, 1350 for 2), and the overlap also put it in the mapped segment below, whose walk it used to borrow. It now resolves to its own segment, whose upstream walk finds nothing with a NULL local code, as it already did for any other point on such a segment. (A downstream walk from such a segment can still find rows, through `fwa_downstream()`'s arm that does not read the local code.) link resolves these the same way.
+- 9 points returned a row before and return none now. Each sits at the start of a segment with a NULL `localcode` (unmapped; edge type 1100 for 7 of them, 1350 for 2), and the overlap also put it in the mapped segment below, whose walk it used to borrow. It now resolves to its own segment, whose upstream walk finds nothing with a NULL local code. (A downstream walk from such a segment can still find rows, through `fwa_downstream()`'s arm that does not read the local code.) link resolves these the same way.
 - Every segment start now resolves to its own segment (0 exceptions).
 
 So among points at segment starts the miscount is common (3,531 of ADMS's 11,520). The issue's counts are of crossings, a different population.
