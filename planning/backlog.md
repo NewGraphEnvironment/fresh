@@ -17,7 +17,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | - [ ] 4 | #321 | 9: docs, naming and research re-verification (7 issues) | open | B | 1, 7 | sonnet |
 | - [ ] 5 | #322 | 2: id_segment identity at assignment (2 issues) | open | A | 1, 3, 4, 6 | fable then opus |
 | - [ ] 6 | #323 | 6: bcfishpass parity (4 issues) | open | A | 1, 2, 3 | fable then opus |
-| - [ ] 7 | #324 | 7: docker image and loader rebuild (5 issues) | open | D | — | opus |
+| - [x] 7 | #324 | 7: docker image and loader rebuild (5 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/337 | D | — | opus |
 | - [ ] 8 | #325 | 8: gradient breaks (2 issues) | open | A | 1, 3, 5 | fable then opus |
 
 Lanes: moves sharing a file run one after the other (A, the core habitat code, parity included); docs (B) and docker (D) run beside lane A once their `waits on` moves are ticked.
@@ -88,7 +88,7 @@ Tracks are separate efforts, not moves, each worked across several repos from it
 
 ### 7. Docker image and loader rebuild
 
-- [ ] Carried by move 7, #324
+- [x] Carried by move 7, #324 (merged in https://github.com/NewGraphEnvironment/fresh/pull/337)
 
 **Touches:** `docker/`, `research/fwa_fetch_determinism.md`, `research/fwapg_channel_width.md`, `research/fwa_downstream_walk.md`, `R/frs_lake_fetch.R`, `R/frs_wetland_fetch.R`, `R/frs_watershed_at_measure.R`, `tests/testthat/test-frs_network_features-local.R`
 
