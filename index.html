@@ -16,8 +16,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Freshwater Referenced Spatial Hydrology">
-<meta name="description" content="Stream network-aware spatial operations via direct SQL against fwapg. Segment networks at break points, classify habitat by species, aggregate upstream features, and query network-referenced lakes, wetlands, and streams from the BC Freshwater Atlas. Requires PostgreSQL with fwapg.">
-<meta property="og:description" content="Stream network-aware spatial operations via direct SQL against fwapg. Segment networks at break points, classify habitat by species, aggregate upstream features, and query network-referenced lakes, wetlands, and streams from the BC Freshwater Atlas. Requires PostgreSQL with fwapg.">
+<meta name="description" content="Places fish, habitat and crossing data on British Columbia's stream network and walks it upstream and downstream, so habitat models can be built and rerun anywhere on the Freshwater Atlas. It shows which streams fish can reach and how much spawning and rearing habitat each holds: the intrinsic habitat potential that conservation and restoration plans rank barriers and reaches by. Requires PostgreSQL with fwapg.">
+<meta property="og:description" content="Places fish, habitat and crossing data on British Columbia's stream network and walks it upstream and downstream, so habitat models can be built and rerun anywhere on the Freshwater Atlas. It shows which streams fish can reach and how much spawning and rearing habitat each holds: the intrinsic habitat potential that conservation and restoration plans rank barriers and reaches by. Requires PostgreSQL with fwapg.">
 <meta property="og:image" content="https://newgraphenvironment.github.io/fresh/logo.png">
 </head>
 <body>
@@ -68,7 +68,26 @@
 <blockquote>
 <p>Freshwater Referenced Spatial Hydrology</p>
 </blockquote>
-<p>A composable stream network modelling engine. Query and extract stream networks, classify habitat by gradient and channel width, segment networks at barriers and break points, aggregate features upstream or downstream, and run multi-species habitat modelling with parallel workers. Supports custom model outputs and attribute joining — channel width, mean annual discharge, precipitation, or any scalar value. Currently running on BC’s Freshwater Atlas, designed to model fish habitat, connectivity, water temperature, channel morphology, and custom attributes for any species or question on any stream network.</p>
+<p>fresh places fish, habitat and crossing data on BC’s stream network and walks it upstream and downstream, so habitat models can be built and rerun anywhere on the Freshwater Atlas. It shows which streams fish can reach and how much spawning and rearing habitat each holds: the intrinsic habitat potential that conservation and restoration plans rank barriers and reaches by.</p>
+<p>What it does:</p>
+<ul>
+<li>
+<strong>Segment</strong> the network at barriers, falls, crossings and any other break points, and find gradient barriers from the network itself.</li>
+<li>
+<strong>Classify habitat per species</strong> from fish habitat definitions, by gradient and channel width or by mean annual discharge, the model chosen per watershed group. The output says which segments each species can reach and where it can spawn and rear.</li>
+<li>
+<strong>Lake and wetland rearing</strong> sized by polygon area, and able to require spawning connected to the waterbody.</li>
+<li>
+<strong>Fill missing channel widths</strong>, first-order streams included, from a bankfull regression (<code><a href="reference/frs_channel_width.html">frs_channel_width()</a></code>). Placeholder and unmapped FWA segments have no upstream area, so they stay empty unless given a constant.</li>
+<li>
+<strong>Snap a whole dataset of points</strong> to the network in one query (<code><a href="reference/frs_point_snap.html">frs_point_snap()</a></code>), and match two point datasets by in-stream distance.</li>
+<li>
+<strong>Aggregate</strong> features upstream or downstream of any point, and join any per-segment value: channel width, mean annual discharge, precipitation.</li>
+<li>
+<strong>Fetch</strong> streams, lakes and wetlands, and delineate the watershed above any point on the network.</li>
+<li>
+<strong>Run many watershed groups</strong> with parallel workers, or any area of interest as one job.</li>
+</ul>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -135,21 +154,21 @@
 <h2 id="primitives-vs-domain-wrappers">Primitives vs domain wrappers<a class="anchor" aria-label="anchor" href="#primitives-vs-domain-wrappers"></a>
 </h2>
 <p>fresh has two layers:</p>
-<p><strong>Generic primitives</strong> — segment / classify / cluster on the network: <code><a href="reference/frs_classify.html">frs_classify()</a></code>, <code><a href="reference/frs_break_find.html">frs_break_find()</a></code>, <code><a href="reference/frs_break_apply.html">frs_break_apply()</a></code>, <code><a href="reference/frs_network_segment.html">frs_network_segment()</a></code>, <code><a href="reference/frs_barriers_minimal.html">frs_barriers_minimal()</a></code>, <code><a href="reference/frs_col_generate.html">frs_col_generate()</a></code>, <code><a href="reference/frs_col_join.html">frs_col_join()</a></code>, <code><a href="reference/frs_aggregate.html">frs_aggregate()</a></code>, <code><a href="reference/frs_cluster.html">frs_cluster()</a></code>. Plus FWA-spanning operations on arbitrary point datasets: <code><a href="reference/frs_network_features.html">frs_network_features()</a></code> (per-segment feature arrays for any FWA-snapped points), <code><a href="reference/frs_point_match.html">frs_point_match()</a></code> (match two point datasets along the network within in-stream distance), <code><a href="reference/frs_candidates_pick.html">frs_candidates_pick()</a></code> (score + filter + dedup, e.g. multi-stream PSCIS-to-stream selection), <code>frs_trace_downstream()</code> (FWA-averaged gradient with localized-barrier handling), <code><a href="reference/frs_wsg_drainage.html">frs_wsg_drainage()</a></code> (watershed-group drainage-closure primitive). Domain-neutral building blocks. Classify on any attribute into any label column. Break at any position. Cluster by any connectivity rule. No assumptions about what’s being modelled.</p>
-<p><strong>Fish-habitat wrapper</strong> — <code><a href="reference/frs_habitat_classify.html">frs_habitat_classify()</a></code>, <code><a href="reference/frs_habitat.html">frs_habitat()</a></code>, <code><a href="reference/frs_params.html">frs_params()</a></code>. Convenience wrappers that classify segments as <code>accessible / spawning / rearing / lake_rearing</code> per <code>species_code</code>, driven by a per-species rules YAML. The output schema is fish-specific.</p>
+<p><strong>Generic primitives</strong> — segment / classify / cluster on the network: <code><a href="reference/frs_classify.html">frs_classify()</a></code>, <code><a href="reference/frs_break_find.html">frs_break_find()</a></code>, <code><a href="reference/frs_break_apply.html">frs_break_apply()</a></code>, <code><a href="reference/frs_network_segment.html">frs_network_segment()</a></code>, <code><a href="reference/frs_barriers_minimal.html">frs_barriers_minimal()</a></code>, <code><a href="reference/frs_col_generate.html">frs_col_generate()</a></code>, <code><a href="reference/frs_col_join.html">frs_col_join()</a></code>, <code><a href="reference/frs_aggregate.html">frs_aggregate()</a></code>, <code><a href="reference/frs_cluster.html">frs_cluster()</a></code>. Plus FWA-spanning operations on arbitrary point datasets: <code><a href="reference/frs_network_features.html">frs_network_features()</a></code> (per-segment feature arrays for any FWA-snapped points), <code><a href="reference/frs_point_match.html">frs_point_match()</a></code> (match two point datasets along the network within in-stream distance), <code><a href="reference/frs_candidates_pick.html">frs_candidates_pick()</a></code> (score + filter + dedup, e.g. multi-stream PSCIS-to-stream selection), <code><a href="reference/frs_wsg_drainage.html">frs_wsg_drainage()</a></code> (watershed-group drainage-closure primitive). Domain-neutral building blocks. Classify on any attribute into any label column. Break at any position. Cluster by any connectivity rule. No assumptions about what’s being modelled.</p>
+<p><strong>Fish-habitat wrappers</strong> — <code><a href="reference/frs_habitat.html">frs_habitat()</a></code>, <code><a href="reference/frs_habitat_classify.html">frs_habitat_classify()</a></code>, <code><a href="reference/frs_habitat_access.html">frs_habitat_access()</a></code>, <code><a href="reference/frs_habitat_overlay.html">frs_habitat_overlay()</a></code>, <code><a href="reference/frs_habitat_partition.html">frs_habitat_partition()</a></code>, <code><a href="reference/frs_habitat_predicates.html">frs_habitat_predicates()</a></code>, <code><a href="reference/frs_habitat_species.html">frs_habitat_species()</a></code>, <code><a href="reference/frs_params.html">frs_params()</a></code>. Convenience wrappers that classify segments as <code>accessible / spawning / rearing / lake_rearing / wetland_rearing</code> per <code>species_code</code>, driven by per-species fish habitat definitions (a rules YAML). The output schema is fish-specific.</p>
 <p>For non-fish domains — thermal refugia, riparian connectivity, sediment-transport models, custom classifications — compose the primitives directly on your own output schema. <code><a href="reference/frs_classify.html">frs_classify()</a></code> is pipeable and takes any <code>label</code> column name. The wrappers are a convenience, not the only way in.</p>
 </div>
 <div class="section level2">
 <h2 id="using-with-link">Using with link<a class="anchor" aria-label="anchor" href="#using-with-link"></a>
 </h2>
-<p>For fish habitat and fish passage work, fresh pairs with <a href="https://github.com/NewGraphEnvironment/link" class="external-link">link</a>. link interprets features — crossings, observations, falls, user-definite barriers, habitat confirmations — and produces the two inputs that drive <code><a href="reference/frs_habitat_classify.html">frs_habitat_classify()</a></code>:</p>
+<p>For fish habitat and fish passage work, fresh pairs with <a href="https://www.newgraphenvironment.com/link/" class="external-link">link</a>. link interprets features — crossings, observations, falls, user-definite barriers, habitat confirmations — and produces the two inputs that drive <code><a href="reference/frs_habitat_classify.html">frs_habitat_classify()</a></code>:</p>
 <ul>
 <li>
-<strong>Break sources</strong> (via <a href="https://newgraphenvironment.github.io/link/reference/lnk_source.html" class="external-link"><code>lnk_source()</code></a> and the per-table specs fresh consumes).</li>
+<strong>Break sources</strong>: the per-table specs fresh consumes, which link builds and applies in <a href="https://www.newgraphenvironment.com/link/reference/lnk_pipeline_break.html" class="external-link"><code>lnk_pipeline_break()</code></a>.</li>
 <li>
-<strong>Barrier overrides</strong> — a per-species skip list produced by <a href="https://newgraphenvironment.github.io/link/reference/lnk_barrier_overrides.html" class="external-link"><code>lnk_barrier_overrides()</code></a>. Passed to <code>frs_habitat_classify(barrier_overrides = "...")</code>.</li>
+<strong>Barrier overrides</strong> — a per-species skip list produced by <a href="https://www.newgraphenvironment.com/link/reference/lnk_barrier_overrides.html" class="external-link"><code>lnk_barrier_overrides()</code></a>. Passed to <code>frs_habitat_classify(barrier_overrides = "...")</code>.</li>
 </ul>
-<p>link’s <code>lnk_pipeline_*()</code> helpers wrap the six-phase network-modelling flow end-to-end for a given config bundle, reproducing bcfishpass’s classification method on BC’s Freshwater Atlas. See link’s <a href="https://newgraphenvironment.github.io/link/articles/reproducing-bcfishpass.html" class="external-link">Reproducing bcfishpass</a> vignette for a worked example.</p>
+<p>link’s <code>lnk_pipeline_*()</code> helpers wrap the network-modelling flow end-to-end for a given config bundle, and <a href="https://www.newgraphenvironment.com/link/reference/lnk_pipeline_run.html" class="external-link"><code>lnk_pipeline_run()</code></a> chains them for one watershed group. See link’s <a href="https://www.newgraphenvironment.com/link/articles/pars-habitat-connectivity.html" class="external-link">Parsnip River article</a> for a worked example.</p>
 <p>Fresh still runs standalone on any break sources you construct yourself — link is a convenient on-ramp, not a requirement.</p>
 </div>
 <div class="section level2">
@@ -218,22 +237,6 @@
 <li>Fish habitat: <strong>link → fresh</strong>, with discharge from wet</li>
 <li>Land cover change: fresh (network) → flooded (floodplains) → drift (land cover change)</li>
 </ul>
-</div>
-<div class="section level2">
-<h2 id="roadmap">Roadmap<a class="anchor" aria-label="anchor" href="#roadmap"></a>
-</h2>
-<p>fresh is currently FWA-grounded; the architecture is intentionally network-agnostic and active design work targets generalization beyond BC’s Freshwater Atlas:</p>
-<ul>
-<li>
-<strong><code>spyda</code></strong> — a stream-network topology engine for non-FWA networks (LiDAR-derived hydrography, OSM-derived networks, custom watershed delineations); design placeholder (<a href="https://github.com/NewGraphEnvironment/fresh/issues/41" class="external-link">#41</a>)</li>
-<li>
-<strong>Configurable column names</strong> via <code><a href="https://rdrr.io/r/base/options.html" class="external-link">options()</a></code> so the primitives work against networks that don’t use FWA’s <code>blue_line_key</code> / <code>wscode_ltree</code> / <code>downstream_route_measure</code> conventions (<a href="https://github.com/NewGraphEnvironment/fresh/issues/44" class="external-link">#44</a>)</li>
-<li>
-<strong>MAD predicate Phase 2</strong> in the rule grammar — extend habitat rules to incorporate mean annual discharge (<a href="https://github.com/NewGraphEnvironment/fresh/issues/114" class="external-link">#114</a>)</li>
-<li>
-<strong>Channel-width estimation</strong> from bankfull regression for small-order streams (<a href="https://github.com/NewGraphEnvironment/fresh/issues/28" class="external-link">#28</a>, <a href="https://github.com/NewGraphEnvironment/fresh/issues/29" class="external-link">#29</a>)</li>
-</ul>
-<p>The primitives layer is designed so that swapping the underlying network (FWA → spyda) does not require re-implementing the modelling logic — only the network-aware indexing and topology adapters change.</p>
 </div>
 <div class="section level2">
 <h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>

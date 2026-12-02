@@ -1,17 +1,23 @@
 # FWA Network Queries
 
-`fresh` wraps [fwapg](https://github.com/smnorris/fwapg) and
-[bcfishpass](https://github.com/smnorris/bcfishpass) into composable R
-functions for upstream/downstream network queries, habitat model
-filtering, and waterbody traversal. All functions accept `table` and
-`cols` parameters so the same interface works across FWA base tables and
-bcfishpass model views.
+`fresh` (Irvine 2026a) wraps the network functions of
+[fwapg](https://github.com/smnorris/fwapg) (Norris 2024b) in composable
+R functions for upstream/downstream network queries, habitat model
+filtering, and waterbody traversal.
+[`frs_network()`](https://newgraphenvironment.github.io/fresh/reference/frs_network.md)
+and the upstream and downstream queries take the table to read as an
+argument, so the same calls work across BC Freshwater Atlas (FWA) base
+tables (Ministry of Forests, Lands, Natural Resource Operations and
+Rural Development 2021b, 2021a, 2021c) and the model views that
+[bcfishpass](https://github.com/smnorris/bcfishpass) (Norris 2024a)
+publishes, which this vignette queries.
 
 Here we work in the Neexdzii Kwa (Upper Bulkley River) watershed in the
 traditional territory of the Wet’suwet’en — querying upstream of the
 Neexdzii Kwa / Wedzin Kwa confluence to pull the full stream network,
 then zooming in to order 4+ coho rearing/spawning habitat from
-bcfishpass.
+bcfishpass. Results come back as sf objects (Pebesma 2018), and the map
+below takes its styles from gq’s layer registry (Irvine 2026b).
 
 ``` r
 
@@ -101,3 +107,35 @@ habitat (order 4+) from bcfishpass, styled with the gq registry.
 See the [function
 reference](https://newgraphenvironment.github.io/fresh/reference/) for
 the full API.
+
+## References
+
+Irvine, Allan. 2026a. *Fresh: Freshwater Referenced Spatial Hydrology*.
+New Graph Environment Ltd. <https://doi.org/10.5281/zenodo.23524744>.
+
+Irvine, Allan. 2026b. *Gq: One Set of Map Styles for QGIS, Report
+Figures and Web Maps*. New Graph Environment Ltd.
+<https://doi.org/10.5281/zenodo.23524719>.
+
+Ministry of Forests, Lands, Natural Resource Operations and Rural
+Development. 2021a. *Freshwater Atlas Lakes*. BC Data Catalogue.
+<https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-lakes>.
+
+Ministry of Forests, Lands, Natural Resource Operations and Rural
+Development. 2021b. *Freshwater Atlas Stream Network*. BC Data
+Catalogue.
+<https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-stream-network>.
+
+Ministry of Forests, Lands, Natural Resource Operations and Rural
+Development. 2021c. *Freshwater Atlas Wetlands*. BC Data Catalogue.
+<https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-wetlands>.
+
+Norris, Simon. 2024a. *Bcfishpass*. GitHub repository.
+<https://github.com/smnorris/bcfishpass>.
+
+Norris, Simon. 2024b. *Fwapg*. GitHub repository.
+<https://github.com/smnorris/fwapg>.
+
+Pebesma, Edzer. 2018. “Simple Features for R: Standardized Support for
+Spatial Vector Data.” *The R Journal* 10 (1): 439–46.
+<https://doi.org/10.32614/RJ-2018-009>.

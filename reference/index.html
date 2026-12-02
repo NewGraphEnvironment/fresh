@@ -37,9 +37,9 @@
     </div>
 
     <div class="section level2">
-      <h2 id="all-functions">All functions<a class="anchor" aria-label="anchor" href="#all-functions"></a></h2>
+      <h2 id="connect-and-query">Connect and query<a class="anchor" aria-label="anchor" href="#connect-and-query"></a></h2>
 
-
+      <div class="section-desc"><p>Open a connection to an fwapg database and run SQL against it.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -47,104 +47,6 @@
 
 
       <dl><dt>
-
-          <code><a href="frs_aggregate.html">frs_aggregate()</a></code>
-
-        </dt>
-        <dd>Aggregate Features Along the Network from Points</dd>
-
-        <dt>
-
-          <code><a href="frs_barriers_minimal.html">frs_barriers_minimal()</a></code>
-
-        </dt>
-        <dd>Reduce Barriers to Downstream-Most Per Flow Path</dd>
-
-        <dt>
-
-          <code><a href="frs_break.html">frs_break()</a></code>
-
-        </dt>
-        <dd>Break Stream Network at an Attribute Threshold</dd>
-
-        <dt>
-
-          <code><a href="frs_break_apply.html">frs_break_apply()</a></code>
-
-        </dt>
-        <dd>Apply Break Points to Split Stream Geometry</dd>
-
-        <dt>
-
-          <code><a href="frs_break_find.html">frs_break_find()</a></code>
-
-        </dt>
-        <dd>Find Gradient Break Locations on a Stream Network</dd>
-
-        <dt>
-
-          <code><a href="frs_break_validate.html">frs_break_validate()</a></code>
-
-        </dt>
-        <dd>Validate Breaks Against Upstream Evidence</dd>
-
-        <dt>
-
-          <code><a href="frs_candidates_pick.html">frs_candidates_pick()</a></code>
-
-        </dt>
-        <dd>Score, Filter, and Dedup Candidates per Key</dd>
-
-        <dt>
-
-          <code><a href="frs_categorize.html">frs_categorize()</a></code>
-
-        </dt>
-        <dd>Categorize Features by Priority-Ordered Boolean Columns</dd>
-
-        <dt>
-
-          <code><a href="frs_channel_width.html">frs_channel_width()</a></code>
-
-        </dt>
-        <dd>Estimate Channel Width from a Bankfull Regression</dd>
-
-        <dt>
-
-          <code><a href="frs_classify.html">frs_classify()</a></code>
-
-        </dt>
-        <dd>Classify Features by Attribute Ranges, Breaks, or Overrides</dd>
-
-        <dt>
-
-          <code><a href="frs_clip.html">frs_clip()</a></code>
-
-        </dt>
-        <dd>Clip Spatial Features to an AOI Polygon</dd>
-
-        <dt>
-
-          <code><a href="frs_cluster.html">frs_cluster()</a></code>
-
-        </dt>
-        <dd>Validate Cluster Connectivity on Stream Network</dd>
-
-        <dt>
-
-          <code><a href="frs_col_generate.html">frs_col_generate()</a></code>
-
-        </dt>
-        <dd>Convert Columns to PostgreSQL Generated Columns from Geometry</dd>
-
-        <dt>
-
-          <code><a href="frs_col_join.html">frs_col_join()</a></code>
-
-        </dt>
-        <dd>Join Columns from a Lookup Table onto a Working Table</dd>
-
-        <dt>
 
           <code><a href="frs_db_conn.html">frs_db_conn()</a></code>
 
@@ -167,73 +69,26 @@
 
         <dt>
 
-          <code><a href="frs_extract.html">frs_extract()</a></code>
+          <code><a href="frs_migration_trial.html">frs_migration_trial()</a></code>
 
         </dt>
-        <dd>Stage Data to Working Schema</dd>
+        <dd>Apply Database Migrations Inside a Transaction That Is Rolled Back</dd>
+      </dl></div><div class="section level2">
+      <h2 id="fetch-and-stage-network-data">Fetch and stage network data<a class="anchor" aria-label="anchor" href="#fetch-and-stage-network-data"></a></h2>
 
-        <dt>
+      <div class="section-desc"><p>Read streams, lakes and wetlands, and stage them in a working table.</p></div>
 
-          <code><a href="frs_feature_find.html">frs_feature_find()</a></code>
+      <dl></dl></div><div class="section level2">
 
-        </dt>
-        <dd>Find Features on a Stream Network</dd>
 
-        <dt>
 
-          <code><a href="frs_feature_index.html">frs_feature_index()</a></code>
 
-        </dt>
-        <dd>Index Upstream/Downstream Features for Stream Segments</dd>
+      <dl><dt>
 
-        <dt>
-
-          <code><a href="frs_habitat.html">frs_habitat()</a></code>
+          <code><a href="frs_stream_fetch.html">frs_stream_fetch()</a></code>
 
         </dt>
-        <dd>Run Habitat Pipeline</dd>
-
-        <dt>
-
-          <code><a href="frs_habitat_access.html">frs_habitat_access()</a></code>
-
-        </dt>
-        <dd>Compute Access Breaks at a Gradient Threshold</dd>
-
-        <dt>
-
-          <code><a href="frs_habitat_classify.html">frs_habitat_classify()</a></code>
-
-        </dt>
-        <dd>Classify Habitat for Multiple Species</dd>
-
-        <dt>
-
-          <code><a href="frs_habitat_overlay.html">frs_habitat_overlay()</a></code>
-
-        </dt>
-        <dd>Overlay flags from one table onto another</dd>
-
-        <dt>
-
-          <code><a href="frs_habitat_partition.html">frs_habitat_partition()</a></code>
-
-        </dt>
-        <dd>Prepare a Partition for Habitat Classification</dd>
-
-        <dt>
-
-          <code><a href="frs_habitat_predicates.html">frs_habitat_predicates()</a></code>
-
-        </dt>
-        <dd>Build SQL predicates for one species' habitat classification</dd>
-
-        <dt>
-
-          <code><a href="frs_habitat_species.html">frs_habitat_species()</a></code>
-
-        </dt>
-        <dd>Classify Habitat for One Species</dd>
+        <dd>Fetch FWA Stream Network Segments</dd>
 
         <dt>
 
@@ -244,52 +99,47 @@
 
         <dt>
 
-          <code><a href="frs_migration_trial.html">frs_migration_trial()</a></code>
+          <code><a href="frs_wetland_fetch.html">frs_wetland_fetch()</a></code>
 
         </dt>
-        <dd>Apply Database Migrations Inside a Transaction That Is Rolled Back</dd>
+        <dd>Fetch FWA Wetlands</dd>
 
         <dt>
 
-          <code><a href="frs_near_river.html">frs_near_river()</a></code>
+          <code><a href="frs_extract.html">frs_extract()</a></code>
 
         </dt>
-        <dd>Distance from Each Segment Down to the Nearest River</dd>
+        <dd>Stage Data to Working Schema</dd>
 
         <dt>
+
+          <code><a href="frs_clip.html">frs_clip()</a></code>
+
+        </dt>
+        <dd>Clip Spatial Features to an AOI Polygon</dd>
+
+        <dt>
+
+          <code><a href="frs_order_filter.html">frs_order_filter()</a></code>
+
+        </dt>
+        <dd>Filter Stream Segments by Strahler Order</dd>
+      </dl></div><div class="section level2">
+      <h2 id="walk-the-network">Walk the network<a class="anchor" aria-label="anchor" href="#walk-the-network"></a></h2>
+
+      <div class="section-desc"><p>What is upstream or downstream of a position on the network.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
 
           <code><a href="frs_network.html">frs_network()</a></code>
 
         </dt>
         <dd>Query Multiple Tables Upstream or Downstream of a Network Position</dd>
-
-        <dt>
-
-          <code><a href="frs_network_downstream.html">frs_network_downstream()</a></code>
-
-        </dt>
-        <dd>Get Stream Segments Downstream of a Network Position</dd>
-
-        <dt>
-
-          <code><a href="frs_network_features.html">frs_network_features()</a></code>
-
-        </dt>
-        <dd>Per-Segment Arrays of Features Relative to a Stream Network</dd>
-
-        <dt>
-
-          <code><a href="frs_network_prune.html">frs_network_prune()</a></code>
-
-        </dt>
-        <dd>Get Pruned Upstream Network</dd>
-
-        <dt>
-
-          <code><a href="frs_network_segment.html">frs_network_segment()</a></code>
-
-        </dt>
-        <dd>Segment a Stream Network at Break Points</dd>
 
         <dt>
 
@@ -300,24 +150,68 @@
 
         <dt>
 
-          <code><a href="frs_order_child.html">frs_order_child()</a></code>
+          <code><a href="frs_network_downstream.html">frs_network_downstream()</a></code>
 
         </dt>
-        <dd>Classify rearing on direct children of large-order streams</dd>
+        <dd>Get Stream Segments Downstream of a Network Position</dd>
 
         <dt>
 
-          <code><a href="frs_order_filter.html">frs_order_filter()</a></code>
+          <code><a href="frs_network_prune.html">frs_network_prune()</a></code>
 
         </dt>
-        <dd>Filter Stream Segments by Strahler Order</dd>
+        <dd>Get Pruned Upstream Network</dd>
 
         <dt>
 
-          <code><a href="frs_params.html">frs_params()</a></code>
+          <code><a href="frs_network_features.html">frs_network_features()</a></code>
 
         </dt>
-        <dd>Load Habitat Model Parameter Sets</dd>
+        <dd>Per-Segment Arrays of Features Relative to a Stream Network</dd>
+
+        <dt>
+
+          <code><a href="frs_waterbody_network.html">frs_waterbody_network()</a></code>
+
+        </dt>
+        <dd>Get Waterbody Polygons Upstream or Downstream of a Network Position</dd>
+
+        <dt>
+
+          <code><a href="frs_near_river.html">frs_near_river()</a></code>
+
+        </dt>
+        <dd>Distance from Each Segment Down to the Nearest River</dd>
+
+        <dt>
+
+          <code><a href="frs_wsg_drainage.html">frs_wsg_drainage()</a></code>
+
+        </dt>
+        <dd>WSG Drainage Closure (FWA Topology)</dd>
+
+        <dt>
+
+          <code><a href="frs_wsg_outlets.html">frs_wsg_outlets()</a></code>
+
+        </dt>
+        <dd>FWA Watershed Group Outlets</dd>
+      </dl></div><div class="section level2">
+      <h2 id="points-on-the-network">Points on the network<a class="anchor" aria-label="anchor" href="#points-on-the-network"></a></h2>
+
+      <div class="section-desc"><p>Snap, locate and match point datasets along the network.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="frs_point_snap.html">frs_point_snap()</a></code>
+
+        </dt>
+        <dd>Snap Points to the Nearest Stream</dd>
 
         <dt>
 
@@ -335,26 +229,223 @@
 
         <dt>
 
-          <code><a href="frs_point_snap.html">frs_point_snap()</a></code>
+          <code><a href="frs_candidates_pick.html">frs_candidates_pick()</a></code>
 
         </dt>
-        <dd>Snap Points to the Nearest Stream</dd>
+        <dd>Score, Filter, and Dedup Candidates per Key</dd>
 
         <dt>
 
-          <code><a href="frs_stream_fetch.html">frs_stream_fetch()</a></code>
+          <code><a href="frs_feature_find.html">frs_feature_find()</a></code>
 
         </dt>
-        <dd>Fetch FWA Stream Network Segments</dd>
+        <dd>Find Features on a Stream Network</dd>
 
         <dt>
 
-          <code><a href="frs_waterbody_network.html">frs_waterbody_network()</a></code>
+          <code><a href="frs_feature_index.html">frs_feature_index()</a></code>
 
         </dt>
-        <dd>Get Waterbody Polygons Upstream or Downstream of a Network Position</dd>
+        <dd>Index Upstream/Downstream Features for Stream Segments</dd>
+      </dl></div><div class="section level2">
+      <h2 id="break-and-segment">Break and segment<a class="anchor" aria-label="anchor" href="#break-and-segment"></a></h2>
+
+      <div class="section-desc"><p>Find break points and split the network at them.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="frs_network_segment.html">frs_network_segment()</a></code>
+
+        </dt>
+        <dd>Segment a Stream Network at Break Points</dd>
 
         <dt>
+
+          <code><a href="frs_break.html">frs_break()</a></code>
+
+        </dt>
+        <dd>Break Stream Network at an Attribute Threshold</dd>
+
+        <dt>
+
+          <code><a href="frs_break_find.html">frs_break_find()</a></code>
+
+        </dt>
+        <dd>Find Gradient Break Locations on a Stream Network</dd>
+
+        <dt>
+
+          <code><a href="frs_break_apply.html">frs_break_apply()</a></code>
+
+        </dt>
+        <dd>Apply Break Points to Split Stream Geometry</dd>
+
+        <dt>
+
+          <code><a href="frs_break_validate.html">frs_break_validate()</a></code>
+
+        </dt>
+        <dd>Validate Breaks Against Upstream Evidence</dd>
+
+        <dt>
+
+          <code><a href="frs_barriers_minimal.html">frs_barriers_minimal()</a></code>
+
+        </dt>
+        <dd>Reduce Barriers to Downstream-Most Per Flow Path</dd>
+      </dl></div><div class="section level2">
+      <h2 id="attributes-and-classification">Attributes and classification<a class="anchor" aria-label="anchor" href="#attributes-and-classification"></a></h2>
+
+      <div class="section-desc"><p>Add per-segment values and classify segments on any attribute.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="frs_col_join.html">frs_col_join()</a></code>
+
+        </dt>
+        <dd>Join Columns from a Lookup Table onto a Working Table</dd>
+
+        <dt>
+
+          <code><a href="frs_col_generate.html">frs_col_generate()</a></code>
+
+        </dt>
+        <dd>Convert Columns to PostgreSQL Generated Columns from Geometry</dd>
+
+        <dt>
+
+          <code><a href="frs_channel_width.html">frs_channel_width()</a></code>
+
+        </dt>
+        <dd>Estimate Channel Width from a Bankfull Regression</dd>
+
+        <dt>
+
+          <code><a href="frs_classify.html">frs_classify()</a></code>
+
+        </dt>
+        <dd>Classify Features by Attribute Ranges, Breaks, or Overrides</dd>
+
+        <dt>
+
+          <code><a href="frs_categorize.html">frs_categorize()</a></code>
+
+        </dt>
+        <dd>Categorize Features by Priority-Ordered Boolean Columns</dd>
+
+        <dt>
+
+          <code><a href="frs_aggregate.html">frs_aggregate()</a></code>
+
+        </dt>
+        <dd>Aggregate Features Along the Network from Points</dd>
+
+        <dt>
+
+          <code><a href="frs_cluster.html">frs_cluster()</a></code>
+
+        </dt>
+        <dd>Validate Cluster Connectivity on Stream Network</dd>
+      </dl></div><div class="section level2">
+      <h2 id="fish-habitat">Fish habitat<a class="anchor" aria-label="anchor" href="#fish-habitat"></a></h2>
+
+      <div class="section-desc"><p>Which streams each species can reach, and where it can spawn and rear.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="frs_habitat.html">frs_habitat()</a></code>
+
+        </dt>
+        <dd>Run Habitat Pipeline</dd>
+
+        <dt>
+
+          <code><a href="frs_habitat_classify.html">frs_habitat_classify()</a></code>
+
+        </dt>
+        <dd>Classify Habitat for Multiple Species</dd>
+
+        <dt>
+
+          <code><a href="frs_habitat_partition.html">frs_habitat_partition()</a></code>
+
+        </dt>
+        <dd>Prepare a Partition for Habitat Classification</dd>
+
+        <dt>
+
+          <code><a href="frs_habitat_species.html">frs_habitat_species()</a></code>
+
+        </dt>
+        <dd>Classify Habitat for One Species</dd>
+
+        <dt>
+
+          <code><a href="frs_habitat_access.html">frs_habitat_access()</a></code>
+
+        </dt>
+        <dd>Compute Access Breaks at a Gradient Threshold</dd>
+
+        <dt>
+
+          <code><a href="frs_habitat_predicates.html">frs_habitat_predicates()</a></code>
+
+        </dt>
+        <dd>Build SQL predicates for one species' habitat classification</dd>
+
+        <dt>
+
+          <code><a href="frs_habitat_overlay.html">frs_habitat_overlay()</a></code>
+
+        </dt>
+        <dd>Overlay flags from one table onto another</dd>
+
+        <dt>
+
+          <code><a href="frs_order_child.html">frs_order_child()</a></code>
+
+        </dt>
+        <dd>Classify rearing on direct children of large-order streams</dd>
+
+        <dt>
+
+          <code><a href="frs_params.html">frs_params()</a></code>
+
+        </dt>
+        <dd>Load Habitat Model Parameter Sets</dd>
+
+        <dt>
+
+          <code><a href="frs_wsg_species.html">frs_wsg_species()</a></code>
+
+        </dt>
+        <dd>Species Present in a Watershed Group</dd>
+      </dl></div><div class="section level2">
+      <h2 id="watersheds">Watersheds<a class="anchor" aria-label="anchor" href="#watersheds"></a></h2>
+
+      <div class="section-desc"><p>The watershed above a position, and sub-basins split at points.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
 
           <code><a href="frs_watershed_at_measure.html">frs_watershed_at_measure()</a></code>
 
@@ -367,36 +458,9 @@
 
         </dt>
         <dd>Split a Watershed into Sub-Basins at Break Points</dd>
-
-        <dt>
-
-          <code><a href="frs_wetland_fetch.html">frs_wetland_fetch()</a></code>
-
-        </dt>
-        <dd>Fetch FWA Wetlands</dd>
-
-        <dt>
-
-          <code><a href="frs_wsg_drainage.html">frs_wsg_drainage()</a></code>
-
-        </dt>
-        <dd>WSG Drainage Closure (FWA Topology)</dd>
-
-        <dt>
-
-          <code><a href="frs_wsg_outlets.html">frs_wsg_outlets()</a></code>
-
-        </dt>
-        <dd>FWA Watershed Group Outlets</dd>
-
-        <dt>
-
-          <code><a href="frs_wsg_species.html">frs_wsg_species()</a></code>
-
-        </dt>
-        <dd>Species Present in a Watershed Group</dd>
       </dl></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

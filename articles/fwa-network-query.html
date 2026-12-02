@@ -65,22 +65,28 @@
       <img src="../logo.png" class="logo" alt=""><h1>FWA Network Queries</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/NewGraphEnvironment/fresh/blob/v0.57.2/vignettes/fwa-network-query.Rmd" class="external-link"><code>vignettes/fwa-network-query.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/NewGraphEnvironment/fresh/blob/main/vignettes/fwa-network-query.Rmd" class="external-link"><code>vignettes/fwa-network-query.Rmd</code></a></small>
       <div class="d-none name"><code>fwa-network-query.Rmd</code></div>
     </div>
 
     
     
-<p><code>fresh</code> wraps <a href="https://github.com/smnorris/fwapg" class="external-link">fwapg</a> and <a href="https://github.com/smnorris/bcfishpass" class="external-link">bcfishpass</a> into
-composable R functions for upstream/downstream network queries, habitat
-model filtering, and waterbody traversal. All functions accept
-<code>table</code> and <code>cols</code> parameters so the same
-interface works across FWA base tables and bcfishpass model views.</p>
+<p><code>fresh</code> <span class="citation">(Irvine 2026a)</span> wraps
+the network functions of <a href="https://github.com/smnorris/fwapg" class="external-link">fwapg</a> <span class="citation">(Norris 2024b)</span> in composable R functions for
+upstream/downstream network queries, habitat model filtering, and
+waterbody traversal. <code><a href="../reference/frs_network.html">frs_network()</a></code> and the upstream and
+downstream queries take the table to read as an argument, so the same
+calls work across BC Freshwater Atlas (FWA) base tables <span class="citation">(Ministry of Forests, Lands, Natural Resource
+Operations and Rural Development 2021b, 2021a, 2021c)</span> and the
+model views that <a href="https://github.com/smnorris/bcfishpass" class="external-link">bcfishpass</a> <span class="citation">(Norris 2024a)</span> publishes, which this vignette
+queries.</p>
 <p>Here we work in the Neexdzii Kwa (Upper Bulkley River) watershed in
 the traditional territory of the Wet’suwet’en — querying upstream of the
 Neexdzii Kwa / Wedzin Kwa confluence to pull the full stream network,
 then zooming in to order 4+ coho rearing/spawning habitat from
-bcfishpass.</p>
+bcfishpass. Results come back as sf objects <span class="citation">(Pebesma 2018)</span>, and the map below takes its
+styles from gq’s layer registry <span class="citation">(Irvine
+2026b)</span>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/NewGraphEnvironment/fresh" class="external-link">fresh</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-spatial.github.io/sf/" class="external-link">sf</a></span><span class="op">)</span></span>
@@ -158,6 +164,46 @@ gq registry.</div>
 </div>
 <p>See the <a href="https://newgraphenvironment.github.io/fresh/reference/">function
 reference</a> for the full API.</p>
+<div class="section level2 unnumbered">
+<h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-fresh" class="csl-entry">
+Irvine, Allan. 2026a. <em>Fresh: Freshwater Referenced Spatial
+Hydrology</em>. New Graph Environment Ltd. <a href="https://doi.org/10.5281/zenodo.23524744" class="external-link">https://doi.org/10.5281/zenodo.23524744</a>.
+</div>
+<div id="ref-gq" class="csl-entry">
+Irvine, Allan. 2026b. <em>Gq: One Set of Map Styles for QGIS, Report
+Figures and Web Maps</em>. New Graph Environment Ltd. <a href="https://doi.org/10.5281/zenodo.23524719" class="external-link">https://doi.org/10.5281/zenodo.23524719</a>.
+</div>
+<div id="ref-flnrord2021FreshwaterAtlas" class="csl-entry">
+Ministry of Forests, Lands, Natural Resource Operations and Rural
+Development. 2021a. <em>Freshwater Atlas Lakes</em>. BC Data Catalogue.
+<a href="https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-lakes" class="external-link">https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-lakes</a>.
+</div>
+<div id="ref-flnrord2021FreshwaterAtlasa" class="csl-entry">
+Ministry of Forests, Lands, Natural Resource Operations and Rural
+Development. 2021b. <em>Freshwater Atlas Stream Network</em>. BC Data
+Catalogue. <a href="https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-stream-network" class="external-link">https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-stream-network</a>.
+</div>
+<div id="ref-flnrord2021FreshwaterAtlasc" class="csl-entry">
+Ministry of Forests, Lands, Natural Resource Operations and Rural
+Development. 2021c. <em>Freshwater Atlas Wetlands</em>. BC Data
+Catalogue. <a href="https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-wetlands" class="external-link">https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-wetlands</a>.
+</div>
+<div id="ref-norris2024smnorrisbcfishpass" class="csl-entry">
+Norris, Simon. 2024a. <em>Bcfishpass</em>. GitHub repository. <a href="https://github.com/smnorris/bcfishpass" class="external-link">https://github.com/smnorris/bcfishpass</a>.
+</div>
+<div id="ref-norris2024smnorrisfwapg" class="csl-entry">
+Norris, Simon. 2024b. <em>Fwapg</em>. GitHub repository. <a href="https://github.com/smnorris/fwapg" class="external-link">https://github.com/smnorris/fwapg</a>.
+</div>
+<div id="ref-pebesma2018sf" class="csl-entry">
+Pebesma, Edzer. 2018. <span>“<span class="nocase">Simple Features for R:
+Standardized Support for Spatial Vector Data</span>.”</span>
+<em><span>The R Journal</span></em> 10 (1): 439–46. <a href="https://doi.org/10.32614/RJ-2018-009" class="external-link">https://doi.org/10.32614/RJ-2018-009</a>.
+</div>
+</div>
+</div>
   </main>
 </div>
 
