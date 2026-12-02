@@ -8,7 +8,7 @@
 - Next: start Phase 1
 
 ## Phase 1, 2026-12-02
-- Completed: a unit test for the one-segment LATERAL, and a live overlap test (upstream, downstream, link's `where` form). It fails on main with every sum doubled.
+- Completed: a unit test for the one-segment LATERAL, and a live overlap test (upstream, downstream, link's `where` form). On main its upstream and downstream sums double; the link-form sums pass, as link's restriction is the workaround.
 - Commits: 5900a0a
 - Next: the fix
 
@@ -20,5 +20,5 @@
 ## Phase 3, 2026-12-02
 - Completed: link's suite on main and the branch is identical (1,676 tests, 7,367 passes, 0 failed). The vignette's cached points each sit in one segment. Cost across ADMS's 11,520 segment starts: 6.7 s to 4.0 s, with 3,522 counts corrected and 9 points on unmapped segments now returning no upstream row. Filed link#564.
 - Plan correction: NEWS has no development heading here (the release commit writes the entry), so the bullet goes in the PR body.
-- Lint, per file against main: R/frs_aggregate.R adds none. The test file adds 5 indentation lints on multi-line SQL strings, in the style of the 3 it already has.
+- Lint, per file against main: R/frs_aggregate.R adds none. The test file goes from 3 to 8 indentation lints.
 - Next: full suite, /code-check branch
