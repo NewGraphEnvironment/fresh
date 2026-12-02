@@ -134,7 +134,7 @@ Relates to #282, #231, #277, #225, and #163 (closed), which audited exactly this
 
 ## Phase 0 measurement — `frs_db_conn()`'s instance (2026-11-02)
 
-`data-raw/audit_habitat_293.R`, 326 schemas, `statement_timeout = 900000`. Candidates
+`data-raw/habitat_audit_293.R`, 326 schemas, `statement_timeout = 900000`. Candidates
 found by **shape**, not name, so link's `<schema>.streams_habitat` and fresh's own
 targets are both counted. Results in `data-raw/audit_habitat_293_tables.csv` and
 `data-raw/audit_habitat_293_ratio.csv`.

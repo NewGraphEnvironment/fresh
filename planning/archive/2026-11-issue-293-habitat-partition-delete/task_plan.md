@@ -60,7 +60,7 @@ one and asserts `expect_no_error()` twice). An unconditional column would make
 
 ## Phase 0 — Measure the exposure
 
-- [x] `data-raw/audit_habitat_293.R`, in the shape of `data-raw/audit_persist_282.R`:
+- [x] `data-raw/habitat_audit_293.R`, in the shape of `data-raw/persist_audit_282.R`:
       every habitat and `near_river` table reachable through `frs_db_conn()`, its
       columns, row count, group count, species count; and for any multi-group one, the
       per-group shortfall against `to_streams` that the loss would leave.

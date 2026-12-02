@@ -47,7 +47,7 @@ a data-modifying CTE is not an atomic overwrite.
   where `id_segment = linear_feature_id`; a current-code job's ids cannot collide
   with those at all. This reframed the audit from "find the damage" to "say which
   table generation each number is about", which is why
-  `data-raw/audit_persist_282.R` reports two reference sets.
+  `data-raw/persist_audit_282.R` reports two reference sets.
 - **Float equality on `downstream_route_measure` is exact** — 275 of 275 derived
   measures integral, base measures copied `double precision` to `double
   precision`, 464 of 464 `(lfid, drm)` pairs reproduced across two runs of one
@@ -85,7 +85,7 @@ a data-modifying CTE is not an atomic overwrite.
 
 - `dev/mutation_sweep_sites_persist_282.csv` — the 16 committed sweep sites; run
   with `dev/mutation_sweep.R` and the filter `'^(frs_habitat|utils)$'`.
-- `data-raw/audit_persist_282.R` — the per-group shortfall audit, both reference
+- `data-raw/persist_audit_282.R` — the per-group shortfall audit, both reference
   sets, re-runnable against any persisted `to_streams`.
 - `findings.md` here — every query, with the number it returned and when.
 - `review-plan.md` and `review-round1.md` … `review-round4.md` here — the plan

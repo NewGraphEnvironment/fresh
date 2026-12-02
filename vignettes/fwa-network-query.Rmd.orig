@@ -1,6 +1,7 @@
 ---
 title: "FWA Network Queries"
 output: bookdown::html_vignette2
+bibliography: references.bib
 vignette: >
   %\VignetteIndexEntry{FWA Network Queries}
   %\VignetteEngine{knitr::rmarkdown}
@@ -17,16 +18,23 @@ knitr::opts_chunk$set(
 )
 ```
 
-`fresh` wraps [fwapg](https://github.com/smnorris/fwapg) and
-[bcfishpass](https://github.com/smnorris/bcfishpass) into composable R
-functions for upstream/downstream network queries, habitat model filtering,
-and waterbody traversal. All functions accept `table` and `cols` parameters
-so the same interface works across FWA base tables and bcfishpass model views.
+`fresh` [@fresh] wraps the network functions of
+[fwapg](https://github.com/smnorris/fwapg) [@norris2024smnorrisfwapg] in
+composable R functions for upstream/downstream network queries, habitat model
+filtering, and waterbody traversal. `frs_network()` and the upstream and
+downstream queries take the table to read as an argument, so the same calls
+work across BC Freshwater Atlas (FWA) base tables
+[@flnrord2021FreshwaterAtlasa; @flnrord2021FreshwaterAtlas; @flnrord2021FreshwaterAtlasc]
+and the model views that
+[bcfishpass](https://github.com/smnorris/bcfishpass)
+[@norris2024smnorrisbcfishpass] publishes, which this vignette queries.
 
 Here we work in the Neexdzii Kwa (Upper Bulkley River) watershed in the
 traditional territory of the Wet'suwet'en — querying upstream of the
 Neexdzii Kwa / Wedzin Kwa confluence to pull the full stream network, then
 zooming in to order 4+ coho rearing/spawning habitat from bcfishpass.
+Results come back as sf objects [@pebesma2018sf], and the map below takes
+its styles from gq's layer registry [@gq].
 
 ```{r data}
 library(fresh)
@@ -104,3 +112,5 @@ legend(
 ```
 
 See the [function reference](https://newgraphenvironment.github.io/fresh/reference/) for the full API.
+
+## References

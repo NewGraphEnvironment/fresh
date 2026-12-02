@@ -1,3 +1,79 @@
 url: https://newgraphenvironment.github.io/fresh/
 template:
   bootstrap: 5
+
+reference:
+- title: Connect and query
+  desc: Open a connection to an fwapg database and run SQL against it.
+  contents:
+  - frs_db_conn
+  - frs_db_query
+  - frs_edge_types
+  - frs_migration_trial
+- title: Fetch and stage network data
+  desc: Read streams, lakes and wetlands, and stage them in a working table.
+  contents:
+  - frs_stream_fetch
+  - frs_lake_fetch
+  - frs_wetland_fetch
+  - frs_extract
+  - frs_clip
+  - frs_order_filter
+- title: Walk the network
+  desc: What is upstream or downstream of a position on the network.
+  contents:
+  - frs_network
+  - frs_network_upstream
+  - frs_network_downstream
+  - frs_network_prune
+  - frs_network_features
+  - frs_waterbody_network
+  - frs_near_river
+  - frs_wsg_drainage
+  - frs_wsg_outlets
+- title: Points on the network
+  desc: Snap, locate and match point datasets along the network.
+  contents:
+  - frs_point_snap
+  - frs_point_locate
+  - frs_point_match
+  - frs_candidates_pick
+  - frs_feature_find
+  - frs_feature_index
+- title: Break and segment
+  desc: Find break points and split the network at them.
+  contents:
+  - frs_network_segment
+  - frs_break
+  - frs_break_find
+  - frs_break_apply
+  - frs_break_validate
+  - frs_barriers_minimal
+- title: Attributes and classification
+  desc: Add per-segment values and classify segments on any attribute.
+  contents:
+  - frs_col_join
+  - frs_col_generate
+  - frs_channel_width
+  - frs_classify
+  - frs_categorize
+  - frs_aggregate
+  - frs_cluster
+- title: Fish habitat
+  desc: Which streams each species can reach, and where it can spawn and rear.
+  contents:
+  - frs_habitat
+  - frs_habitat_classify
+  - frs_habitat_partition
+  - frs_habitat_species
+  - frs_habitat_access
+  - frs_habitat_predicates
+  - frs_habitat_overlay
+  - frs_order_child
+  - frs_params
+  - frs_wsg_species
+- title: Watersheds
+  desc: The watershed above a position, and sub-basins split at points.
+  contents:
+  - frs_watershed_at_measure
+  - frs_watershed_split

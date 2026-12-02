@@ -1,6 +1,7 @@
 ---
 title: "Subbasin Network Queries"
 output: bookdown::html_vignette2
+bibliography: references.bib
 params:
   update_gis: FALSE
 vignette: >
@@ -29,14 +30,24 @@ boundary. No spatial clipping needed.
 Here we zoom into a subbasin of the Neexdzii Kwa (Upper Bulkley River) in the
 traditional territory of the Wet'suwet'en, bounded by Byman Creek (downstream)
 and Ailport Creek (upstream). We pull streams, coho habitat, lakes, wetlands,
-crossings, fish observations, and falls in a single `frs_network()` call.
-Roads, forest service roads, and railway are fetched via spatial query against
-the subbasin polygon.
+crossings, fish observations, and falls in a single `frs_network()` call
+from fresh [@fresh]. Streams, lakes and wetlands come from the BC Freshwater
+Atlas [@flnrord2021FreshwaterAtlasa; @flnrord2021FreshwaterAtlas; @flnrord2021FreshwaterAtlasc];
+coho habitat, crossings and falls from bcfishpass
+[@norris2024smnorrisbcfishpass]; and fish observations from the provincial
+fish observation data [@moe2024KnownBC] as placed on the network by
+bcfishobs [@norris2024smnorrisbcfishobs], all in a PostgreSQL database built
+by fwapg [@norris2024smnorrisfwapg].
+Roads [@flnrord2020DigitalRoad], forest service roads
+[@flnrord2020ForestTenure], and railway [@geobc2025RailwayTrack] are fetched
+via spatial query against the subbasin polygon. The map is drawn with tmap
+[@tennekes2018tmap] on sf objects [@pebesma2018sf], styled from gq's layer
+registry [@gq].
 
 Note that lakes and wetlands returned by `frs_network()` can straddle watershed
 boundaries — they are matched by waterbody key on the stream network, not
-clipped spatially. A future `frs_waterbody_clip()` helper could handle this
-(see [issue #12](https://github.com/NewGraphEnvironment/fresh/issues/12)).
+clipped spatially. `frs_network(clip = aoi)` clips them to the subbasin
+polygon (see `frs_clip()`); this vignette leaves them whole.
 
 ```{r data, eval=params$update_gis}
 library(fresh)
@@ -295,3 +306,5 @@ tm_layout(
 print(m)
 print(keymap, vp = grid::viewport(x = 0.86, y = 0.12, width = 0.25, height = 0.22))
 ```
+
+## References

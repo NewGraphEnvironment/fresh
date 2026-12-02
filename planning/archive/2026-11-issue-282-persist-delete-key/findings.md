@@ -459,7 +459,7 @@ owed to #293's body.
 
 ### Damage already in the wild: none attributable to #282
 
-`data-raw/audit_persist_282.R` against `fresh.streams`, 98 groups:
+`data-raw/persist_audit_282.R` against `fresh.streams`, 98 groups:
 
 | groups | with a shortfall | segments missing |
 |---|---|---|
@@ -682,7 +682,7 @@ shapes.
 
 ### Two smaller ones
 
-- `data-raw/audit_persist_282.R` used `on.exit()` at a script's top level, which
+- `data-raw/persist_audit_282.R` used `on.exit()` at a script's top level, which
   never fires (`code-check-r.md`), and the column check below it can `stop()`
   with the connection open. Now `withr::defer(..., envir = globalenv())`.
 - `findings.md`, `task_plan.md` and `review-plan.md` all said the watershed-group
