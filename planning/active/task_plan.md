@@ -21,14 +21,14 @@ What exploration found:
 - **Tie-break: highest `downstream_route_measure`, then lowest `linear_feature_id`.** This is the rule `frs_point_snap()`, fwapg and link already use.
 
 ## Phase 1: Tests first
-- [ ] Unit test: the SQL resolves `ref` through `LATERAL`, with `ORDER BY ... downstream_route_measure DESC, ... linear_feature_id` and `LIMIT 1`. The existing assertions (`fwa_stream_networks_sp ref`, `ref.wscode_ltree`, GROUP BY) keep passing.
-- [ ] Live test (`skip_if_not(.frs_db_available())`):
+- [x] Unit test: the SQL resolves `ref` through `LATERAL`, with `ORDER BY ... downstream_route_measure DESC, ... linear_feature_id` and `LIMIT 1`. The existing assertions (`fwa_stream_networks_sp ref`, `ref.wscode_ltree`, GROUP BY) keep passing.
+- [x] Live test (`skip_if_not(.frs_db_available())`):
   - Find a pair on the DB where segment `a`'s start lies inside segment `b`'s `[downstream, upstream)` range on the same blue line (not 999, localcode not NULL). `skip_if` none is found.
   - Copy that blue line's segments into a `pg_temp` features table, and put one point at `a.downstream_route_measure` in a `pg_temp` points table. `pg_temp` keeps the run-namespace guard satisfied.
   - Assert `COUNT(*)` and `SUM(length_metre)` equal the distinct features from `fwa_upstream(a's codes, f's codes)`, each counted once.
   - Repeat with `direction = "downstream"`.
   - Repeat with link's form, `where = "ref.linear_feature_id = <a>"`, to show `ref`'s columns are still exposed and the result is the same.
-- [ ] Run the new tests against the current code and confirm they fail (doubled sums) before the fix.
+- [x] Run the new tests against the current code and confirm they fail (doubled sums) before the fix.
 
 ## Phase 2: Fix
 - [ ] `R/frs_aggregate.R`: replace the `JOIN ... ref ON` range join with `CROSS JOIN LATERAL (SELECT s.* FROM whse_basemapping.fwa_stream_networks_sp s WHERE s.<blk> = p.<blk> AND p.<mds> >= s.downstream_route_measure AND p.<mds> < s.upstream_route_measure ORDER BY s.downstream_route_measure DESC, s.linear_feature_id LIMIT 1) ref`. The candidate set is the same as before, so no point that used to match is lost; the change only picks one row.

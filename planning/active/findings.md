@@ -48,3 +48,12 @@ Group totals (all overlap sizes): ADMS 3,693, BABL 8,974, BULK 10,430, LKEL 738,
 
 | Error | Resolution |
 |-------|------------|
+| Downstream half of the live test found 0 features | `fwa_downstream()` leaves out the point's own stream; the fixture now adds the group's ancestor-wscode segments |
+
+## The overlap reproduced (Phase 1, local fwapg, 2026-12-02)
+
+Fixture: ADMS blue line 356172286. Segment 700243221 starts at 343.867921 m, and 700243248 below it ends at 343.868631 m, so they overlap by 0.7 mm. A point at 700243221's start sits in both segments.
+- Upstream on main: COUNT 4 and 787.6 m, against 2 and 393.8 m of distinct features.
+- Downstream on main: 974 and 400,716.1 m, against 487 and 200,358.1 m.
+- Every segment on this line has the same wscode and localcode, and `fwa_downstream()` leaves out the point's own stream. So the downstream half of the fixture also needs the group's ancestor-wscode segments.
+- link's form (`where = "ref.linear_feature_id = <a>"`) already passes on main. That restriction is link's workaround.
