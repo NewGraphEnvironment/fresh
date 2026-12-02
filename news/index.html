@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fresh</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.57.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.57.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,9 +34,15 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/NewGraphEnvironment/fresh/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/NewGraphEnvironment/fresh/blob/v0.57.2/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.57.2" id="fresh-0572">fresh 0.57.2<a class="anchor" aria-label="anchor" href="#fresh-0572"></a></h2>
+<p>Fixes <a href="https://github.com/NewGraphEnvironment/fresh/issues/333" class="external-link">#333</a>.</p>
+<ul><li>
+<code><a href="../reference/frs_aggregate.html">frs_aggregate()</a></code> places each point on one FWA segment. A point at or just above a segment’s start also lay in the segment below it, since FWA segments overlap by up to about a centimetre, and every feature upstream or downstream of it was counted once per segment, so sums and counts were too high (exactly double where the two segments share their codes). It now takes the segment with the highest start, then the lowest id, the rule <code><a href="../reference/frs_point_snap.html">frs_point_snap()</a></code> uses. A point at the start of a segment with no local code, where the segment below also holds it, now returns no upstream row; before, it borrowed that segment’s walk. <strong>This changes output</strong> for points at segment starts: in ADMS, 3,531 of the 11,520 segment starts (<a href="https://github.com/NewGraphEnvironment/fresh/issues/333" class="external-link">#333</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.57.1" id="fresh-0571">fresh 0.57.1<a class="anchor" aria-label="anchor" href="#fresh-0571"></a></h2>
 <p>Fixes <a href="https://github.com/NewGraphEnvironment/fresh/issues/253" class="external-link">#253</a>, <a href="https://github.com/NewGraphEnvironment/fresh/issues/68" class="external-link">#68</a>, <a href="https://github.com/NewGraphEnvironment/fresh/issues/306" class="external-link">#306</a> and <a href="https://github.com/NewGraphEnvironment/fresh/issues/302" class="external-link">#302</a>. No package code changed.</p>

@@ -1,5 +1,24 @@
 # Changelog
 
+## fresh 0.57.2
+
+Fixes [\#333](https://github.com/NewGraphEnvironment/fresh/issues/333).
+
+- [`frs_aggregate()`](https://newgraphenvironment.github.io/fresh/reference/frs_aggregate.md)
+  places each point on one FWA segment. A point at or just above a
+  segment’s start also lay in the segment below it, since FWA segments
+  overlap by up to about a centimetre, and every feature upstream or
+  downstream of it was counted once per segment, so sums and counts were
+  too high (exactly double where the two segments share their codes). It
+  now takes the segment with the highest start, then the lowest id, the
+  rule
+  [`frs_point_snap()`](https://newgraphenvironment.github.io/fresh/reference/frs_point_snap.md)
+  uses. A point at the start of a segment with no local code, where the
+  segment below also holds it, now returns no upstream row; before, it
+  borrowed that segment’s walk. **This changes output** for points at
+  segment starts: in ADMS, 3,531 of the 11,520 segment starts
+  ([\#333](https://github.com/NewGraphEnvironment/fresh/issues/333)).
+
 ## fresh 0.57.1
 
 Fixes [\#253](https://github.com/NewGraphEnvironment/fresh/issues/253),
