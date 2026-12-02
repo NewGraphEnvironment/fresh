@@ -12,6 +12,9 @@
 
 "Straddling" means the key has one polygon under the threshold and another at or over it. No polygon has a NULL key in any of the three tables. The 2026-12-02 re-measurement matched every 2026-10-07 key count for wetlands and lakes.
 
-**How fresh tests area.** A `waterbody_type` rule reads the tables `.frs_waterbody_tables()` names: W is wetlands, and L is lakes and manmade waterbodies (#250). Its floor compiles to `s.waterbody_key IN (SELECT waterbody_key FROM <poly> WHERE area_ha >= floor)`, one subquery per table, in both readers: `.frs_rule_to_sql()` in `R/utils.R` and the lake / wetland bucket predicates in `R/frs_habitat_predicates.R`. That admits a key when **any** of its polygons meets the floor, not the summed or largest area.
+**How fresh tests area.** A `waterbody_type` rule reads the tables `.frs_waterbody_tables()` names: W is wetlands, and L is lakes and manmade waterbodies (#250). The floor is read through `.frs_rule_ha_min()` in three places, and they apply it in two ways:
+
+- `.frs_rule_to_sql()` in `R/utils.R` and the lake / wetland bucket predicates in `R/frs_habitat_predicates.R` compile it to `s.waterbody_key IN (SELECT waterbody_key FROM <poly> WHERE area_ha >= floor)`, one subquery per table. That admits a key when **any** of its polygons meets the floor, not the summed or largest area.
+- The waterbody-connected spawning pass (`.frs_connected_waterbody()` in `R/frs_habitat.R`) tests polygons, not keys: a spawning cluster counts as adjacent only when a polygon within 2 m of it meets the floor itself. On a straddling key, a cluster beside the small polygon gets no credit although the rule admits the key.
 
 **What that means for an analysis.** A query that asks "is this segment in a wetland under the floor?" must use the complement of the rule's test: a key with no polygon `>= floor`, i.e. `NOT EXISTS`. Writing `area_ha < floor` instead flags straddling keys the rule admits. For #237's measurement (2026-10-07, not re-run here: it needs a habitat run), that overcounted residual small-wetland rearing by 139 of 899 segments (NATR BT).
