@@ -38,7 +38,8 @@
 #' `downstream_route_measure`, then the lowest `linear_feature_id`, the same
 #' rule [frs_point_snap()] uses for a tie. Each feature on the network is
 #' then counted once per point. A point whose measure no segment holds (past
-#' the top of its blue line) returns no row.
+#' the top of its blue line), or whose segment has no local code (an
+#' unmapped side channel), returns no row.
 #'
 #' @return If `to` is provided, `conn` invisibly (for piping). Otherwise,
 #'   a data.frame with one row per point and one column per metric.
