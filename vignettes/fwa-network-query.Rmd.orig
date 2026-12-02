@@ -18,15 +18,16 @@ knitr::opts_chunk$set(
 )
 ```
 
-`fresh` [@fresh] wraps [fwapg](https://github.com/smnorris/fwapg)
-[@norris2024smnorrisfwapg] and
-[bcfishpass](https://github.com/smnorris/bcfishpass)
-[@norris2024smnorrisbcfishpass] into composable R
-functions for upstream/downstream network queries, habitat model filtering,
-and waterbody traversal. All functions accept `table` and `cols` parameters
-so the same interface works across BC Freshwater Atlas (FWA) base tables
+`fresh` [@fresh] wraps the network functions of
+[fwapg](https://github.com/smnorris/fwapg) [@norris2024smnorrisfwapg] in
+composable R functions for upstream/downstream network queries, habitat model
+filtering, and waterbody traversal. All functions accept `table` and `cols`
+parameters, so the same interface works across BC Freshwater Atlas (FWA) base
+tables
 [@flnrord2021FreshwaterAtlasa; @flnrord2021FreshwaterAtlas; @flnrord2021FreshwaterAtlasc]
-and bcfishpass model views.
+and the model views that
+[bcfishpass](https://github.com/smnorris/bcfishpass)
+[@norris2024smnorrisbcfishpass] publishes, which this vignette queries.
 
 Here we work in the Neexdzii Kwa (Upper Bulkley River) watershed in the
 traditional territory of the Wet'suwet'en — querying upstream of the
