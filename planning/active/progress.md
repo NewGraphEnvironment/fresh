@@ -22,3 +22,7 @@
 - Plan correction: NEWS has no development heading here (the release commit writes the entry), so the bullet goes in the PR body.
 - Lint, per file against main: R/frs_aggregate.R adds none. The test file goes from 3 to 8 indentation lints.
 - Next: full suite, /code-check branch
+
+## Phase 4, 2026-12-02
+- Completed: fresh's full suite against the local fwapg: 0 failed, 2,968 passed, 6 skipped. `/code-check branch`: 5 rounds, ended on an enumeration (verdict in review-verdict.md). Code findings: none. Help-page findings: the overlap size (round 1) and the no-row sentence (rounds 2 and 3, cut back to its definition). Planning-note findings: a host line (folded into the baseline commit) and claims stated wider than the set measured (rounds 3 to 5).
+- Next: /planning-archive, /gh-pr-push

@@ -43,14 +43,14 @@ What exploration found:
 - [x] NEWS bullet: this repo has no development heading, and the release commit writes the entry, so the bullet goes in the PR body beside `Bump: patch` (plan correction).
 
 ## Phase 4: Wrap
-- [ ] `lintr::lint_package()`, compared per file against main. Then the full `devtools::test()` against the local fwapg, with all five `PG*` vars set by `Sys.setenv()` inside R, since a user `.Renviron` overrides the shell.
-- [ ] `/code-check branch`.
+- [x] `lintr::lint_package()`, compared per file against main. Then the full `devtools::test()` against the local fwapg, with all five `PG*` vars set by `Sys.setenv()` inside R, since a user `.Renviron` overrides the shell.
+- [x] `/code-check branch`.
 - [ ] `/planning-archive`, then `/gh-pr-push`.
 
 ## Validation
-- [ ] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved:
