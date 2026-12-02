@@ -62,9 +62,9 @@ that network. Wraps \code{fwa_upstream()} / \code{fwa_downstream()} with
 \details{
 Each point is placed on one FWA segment of its blue line: the segment
 whose \verb{[downstream_route_measure, upstream_route_measure)} range holds
-the point's measure. FWA segments can overlap by a fraction of a
-millimetre, so a point at the start of one segment can also lie inside
-the segment below it. Such a point takes the segment with the highest
+the point's measure. FWA segments can overlap by up to about a
+centimetre, so a point at or just above the start of one segment can
+also lie inside the segment below it. Such a point takes the segment with the highest
 \code{downstream_route_measure}, then the lowest \code{linear_feature_id}, the same
 rule \code{\link[=frs_point_snap]{frs_point_snap()}} uses for a tie. Each feature on the network is
 then counted once per point. A point whose measure no segment holds (past

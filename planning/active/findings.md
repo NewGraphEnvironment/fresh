@@ -41,7 +41,7 @@ Pairs on one blue line where segment a's start lies inside segment b's `[downstr
 | 1e-6 to 1e-3 | 13,313 |
 | 1e-3 to 4.1e-3 | 766 |
 
-Every overlap is float noise under 4.2 mm. A point placed exactly at a segment's start is the one that matches two segments.
+In these two groups every overlap is float noise under 4.2 mm. Province-wide (code-check round 1, same predicate): 1,563,719 pairs across 246 groups, 68,524 of them at 1 mm or more, the largest 9.27 mm, none at 1 cm. A point placed exactly at a segment's start is the one that matches two segments.
 Group totals (all overlap sizes): ADMS 3,693, BABL 8,974, BULK 10,430, LKEL 738, MORR 8,354.
 
 ## Errors Encountered
