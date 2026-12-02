@@ -20,11 +20,25 @@
 #' @param direction Character. `"upstream"` (default) or `"downstream"`.
 #' @param where Character or `NULL`. Optional SQL predicate to filter
 #'   features before aggregating (alias `f`). Example:
-#'   `"f.accessible IS TRUE"` or `"f.co_spawning IS TRUE"`.
+#'   `"f.accessible IS TRUE"` or `"f.co_spawning IS TRUE"`. The point is
+#'   `p` and its FWA segment is `ref` (every column of
+#'   `whse_basemapping.fwa_stream_networks_sp`), so a predicate can also
+#'   compare a feature with the point's own position.
 #' @param to Character or `NULL`. If provided, write results to this table.
 #'   If `NULL` (default), return a data.frame to R.
 #' @param overwrite Logical. If `TRUE`, drop `to` before writing.
 #'   Default `TRUE`.
+#'
+#' @details
+#' Each point is placed on one FWA segment of its blue line: the segment
+#' whose `[downstream_route_measure, upstream_route_measure)` range holds
+#' the point's measure. FWA segments can overlap by a fraction of a
+#' millimetre, so a point at the start of one segment can also lie inside
+#' the segment below it. Such a point takes the segment with the highest
+#' `downstream_route_measure`, then the lowest `linear_feature_id`, the same
+#' rule [frs_point_snap()] uses for a tie. Each feature on the network is
+#' then counted once per point. A point whose measure no segment holds (past
+#' the top of its blue line) returns no row.
 #'
 #' @return If `to` is provided, `conn` invisibly (for piping). Otherwise,
 #'   a data.frame with one row per point and one column per metric.
@@ -154,15 +168,23 @@ frs_aggregate <- function(conn, points, features, metrics,
 
   # Points table may not have wscode/localcode (e.g. a breaks table
   # with just blk + measure). Resolve network position from FWA base
-  # table via blk + measure range match.
+  # table via blk + measure range match, to ONE segment per point: FWA
+  # segments can overlap (the next starts before the last ends), and a
+  # point there would match two and join every feature twice (#333).
+  # Highest start, then lowest id: frs_point_snap()'s and fwapg's rule.
   sql <- sprintf(
     "SELECT %s,
        %s
      FROM %s p
-     JOIN whse_basemapping.fwa_stream_networks_sp ref
-       ON ref.blue_line_key = p.%s
-       AND p.%s >= ref.downstream_route_measure
-       AND p.%s < ref.upstream_route_measure
+     CROSS JOIN LATERAL (
+       SELECT s.*
+         FROM whse_basemapping.fwa_stream_networks_sp s
+        WHERE s.blue_line_key = p.%s
+          AND p.%s >= s.downstream_route_measure
+          AND p.%s < s.upstream_route_measure
+        ORDER BY s.downstream_route_measure DESC, s.linear_feature_id
+        LIMIT 1
+     ) ref
      JOIN %s f ON %s(
        ref.wscode_ltree, ref.localcode_ltree,
        f.%s, f.%s

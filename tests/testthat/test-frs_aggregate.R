@@ -38,8 +38,9 @@ test_that("frs_aggregate builds correct upstream SQL", {
   expect_match(sql_log[2], "SUM.*ST_Length")
   expect_match(sql_log[2], "COUNT")
   expect_match(sql_log[2], "GROUP BY p.blue_line_key, p.downstream_route_measure")
-  # Joins to FWA base table for ltree codes
-  expect_match(sql_log[2], "fwa_stream_networks_sp ref")
+  # Joins to FWA base table for ltree codes, one segment per point as `ref`
+  expect_match(sql_log[2], "fwa_stream_networks_sp s")
+  expect_match(sql_log[2], "\\) ref")
 })
 
 test_that("frs_aggregate builds downstream SQL", {

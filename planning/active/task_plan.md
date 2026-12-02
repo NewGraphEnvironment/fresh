@@ -31,9 +31,9 @@ What exploration found:
 - [x] Run the new tests against the current code and confirm they fail (doubled sums) before the fix.
 
 ## Phase 2: Fix
-- [ ] `R/frs_aggregate.R`: replace the `JOIN ... ref ON` range join with `CROSS JOIN LATERAL (SELECT s.* FROM whse_basemapping.fwa_stream_networks_sp s WHERE s.<blk> = p.<blk> AND p.<mds> >= s.downstream_route_measure AND p.<mds> < s.upstream_route_measure ORDER BY s.downstream_route_measure DESC, s.linear_feature_id LIMIT 1) ref`. The candidate set is the same as before, so no point that used to match is lost; the change only picks one row.
-- [ ] Roxygen: add `@details` saying how a point resolves to one segment and why. In `@param where`, say that `ref` (the point's resolved segment) can be referenced alongside `f`. Then `devtools::document()`.
-- [ ] Phase 1 tests pass.
+- [x] `R/frs_aggregate.R`: replace the `JOIN ... ref ON` range join with `CROSS JOIN LATERAL (SELECT s.* FROM whse_basemapping.fwa_stream_networks_sp s WHERE s.<blk> = p.<blk> AND p.<mds> >= s.downstream_route_measure AND p.<mds> < s.upstream_route_measure ORDER BY s.downstream_route_measure DESC, s.linear_feature_id LIMIT 1) ref`. The candidate set is the same as before, so no point that used to match is lost; the change only picks one row.
+- [x] Roxygen: add `@details` saying how a point resolves to one segment and why. In `@param where`, say that `ref` (the point's resolved segment) can be referenced alongside `f`. Then `devtools::document()`.
+- [x] Phase 1 tests pass.
 
 ## Phase 3: link, vignette, cost
 - [ ] Run link's whole suite against fresh `main` and against this branch, each from its own temporary library, and compare test by test (#318's archive method). `test-lnk_aggregate.R`'s overlap test must pass on both.
