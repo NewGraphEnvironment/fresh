@@ -129,6 +129,14 @@ FROM j;
 
 Whole suite, `devtools::test()`, against the local docker fwapg (no `bcfishpass` schema), from two detached worktrees run concurrently: `origin/main` (17b17718) and the Phase 2 commit (fb51ccbb). main: 0 failed, 0 errors, 7 skipped tests, 3065 expectations passed. Phase 2: 0 failed, 0 errors, 7 skipped, 3084 passed. Compared test by test (file and test name): every test in both runs has identical pass, fail, skip and error counts; the only differences are the three tests the branch adds (19 expectations). No live test asserts a count that moved with the bundled defaults. The 7 skips: two `bcfishpass`-schema tests in `test-frs_params.R`, three fwapg migration-trial tests (`FRESH_FWAPG_TRIAL` unset), one `FRESH_FWAPG_CURRENT` gate, and the installed-package `frs_habitat()` workers test.
 
+## Phase 5: link against the branch, 2026-12-03
+
+What link reaches (its `origin/main` 143ab167, v0.103.0): of its exported calls (`lnk_preflight_fresh()`'s list), this branch touches `frs_habitat_overlay()` only, adding `range_mode` before `verbose`; link calls it by name (`from`, `to`, `bridge`, `species`, `species_col`, `habitat_types`, `verbose`) with no `range_mode`, so its call is unchanged. Of the four internals it takes through `getFromNamespace()`, the branch touches `.frs_run_connectivity()`: same seven formals in the same order, body now `frs_habitat_connect(..., verbose = verbose)` with no `known`, whose SQL the #323 baseline pins identical. It never calls `frs_cluster()`. It reads fresh's thresholds, method, crossings and falls CSVs (unchanged) and only the column names of `parameters_fresh.csv` (unchanged; its bundles carry their own values).
+
+link's suite at 143ab167, run by `devtools::test()` with fresh installed into its own temporary library, once from `origin/main` (17b17718) and once from the branch (4f0b6057), sequentially: 1,723 tests each, every test's pass, fail, skip and error identical but one. main run: 0 failed, 11 skipped tests, 7,639 expectations passed. Branch run: 4 failed, 11 skipped, 7,635 passed. The 4 are one test, `test-lnk_publish.R` "PUBLISH refuses to fill a published tiles key under another contract": its first publish (a shell script against a stubbed S3) exited 1, then the file passed 105 of 105 on three reruns, twice against the branch and once against main. It reads nothing of fresh. Flaky in link, not caused here. Skips, same in both: `test-lnk_fwapg_gate.R`, `test-lnk_pkg_git_state.R`, `test-pretest.R`. Database-reaching files ran: connect 5 tests 0 skipped, classify 17 tests 0 skipped, preflight 79 tests 0 skipped.
+
+Filed link#573 for #178's follow-through (opt the overlay and the habitat gate into a range rule, measure Babine sockeye).
+
 ## Errors Encountered
 
 | Error | Resolution |
