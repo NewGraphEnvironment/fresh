@@ -71,8 +71,8 @@ The step \code{\link[=frs_habitat]{frs_habitat()}} runs after \code{\link[=frs_h
 species, rearing clusters with no spawning connected to them lose
 \code{rearing} (\code{\link[=frs_cluster]{frs_cluster()}}, when \code{params_fresh} sets \code{cluster_rearing}
 and the species' \code{params} carry rules),
-spawning not connected to rearing loses \code{spawning} (when a spawn rule
-carries \code{requires_connected} and \code{params_fresh} sets \code{cluster_spawning}),
+spawning loses \code{spawning} where its spawn rule's \code{requires_connected}
+check fails (when \code{params_fresh} sets \code{cluster_spawning}),
 and lake and wetland rearing buckets not
 connected to spawning lose their flag (when a rear rule carries
 \code{requires_connected: spawning}).
@@ -83,14 +83,9 @@ connected to spawning lose their flag (when a rear rule carries
 With \code{known}, a range-keyed known-habitat table (one row per blue line,
 measure range and species, with an indicator column per habitat type, as
 \code{\link[=frs_habitat_overlay]{frs_habitat_overlay()}} reads), the segments \code{known_col} marks count as
-spawning for the rearing cluster check. They are a trigger only: the
-trigger never sets \code{spawning} itself. It is passed to the rearing cluster
-check alone, but the spawning and bucket checks run after it and read the
-\code{rearing} it leaves, so for a species with a spawning check (a spawn rule
-with \code{requires_connected} and \code{cluster_spawning}), a rearing cluster kept
-by the trigger can keep spawning connected to it, or add it where a
-\code{spawn_connected} rule promotes segments, and the buckets read that
-spawning. The segments are matched to the known
+spawning for the rearing cluster check, and for no other. The trigger
+never sets \code{spawning} itself; the checks that run after the rearing
+cluster read the habitat it leaves. The segments are matched to the known
 ranges by \code{range_mode} (see \code{\link[=frs_habitat_overlay]{frs_habitat_overlay()}}); an indicator of \code{1},
 \code{t} or \code{true} counts, and anything else, \code{-1}, \code{-4} and empty included,
 does not.

@@ -1267,8 +1267,8 @@ frs_habitat_species <- function(conn, species_code, base_tbl, breaks,
 #' species, rearing clusters with no spawning connected to them lose
 #' `rearing` ([frs_cluster()], when `params_fresh` sets `cluster_rearing`
 #' and the species' `params` carry rules),
-#' spawning not connected to rearing loses `spawning` (when a spawn rule
-#' carries `requires_connected` and `params_fresh` sets `cluster_spawning`),
+#' spawning loses `spawning` where its spawn rule's `requires_connected`
+#' check fails (when `params_fresh` sets `cluster_spawning`),
 #' and lake and wetland rearing buckets not
 #' connected to spawning lose their flag (when a rear rule carries
 #' `requires_connected: spawning`).
@@ -1278,14 +1278,9 @@ frs_habitat_species <- function(conn, species_code, base_tbl, breaks,
 #' With `known`, a range-keyed known-habitat table (one row per blue line,
 #' measure range and species, with an indicator column per habitat type, as
 #' [frs_habitat_overlay()] reads), the segments `known_col` marks count as
-#' spawning for the rearing cluster check. They are a trigger only: the
-#' trigger never sets `spawning` itself. It is passed to the rearing cluster
-#' check alone, but the spawning and bucket checks run after it and read the
-#' `rearing` it leaves, so for a species with a spawning check (a spawn rule
-#' with `requires_connected` and `cluster_spawning`), a rearing cluster kept
-#' by the trigger can keep spawning connected to it, or add it where a
-#' `spawn_connected` rule promotes segments, and the buckets read that
-#' spawning. The segments are matched to the known
+#' spawning for the rearing cluster check, and for no other. The trigger
+#' never sets `spawning` itself; the checks that run after the rearing
+#' cluster read the habitat it leaves. The segments are matched to the known
 #' ranges by `range_mode` (see [frs_habitat_overlay()]); an indicator of `1`,
 #' `t` or `true` counts, and anything else, `-1`, `-4` and empty included,
 #' does not.
