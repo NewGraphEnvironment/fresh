@@ -89,7 +89,7 @@ No plan gate ran in this pane: the coordinator dispatched this `park review` on 
 ## Validation
 
 - [ ] Tests pass: the full suite against the local fwapg, `testthat::set_max_fails(Inf)`, compared with `main`'s pass and skip counts
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] `R CMD check` (`devtools::check()`): no new ERROR / WARNING / NOTE
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
