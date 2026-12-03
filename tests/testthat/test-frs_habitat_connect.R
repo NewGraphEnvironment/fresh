@@ -140,3 +140,32 @@ test_that("frs_habitat_connect: a bad known table is refused, an empty one does 
   call(.hc_known(conn, list(), name = "hc_empty"))
   expect_false(.bkt_flags(conn, "rearing")[["2"]])
 })
+
+# known_upstream's reach depends on the species' cluster_direction: left out
+# of it, a species clustered "upstream" takes no trigger (fresh#189,
+# code-check round 4).
+test_that("frs_habitat_connect: a species outside known_upstream, by cluster_direction (#189)", {
+  skip_if_no_conn()
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  run <- function(direction, known_upstream = "CO") {
+    # Rearing cluster {2} at 1000-2000 m, the known reach segment 1 above it.
+    .hc_fixture(conn, rbind(.bkt_seg(2, 1000, rear = TRUE), .bkt_seg(1, 2000)))
+    k <- .hc_known(conn, list(list(1, 2000, 3000, "BT", "1")))
+    pf <- .hc_pf()
+    pf$cluster_direction <- direction
+    frs_habitat_connect(conn, "pg_temp.bkt_streams", "pg_temp.bkt_habitat",
+      species = "BT", params = .hc_params(), params_fresh = pf, known = k,
+      known_upstream = known_upstream, verbose = FALSE)
+    .bkt_flags(conn, "rearing")[["2"]]
+  }
+  # "upstream": the trigger above the cluster counts only through
+  # known_upstream.
+  expect_false(run("upstream"))
+  expect_true(run("upstream", known_upstream = "BT"))
+  # "downstream" traces the real FWA network (fwa_downstreamtrace), which
+  # this invented one is not: that the downstream check takes the trigger
+  # whatever connect_extra_upstream says is pinned on real rows in
+  # test-frs_cluster.R ("connect_extra: downstream check takes known spawning
+  # downstream").
+})

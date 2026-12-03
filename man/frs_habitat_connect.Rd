@@ -45,13 +45,17 @@ table changes nothing.}
 spawning. Default \code{"spawning"}.}
 
 \item{known_species}{Character vector or \code{NULL}. Species whose rearing
-cluster takes the trigger. \code{NULL} (default): every species in \code{species}
-with \code{cluster_rearing}.}
+cluster takes the trigger, in the checks \code{known_upstream} and the
+species' \code{cluster_direction} allow. \code{NULL} (default): every species in
+\code{species} with \code{cluster_rearing}.}
 
 \item{known_upstream}{Character vector or \code{NULL}. Species whose upstream
-check (spawning upstream of the cluster) takes the trigger as well as
-their downstream check and the segments that are themselves known
-spawning. \code{NULL} (default): every species that takes the trigger.}
+check (spawning upstream of the cluster) takes the trigger. \code{NULL}
+(default): every species that takes the trigger. What a species left out
+still takes depends on its \code{cluster_direction}: with \code{"both"}, the
+downstream check and the protection of a segment that is itself known
+spawning; with \code{"downstream"}, the downstream check; with \code{"upstream"}
+(the default when \code{cluster_direction} is empty), nothing.}
 
 \item{range_mode}{Character. How a segment is matched to a known range:
 \code{"contain"} (default), \code{"contain_round"} or \code{"overlap"}, as in
@@ -92,7 +96,9 @@ every species in every check: its rearing-on-spawning and
 rearing-upstream-of-spawning blocks read it for bull trout, chinook, coho,
 steelhead and westslope cutthroat, its rearing-downstream-of-spawning block
 for bull trout alone, and sockeye reads none. In \code{frs_cluster()}'s terms
-that block is the upstream check (spawning upstream of the cluster). So
+that block is the upstream check (spawning upstream of the cluster). So,
+for species clustered in both directions (\code{cluster_direction = "both"}, as
+the bundled parameters cluster every species),
 \code{known_species = c("BT", "CH", "CO", "ST", "WCT")} with
 \code{known_upstream = "BT"} reproduces it. Three differences remain: where
 known rows overlap with a \code{1} and a negative value, bcfishpass takes the

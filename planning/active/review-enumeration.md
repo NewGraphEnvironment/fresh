@@ -28,3 +28,9 @@ Candidate set, by construction: every shipped prose line the branch adds or chan
 | link#573 body | overlap definition | wording made exact (edited) |
 
 Copies of the overlap definition, all now one wording: overlay Range rules, overlay `@param range_mode`, `.frs_range_pred` doc, NEWS, link#573. Nothing in the set sits above its source.
+
+## Corrected after round 4
+
+Round 4 found two rows above marked "holds" that hold only for `cluster_direction = "both"`, the direction every connect fixture used: `@param known_species` and `@param known_upstream` of `frs_habitat_connect()`. Under `"upstream"` (the default when `cluster_direction` is empty) a species left out of `known_upstream` takes no trigger; under `"downstream"` it takes only the downstream check. The same scope sat unqualified in the bcfishpass recipe paragraph and the NEWS #189 bullet. All four now say it; a fixture with `cluster_direction = "upstream"` pins the upstream case (`test-frs_habitat_connect.R`); the downstream case needs the real FWA trace and is pinned in `test-frs_cluster.R`.
+
+Second pass over the set, on that axis: every added roxygen line and NEWS bullet that names or implies a parameter the fixtures held fixed (`cluster_direction`, the parent-segment `lfid` arm, `species_col`). Ten lines name one: `@param connect_extra` (lfid condition: holds, `cols_need`), `@param connect_extra_upstream` (upstream mode and half of "both": holds), `frs_habitat_connect()`'s description of the rearing check (holds for every direction), the four corrected above, the `.frs_cluster_up_pred` and `.frs_cluster_extra` docs (direction-neutral: holds), `@param bridge` and the overlay's Range rules (no direction or lfid dependence: holds). The overlay's `species_col` is not used by `.frs_known_segments()`, which reads `species_code`, as `@param known` says: holds.

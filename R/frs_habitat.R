@@ -1291,7 +1291,9 @@ frs_habitat_species <- function(conn, species_code, base_tbl, breaks,
 #' rearing-upstream-of-spawning blocks read it for bull trout, chinook, coho,
 #' steelhead and westslope cutthroat, its rearing-downstream-of-spawning block
 #' for bull trout alone, and sockeye reads none. In `frs_cluster()`'s terms
-#' that block is the upstream check (spawning upstream of the cluster). So
+#' that block is the upstream check (spawning upstream of the cluster). So,
+#' for species clustered in both directions (`cluster_direction = "both"`, as
+#' the bundled parameters cluster every species),
 #' `known_species = c("BT", "CH", "CO", "ST", "WCT")` with
 #' `known_upstream = "BT"` reproduces it. Three differences remain: where
 #' known rows overlap with a `1` and a negative value, bcfishpass takes the
@@ -1317,12 +1319,16 @@ frs_habitat_species <- function(conn, species_code, base_tbl, breaks,
 #' @param known_col Character. The indicator column of `known` read as
 #'   spawning. Default `"spawning"`.
 #' @param known_species Character vector or `NULL`. Species whose rearing
-#'   cluster takes the trigger. `NULL` (default): every species in `species`
-#'   with `cluster_rearing`.
+#'   cluster takes the trigger, in the checks `known_upstream` and the
+#'   species' `cluster_direction` allow. `NULL` (default): every species in
+#'   `species` with `cluster_rearing`.
 #' @param known_upstream Character vector or `NULL`. Species whose upstream
-#'   check (spawning upstream of the cluster) takes the trigger as well as
-#'   their downstream check and the segments that are themselves known
-#'   spawning. `NULL` (default): every species that takes the trigger.
+#'   check (spawning upstream of the cluster) takes the trigger. `NULL`
+#'   (default): every species that takes the trigger. What a species left out
+#'   still takes depends on its `cluster_direction`: with `"both"`, the
+#'   downstream check and the protection of a segment that is itself known
+#'   spawning; with `"downstream"`, the downstream check; with `"upstream"`
+#'   (the default when `cluster_direction` is empty), nothing.
 #' @param range_mode Character. How a segment is matched to a known range:
 #'   `"contain"` (default), `"contain_round"` or `"overlap"`, as in
 #'   [frs_habitat_overlay()].
