@@ -13,7 +13,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 |---|---|---|---|---|---|---|
 | - [x] 1 | #318 | 1: watershed-group keying fixes (3 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/327 | A | — | opus |
 | - [x] 2 | #319 | 3: rules loading and persist validators (5 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/331 | A | 1 | opus |
-| - [ ] 3 | #320 | 4, 5: frs_habitat() job plumbing, frs_db_query read path (6 issues) | open | A | 1, 2, 4, 7 | opus |
+| - [x] 3 | #320 | 4, 5: frs_habitat() job plumbing, frs_db_query read path (6 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/347 | A | 1, 2, 4, 7 | opus |
 | - [x] 4 | #321 | 9: docs, naming and research re-verification (7 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/343 | B | 1, 7 | sonnet |
 | - [ ] 5 | #322 | 2: id_segment identity at assignment (2 issues) | open | A | 1, 3, 4, 6 | fable then opus |
 | - [ ] 6 | #323 | 6: bcfishpass parity (4 issues) | open | A | 1, 2, 3 | fable then opus |
@@ -64,7 +64,7 @@ Tracks are separate efforts, not moves, each worked across several repos from it
 
 ### 4. frs_habitat() job plumbing
 
-- [ ] Carried by move 3, #320
+- [x] Carried by move 3, #320 (merged in https://github.com/NewGraphEnvironment/fresh/pull/347)
 
 **Touches:** `R/frs_habitat.R`, `R/frs_break.R`, `R/frs_feature_find.R`, `R/frs_feature_index.R`, `R/frs_barriers_minimal.R`, `R/frs_db_conn.R`, `R/utils.R`, `tests/testthat/helper-db.R`, `CLAUDE.md`
 
@@ -72,7 +72,7 @@ Tracks are separate efforts, not moves, each worked across several repos from it
 
 ### 5. frs_db_query read path
 
-- [ ] Carried by move 3, #320
+- [x] Carried by move 3, #320 (merged in https://github.com/NewGraphEnvironment/fresh/pull/347)
 
 **Touches:** `R/frs_db_query.R`, `R/frs_network_features.R`, `R/frs_stream_fetch.R`, `R/frs_lake_fetch.R`, `R/frs_wetland_fetch.R`, `vignettes/subbasin-query.Rmd.orig`, `vignettes/subbasin-query.Rmd`, `_pkgdown.yml`
 
