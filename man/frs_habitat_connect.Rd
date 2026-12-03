@@ -70,12 +70,9 @@ nothing.}
 The step \code{\link[=frs_habitat]{frs_habitat()}} runs after \code{\link[=frs_habitat_classify]{frs_habitat_classify()}}: per
 species, rearing clusters with no spawning connected to them lose
 \code{rearing} (\code{\link[=frs_cluster]{frs_cluster()}}, when \code{params_fresh} sets \code{cluster_rearing}
-and the species' \code{params} carry rules),
-spawning loses \code{spawning} where its spawn rule's \code{requires_connected}
-check fails (when \code{params_fresh} sets \code{cluster_spawning}),
-and lake and wetland rearing buckets not
-connected to spawning lose their flag (when a rear rule carries
-\code{requires_connected: spawning}).
+and the species' \code{params} carry rules), then the spawning and lake and
+wetland bucket connectivity checks its rules and \code{params_fresh} call for
+run, as in \code{\link[=frs_habitat]{frs_habitat()}}.
 }
 \details{
 \subsection{Known spawning as a rearing trigger}{

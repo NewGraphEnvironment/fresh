@@ -1266,12 +1266,9 @@ frs_habitat_species <- function(conn, species_code, base_tbl, breaks,
 #' The step [frs_habitat()] runs after [frs_habitat_classify()]: per
 #' species, rearing clusters with no spawning connected to them lose
 #' `rearing` ([frs_cluster()], when `params_fresh` sets `cluster_rearing`
-#' and the species' `params` carry rules),
-#' spawning loses `spawning` where its spawn rule's `requires_connected`
-#' check fails (when `params_fresh` sets `cluster_spawning`),
-#' and lake and wetland rearing buckets not
-#' connected to spawning lose their flag (when a rear rule carries
-#' `requires_connected: spawning`).
+#' and the species' `params` carry rules), then the spawning and lake and
+#' wetland bucket connectivity checks its rules and `params_fresh` call for
+#' run, as in [frs_habitat()].
 #'
 #' ## Known spawning as a rearing trigger
 #'
