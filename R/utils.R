@@ -1672,6 +1672,57 @@
 }
 
 
+#' The range rule matching a segment to a source row's measure range
+#'
+#' One builder for the three rules `frs_habitat_overlay()` and the
+#' known-habitat trigger of `frs_habitat_connect()` share (fresh#178,
+#' fresh#189), so the two cannot drift:
+#'
+#' - `"contain"`: the segment lies inside the range, exact measures.
+#' - `"contain_round"`: the same with both sides rounded to the metre, as
+#'   bcfishpass's `load_habitat_known.sql` joins. The `::numeric` cast is part
+#'   of the rule: `round()` on `double precision` rounds half to even, on
+#'   `numeric` half away from zero, and bcfishpass casts.
+#' - `"overlap"`: the segment and the range share some length. Strict
+#'   inequalities, so a neighbour that only touches a range end is not taken.
+#'
+#' @param mode Character. One of the three rules.
+#' @param seg,src Character. Aliases of the segment and the source row.
+#' @return Character scalar: a SQL conjunction, no leading or trailing `AND`.
+#' @noRd
+.frs_range_pred <- function(mode = c("contain", "contain_round", "overlap"),
+                            seg = "s", src = "k") {
+  mode <- match.arg(mode)
+  d <- "downstream_route_measure"
+  u <- "upstream_route_measure"
+  switch(mode,
+    # Spacing kept exactly as the overlay has always sent it.
+    contain = sprintf("%s.%s >= %s.%s AND %s.%s   <= %s.%s",
+                      seg, d, src, d, seg, u, src, u),
+    contain_round = sprintf(paste0(
+      "round(%s.%s::numeric) >= round(%s.%s::numeric)",
+      " AND round(%s.%s::numeric) <= round(%s.%s::numeric)"),
+      seg, d, src, d, seg, u, src, u),
+    overlap = sprintf("%s.%s > %s.%s AND %s.%s < %s.%s",
+                      seg, u, src, d, seg, d, src, u))
+}
+
+
+#' SQL truthiness of an indicator column
+#'
+#' Integer (`1`), text (`'true'`, `'t'`, `'1'`, case and whitespace
+#' insensitive) or boolean. Anything else, NULL, `0`, `-1` and `-4`
+#' included, is false. Shared by `frs_habitat_overlay()` and the known-habitat
+#' trigger.
+#'
+#' @param expr Character. A SQL expression, such as `"k.spawning"`.
+#' @return Character scalar.
+#' @noRd
+.frs_truthy_sql <- function(expr) {
+  sprintf("lower(trim(%s::text)) IN ('true', 't', '1')", expr)
+}
+
+
 #' Build the partition-overwrite DELETE for a persist target
 #'
 #' The statement for the key [.frs_persist_delete_key()] chose. Pure string

@@ -54,18 +54,18 @@ Added by the review: three phases promise "the default sends the same SQL as bef
 
 ## Phase 3: One range rule, three modes, on the overlay (#178)
 
-- [ ] Before building: the Phase 1 members re-check, run again.
-- [ ] First, with no behaviour change: move the truthiness clause at `R/frs_habitat_overlay.R:345` into `.frs_truthy_sql(expr)` in `R/utils.R` and the range predicate at lines 330-331 into `.frs_range_pred(mode, seg = "s", src = "k")`. Phase 1's baseline test stays green: that is the proof the extraction changed no text (review: done here so Phase 4 does not move it after this phase's proof).
-- [ ] Tests first, in `tests/testthat/test-frs_habitat_overlay.R`, on `pg_temp` tables beside the existing bridge fixtures (lines 545-640). Against a source range `[100, 200]`, four segments: A `[100, 200]`; B `[99.6, 200.4]`; C `[80, 130]`; D `[200, 260]`. Expected flips: `"contain"` A; `"contain_round"` A and B; `"overlap"` A, B and C; D under none. D guards the closed-interval defect: restore `>=`/`<=` in the overlap predicate and watch it go red.
-- [ ] Two more cases, each guarding a part of `"contain_round"` the four cannot see (review):
+- [x] Before building: the Phase 1 members re-check, run again.
+- [x] First, with no behaviour change: move the truthiness clause at `R/frs_habitat_overlay.R:345` into `.frs_truthy_sql(expr)` in `R/utils.R` and the range predicate at lines 330-331 into `.frs_range_pred(mode, seg = "s", src = "k")`. Phase 1's baseline test stays green: that is the proof the extraction changed no text (review: done here so Phase 4 does not move it after this phase's proof).
+- [x] Tests first, in `tests/testthat/test-frs_habitat_overlay.R`, on `pg_temp` tables beside the existing bridge fixtures (lines 545-640). Against a source range `[100, 200]`, four segments: A `[100, 200]`; B `[99.6, 200.4]`; C `[80, 130]`; D `[200, 260]`. Expected flips: `"contain"` A; `"contain_round"` A and B; `"overlap"` A, B and C; D under none. D guards the closed-interval defect: restore `>=`/`<=` in the overlap predicate and watch it go red.
+- [x] Two more cases, each guarding a part of `"contain_round"` the four cannot see (review):
   - segment `[100, 200.5]` against `[100, 200]` is **not** flipped: `round(200.5::numeric)` is 201; without the `::numeric` cast it rounds to 200 and flips. Drop the cast and watch it go red.
   - segment `[100, 200]` against a source range `[100.4, 199.6]` **is** flipped: both source ends round. Drop `round()` on the source side and watch it go red.
-- [ ] `R/frs_habitat_overlay.R`: add `range_mode = c("contain", "contain_round", "overlap")` after `species_col`, resolved with `match.arg()`. It applies only when `bridge` is set; in direct mode any value but `"contain"` is an error that says so. The three predicates:
+- [x] `R/frs_habitat_overlay.R`: add `range_mode = c("contain", "contain_round", "overlap")` after `species_col`, resolved with `match.arg()`. It applies only when `bridge` is set; in direct mode any value but `"contain"` is an error that says so. The three predicates:
   - `"contain"`: lines 330-331 as they stand, copied exactly (line 331 has three spaces before `<=`).
   - `"contain_round"`: `round(s.downstream_route_measure::numeric) >= round(k.downstream_route_measure::numeric) AND round(s.upstream_route_measure::numeric) <= round(k.upstream_route_measure::numeric)`. The cast is part of the rule: `round()` on `double precision` rounds half to even and on `numeric` half away from zero, and bcfishpass casts.
   - `"overlap"`: `s.upstream_route_measure > k.downstream_route_measure AND s.downstream_route_measure < k.upstream_route_measure`. Strict.
-- [ ] Roxygen: replace the "Range containment, not point match" paragraph with the three modes and when each fits (a network broken at the range ends: `"contain_round"` is bcfishpass's rule; one that is not: `"overlap"`, which credits a whole segment for any part inside the range, so long segments overhang), and that the default is unchanged. Do not call the modes nested: a sub-metre segment just past a range end, `[200.1, 200.4]`, is taken by `"contain_round"` and not by `"overlap"`. `@param bridge` names `range_mode`.
-- [ ] `devtools::document()`; NEWS bullet.
+- [x] Roxygen: replace the "Range containment, not point match" paragraph with the three modes and when each fits (a network broken at the range ends: `"contain_round"` is bcfishpass's rule; one that is not: `"overlap"`, which credits a whole segment for any part inside the range, so long segments overhang), and that the default is unchanged. Do not call the modes nested: a sub-metre segment just past a range end, `[200.1, 200.4]`, is taken by `"contain_round"` and not by `"overlap"`. `@param bridge` names `range_mode`.
+- [x] `devtools::document()`; NEWS bullet.
 
 ## Phase 4: Known spawning as a rearing trigger (#189)
 

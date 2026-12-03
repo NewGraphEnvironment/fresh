@@ -3,6 +3,8 @@
 **Bundled parameters follow bcfishpass.** This changes output.
 - `inst/extdata/parameters_fresh.csv` sets `spawn_gradient_min` to 0 for every species, where it was 0.25%, and clusters bull trout rearing like chinook, coho, steelhead and westslope cutthroat (`cluster_rearing = TRUE`, both directions, 5% bridge gradient, 10,000 m, 10 m confluence), where it was not clustered. Both are what bcfishpass's habitat SQL does. A `frs_habitat()` or `frs_habitat_classify()` run on the bundled defaults gains low-gradient spawning, and bull trout rearing with no spawning connected to it is removed. A call that passes its own `params_fresh`, as link does, is unchanged. The table is built by the new `data-raw/parameters_fresh.R` ([#219](https://github.com/NewGraphEnvironment/fresh/issues/219)).
 
+* `frs_habitat_overlay()` gains `range_mode`, how a bridged join matches a segment to a source range: `"contain"` (the default, exact containment, unchanged), `"contain_round"` (containment with both sides rounded to the metre, as bcfishpass joins its known habitat) or `"overlap"` (any shared length, for a network not broken at the range ends; a segment that only touches a range end is not taken) ([#178](https://github.com/NewGraphEnvironment/fresh/issues/178)).
+
 # fresh 0.58.0
 
 Fixes [#310](https://github.com/NewGraphEnvironment/fresh/issues/310), [#312](https://github.com/NewGraphEnvironment/fresh/issues/312), [#311](https://github.com/NewGraphEnvironment/fresh/issues/311), [#21](https://github.com/NewGraphEnvironment/fresh/issues/21), [#30](https://github.com/NewGraphEnvironment/fresh/issues/30) and [#244](https://github.com/NewGraphEnvironment/fresh/issues/244).
