@@ -25,10 +25,6 @@ No plan gate ran in this pane: the coordinator dispatched this `park review` on 
   2. #30, `drop_zm`'s default: **`TRUE`**, with a breaking line in NEWS.
   3. #311's sibling: **fix all three** `data-raw/` `FRESH_PG*` connects in this PR.
 
-## Open decisions
-
-- **Not a fork: resume state, 2026-12-03.** The run stopped on its budget before the PR. Done: every code phase; `/code-check branch` (3 rounds, ended clean, `review-verdict.md`); the full suite (main 0 failed, 6 skipped; branch 0 failed after round 1's fix, 7 skipped, the extra one the designed `workers = 2` skip); `R CMD check --no-tests` with 0 errors, warnings and notes on both; the link reach diff (15 changed functions reachable; link passes `to` explicitly, calls no reader whose geometry changed, and the four `getFromNamespace()` internals keep their formals). link's suite against fresh main, from a temporary library: 1702 tests, 0 failed, 11 skipped, 7470 passed. link's suite against this branch, from its own temporary library: the same 1702 tests, every per-test status and pass count identical to the main run. **Left:** `/planning-archive` and `/gh-pr-push` with `Bump: minor`; nothing else.
-
 ## Phase 1: Batch 4, `frs_habitat()` job plumbing (#311, #310, #312)
 
 - [x] Before building: `. ~/Projects/repo/soul/skills/_shared/soul_shared.sh; T=$(soul_published_tree ~/Projects/repo/soul); bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 320 320-backlog-move-3-frs-habitat-job-plumbing --batch 4`. On a non-zero exit or any line not starting `FREE #`, build nothing of this batch: write the line under `## Open decisions` and stop.
@@ -95,7 +91,7 @@ No plan gate ran in this pane: the coordinator dispatched this `park review` on 
 - [x] Tests pass: the full suite against the local fwapg, `testthat::set_max_fails(Inf)`, compared with `main`'s pass and skip counts
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] `R CMD check` (`devtools::check()`): no new ERROR / WARNING / NOTE
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: #311 by a test that connects with the redirect set and fails on `main`'s helper; #310 by `.frs_working()`'s validation tests, the guard's restored-bug tests and a live wsg-mode run (sequential and parallel) whose tables land in a per-run schema; #312 by the params tests; #244 and #21 by `identical()` against the old path; #30 by the geometry-dimension tests; link by its suite on both sides.

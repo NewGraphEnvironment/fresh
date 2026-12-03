@@ -19,6 +19,13 @@
 - Commits: bf6b88e1, 25c15d27, 0cbdc495, and the lint commit after them.
 - Next: Phase 3 (link check, NEWS).
 
+## Phase 3 and validation, 2026-12-03
+
+- Completed: link reach diff (15 changed functions reachable; link passes `to` explicitly, calls no reader whose geometry changed, the four `getFromNamespace()` internals keep their formals); link's suite against fresh main and this branch, each from its own temporary library: 1702 tests, 0 failed, 11 skipped, 7470 passed on both, every per-test status and pass count identical; NEWS.
+- Validation: full suite (main 0 failed, 6 skipped; branch 0 failed after round 1's fix, 7 skipped, the extra one the designed `workers = 2` skip); `R CMD check --no-tests` 0 errors, warnings and notes on both; `/code-check branch` 3 rounds, ended clean (`review-verdict.md`).
+- Commits: c794a883, 891d6c77, 7b30be0c, ee8108cb.
+- The headless run stopped on its budget here; a second session (2026-12-02 local) ran `/planning-archive` and `/gh-pr-push`.
+
 ### Resume into a fresh session
 
 ### Resume
