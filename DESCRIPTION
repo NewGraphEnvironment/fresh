@@ -1,7 +1,7 @@
 Package: fresh
 Title: Freshwater Referenced Spatial Hydrology
-Version: 0.57.3
-Date: 2026-12-02
+Version: 0.58.0
+Date: 2026-12-03
 Authors@R: c(
     person("Allan", "Irvine", , "al@newgraphenvironment.com", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-3495-2128",
