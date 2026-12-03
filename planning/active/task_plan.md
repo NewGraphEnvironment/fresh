@@ -25,6 +25,10 @@ No plan gate ran in this pane: the coordinator dispatched this `park review` on 
   2. #30, `drop_zm`'s default: **`TRUE`**, with a breaking line in NEWS.
   3. #311's sibling: **fix all three** `data-raw/` `FRESH_PG*` connects in this PR.
 
+## Open decisions
+
+- **Not a fork: resume state, 2026-12-03.** The run stopped on its budget before the PR. Done: every code phase; `/code-check branch` (3 rounds, ended clean, `review-verdict.md`); the full suite (main 0 failed, 6 skipped; branch 0 failed after round 1's fix, 7 skipped, the extra one the designed `workers = 2` skip); `R CMD check --no-tests` with 0 errors, warnings and notes on both; the link reach diff (15 changed functions reachable; link passes `to` explicitly, calls no reader whose geometry changed, and the four `getFromNamespace()` internals keep their formals). link's suite against fresh main, from a temporary library: 1702 tests, 0 failed, 11 skipped, 7470 passed. **Left:** link's suite against this branch from its own temporary library, compared test by test with the main run; then `/planning-archive` and `/gh-pr-push` with `Bump: minor`.
+
 ## Phase 1: Batch 4, `frs_habitat()` job plumbing (#311, #310, #312)
 
 - [x] Before building: `. ~/Projects/repo/soul/skills/_shared/soul_shared.sh; T=$(soul_published_tree ~/Projects/repo/soul); bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 320 320-backlog-move-3-frs-habitat-job-plumbing --batch 4`. On a non-zero exit or any line not starting `FREE #`, build nothing of this batch: write the line under `## Open decisions` and stop.
@@ -78,7 +82,7 @@ No plan gate ran in this pane: the coordinator dispatched this `park review` on 
 
 ## Phase 3: link and release
 
-- [ ] Every fresh function link reaches: list which this branch changed (the method in the #318 archive README). Expected on link's path: `frs_network_features()` (#244, equality-tested), `frs_db_query()` reached through it, `frs_break_find()` and `frs_barriers_minimal()` (a default link never uses: it passes `to`), `.frs_conn_params()` (only under `frs_habitat()`, which link does not call), `.frs_opt()` in `R/utils.R` (every function link calls reaches it), and `.frs_run_connectivity()` in `R/frs_habitat.R` (link takes it through `getFromNamespace()`). Confirm link's `getFromNamespace()` internals are unchanged in formals.
+- [x] Every fresh function link reaches: list which this branch changed (the method in the #318 archive README). Expected on link's path: `frs_network_features()` (#244, equality-tested), `frs_db_query()` reached through it, `frs_break_find()` and `frs_barriers_minimal()` (a default link never uses: it passes `to`), `.frs_conn_params()` (only under `frs_habitat()`, which link does not call), `.frs_opt()` in `R/utils.R` (every function link calls reaches it), and `.frs_run_connectivity()` in `R/frs_habitat.R` (link takes it through `getFromNamespace()`). Confirm link's `getFromNamespace()` internals are unchanged in formals.
 - [ ] link's test suite against fresh `main` and against this branch, each from its own temporary library; compare test by test. Any difference is a blocker, reported before the PR.
 - [x] `NEWS.md` under the development heading: the option, `params`, `drop_zm` (a breaking line if the default is `TRUE`), `conn_args` if built, the warning fix; PR body `Bump: minor`.
 
@@ -88,9 +92,9 @@ No plan gate ran in this pane: the coordinator dispatched this `park review` on 
 
 ## Validation
 
-- [ ] Tests pass: the full suite against the local fwapg, `testthat::set_max_fails(Inf)`, compared with `main`'s pass and skip counts
+- [x] Tests pass: the full suite against the local fwapg, `testthat::set_max_fails(Inf)`, compared with `main`'s pass and skip counts
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] `R CMD check` (`devtools::check()`): no new ERROR / WARNING / NOTE
+- [x] `R CMD check` (`devtools::check()`): no new ERROR / WARNING / NOTE
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
