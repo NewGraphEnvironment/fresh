@@ -43,3 +43,17 @@ Round 5 found two defects inside round 4's fix and one more on the same axis. Th
 - NEWS #189: the reproduction claim and its qualifier cut; it states which species and check bcfishpass reads known spawning in.
 
 Every remaining prose line was walked by round 5 against every parameter the new code branches on (`range_mode`, `bridge`, lfid, `connect_extra`, `connect_extra_upstream`, direction including `NA`, `known`, `known_species`, `known_upstream`, `cluster_rearing` and rules, an empty `sp_known`, `known_col`, indicator values): no other line depends on one without saying so.
+
+## Corrected after round 6
+
+Round 6 found a sentence about the trigger's reach false for a species with a spawning check (SK under the defaults): the trigger goes only to the rearing cluster, but the spawning and bucket checks run after it and read the `rearing` it leaves. Axis: what `known` can change downstream of the check it is passed to. Candidate set, every shipped sentence about what the trigger affects (`grep -n "trigger\|never written\|without being written"` over R/, NEWS.md, CLAUDE.md), 7:
+
+| where | claim | verdict |
+|---|---|---|
+| `frs_cluster()` `@param connect_extra` | rows count without being written into `label_connect` | holds: `frs_cluster()` only clears `label_cluster` |
+| connect description, "trigger only" | `spawning` never written; reach not reported as modelled spawning | **too wide**: a later `spawn_connected` promotion can set it on thresholds. Now "the trigger never sets `spawning` itself" |
+| connect description, "reaches the rearing cluster alone" | later checks read modelled habitat | **wrong** (round 6). Now says the later checks read the rearing it leaves, and can keep or add spawning |
+| `@param known` | NULL is the step as `frs_habitat()` runs it; empty changes nothing | holds (baseline; test) |
+| NEWS #189 | "never written into `spawning`" | **too wide**, same as row 2. Reworded |
+| CLAUDE.md, Key Patterns | known spawning reaches the rearing cluster as a trigger | holds (no exclusivity claim) |
+| example comment | sets bcfishpass's lists | holds |
