@@ -1,4 +1,4 @@
-# fresh (development version)
+# fresh 0.59.0
 
 **Bundled parameters follow bcfishpass.** This changes output.
 - `inst/extdata/parameters_fresh.csv` sets `spawn_gradient_min` to 0 for every species, where it was 0.25%, and clusters bull trout rearing like chinook, coho, steelhead and westslope cutthroat (`cluster_rearing = TRUE`, both directions, 5% bridge gradient, 10,000 m, 10 m confluence), where it was not clustered. Both are what bcfishpass's habitat SQL does. A `frs_habitat()` or `frs_habitat_classify()` run on the bundled defaults gains low-gradient spawning, and in `frs_habitat()`, which runs the connectivity checks, bull trout rearing with no spawning connected to it is removed. A call that passes its own `params_fresh`, as link does, is unchanged. The table is built by the new `data-raw/parameters_fresh.R` ([#219](https://github.com/NewGraphEnvironment/fresh/issues/219)).
