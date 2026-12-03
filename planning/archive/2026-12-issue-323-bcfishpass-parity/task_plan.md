@@ -126,7 +126,7 @@ Skipped: the owner answered decision 1 "close #258, build nothing" at the plan g
 - [x] `/code-check branch` clean
   - 11 rounds, ended on an enumeration (review-verdict.md, review-enumeration.md). Code findings: round 1 (overlap margin). Rounds 3-10: documentation sentences, several inside a previous round's fix; four passages cut rather than reworded a third time.
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
