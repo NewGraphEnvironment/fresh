@@ -80,7 +80,7 @@ No plan gate ran in this pane: the coordinator dispatched this `park review` on 
 
 - [ ] Every fresh function link reaches: list which this branch changed (the method in the #318 archive README). Expected on link's path: `frs_network_features()` (#244, equality-tested), `frs_db_query()` reached through it, `frs_break_find()` and `frs_barriers_minimal()` (a default link never uses: it passes `to`), `.frs_conn_params()` (only under `frs_habitat()`, which link does not call), `.frs_opt()` in `R/utils.R` (every function link calls reaches it), and `.frs_run_connectivity()` in `R/frs_habitat.R` (link takes it through `getFromNamespace()`). Confirm link's `getFromNamespace()` internals are unchanged in formals.
 - [ ] link's test suite against fresh `main` and against this branch, each from its own temporary library; compare test by test. Any difference is a blocker, reported before the PR.
-- [ ] `NEWS.md` under the development heading: the option, `params`, `drop_zm` (a breaking line if the default is `TRUE`), `conn_args` if built, the warning fix; PR body `Bump: minor`.
+- [x] `NEWS.md` under the development heading: the option, `params`, `drop_zm` (a breaking line if the default is `TRUE`), `conn_args` if built, the warning fix; PR body `Bump: minor`.
 
 ## Owed at the end (reported, done after merge)
 

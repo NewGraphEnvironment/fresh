@@ -1,3 +1,16 @@
+# fresh (development version)
+
+Fixes [#310](https://github.com/NewGraphEnvironment/fresh/issues/310), [#312](https://github.com/NewGraphEnvironment/fresh/issues/312), [#311](https://github.com/NewGraphEnvironment/fresh/issues/311), [#21](https://github.com/NewGraphEnvironment/fresh/issues/21), [#30](https://github.com/NewGraphEnvironment/fresh/issues/30) and [#244](https://github.com/NewGraphEnvironment/fresh/issues/244).
+
+**Readers return 2D geometry.** This changes output.
+- `frs_db_query()` gains `drop_zm = TRUE`, which drops Z (elevation) and M (route measure) from every geometry column of its result, and the stream, lake and wetland fetchers forward it. Every reader built on `frs_db_query()` now returns 2D geometry: the three fetchers, `frs_network()`, `frs_network_upstream()`, `frs_network_downstream()`, `frs_point_locate()`, `frs_point_snap()` without `to`, `frs_watershed_at_measure()`, `frs_watershed_split()`, `frs_waterbody_network()` and `frs_network_prune()`. Pass `drop_zm = FALSE` to `frs_db_query()` or a fetcher to keep them. Tables fresh writes are unchanged ([#30](https://github.com/NewGraphEnvironment/fresh/issues/30)).
+
+* `frs_db_query()` takes `params`, a list of values bound to `$1`, `$2`, ... in the query, so values no longer have to be pasted into the SQL. Binding is by position; geometry comes back as `sf` the way it does without `params`. The subbasin-query vignette binds its bounding box this way ([#21](https://github.com/NewGraphEnvironment/fresh/issues/21)).
+* `frs_network_features()` no longer warns "Could not find a simple features geometry column" on every call. Its results are unchanged ([#244](https://github.com/NewGraphEnvironment/fresh/issues/244)).
+* Scratch tables live in the schema `options(fresh.schema_working)` names, `"working"` by default: the `to` defaults of `frs_break_find()`, `frs_break()`, `frs_feature_find()`, `frs_feature_index()`, `frs_barriers_minimal()` and `frs_habitat_access()`, and every table `frs_habitat()` builds for a job, including on parallel workers ([#310](https://github.com/NewGraphEnvironment/fresh/issues/310)).
+* `frs_habitat()` gains `conn_args`, libpq connection options (for example `connect_timeout` or `sslmode`) for its parallel workers' connections, which cannot read back the options `conn` was opened with ([#312](https://github.com/NewGraphEnvironment/fresh/issues/312)).
+* The local-fwapg test connection and the `data-raw/` scripts that use the `FRESH_PG*` variables ignore `PGHOSTADDR` and `PGSERVICE`, which could send them to a different server than `FRESH_PGHOST` names ([#311](https://github.com/NewGraphEnvironment/fresh/issues/311)).
+
 # fresh 0.57.3
 
 Fixes [#303](https://github.com/NewGraphEnvironment/fresh/issues/303), [#255](https://github.com/NewGraphEnvironment/fresh/issues/255), [#299](https://github.com/NewGraphEnvironment/fresh/issues/299), [#11](https://github.com/NewGraphEnvironment/fresh/issues/11), [#227](https://github.com/NewGraphEnvironment/fresh/issues/227), [#316](https://github.com/NewGraphEnvironment/fresh/issues/316) and [#317](https://github.com/NewGraphEnvironment/fresh/issues/317). Documentation and scripts only; no function changes.
