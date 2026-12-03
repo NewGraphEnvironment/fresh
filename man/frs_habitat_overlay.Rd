@@ -148,9 +148,13 @@ range, exact measures: \verb{bridge.downstream_route_measure >= from.downstream_
 joins its known habitat to its streams. It fits a network broken at the
 range ends, where an end that sits a fraction of a metre off the
 segment's own end would otherwise fail exact containment.
-\item \strong{\code{"overlap"}} — the segment and the range share some length (strict
-inequalities, so a neighbour that only touches a range end is not
-taken). It fits a network that is not broken at the range ends. It
+\item \strong{\code{"overlap"}} — the segment and the range share some length: more
+than 1 cm past each end, so a neighbour that only touches a range end is
+not taken, even where its measure overshoots that end by the few
+millimetres Freshwater Atlas measures can (a segment's
+\code{upstream_route_measure} often lies a little past the next segment's
+\code{downstream_route_measure}). It fits a network that is not broken at
+the range ends. It
 credits the whole segment for any part inside the range, so a long
 segment overhangs the range.
 }

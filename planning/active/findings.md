@@ -79,6 +79,7 @@ Measured 2026-12-03 on a bcfishpass database (its `bcfishpass.streams` against t
 - The rounded rule's 71,589 segments equal the row estimate of `bcfishpass.streams_habitat_known`, the table that rule builds: the query reproduces bcfishpass's own count.
 - Exact containment misses 731 segments (256.6 km) that bcfishpass's rule takes, on a network broken at the range ends. That is the size of the gap `"contain_round"` closes there.
 - The overlap #178 writes, with `>=` and `<=`, would add 7,824 segments (2,208.7 km) that only touch a range end: the next segment up or down. Strict inequalities leave them out.
+- The overlap rows above are the strict form with no margin. Code review (round 1) found strict is not enough on FWA measures: a segment's `upstream_route_measure` overshoots the next segment's `downstream_route_measure` at about half of all boundaries (ADMS: 3,692 of 7,313, up to 4.1 mm; the reviewer measured up to 9.3 mm in fresh.streams). So `"overlap"` requires more than 1 cm of shared length past each end; the 933 and 7,824 counts were not re-measured with the margin.
 - Not measured: the same three counts on a network link segmented. link's `bcfishpass` and `default` bundles list `habitat_endpoints` in their break order (the two read), so link's segments are broken at the rounded range ends too; how many still straddle is unknown.
 
 The query, for a re-run (read-only):

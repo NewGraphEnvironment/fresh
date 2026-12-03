@@ -692,7 +692,10 @@ test_that("bridge: `to` and `bridge` must carry watershed_group_code", {
 # D [200, 260], touching the range's top only; E [100, 200.5], whose top
 # rounds to 201 only with the ::numeric cast (half away from zero; a double
 # rounds half to even, to 200); G [200.1, 200.4], sub-metre just past the top,
-# taken by the rounded rule and not by overlap, so the modes are not nested.
+# taken by the rounded rule and not by overlap, so the modes are not nested;
+# H [40, 100.009], the neighbour below the range whose top overshoots the
+# range's start by 9 mm, as Freshwater Atlas measures do at segment
+# boundaries: it touches the range and overlap must not take it.
 # On blue line 200, F [100, 200] against a source range [100.4, 199.6], which
 # contains F only once the source side is rounded too.
 .ov_range_run <- function(conn, mode) {
@@ -707,6 +710,7 @@ test_that("bridge: `to` and `bridge` must carry watershed_group_code", {
       ('D', 'TEST', 100, 200, 260),
       ('E', 'TEST', 100, 100, 200.5),
       ('G', 'TEST', 100, 200.1, 200.4),
+      ('H', 'TEST', 100, 40, 100.009),
       ('F', 'TEST', 200, 100, 200)
     ) v(id_segment, watershed_group_code, blue_line_key,
         downstream_route_measure, upstream_route_measure)")
@@ -738,8 +742,9 @@ test_that("bridge range_mode separates contain, contain_round and overlap (#178)
   # top rounds to 201 (the cast); F is inside once its source rounds; G is
   # sub-metre past the top and rounds to it.
   expect_identical(.ov_range_run(conn, "contain_round"), c("A", "B", "F", "G"))
-  # Strict overlap: any shared length. D only touches the top and is not
-  # taken; G lies wholly past the top.
+  # Overlap: shared length past a 1 cm margin. D only touches the top, and H
+  # touches the start with a 9 mm overshoot: neither is taken. G lies wholly
+  # past the top.
   expect_identical(.ov_range_run(conn, "overlap"), c("A", "B", "C", "E", "F"))
 })
 
