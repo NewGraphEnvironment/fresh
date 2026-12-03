@@ -161,10 +161,37 @@ test_that("prose and the working schema's creation are not flagged", {
 
 test_that("the default-to list is read from the package", {
   d <- .frs_test_default_to()
-  expect_true(all(c("frs_break_find", "frs_feature_find",
-                    "frs_barriers_minimal") %in% names(d)))
+  scratch <- c("frs_break_find", "frs_break", "frs_feature_find",
+               "frs_feature_index", "frs_barriers_minimal",
+               "frs_habitat_access")
+  expect_true(all(scratch %in% names(d)))
   expect_identical(unname(d[["frs_break_find"]]),
                    match("to", names(formals(frs_break_find))))
+  # The defaults are calls to .frs_working() (#310), so a match on the
+  # literal `working.` alone finds none of them: the extended pattern is what
+  # keeps the list from going quiet.
+  old_rx <- vapply(scratch, function(f) {
+    fm <- formals(get(f, envir = asNamespace("fresh")))
+    grepl("working\\.", paste(deparse(fm$to), collapse = ""))
+  }, logical(1))
+  expect_false(any(old_rx))
+})
+
+test_that("frs_habitat() in wsg mode is clear only beside its own schema", {
+  code <- c(
+    'test_that("own schema", {',
+    "  conn <- frs_db_conn()",
+    "  schema <- local_frs_test_schema()",
+    '  frs_habitat(conn, wsg = "ADMS", aoi = "x", species = "CO")',
+    "})",
+    'test_that("no schema", {',
+    "  conn <- frs_db_conn()",
+    '  frs_habitat(conn, wsg = "ADMS", aoi = "x", species = "CO")',
+    "})"
+  )
+  hits <- scan_snippet(code)
+  expect_identical(hits$kind, "wsg")
+  expect_identical(hits$line, 8L)
 })
 
 test_that("no test names a table two runs against one database would share", {

@@ -17,7 +17,7 @@
 #'   `wscode_ltree`, and `localcode_ltree` columns. Enrich with ltree
 #'   columns via [frs_col_join()] if needed.
 #' @param to Character. Destination table for minimal barriers.
-#'   Default `"working.barriers_minimal"`.
+#'   Default `<schema>.barriers_minimal`, where the schema is `getOption("fresh.schema_working", "working")`.
 #' @param tolerance Numeric. Tolerance in metres when comparing positions
 #'   on the same reach. Default `1` — two points within 1 m on the same
 #'   `blue_line_key` are treated as coincident and both are kept. Matches
@@ -66,7 +66,7 @@
 #' DBI::dbDisconnect(conn)
 #' }
 frs_barriers_minimal <- function(conn, from,
-                                 to = "working.barriers_minimal",
+                                 to = .frs_working("barriers_minimal"),
                                  tolerance = 1,
                                  overwrite = TRUE) {
   .frs_validate_identifier(from, "source table")

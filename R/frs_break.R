@@ -11,7 +11,7 @@
 #' @param table Character. Working schema table to find breaks on
 #'   (from [frs_extract()]).
 #' @param to Character. Destination table for break points.
-#'   Default `"working.breaks"`.
+#'   Default `<schema>.breaks`, where the schema is `getOption("fresh.schema_working", "working")`.
 #' @param attribute Character. Column name for threshold-based breaks.
 #'   Currently only `"gradient"` is supported.
 #' @param threshold Numeric. Threshold value — sustained sections where
@@ -72,7 +72,7 @@
 #'
 #' DBI::dbDisconnect(conn)
 #' }
-frs_break_find <- function(conn, table, to = "working.breaks",
+frs_break_find <- function(conn, table, to = .frs_working("breaks"),
                            attribute = NULL, threshold = NULL,
                            interval = 100L, distance = 100L,
                            min_length = 0L,
@@ -117,7 +117,8 @@ frs_break_find <- function(conn, table, to = "working.breaks",
 #'
 #' @param conn DBI connection.
 #' @param table Working streams table (for BLK list).
-#' @param to Output breaks table name.
+#' @param to Output breaks table name. Default `<schema>.breaks`,
+#'   where the schema is `getOption("fresh.schema_working", "working")`.
 #' @param attribute Column name (currently only "gradient" supported).
 #' @param threshold Numeric or NULL. Single threshold for boolean
 #'   mode (legacy). NULL uses multi-class mode via `classes`.
@@ -814,7 +815,7 @@ frs_break_apply <- function(conn, table, breaks,
 #' DBI::dbExecute(conn, "DROP TABLE IF EXISTS working.breaks")
 #' DBI::dbDisconnect(conn)
 #' }
-frs_break <- function(conn, table, to = "working.breaks",
+frs_break <- function(conn, table, to = .frs_working("breaks"),
                       attribute = NULL, threshold = NULL,
                       interval = 100L, distance = 100L,
                       overwrite = TRUE,

@@ -8,7 +8,7 @@ frs_habitat_access(
   conn,
   table,
   threshold,
-  to = "working.breaks_access",
+  to = .frs_working("breaks_access"),
   break_sources = NULL
 )
 }
@@ -21,7 +21,7 @@ frs_habitat_access(
 \item{threshold}{Numeric. Access gradient threshold (e.g. \code{0.15} for 15\%).}
 
 \item{to}{Character. Destination table for break points. Default
-\code{"working.breaks_access"}.}
+\verb{<schema>.breaks_access}, where the schema is \code{getOption("fresh.schema_working", "working")}.}
 
 \item{break_sources}{List of break source specs, or \code{NULL} to skip
 external sources (gradient-only). Each spec is a list with:

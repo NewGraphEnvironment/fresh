@@ -102,6 +102,7 @@ vignettes/                   — .Rmd.orig source, .Rmd pre-knitted output
 - `label_block` controls which labels restrict access (default `"blocked"`, configurable — pass your own domain labels)
 - `gate = FALSE` skips accessibility for raw habitat potential
 - Direct SQL via DBI/RPostgres against fwapg PostgreSQL
+- Scratch tables (the `to` defaults of `frs_break_find()`, `frs_break()`, `frs_feature_find()`, `frs_feature_index()`, `frs_barriers_minimal()`, `frs_habitat_access()`, and every table `frs_habitat()` builds for a job) live in `options(fresh.schema_working)`, default `"working"`, read only through the internal `.frs_working(name)`, which refuses anything but a bare lower-case identifier (#310). `frs_habitat()` resolves it once and carries it in each job spec, because an option does not reach a mirai daemon; a test scans the namespace for a hardcoded `working.`
 - Returns sf objects for spatial results
 - Requires PostgreSQL with fwapg (bcfishpass/bcfishobs optional, per-function)
 - Vignette data cached in `inst/extdata/` with `update_gis` YAML param (FALSE = cached, TRUE = live DB)
@@ -193,18 +194,32 @@ fails in a way nobody can reproduce. So a live test never writes a fixed
   session-local (`helper-synthetic.R`). Its names are, but catalog views are
   not: `pg_indexes` and `pg_class` list every session's temp tables, so a
   lookup there filters on `pg_my_temp_schema()`.
+- A wsg-mode `frs_habitat()` names its tables after the group
+  (`streams_<wsg>`), so they cannot carry the run id. A test that needs one
+  calls `local_frs_test_schema()` first: it creates the schema `frs_<run>`,
+  makes it the working schema (#310) for that test, returns its name, and
+  drops it at the end; a role without CREATE on the database skips.
+  `test-frs_habitat_schema.R` is the example.
 - `test-test_table_names.R` scans the test, helper and setup files (all but
   `helper-db.R` and the guard's own two, though it learns `helper-db.R`'s
   connectors) and fails on a fixed name where a test reaches a database: the schema in any spelling,
   a fixed index name, a `frs_habitat()` label not built by `frs_test_label()`,
-  a wsg-mode `frs_habitat()` call, and a call left at a `to` default inside
-  `working`. It cannot see a bare table name compared against `table_name`,
-  so use `frs_test_tbl_parts()` there.
-- `setup-run_namespace.R` drops what a run left under its id and names each
-  table, since each is a missed teardown. A killed run never gets there; find
-  its leftovers with
+  a wsg-mode `frs_habitat()` call in a block that does not call
+  `local_frs_test_schema()`, and a call left at a `to` default inside
+  `working` (a default spelled `working.` or `.frs_working(`). It cannot see a
+  bare table name compared against `table_name`, so use
+  `frs_test_tbl_parts()` there.
+- `setup-run_namespace.R` drops what a run left under its id, tables and its
+  `frs_<run>` schema, and names each, since each is a missed teardown. A
+  killed run never gets there; find its leftovers with
   `SELECT relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'working' AND relname ~ '(^|_)t[a-z0-9]{6}_'`
+  and `SELECT nspname FROM pg_namespace WHERE nspname ~ '^frs_t[a-z0-9]{6}$'`,
   and drop the ones no running suite owns.
+- A live test of `frs_habitat(workers > 1)` runs the **installed** fresh: the
+  mirai job body calls `library(fresh)`, so a daemon never sees `load_all()`.
+  Such a test probes a daemon for the branch's code and skips without it; run
+  it from `devtools::check()`, or `R CMD INSTALL --library=<lib> .` and
+  `R_LIBS=<lib> Rscript -e 'testthat::test_file("tests/testthat/<file>", package = "fresh", load_package = "installed")'`.
 - A `FRESH_FWAPG_TRIAL` run (below) holds locks on fwapg's functions for the
   length of a test, so another run that calls them waits on it.
 
@@ -214,7 +229,10 @@ A second group of env vars, independent of `PG*`, names a **local** fwapg:
 `FRESH_PGHOST` / `FRESH_PGPORT` / `FRESH_PGDATABASE` / `FRESH_PGUSER` /
 `FRESH_PGPASSWORD`, defaulting to the `docker/` container
 (`localhost:5432/fwapg`, `postgres`/`postgres`). `frs_fwapg_conn()` and
-`local_fwapg()` in `tests/testthat/helper-db.R` use them. These tests must not
+`local_fwapg()` in `tests/testthat/helper-db.R` use them, with `PGHOSTADDR` and
+`PGSERVICE` unset for the connect, since libpq would take the address from
+either ahead of `FRESH_PGHOST` (#311); the `data-raw/` scripts that connect
+through `FRESH_PG*` do the same. These tests must not
 reach the shared instance `PG*` names: a trial DROPs and recreates fwapg's
 functions inside its transaction, a `COMMIT` slipping through would migrate a
 shared database for everyone, and `dblink` is installed there, so a rollback is
@@ -260,7 +278,7 @@ the gated tests and `data-raw/point_snap_tie_sweep.R` at the same time.
 
 ### Parameter names
 
-- `to`, `from` — complete DB table names (schema-qualified)
+- `to`, `from` — complete DB table names (schema-qualified); a scratch `to` defaults to `.frs_working("<name>")`, `<schema>.<name>` in the working schema
 - `to_prefix` — table name prefix, suffixed by the function (e.g. `"fresh.streams"` → `fresh.streams_co`)
 - `to_streams`, `to_habitat` — explicit output table names in `frs_habitat()`
 - `col_*` — column name mappings for flexible table schemas: `col_blk`, `col_measure`

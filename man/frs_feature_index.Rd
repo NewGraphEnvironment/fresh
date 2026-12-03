@@ -11,7 +11,7 @@ frs_feature_index(
   direction = "downstream",
   col_segment_id = "id_segment",
   col_feature_id = "feature_id",
-  to = "working.feature_index",
+  to = .frs_working("feature_index"),
   label_filter = NULL,
   overwrite = TRUE,
   verbose = TRUE
@@ -40,7 +40,7 @@ and ocean) or \code{"upstream"} (features above segment). Default
 row position.}
 
 \item{to}{Character. Output table name. Default
-\code{"working.feature_index"}.}
+\verb{<schema>.feature_index}, where the schema is \code{getOption("fresh.schema_working", "working")}.}
 
 \item{label_filter}{Character or \code{NULL}. SQL predicate to filter
 features by label before indexing (e.g. \code{"label = 'blocked'"}).}

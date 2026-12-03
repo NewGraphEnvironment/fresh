@@ -207,6 +207,61 @@ test_that(".frs_conn_params carries the bounds to frs_habitat() workers", {
   expect_identical(f(conn = NULL)$connect_timeout, "30")
 })
 
+test_that("frs_habitat(conn_args =) reaches the worker params (#312)", {
+  skip_if_not_installed("mockery")
+  f <- fresh:::.frs_conn_params
+  mockery::stub(f, "DBI::dbGetInfo", function(conn) {
+    list(dbname = "fwapg", host = "h", port = "5432", username = "u")
+  })
+  # A caller's connect_timeout and keywords reach the workers, and beat a
+  # PGCONNECT_TIMEOUT set in the parent
+  local_pg_env(PGCONNECT_TIMEOUT = "30")
+  p <- f(conn = NULL, password = "pw",
+         conn_args = list(connect_timeout = 45, keepalives = 0L,
+                          sslmode = "require"))
+  expect_identical(p$connect_timeout, 45L)
+  expect_identical(p$keepalives, 0L)
+  expect_identical(p$sslmode, "require")
+  expect_identical(p[c("dbname", "host", "port", "user", "password")],
+                   list(dbname = "fwapg", host = "h", port = "5432",
+                        user = "u", password = "pw"))
+  # Without one, PGCONNECT_TIMEOUT still travels
+  expect_identical(f(conn = NULL, conn_args = list(keepalives = 0L))$connect_timeout,
+                   "30")
+
+  # NULL removes a default; an empty list changes nothing
+  p <- f(conn = NULL, conn_args = list(keepalives_idle = NULL))
+  expect_false("keepalives_idle" %in% names(p))
+  local_pg_env()
+  expect_identical(f(conn = NULL, conn_args = list()),
+                   f(conn = NULL))
+
+  # Unnamed: refused, not bound to connect_timeout by position
+  expect_error(f(conn = NULL, conn_args = list(30)), "frs_habitat\\(\\).*named")
+  expect_error(f(conn = NULL, conn_args = list(keepalives = 0L, 30)),
+               "frs_habitat\\(\\).*named")
+  expect_error(f(conn = NULL, conn_args = "x"), "frs_habitat\\(\\).*list")
+
+  # The identity keys come from conn and password, never from conn_args
+  for (k in c("dbname", "host", "port", "user", "password")) {
+    a <- stats::setNames(list("x"), k)
+    expect_error(f(conn = NULL, conn_args = a),
+                 paste0("frs_habitat\\(\\).*", k), info = k)
+  }
+
+  # A bad value is reported against frs_habitat(), not frs_db_conn()
+  err <- tryCatch(f(conn = NULL, conn_args = list(connect_timeout = -1)),
+                  error = conditionMessage)
+  expect_match(err, "frs_habitat\\(\\)")
+  expect_no_match(err, "frs_db_conn")
+})
+
+test_that("conn_args is frs_habitat()'s last formal", {
+  fm <- names(formals(frs_habitat))
+  expect_identical(fm[length(fm)], "conn_args")
+  expect_identical(formals(frs_habitat)$conn_args, quote(list()))
+})
+
 # -- silent host (no DB, #305) -------------------------------------------------
 
 # A listening socket that is never accepted: the kernel completes the TCP

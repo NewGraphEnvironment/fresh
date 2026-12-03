@@ -22,9 +22,33 @@
     blk_col = "blue_line_key",
     measure_ds_col = "downstream_route_measure",
     measure_us_col = "upstream_route_measure",
-    segment_id_col = "linear_feature_id"
+    segment_id_col = "linear_feature_id",
+    schema_working = "working"
   )
   getOption(paste0("fresh.", name), default = defaults[[name]])
+}
+
+#' Schema-qualified name of a scratch table
+#'
+#' Scratch tables (the `to` defaults of the break, feature and barrier
+#' writers, and the tables [frs_habitat()] builds for a job) live in the
+#' schema `options(fresh.schema_working)` names, `"working"` by default
+#' (fresh#310). The schema is pasted into SQL unquoted at every site, so it is
+#' refused here unless it is a bare lower-case identifier.
+#'
+#' @param name Character. Table name within the schema.
+#' @return Character. `"<schema>.<name>"`.
+#' @noRd
+.frs_working <- function(name) {
+  schema <- .frs_opt("schema_working")
+  ok <- is.character(schema) && length(schema) == 1L && !is.na(schema) &&
+    nchar(schema) <= 63L && grepl("^[a-z_][a-z0-9_]*$", schema)
+  if (!ok) {
+    stop("options(fresh.schema_working) must be one bare lower-case ",
+         "identifier (letters, digits, underscores; at most 63 bytes), not ",
+         paste(deparse(schema), collapse = ""), call. = FALSE)
+  }
+  paste0(schema, ".", name)
 }
 
 #' SQL fragment restricting a habitat table to one working table's groups
@@ -1678,7 +1702,7 @@
   if (.frs_same_relation(to, from)) {
     stop(sprintf(
       "persist target and source are the same table (%s). Pass a to_streams
-       that differs from the working table working.streams_<label>.", to),
+       that differs from the working table <schema>.streams_<label>.", to),
       call. = FALSE)
   }
 
@@ -1735,7 +1759,7 @@
     stop(sprintf(
       "persist target and source resolve to the same table (%s and %s). Pass
        a to_streams that differs from the working table
-       working.streams_<label>.", to, from), call. = FALSE)
+       <schema>.streams_<label>.", to, from), call. = FALSE)
   }
 
   cols <- .frs_persist_columns(conn, to, from)

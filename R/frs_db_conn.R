@@ -243,21 +243,54 @@ frs_db_conn <- function(
 #' The timeout keywords from `.frs_conn_bounds()` ride along, so a worker's
 #' connection is bounded the same way. A worker may not share the parent's
 #' environment, so a `PGCONNECT_TIMEOUT` set in the parent is passed as an
-#' explicit value. A `connect_timeout` or `...` the parent's
-#' [frs_db_conn()] call was given cannot be read back from `conn`, so
-#' workers get the defaults.
+#' explicit value, unless `conn_args` sets `connect_timeout`. A
+#' `connect_timeout` or `...` the parent's [frs_db_conn()] call was given
+#' cannot be read back from `conn`, so a caller passes them again as
+#' [frs_habitat()]'s `conn_args` (fresh#312), merged over the defaults the
+#' way [frs_db_conn()]'s `...` is.
 #'
 #' @param password Character. Password for reconnection. Required for
 #'   password-authenticated databases. Not needed for trust auth or
 #'   `.pgpass` file.
+#' @param conn_args Named list of libpq keywords for the workers, from
+#'   [frs_habitat()]. The identity keys (`dbname`, `host`, `port`, `user`,
+#'   `password`) are refused: they come from `conn` and `password`.
 #' @return Named list with `dbname`, `host`, `port`, `user`, `password`,
-#'   then the timeout keywords.
+#'   then the timeout keywords and any other `conn_args`.
 #' @noRd
-.frs_conn_params <- function(conn, password = "") {
+.frs_conn_params <- function(conn, password = "", conn_args = list()) {
+  if (is.null(conn_args)) conn_args <- list()
+  if (!is.list(conn_args)) {
+    stop("frs_habitat(): conn_args must be a list of named libpq ",
+         "connection keywords.", call. = FALSE)
+  }
+  # Checked here, not left to .frs_conn_bounds(): through do.call() an
+  # unnamed element would bind to connect_timeout by position.
+  nms <- names(conn_args)
+  unnamed <- is.null(nms) || any(!nzchar(nms))
+  if (length(conn_args) > 0L && unnamed) {
+    stop("frs_habitat(): conn_args must be named libpq connection keywords.",
+         call. = FALSE)
+  }
+  cols_identity <- c("dbname", "host", "port", "user", "password")
+  clash <- intersect(names(conn_args), cols_identity)
+  if (length(clash)) {
+    stop("frs_habitat(): conn_args must not set ",
+         paste(clash, collapse = ", "), "; workers take the database and ",
+         "login from conn and password.", call. = FALSE)
+  }
+
   info <- DBI::dbGetInfo(conn)
-  bounds <- .frs_conn_bounds()
+  ct_arg <- conn_args[["connect_timeout"]]
+  rest <- conn_args[setdiff(names(conn_args), "connect_timeout")]
+  args_bounds <- c(list(connect_timeout = ct_arg), rest)
+  relabel <- function(e) {
+    stop(sub("^frs_db_conn\\(\\):", "frs_habitat(): conn_args:",
+             conditionMessage(e)), call. = FALSE)
+  }
+  bounds <- tryCatch(do.call(.frs_conn_bounds, args_bounds), error = relabel)
   ct_env <- Sys.getenv("PGCONNECT_TIMEOUT")
-  if (nzchar(ct_env)) bounds$connect_timeout <- ct_env
+  if (is.null(ct_arg) && nzchar(ct_env)) bounds$connect_timeout <- ct_env
   c(list(
     dbname = info$dbname,
     host = info$host,

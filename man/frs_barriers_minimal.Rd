@@ -7,7 +7,7 @@
 frs_barriers_minimal(
   conn,
   from,
-  to = "working.barriers_minimal",
+  to = .frs_working("barriers_minimal"),
   tolerance = 1,
   overwrite = TRUE
 )
@@ -21,7 +21,7 @@ points. Must contain \code{blue_line_key}, \code{downstream_route_measure},
 columns via \code{\link[=frs_col_join]{frs_col_join()}} if needed.}
 
 \item{to}{Character. Destination table for minimal barriers.
-Default \code{"working.barriers_minimal"}.}
+Default \verb{<schema>.barriers_minimal}, where the schema is \code{getOption("fresh.schema_working", "working")}.}
 
 \item{tolerance}{Numeric. Tolerance in metres when comparing positions
 on the same reach. Default \code{1} — two points within 1 m on the same

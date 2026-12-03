@@ -19,7 +19,8 @@ frs_stream_fetch(
   limit = NULL,
   aoi = NULL,
   simplify_m = NULL,
-  order_by = "linear_feature_id"
+  order_by = "linear_feature_id",
+  drop_zm = TRUE
 )
 }
 \arguments{
@@ -66,6 +67,9 @@ the database. Drops M coordinates. Default \code{NULL} (full resolution).}
 unique key (one or more columns) when \code{table} is changed, or \code{NULL} for
 no \verb{ORDER BY}. With \code{limit}, the first \code{limit} rows in this order are
 returned.}
+
+\item{drop_zm}{Logical. Drop Z and M from the returned geometry. Default
+\code{TRUE}; \code{FALSE} keeps them. Passed to \code{\link[=frs_db_query]{frs_db_query()}}.}
 }
 \value{
 An \code{sf} data frame of stream segments.

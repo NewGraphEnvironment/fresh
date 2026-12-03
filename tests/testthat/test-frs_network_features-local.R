@@ -64,13 +64,13 @@ test_that("aoi-scoped downstream walk equals the unprefiltered join (SKGT)", {
   temp_schema <- DBI::dbGetQuery(conn, "SELECT pg_my_temp_schema()::int AS o")$o
   expect_false(identical(temp_schema, 0L))
 
-  # The walk runs through frs_db_query(): look for the temp table there, so
+  # The walk runs through .frs_db_get(): look for the temp table there, so
   # the "gone afterwards" check below is not vacuous.
   seen <- list()
-  real_query <- frs_db_query
-  local_mocked_bindings(frs_db_query = function(conn, query) {
+  real_get <- .frs_db_get
+  local_mocked_bindings(.frs_db_get = function(conn, sql) {
     seen[[length(seen) + 1L]] <<- nf_tmp_tables(conn)
-    real_query(conn, query)
+    real_get(conn, sql)
   })
 
   for (ie in c(FALSE, TRUE)) {
@@ -236,4 +236,42 @@ test_that("result = \"distinct\" returns unique() of the array walk's ids (SKGT)
     expect_true(any(lengths(ids$feature_ids) > lengths(want)), info = info)
     expect_length(nf_tmp_tables(conn), 0L)
   }
+})
+
+
+# #244: the walk reads through .frs_db_get() (DBI::dbGetQuery()) instead of
+# frs_db_query() (sf::st_read()), which warned on every call. link calls this
+# function with `result =`, so each mode's result must be what the old read
+# returned: a spy runs both reads on the same SQL while the aoi temp table
+# exists and records whether they agree, sorted by segment id.
+test_that("each result mode reads what frs_db_query() read, with no warning", {
+  conn <- local_fwapg()
+  features <- nf_local_features(conn)
+
+  same <- logical()
+  local_mocked_bindings(.frs_db_get = function(conn, sql) {
+    old <- suppressWarnings(frs_db_query(conn, sql))
+    new <- DBI::dbGetQuery(conn, sql)
+    old <- old[order(old[[1]]), , drop = FALSE]
+    new_sorted <- new[order(new[[1]]), , drop = FALSE]
+    rownames(old) <- NULL
+    rownames(new_sorted) <- NULL
+    same <<- c(same, identical(old, new_sorted))
+    new
+  })
+
+  for (res in c("ids", "distinct", "exists")) {
+    expect_no_warning(frs_network_features(
+      conn,
+      segments       = "whse_basemapping.fwa_stream_networks_sp",
+      features       = features,
+      segment_id_col = "linear_feature_id",
+      feature_id_col = "linear_feature_id",
+      direction      = "downstream",
+      aoi            = "SKGT",
+      result         = res
+    ))
+  }
+  expect_length(same, 3L)
+  expect_true(all(same))
 })

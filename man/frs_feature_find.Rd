@@ -7,7 +7,7 @@
 frs_feature_find(
   conn,
   table,
-  to = "working.features",
+  to = .frs_working("features"),
   points_table = NULL,
   points = NULL,
   where = NULL,
@@ -27,7 +27,7 @@ frs_feature_find(
 \item{table}{Character. Working streams table (for BLK scoping).}
 
 \item{to}{Character. Destination table name. Default
-\code{"working.features"}.}
+\verb{<schema>.features}, where the schema is \code{getOption("fresh.schema_working", "working")}.}
 
 \item{points_table}{Character or \code{NULL}. Schema-qualified table with
 network-referenced features.}

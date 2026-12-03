@@ -46,6 +46,7 @@ library(tmap)
 
 sf_use_s2(FALSE)
 
+# Needs the bcfishpass schema (shared tunnel DB): point PG* env vars at it
 conn <- frs_db_conn()
 
 blk <- 360873822
@@ -76,39 +77,40 @@ result <- frs_network(conn, blk, drm_byman, upstream_measure = drm_ailport,
 )
 
 # Roads, FSRs, railway — spatial query against AOI bbox, clip to subbasin
+# The bbox corners are bound as query parameters ($1 to $4), not pasted in
 bb <- st_bbox(aoi)
-env <- sprintf(
-  "ST_MakeEnvelope(%s, %s, %s, %s, 3005)",
-  bb["xmin"], bb["ymin"], bb["xmax"], bb["ymax"]
-)
+env <- as.list(unname(bb[c("xmin", "ymin", "xmax", "ymax")]))
 
-roads <- frs_db_query(conn, sprintf(
+roads <- frs_db_query(conn,
   "SELECT transport_line_type_code, geom
    FROM whse_basemapping.transport_line
    WHERE transport_line_type_code IN
      ('RF','RH1','RH2','RA','RA1','RA2','RC1','RC2','RLO')
-   AND ST_Intersects(geom, %s)", env
-))
+   AND ST_Intersects(geom, ST_MakeEnvelope($1, $2, $3, $4, 3005))",
+  params = env
+)
 roads <- st_collection_extract(st_intersection(roads, aoi), "LINESTRING")
 
 # Split highways from other roads for distinct styling
 highways <- roads[roads$transport_line_type_code %in% c("RF", "RH1", "RH2"), ]
 roads_other <- roads[!roads$transport_line_type_code %in% c("RF", "RH1", "RH2"), ]
 
-fsr <- frs_db_query(conn, sprintf(
+fsr <- frs_db_query(conn,
   "SELECT road_section_name, geom
    FROM whse_forest_tenure.ften_road_section_lines_svw
    WHERE life_cycle_status_code = 'ACTIVE'
    AND file_type_description = 'Forest Service Road'
-   AND ST_Intersects(geom, %s)", env
-))
+   AND ST_Intersects(geom, ST_MakeEnvelope($1, $2, $3, $4, 3005))",
+  params = env
+)
 fsr <- st_collection_extract(st_intersection(fsr, aoi), "LINESTRING")
 
-railway <- frs_db_query(conn, sprintf(
+railway <- frs_db_query(conn,
   "SELECT track_name, geom
    FROM whse_basemapping.gba_railway_tracks_sp
-   WHERE ST_Intersects(geom, %s)", env
-))
+   WHERE ST_Intersects(geom, ST_MakeEnvelope($1, $2, $3, $4, 3005))",
+  params = env
+)
 if (nrow(railway) > 0) {
   railway <- st_collection_extract(st_intersection(railway, aoi), "LINESTRING")
 }

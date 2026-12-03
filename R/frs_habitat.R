@@ -50,7 +50,8 @@
 #'   `NULL` and `aoi` is provided.
 #' @param to_streams Character or `NULL`. Schema-qualified table for
 #'   persistent stream segments. Accumulates across runs, and must not be the
-#'   working table `working.streams_<label>` that this call builds.
+#'   working table `<schema>.streams_<label>` that this call builds, where the
+#'   schema is `getOption("fresh.schema_working", "working")`.
 #'
 #'   Each run overwrites its own partition of the table and inserts its rows in
 #'   one transaction, so a run that fails leaves the partition as it was. With
@@ -151,6 +152,14 @@
 #' @param password Character. Database password for parallel workers.
 #' @param cleanup Logical. Drop working tables when done. Default `TRUE`.
 #' @param verbose Logical. Print progress. Default `TRUE`.
+#' @param conn_args Named list of libpq connection keywords for the parallel
+#'   workers' connections, used only when `workers > 1`. A worker cannot read
+#'   back the options `conn` was opened with, so pass them again here: for
+#'   example `list(connect_timeout = 30, sslmode = "require")`. Merged over
+#'   [frs_db_conn()]'s defaults the way its `...` is: a value replaces a
+#'   default, `NULL` removes one. A `connect_timeout` here wins over
+#'   `PGCONNECT_TIMEOUT`. `dbname`, `host`, `port`, `user` and `password` are
+#'   refused: workers take them from `conn` and `password`. Default `list()`.
 #' @inheritParams frs_habitat_classify
 #' @inheritParams frs_network_segment
 #'
@@ -271,7 +280,8 @@ frs_habitat <- function(conn, wsg = NULL,
                         params_method = NULL,
                         workers = 1L,
                         password = "",
-                        cleanup = TRUE, verbose = TRUE) {
+                        cleanup = TRUE, verbose = TRUE,
+                        conn_args = list()) {
 
   if (!is.null(breaks_gradient)) {
     .frs_validate_gradient_thresholds(breaks_gradient, "breaks_gradient")
@@ -378,6 +388,18 @@ frs_habitat <- function(conn, wsg = NULL,
     stop("No modelable species found", call. = FALSE)
   }
 
+  # -- Scratch table names ----------------------------------------------------
+  # Resolved here, in the calling process, and carried in each spec: an
+  # option the caller set does not reach a mirai daemon (fresh#310). Both job
+  # bodies read the names from the spec and set the option from it.
+  schema_working <- .frs_opt("schema_working")
+  wsg_specs <- lapply(wsg_specs, function(spec) {
+    spec$schema_working <- schema_working
+    spec$streams_tbl <- .frs_working(paste0("streams_", spec$label))
+    spec$grad_tbl <- .frs_working(sprintf("barriers_%s_gradient", spec$label))
+    spec
+  })
+
   if (verbose) {
     for (spec in wsg_specs) {
       cat(spec$wsg, ": ", paste(spec$species, collapse = ", "), "\n", sep = "")
@@ -391,7 +413,11 @@ frs_habitat <- function(conn, wsg = NULL,
     stop("mirai package required for parallel execution (workers > 1)",
          call. = FALSE)
   }
-  conn_params <- if (use_parallel) .frs_conn_params(conn, password) else NULL
+  conn_params <- if (use_parallel) {
+    .frs_conn_params(conn, password, conn_args)
+  } else {
+    NULL
+  }
 
   # -- Per-job worker function -------------------------------------------------
   .run_job <- function(spec, conn_params, break_sources, breaks_gradient,
@@ -412,6 +438,7 @@ frs_habitat <- function(conn, wsg = NULL,
     job_aoi <- spec$aoi
     species <- spec$species
     wsg_code <- spec$partition_wsg  # NULL for a custom AOI or a subset job
+    withr::local_options(fresh.schema_working = spec$schema_working)
     t0 <- proc.time()
 
     # 1. Determine gradient thresholds at which to break the network
@@ -447,7 +474,7 @@ frs_habitat <- function(conn, wsg = NULL,
       "combined gradient thresholds")
 
     # 2. Generate gradient barriers at each threshold
-    streams_tbl <- paste0("working.streams_", job_label)
+    streams_tbl <- spec$streams_tbl
 
     # Temp extract for barrier detection — use AOI
     tmp_tbl <- paste0(streams_tbl, "_tmp")
@@ -485,7 +512,7 @@ frs_habitat <- function(conn, wsg = NULL,
       as.character(as.integer(round(t * 10000)))
     }, character(1))
 
-    grad_tbl <- sprintf("working.barriers_%s_gradient", job_label)
+    grad_tbl <- spec$grad_tbl
     frs_break_find(w_conn, tmp_tbl,
       attribute = "gradient",
       classes = grad_classes,
@@ -586,6 +613,7 @@ frs_habitat <- function(conn, wsg = NULL,
       job_aoi <- spec$aoi
       species <- spec$species
       wsg_code <- spec$partition_wsg
+      withr::local_options(fresh.schema_working = spec$schema_working)
       t0 <- proc.time()
 
       # Access thresholds (always) + extra thresholds (configurable).
@@ -608,7 +636,7 @@ frs_habitat <- function(conn, wsg = NULL,
       .frs_validate_gradient_thresholds(all_thresholds,
         "combined gradient thresholds")
 
-      streams_tbl <- paste0("working.streams_", job_label)
+      streams_tbl <- spec$streams_tbl
       tmp_tbl <- paste0(streams_tbl, "_tmp")
 
       # Extract for barrier detection
@@ -637,7 +665,7 @@ frs_habitat <- function(conn, wsg = NULL,
         as.character(as.integer(round(t * 10000)))
       }, character(1))
 
-      grad_tbl <- sprintf("working.barriers_%s_gradient", job_label)
+      grad_tbl <- spec$grad_tbl
       frs_break_find(w_conn, tmp_tbl,
         attribute = "gradient",
         classes = grad_classes,
@@ -776,7 +804,8 @@ frs_habitat <- function(conn, wsg = NULL,
 #'   watershed group code, `sf` polygon, named list, or `NULL`.
 #' @param label Character. Short label for table naming
 #'   (e.g. `"bulk"`, `"study_area"`). Used in table names like
-#'   `working.streams_{label}`, `working.breaks_access_{label}_{thr}`.
+#'   `<schema>.streams_{label}`, `<schema>.breaks_access_{label}_{thr}`,
+#'   where the schema is `getOption("fresh.schema_working", "working")`.
 #' @param species Data frame with columns `species_code`,
 #'   `access_gradient`, and `spawn_gradient_max`. One row per species.
 #' @param params Named list from [frs_params()].
@@ -838,7 +867,7 @@ frs_habitat_partition <- function(conn, aoi, label, species,
   cleanup_tables <- character(0)
 
   # -- Extract base network --------------------------------------------------
-  base_tbl <- paste0("working.streams_", label)
+  base_tbl <- .frs_working(paste0("streams_", label))
   cleanup_tables <- c(cleanup_tables, base_tbl)
 
   t0 <- proc.time()
@@ -874,7 +903,7 @@ frs_habitat_partition <- function(conn, aoi, label, species,
   # -- Access barriers (grouped by threshold) --------------------------------
   for (thr in sort(unique(species$access_gradient))) {
     thr_label <- .frs_thr_label(thr)
-    breaks_tbl <- paste0("working.breaks_access_", label, "_", thr_label)
+    breaks_tbl <- .frs_working(paste0("breaks_access_", label, "_", thr_label))
     cleanup_tables <- c(cleanup_tables, breaks_tbl)
 
     t0 <- proc.time()
@@ -892,7 +921,7 @@ frs_habitat_partition <- function(conn, aoi, label, species,
   # -- Habitat breaks (grouped by spawn_gradient_max) ------------------------
   for (thr in sort(unique(species$spawn_gradient_max))) {
     thr_label <- .frs_thr_label(thr)
-    breaks_tbl <- paste0("working.breaks_habitat_", label, "_", thr_label)
+    breaks_tbl <- .frs_working(paste0("breaks_habitat_", label, "_", thr_label))
     cleanup_tables <- c(cleanup_tables, breaks_tbl)
 
     t0 <- proc.time()
@@ -911,17 +940,17 @@ frs_habitat_partition <- function(conn, aoi, label, species,
   # -- Build jobs ------------------------------------------------------------
   jobs <- lapply(seq_len(nrow(species)), function(i) {
     sc <- species$species_code[i]
+    thr_acc <- .frs_thr_label(species$access_gradient[i])
+    thr_hab <- .frs_thr_label(species$spawn_gradient_max[i])
     list(
       partition = label,
       species_code = sc,
       base_tbl = base_tbl,
       access_threshold = species$access_gradient[i],
       habitat_threshold = species$spawn_gradient_max[i],
-      acc_tbl = paste0("working.breaks_access_", label, "_",
-                       .frs_thr_label(species$access_gradient[i])),
-      hab_tbl = paste0("working.breaks_habitat_", label, "_",
-                       .frs_thr_label(species$spawn_gradient_max[i])),
-      to = paste0("working.streams_", label, "_", tolower(sc)),
+      acc_tbl = .frs_working(paste0("breaks_access_", label, "_", thr_acc)),
+      hab_tbl = .frs_working(paste0("breaks_habitat_", label, "_", thr_hab)),
+      to = .frs_working(paste0("streams_", label, "_", tolower(sc))),
       params_sp = params[[sc]],
       fresh_sp = params_fresh[params_fresh$species_code == sc, ]
     )
@@ -944,7 +973,7 @@ frs_habitat_partition <- function(conn, aoi, label, species,
 #'   (from [frs_extract()]).
 #' @param threshold Numeric. Access gradient threshold (e.g. `0.15` for 15%).
 #' @param to Character. Destination table for break points. Default
-#'   `"working.breaks_access"`.
+#'   `<schema>.breaks_access`, where the schema is `getOption("fresh.schema_working", "working")`.
 #' @param break_sources List of break source specs, or `NULL` to skip
 #'   external sources (gradient-only). Each spec is a list with:
 #'   \describe{
@@ -986,7 +1015,7 @@ frs_habitat_partition <- function(conn, aoi, label, species,
 #' DBI::dbDisconnect(conn)
 #' }
 frs_habitat_access <- function(conn, table, threshold,
-                               to = "working.breaks_access",
+                               to = .frs_working("breaks_access"),
                                break_sources = NULL) {
   .frs_validate_identifier(table, "source table")
   .frs_validate_identifier(to, "destination table")
@@ -1115,7 +1144,7 @@ frs_habitat_access <- function(conn, table, threshold,
 #' @param fresh_sp Data frame row. Species row from `parameters_fresh.csv`
 #'   with `access_gradient_max`, `spawn_gradient_min`.
 #' @param to Character or `NULL`. Output table name. Default `NULL` uses
-#'   `working.streams_{sp}`.
+#'   `<schema>.streams_{sp}`, where the schema is `getOption("fresh.schema_working", "working")`.
 #'
 #' @return `conn` invisibly, for pipe chaining.
 #'
@@ -1151,7 +1180,7 @@ frs_habitat_species <- function(conn, species_code, base_tbl, breaks,
   }
 
   sp <- tolower(species_code)
-  if (is.null(to)) to <- paste0("working.streams_", sp)
+  if (is.null(to)) to <- .frs_working(paste0("streams_", sp))
   .frs_validate_identifier(to, "output table")
 
   # -- Copy base network -----------------------------------------------------

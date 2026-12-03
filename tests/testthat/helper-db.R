@@ -36,15 +36,21 @@ skip_if_no_conn <- function(connect = frs_db_conn) {
 # inside its transaction, and a rollback there is not a full undo (`dblink` is
 # installed on the shared host). Never on CI: they need the database. Carries
 # frs_db_conn()'s timeout bounds (#305), so a silent host skips.
+#
+# PGHOSTADDR and PGSERVICE are unset for the connect (#311): libpq takes the
+# address from either ahead of `host`, so a shell that sets one for other work
+# would send a trial to that address while FRESH_PGHOST names another.
 frs_fwapg_conn <- function() {
-  do.call(DBI::dbConnect, c(list(
-    RPostgres::Postgres(),
-    host = Sys.getenv("FRESH_PGHOST", "localhost"),
-    port = as.integer(Sys.getenv("FRESH_PGPORT", "5432")),
-    dbname = Sys.getenv("FRESH_PGDATABASE", "fwapg"),
-    user = Sys.getenv("FRESH_PGUSER", "postgres"),
-    password = Sys.getenv("FRESH_PGPASSWORD", "postgres")
-  ), fresh:::.frs_conn_bounds()))
+  withr::with_envvar(c(PGHOSTADDR = NA, PGSERVICE = NA), {
+    do.call(DBI::dbConnect, c(list(
+      RPostgres::Postgres(),
+      host = Sys.getenv("FRESH_PGHOST", "localhost"),
+      port = as.integer(Sys.getenv("FRESH_PGPORT", "5432")),
+      dbname = Sys.getenv("FRESH_PGDATABASE", "fwapg"),
+      user = Sys.getenv("FRESH_PGUSER", "postgres"),
+      password = Sys.getenv("FRESH_PGPASSWORD", "postgres")
+    ), fresh:::.frs_conn_bounds()))
+  })
 }
 
 local_fwapg <- function(env = parent.frame()) {
@@ -189,6 +195,50 @@ frs_test_tbl_parts <- function(tbl) {
   p <- strsplit(tolower(tbl), ".", fixed = TRUE)[[1]]
   stopifnot(length(p) == 2L)
   list(schema = p[[1]], table = p[[2]])
+}
+
+# A schema of this run's own, made the working schema (#310) for the calling
+# test, or a skip. Returns its name, "frs_<run id>". It lets a test run
+# frs_habitat() in watershed-group mode, whose scratch tables are named after
+# the group (streams_<wsg>) and so cannot carry the run id themselves.
+#
+# Plain CREATE SCHEMA, not IF NOT EXISTS: if the schema is already there,
+# something else in this run made it, and this call must neither share nor
+# drop it, so the error stands. Only a schema this call created is dropped,
+# CASCADE, on a connection of its own at the end of the calling test. A role
+# without CREATE on the database skips. setup-run_namespace.R drops one a
+# killed test left behind.
+local_frs_test_schema <- function(env = parent.frame()) {
+  schema <- paste0("frs_", frs_test_run_id)
+  stopifnot(grepl("^[a-z_][a-z0-9_]*$", schema), nchar(schema) <= 63L)
+  conn <- tryCatch(frs_db_conn(), error = function(e) NULL)
+  if (is.null(conn)) testthat::skip("DB connection failed")
+  on.exit(DBI::dbDisconnect(conn), add = TRUE)
+  sql_can <- "SELECT has_database_privilege(current_database(), 'CREATE') AS ok"
+  can <- DBI::dbGetQuery(conn, sql_can)$ok
+  if (!isTRUE(can)) {
+    testthat::skip("role cannot create a schema in this database")
+  }
+  DBI::dbExecute(conn, sprintf("CREATE SCHEMA %s", schema))
+  withr::defer({
+    c2 <- frs_db_conn()
+    DBI::dbExecute(c2, sprintf("DROP SCHEMA IF EXISTS %s CASCADE", schema))
+    DBI::dbDisconnect(c2)
+  }, envir = env)
+  withr::local_options(fresh.schema_working = schema, .local_envir = env)
+  schema
+}
+
+# Drop the schema local_frs_test_schema() makes for this run, if a test left
+# it, and return its name (character(0) when there was none).
+frs_test_sweep_schema <- function(conn, run_id = frs_test_run_id) {
+  schema <- paste0("frs_", run_id)
+  there <- nrow(DBI::dbGetQuery(conn, sprintf(
+    "SELECT 1 FROM pg_namespace WHERE nspname = %s",
+    DBI::dbQuoteString(conn, schema)))) > 0L
+  if (!there) return(character())
+  DBI::dbExecute(conn, sprintf("DROP SCHEMA %s CASCADE", schema))
+  schema
 }
 
 # Drop every relation in `working` whose name carries this run's id, and

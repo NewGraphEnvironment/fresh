@@ -52,14 +52,16 @@ timeout_ms <- as.integer(Sys.getenv("NF272_TIMEOUT_MS", "600000"))
 out_dir <- Sys.getenv("NF272_OUT", "data-raw/logs/network_features_272")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
-conn <- DBI::dbConnect(
+# PGHOSTADDR and PGSERVICE are unset for the connect: libpq takes the address
+# from either ahead of `host`, so FRESH_PGHOST alone would not decide it (#311).
+conn <- withr::with_envvar(c(PGHOSTADDR = NA, PGSERVICE = NA), DBI::dbConnect(
   RPostgres::Postgres(),
   host = Sys.getenv("FRESH_PGHOST", "localhost"),
   port = as.integer(Sys.getenv("FRESH_PGPORT", "5432")),
   dbname = Sys.getenv("FRESH_PGDATABASE", "fwapg"),
   user = Sys.getenv("FRESH_PGUSER", "postgres"),
   password = Sys.getenv("FRESH_PGPASSWORD", "postgres")
-)
+))
 q <- function(sql) DBI::dbGetQuery(conn, sql)
 x <- function(sql) invisible(DBI::dbExecute(conn, sql))
 x(sprintf("SET statement_timeout = %d", timeout_ms))
