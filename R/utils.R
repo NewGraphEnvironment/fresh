@@ -1683,8 +1683,9 @@
 #'   bcfishpass's `load_habitat_known.sql` joins. The `::numeric` cast is part
 #'   of the rule: `round()` on `double precision` rounds half to even, on
 #'   `numeric` half away from zero, and bcfishpass casts.
-#' - `"overlap"`: the segment and the range share more than 1 cm at each
-#'   end, so a neighbour that only touches a range end is not taken. Strict
+#' - `"overlap"`: the segment ends more than 1 cm above the range's start and
+#'   starts more than 1 cm below its end, so a neighbour that only touches a
+#'   range end is not taken. Strict
 #'   inequalities are not enough on the Freshwater Atlas: a segment's
 #'   `upstream_route_measure` overshoots the next segment's
 #'   `downstream_route_measure` at about half of all boundaries, by up to

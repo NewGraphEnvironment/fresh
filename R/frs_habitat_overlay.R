@@ -75,9 +75,10 @@
 #'   joins its known habitat to its streams. It fits a network broken at the
 #'   range ends, where an end that sits a fraction of a metre off the
 #'   segment's own end would otherwise fail exact containment.
-#' - **`"overlap"`** — the segment and the range share some length: more
-#'   than 1 cm past each end, so a neighbour that only touches a range end is
-#'   not taken, even where its measure overshoots that end by the few
+#' - **`"overlap"`** — the segment and the range share some length: the
+#'   segment ends more than 1 cm above the range's start and starts more than
+#'   1 cm below its end, so a neighbour that only touches a range end is not
+#'   taken, even where its measure overshoots that end by the few
 #'   millimetres Freshwater Atlas measures can (a segment's
 #'   `upstream_route_measure` often lies a little past the next segment's
 #'   `downstream_route_measure`). It fits a network that is not broken at
@@ -131,7 +132,9 @@
 #' @param range_mode Character. How a bridge segment is matched to a
 #'   `from` row's measure range: `"contain"` (default, exact containment),
 #'   `"contain_round"` (containment with both sides rounded to the metre, as
-#'   bcfishpass joins) or `"overlap"` (any shared length). See "Range rules".
+#'   bcfishpass joins) or `"overlap"` (the segment ends more than 1 cm above
+#'   the range's start and starts more than 1 cm below its end). See "Range
+#'   rules".
 #'   Applies only with `bridge`; any other value without one is an error.
 #' @param verbose Logical. Print per-species per-habitat summary.
 #'   Default `TRUE`.

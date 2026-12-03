@@ -1,0 +1,30 @@
+# Enumeration after round 3 (fresh#323)
+
+Round 3 found a defect inside round 1's fix: the `@param range_mode` line kept the pre-fix definition of `"overlap"`. Mechanism, from rounds 1 and 3: a definition or scope stated in several places, with an edit reaching only some of them (round 1: two measures naming one boundary assumed equal; round 3: copies of a definition and of a function's scope left behind).
+
+Candidate set, by construction: every shipped prose line the branch adds or changes. `git diff -U0 17b17718 -- R/ NEWS.md CLAUDE.md vignettes/` filtered to added lines: 225 roxygen lines and 19 comment lines in `R/`, three NEWS bullets, three CLAUDE.md lines, two vignette lines. Each read against the code it describes, 2026-12-03.
+
+| where | claim | verdict |
+|---|---|---|
+| R/frs_cluster.R `@param connect_extra` | columns, lfid condition, never written, phase-1 protection in "both" regardless of `connect_extra_upstream` | holds (`p1_extra` built on `has_extra` alone) |
+| R/frs_cluster.R `@param connect_extra_upstream` | upstream mode and the upstream half of "both"; downstream always | holds (`extra_up`, `p2_extra`) |
+| R/frs_cluster.R comments (4) and `.frs_cluster_up_pred`, `.frs_cluster_extra` docs | EXISTS not join; text unchanged without extra | holds (SQL baseline green) |
+| R/frs_habitat.R `frs_habitat_connect` description | rearing check needs `cluster_rearing` | **short**: also needs the species' `params` to carry rules (the loop skips it otherwise). Fixed, scoped to the rearing clause only (the bucket pass needs no `params_fresh` row) |
+| same | spawning check needs `requires_connected` | **short** (round 3): also `cluster_spawning`. Fixed |
+| same, "Known spawning" section | trigger only; rearing cluster alone; indicator values | holds (`.frs_truthy_sql`) |
+| same, bcfishpass paragraph and three differences | which species and blocks; min(); access; coho | holds (round 3 read bcfishpass 7bafb952) |
+| same, `@param` table, known, known_col, known_species, known_upstream, range_mode, `@return` | columns required; empty table no-op; NULL defaults; invisible conn | holds (code, tests) |
+| R/frs_habitat.R `.frs_run_connectivity` doc | seven formals, link pins them | holds (test) |
+| R/frs_habitat_overlay.R "Range rules" | three rules; not nested | holds; overlap wording made exact |
+| R/frs_habitat_overlay.R `@param range_mode` | overlap definition | **stale** (round 3): fixed, exact wording |
+| R/frs_habitat_overlay.R `@param bridge` | rule is `range_mode` | holds |
+| R/utils.R `.frs_range_pred` doc | overlap definition; ~half of boundaries, up to ~9 mm | holds (ADMS 3,692 of 7,313, 4.1 mm; round 3: 50% of 3,124,152, 9.27 mm); wording made exact |
+| R/utils.R `.frs_truthy_sql`, `.frs_known_segments` docs | values; columns; distinct rows | holds |
+| NEWS #219 bullet | `frs_habitat_classify()` also loses BT rearing | **wrong** (round 3): classify runs no clustering. Fixed |
+| NEWS #178 bullet | overlap definition | wording made exact |
+| NEWS #189 bullet | "every default sends the same SQL" | **wrong** (round 3): the bundled CSV changes `frs_habitat()`'s defaults. Fixed to "given the same parameters" |
+| CLAUDE.md (3 lines) | connectivity step exported; `.frs_run_connectivity` pinned | holds |
+| vignette (2 lines) | spawning floor 0 by default as in bcfishpass | holds (CSV, data-raw) |
+| link#573 body | overlap definition | wording made exact (edited) |
+
+Copies of the overlap definition, all now one wording: overlay Range rules, overlay `@param range_mode`, `.frs_range_pred` doc, NEWS, link#573. Nothing in the set sits above its source.

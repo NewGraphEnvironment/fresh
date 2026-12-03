@@ -65,9 +65,11 @@ spawning. \code{NULL} (default): every species that takes the trigger.}
 \description{
 The step \code{\link[=frs_habitat]{frs_habitat()}} runs after \code{\link[=frs_habitat_classify]{frs_habitat_classify()}}: per
 species, rearing clusters with no spawning connected to them lose
-\code{rearing} (\code{\link[=frs_cluster]{frs_cluster()}}, when \code{params_fresh} sets \code{cluster_rearing}),
+\code{rearing} (\code{\link[=frs_cluster]{frs_cluster()}}, when \code{params_fresh} sets \code{cluster_rearing}
+and the species' \code{params} carry rules),
 spawning not connected to rearing loses \code{spawning} (when a spawn rule
-carries \code{requires_connected}), and lake and wetland rearing buckets not
+carries \code{requires_connected} and \code{params_fresh} sets \code{cluster_spawning}),
+and lake and wetland rearing buckets not
 connected to spawning lose their flag (when a rear rule carries
 \code{requires_connected: spawning}).
 }
