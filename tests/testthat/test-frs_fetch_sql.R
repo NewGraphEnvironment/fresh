@@ -109,7 +109,7 @@ test_that("lake and wetland fetch write area_ha_min exactly", {
 test_that("new fetch arguments come after limit, keeping positional calls", {
   for (f in list(frs_lake_fetch, frs_wetland_fetch, frs_stream_fetch)) {
     a <- names(formals(f))
-    expect_identical(tail(a, 3), c("aoi", "simplify_m", "order_by"))
-    expect_identical(a[length(a) - 3], "limit")
+    expect_identical(tail(a, 4), c("aoi", "simplify_m", "order_by", "drop_zm"))
+    expect_identical(a[length(a) - 4], "limit")
   }
 })

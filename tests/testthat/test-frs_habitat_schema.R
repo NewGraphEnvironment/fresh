@@ -89,12 +89,14 @@ test_that("with the option unset, frs_habitat() writes to working", {
   conn <- frs_db_conn()
   withr::local_options(fresh.schema_working = NULL)
   streams <- frs_test_label_tbl("schema_dflt")
+  # add = TRUE: a bare on.exit() would replace the restore
+  # withr::local_options() registered, and the option would stay NULL.
   on.exit({
     for (tbl in c(streams, paste0(streams, "_habitat"))) {
       DBI::dbExecute(conn, sprintf("DROP TABLE IF EXISTS %s CASCADE", tbl))
     }
     DBI::dbDisconnect(conn)
-  })
+  }, add = TRUE)
 
   frs_habitat(conn, aoi = richfield_aoi, species = "CO",
               label = frs_test_label("schema_dflt"),

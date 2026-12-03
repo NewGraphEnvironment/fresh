@@ -67,6 +67,11 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 - #21 / #30: bound and literal queries `identical()` with and without geometry and at both `drop_zm`; `fwa_stream_networks_sp` geometry is XYZM, lakes are 2D.
 - Vignette: the local fwapg holds none of the three road/rail tables; the `.Renviron` database holds only the railway. On the bcfishpass instance (`PG_*_SHARE`) with the cached AOI's bbox, literal vs bound: roads 402 / 402, FSR 28 / 28, railway 13 / 13, each `identical()` (`/tmp/fresh320/vignette_bbox_check.R`, not committed: a one-off probe). The pre-knit (`update_gis = FALSE`) also restored one comment line `.Rmd.orig` already carried.
 
+## Validation, 2026-12-03
+
+- Full suite, local fwapg: main (59fa3af2) 902 tests, 0 failed, 6 skipped, 2968 passed; branch (c794a883) 925 tests, 6 failed, 7 skipped, 3059 passed. The six failures were one test pinning the fetchers' trailing formals (`test-frs_fetch_sql.R`), updated for `drop_zm` after `limit`; the one extra skip is the designed `workers = 2` case.
+- Code-check round 1 found `data-raw/network_features_prefilter.R` also connecting through `FRESH_PG*` unwrapped, and a bare `on.exit()` after `withr::local_options()` in `test-frs_habitat_schema.R`; both fixed.
+
 ## Errors Encountered
 
 | Error | Resolution |
