@@ -54,8 +54,8 @@ check (spawning upstream of the cluster) takes the trigger. \code{NULL}
 (default): every species that takes the trigger. What a species left out
 still takes depends on its \code{cluster_direction}: with \code{"both"}, the
 downstream check and the protection of a segment that is itself known
-spawning; with \code{"downstream"}, the downstream check; with \code{"upstream"}
-(the default when \code{cluster_direction} is empty), nothing.}
+spawning; with \code{"downstream"}, the downstream check; with \code{"upstream"},
+nothing.}
 
 \item{range_mode}{Character. How a segment is matched to a known range:
 \code{"contain"} (default), \code{"contain_round"} or \code{"overlap"}, as in
@@ -96,11 +96,9 @@ every species in every check: its rearing-on-spawning and
 rearing-upstream-of-spawning blocks read it for bull trout, chinook, coho,
 steelhead and westslope cutthroat, its rearing-downstream-of-spawning block
 for bull trout alone, and sockeye reads none. In \code{frs_cluster()}'s terms
-that block is the upstream check (spawning upstream of the cluster). So,
-for species clustered in both directions (\code{cluster_direction = "both"}, as
-the bundled parameters cluster every species),
-\code{known_species = c("BT", "CH", "CO", "ST", "WCT")} with
-\code{known_upstream = "BT"} reproduces it. Three differences remain: where
+that block is the upstream check (spawning upstream of the cluster). The
+second example below sets those lists, with \code{range_mode = "contain_round"}, bcfishpass's join. Three differences no argument
+removes: where
 known rows overlap with a \code{1} and a negative value, bcfishpass takes the
 minimum and does not trigger, where any \code{1} triggers here; bcfishpass's
 rearing-on-spawning block has no access test, where here an inaccessible

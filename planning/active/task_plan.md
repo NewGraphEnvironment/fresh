@@ -119,7 +119,8 @@ Skipped: the owner answered decision 1 "close #258, build nothing" at the plan g
 
 ## Validation
 
-- [ ] Tests pass: `Rscript -e 'devtools::test()' 2>&1 | grep -E "(FAIL|ERROR|PASS)" | tail -5`, against a database, not all skipped (read the SKIP count)
+- [x] Tests pass: `Rscript -e 'devtools::test()' 2>&1 | grep -E "(FAIL|ERROR|PASS)" | tail -5`, against a database, not all skipped (read the SKIP count)
+  - 2026-12-03 at fbfc954f, local fwapg: 942 tests, 0 failed, 0 errors, 3,150 passed, 7 skipped (no `bcfishpass` schema, no fwapg trial, the installed-package workers test). Later commits change roxygen, NEWS and planning only.
 - [x] `lintr::lint_package()` adds no lint over `origin/main` (compared per file and linter, from a worktree of `origin/main`)
   - 2026-12-03: 72 lints the branch adds, all `indentation_linter` (the package's own style, 1,391 on main) or `object_usage_linter` on names the installed fresh lacks (the new internals and arguments) or helpers in other test files; one real (`respond` defined in a conditional) fixed.
 - [ ] `/code-check branch` clean

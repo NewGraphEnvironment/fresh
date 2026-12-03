@@ -1291,11 +1291,10 @@ frs_habitat_species <- function(conn, species_code, base_tbl, breaks,
 #' rearing-upstream-of-spawning blocks read it for bull trout, chinook, coho,
 #' steelhead and westslope cutthroat, its rearing-downstream-of-spawning block
 #' for bull trout alone, and sockeye reads none. In `frs_cluster()`'s terms
-#' that block is the upstream check (spawning upstream of the cluster). So,
-#' for species clustered in both directions (`cluster_direction = "both"`, as
-#' the bundled parameters cluster every species),
-#' `known_species = c("BT", "CH", "CO", "ST", "WCT")` with
-#' `known_upstream = "BT"` reproduces it. Three differences remain: where
+#' that block is the upstream check (spawning upstream of the cluster). The
+#' second example below sets those lists, with `range_mode =
+#' "contain_round"`, bcfishpass's join. Three differences no argument
+#' removes: where
 #' known rows overlap with a `1` and a negative value, bcfishpass takes the
 #' minimum and does not trigger, where any `1` triggers here; bcfishpass's
 #' rearing-on-spawning block has no access test, where here an inaccessible
@@ -1327,8 +1326,8 @@ frs_habitat_species <- function(conn, species_code, base_tbl, breaks,
 #'   (default): every species that takes the trigger. What a species left out
 #'   still takes depends on its `cluster_direction`: with `"both"`, the
 #'   downstream check and the protection of a segment that is itself known
-#'   spawning; with `"downstream"`, the downstream check; with `"upstream"`
-#'   (the default when `cluster_direction` is empty), nothing.
+#'   spawning; with `"downstream"`, the downstream check; with `"upstream"`,
+#'   nothing.
 #' @param range_mode Character. How a segment is matched to a known range:
 #'   `"contain"` (default), `"contain_round"` or `"overlap"`, as in
 #'   [frs_habitat_overlay()].
