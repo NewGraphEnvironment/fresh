@@ -1278,10 +1278,9 @@ frs_habitat_species <- function(conn, species_code, base_tbl, breaks,
 #' spawning for the rearing cluster check, and for no other. The trigger
 #' never sets `spawning` itself; the checks that run after the rearing
 #' cluster read the habitat it leaves. The segments are matched to the known
-#' ranges by `range_mode` (see [frs_habitat_overlay()]); an indicator counts
-#' as the overlay reads it: `1`, `t` or `true`, case and surrounding
-#' whitespace ignored, or a boolean TRUE. Anything else, `0`, `-1`, `-4` and
-#' empty included, does not.
+#' ranges by `range_mode` (see [frs_habitat_overlay()]), and an indicator
+#' counts exactly where [frs_habitat_overlay()] would set the flag: both read
+#' it with the same test.
 #'
 #' bcfishpass reads known spawning in its rearing model this way, but not for
 #' every species in every check: its rearing-on-spawning and

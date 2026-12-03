@@ -1715,10 +1715,11 @@
 
 #' SQL truthiness of an indicator column
 #'
-#' Integer (`1`), text (`'true'`, `'t'`, `'1'`, case and whitespace
-#' insensitive) or boolean. Anything else, NULL, `0`, `-1` and `-4`
-#' included, is false. Shared by `frs_habitat_overlay()` and the known-habitat
-#' trigger.
+#' `lower(trim(<expr>::text)) IN ('true', 't', '1')`: one-argument `trim()`
+#' strips spaces only, and a value counts only if its text form is one of
+#' the three (so integer `1` and boolean TRUE count; numeric `1.0`, `-1`,
+#' `-4` and NULL do not). Shared by `frs_habitat_overlay()` and the
+#' known-habitat trigger.
 #'
 #' @param expr Character. A SQL expression, such as `"k.spawning"`.
 #' @return Character scalar.

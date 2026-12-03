@@ -73,3 +73,7 @@ Round 8 found the spawning clause short a third time: the code applies the first
 ## Corrected after round 9
 
 Round 9 (on the original text, not a fix): the connect page said only `1`, `t` or `true` count, but `.frs_truthy_sql()` ignores case and surrounding whitespace. Every copy of the indicator claim (`grep` for the values over R/ roxygen and NEWS): the overlay's (pre-existing, says case and whitespace insensitive: holds), `.frs_truthy_sql()`'s (holds), the connect page's (fixed to match). NEWS bullets of this release state no indicator values.
+
+## Cut after round 10
+
+Round 10 found round 9's indicator sentence over-stated: one-argument `trim()` strips spaces only, and a numeric `1.0` reads as `'1.0'`. Found short twice, so cut to a cross-reference true by construction: an indicator counts exactly where `frs_habitat_overlay()` would set the flag, both reading it with `.frs_truthy_sql()`. That helper's own doc now quotes its expression, probed on the local fwapg (integer `1` -> `'1'`, TRUE -> `'true'`, numeric `1.0` -> `'1.0'`, `'1\t'` not matched). The overlay's own roxygen ("case + whitespace insensitive") and a NEWS entry from an earlier release carry the same over-statement; both predate this branch and are left for the owner.
