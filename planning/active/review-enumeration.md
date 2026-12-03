@@ -69,3 +69,7 @@ For the owner: the passages cut rather than reworded a third time are the bcfish
 ## Cut after round 8
 
 Round 8 found the spawning clause short a third time: the code applies the first spawn rule carrying `requires_connected` to all of a species' spawning, and on the waterbody arm tests nearness to a qualifying waterbody whatever that rule names. The clause and the bucket clause beside it are cut: the description names the rearing check, which the trigger is about, and says the spawning and bucket checks the rules and `params_fresh` call for run after it, as in `frs_habitat()`. Those checks are unchanged by this branch; describing them is left to their own documentation (for the owner, with the round 7 list above).
+
+## Corrected after round 9
+
+Round 9 (on the original text, not a fix): the connect page said only `1`, `t` or `true` count, but `.frs_truthy_sql()` ignores case and surrounding whitespace. Every copy of the indicator claim (`grep` for the values over R/ roxygen and NEWS): the overlay's (pre-existing, says case and whitespace insensitive: holds), `.frs_truthy_sql()`'s (holds), the connect page's (fixed to match). NEWS bullets of this release state no indicator values.

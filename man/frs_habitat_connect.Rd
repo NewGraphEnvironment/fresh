@@ -83,9 +83,10 @@ measure range and species, with an indicator column per habitat type, as
 spawning for the rearing cluster check, and for no other. The trigger
 never sets \code{spawning} itself; the checks that run after the rearing
 cluster read the habitat it leaves. The segments are matched to the known
-ranges by \code{range_mode} (see \code{\link[=frs_habitat_overlay]{frs_habitat_overlay()}}); an indicator of \code{1},
-\code{t} or \code{true} counts, and anything else, \code{-1}, \code{-4} and empty included,
-does not.
+ranges by \code{range_mode} (see \code{\link[=frs_habitat_overlay]{frs_habitat_overlay()}}); an indicator counts
+as the overlay reads it: \code{1}, \code{t} or \code{true}, case and surrounding
+whitespace ignored, or a boolean TRUE. Anything else, \code{0}, \code{-1}, \code{-4} and
+empty included, does not.
 
 bcfishpass reads known spawning in its rearing model this way, but not for
 every species in every check: its rearing-on-spawning and
