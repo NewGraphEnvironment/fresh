@@ -1,6 +1,6 @@
 # Changelog
 
-## fresh (development version)
+## fresh 0.59.0
 
 **Bundled parameters follow bcfishpass.** This changes output. -
 `inst/extdata/parameters_fresh.csv` sets `spawn_gradient_min` to 0 for
