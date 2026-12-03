@@ -73,7 +73,7 @@ No plan gate ran in this pane: the coordinator dispatched this `park review` on 
 - [x] `drop_zm` on `frs_db_query()` (default per open decision 2) and the three fetchers. If the default is `TRUE`, every existing test that asserts a Z or M dimension on a reader's result is found (`grep` for `XYZM`, `st_z`, `st_m`, `zm`) and set to `drop_zm = FALSE` or updated, each named in the commit.
 
 **Vignette**
-- [ ] `vignettes/subbasin-query.Rmd.orig` and `.Rmd`: the three bbox queries take `params`. Run the three queries live once, both forms, against a database that holds `transport_line`, `ften_road_section_lines_svw` and `gba_railway_tracks_sp`, and record that they return the same rows; if none is reachable, say so in `findings.md` and in the PR. Pre-knit with `update_gis = FALSE` (the data chunk only displays); restore `plot-subbasin-1.png` if the figure directory was wiped.
+- [x] `vignettes/subbasin-query.Rmd.orig` and `.Rmd`: the three bbox queries take `params`. Run the three queries live once, both forms, against a database that holds `transport_line`, `ften_road_section_lines_svw` and `gba_railway_tracks_sp`, and record that they return the same rows; if none is reachable, say so in `findings.md` and in the PR. Pre-knit with `update_gis = FALSE` (the data chunk only displays); restore `plot-subbasin-1.png` if the figure directory was wiped.
 - [ ] `devtools::document()`, `lintr` per file against `main`, the Phase 2 tests green.
 
 ## Phase 3: link and release
