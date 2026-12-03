@@ -18,6 +18,8 @@ frs_cluster(
   bridge_gradient = 0.05,
   bridge_distance = 10000,
   confluence_m = 10,
+  connect_extra = NULL,
+  connect_extra_upstream = TRUE,
   verbose = TRUE
 )
 ```
@@ -92,6 +94,26 @@ frs_cluster(
   most-downstream point is within this distance of a confluence, the
   upstream check also considers the parent stream. Default `10`.
 
+- connect_extra:
+
+  Character or `NULL`. Schema-qualified table of segments that count as
+  `label_connect` TRUE for the cluster checks without being written into
+  it: one row per segment and species, with `id_segment`,
+  `watershed_group_code`, `species_code`, and `linear_feature_id` where
+  `habitat` and `table` both carry it.
+  [`frs_habitat_connect()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_connect.md)
+  builds one from a known-habitat table, so known spawning keeps rearing
+  connected to it while `spawning` stays modelled (fresh#189). In
+  `"both"` mode its segments are also protected as phase 1 protects a
+  segment that is itself `label_connect`. `NULL` (default): only
+  `label_connect` counts.
+
+- connect_extra_upstream:
+
+  Logical. Whether the upstream check (a connection upstream of the
+  cluster: `"upstream"` mode, and the upstream half of `"both"`) takes
+  `connect_extra` too. The downstream check always does. Default `TRUE`.
+
 - verbose:
 
   Logical. Print progress. Default `TRUE`.
@@ -125,6 +147,7 @@ Other habitat:
 [`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md),
 [`frs_habitat_access()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_access.md),
 [`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md),
+[`frs_habitat_connect()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_connect.md),
 [`frs_habitat_overlay()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_overlay.md),
 [`frs_habitat_partition()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_partition.md),
 [`frs_habitat_predicates()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_predicates.md),

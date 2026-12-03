@@ -121,9 +121,8 @@ defaults</a> <span class="citation">(Norris 2024a)</span> — spawning and
 rearing gradient, channel width, and MAD thresholds per species. The
 second holds fresh-specific parameters: access gradient thresholds
 (hardcoded per species group in bcfishpass <a href="https://github.com/smnorris/bcfishpass/tree/main/model/01_access/sql" class="external-link"><code>model_access_*.sql</code></a>)
-and minimum spawning gradients. Conceptually, salmonids do not spawn in
-flat water so we are experimenting with a default set at 0.25%. Load
-with <a href="https://newgraphenvironment.github.io/fresh/reference/frs_params.html"><code>frs_params()</code></a>.</p>
+and minimum spawning gradients, 0 by default as in bcfishpass. The
+scenarios below show what raising that floor does. Load with <a href="https://newgraphenvironment.github.io/fresh/reference/frs_params.html"><code>frs_params()</code></a>.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">params_all</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_params.html">frs_params</a></span><span class="op">(</span>csv <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>,</span>
 <span>  <span class="st">"parameters_habitat_thresholds.csv"</span>, package <span class="op">=</span> <span class="st">"fresh"</span><span class="op">)</span><span class="op">)</span></span>

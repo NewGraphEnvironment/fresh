@@ -21,6 +21,7 @@ frs_habitat_overlay(
   habitat_types = c("spawning", "rearing", "lake_rearing", "wetland_rearing"),
   by = c("blue_line_key", "downstream_route_measure"),
   species_col = "species_code",
+  range_mode = c("contain", "contain_round", "overlap"),
   verbose = TRUE
 )
 ```
@@ -51,13 +52,13 @@ frs_habitat_overlay(
   Character or `NULL`. Optional schema-qualified segments table
   providing `id_segment` + `watershed_group_code` + the join keys in
   `by` + `downstream_route_measure` + `upstream_route_measure`. When
-  provided, switches to a 3-way range-containment join on both keys, and
-  `to` must carry `watershed_group_code` too. Default `NULL` (direct
-  point-match join — `to` must have the join keys). **Note:** the range
-  column names are currently hardcoded to FWA convention
-  (`downstream_route_measure` / `upstream_route_measure`). `from` and
-  `bridge` must both use these names; non-FWA segment schemas would need
-  a follow-up parameterisation.
+  provided, switches to a 3-way range join on both keys (the rule is
+  `range_mode`), and `to` must carry `watershed_group_code` too. Default
+  `NULL` (direct point-match join — `to` must have the join keys).
+  **Note:** the range column names are currently hardcoded to FWA
+  convention (`downstream_route_measure` / `upstream_route_measure`).
+  `from` and `bridge` must both use these names; non-FWA segment schemas
+  would need a follow-up parameterisation.
 
 - species:
 
@@ -84,6 +85,16 @@ frs_habitat_overlay(
 
   Character. Name of the column in `from` carrying the species code per
   row. Default `"species_code"`.
+
+- range_mode:
+
+  Character. How a bridge segment is matched to a `from` row's measure
+  range: `"contain"` (default, exact containment), `"contain_round"`
+  (containment with both sides rounded to the metre, as bcfishpass
+  joins) or `"overlap"` (the segment ends more than 1 cm above the
+  range's start and starts more than 1 cm below its end). See "Range
+  rules". Applies only with `bridge`; any other value without one is an
+  error.
 
 - verbose:
 
@@ -138,10 +149,9 @@ Shape-translation lives with the consumer.
       AND to.watershed_group_code = bridge.watershed_group_code
       AND to.linear_feature_id = bridge.linear_feature_id   -- when both carry it
       AND bridge.<by[1]> = from.<by[1]>
-      AND bridge.downstream_route_measure >= from.downstream_route_measure
-      AND bridge.upstream_route_measure   <= from.upstream_route_measure
+      AND <the range rule, range_mode>
 
-  Range containment, not point match — covers the case where one `from`
+  A range rule, not a point match — covers the case where one `from`
   row's `[drm, urm]` range maps to multiple bridge segments (e.g. when
   other break sources fall inside the range). The join matches
   `watershed_group_code` as well as `id_segment`, because `id_segment`
@@ -152,6 +162,33 @@ Shape-translation lives with the consumer.
   the partition delete to the ground a job reinserts, one group can hold
   **two jobs'** rows with independently derived `id_segment` values, and
   the parent segment is what separates those.
+
+### Range rules (`range_mode`, bridged only)
+
+- **`"contain"`** (default) — the segment lies inside the `from` range,
+  exact measures:
+  `bridge.downstream_route_measure >= from.downstream_route_measure AND bridge.upstream_route_measure <= from.upstream_route_measure`.
+  Unchanged from earlier releases.
+
+- **`"contain_round"`** — the same with both sides rounded to the metre
+  (cast to `numeric`, so a half metre rounds up), which is how
+  bcfishpass joins its known habitat to its streams. It fits a network
+  broken at the range ends, where an end that sits a fraction of a metre
+  off the segment's own end would otherwise fail exact containment.
+
+- **`"overlap"`** — the segment and the range share some length: the
+  segment ends more than 1 cm above the range's start and starts more
+  than 1 cm below its end, so a neighbour that only touches a range end
+  is not taken, even where its measure overshoots that end by the few
+  millimetres Freshwater Atlas measures can (a segment's
+  `upstream_route_measure` often lies a little past the next segment's
+  `downstream_route_measure`). It fits a network that is not broken at
+  the range ends. It credits the whole segment for any part inside the
+  range, so a long segment overhangs the range.
+
+The rules are not nested: a sub-metre segment just past a range end,
+such as `[200.1, 200.4]` against `[100, 200]`, is taken by
+`"contain_round"` and not by `"overlap"`.
 
 Future bridges aren't required to be `fresh.streams` — any table
 providing `id_segment` + the join-key columns + range columns works. Use
@@ -178,6 +215,7 @@ Other habitat:
 [`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md),
 [`frs_habitat_access()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_access.md),
 [`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md),
+[`frs_habitat_connect()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_connect.md),
 [`frs_habitat_partition()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_partition.md),
 [`frs_habitat_predicates()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_predicates.md),
 [`frs_habitat_species()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_species.md),

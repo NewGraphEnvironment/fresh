@@ -61,6 +61,8 @@ clusters have their label set to <code>FALSE</code>.</p>
 <span>  bridge_gradient <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  bridge_distance <span class="op">=</span> <span class="fl">10000</span>,</span>
 <span>  confluence_m <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>  connect_extra <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  connect_extra_upstream <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -135,6 +137,26 @@ confluence, the upstream check also considers the parent stream.
 Default <code>10</code>.</p></dd>
 
 
+<dt id="arg-connect-extra">connect_extra<a class="anchor" aria-label="anchor" href="#arg-connect-extra"></a></dt>
+<dd><p>Character or <code>NULL</code>. Schema-qualified table of
+segments that count as <code>label_connect</code> TRUE for the cluster checks
+without being written into it: one row per segment and species, with
+<code>id_segment</code>, <code>watershed_group_code</code>, <code>species_code</code>, and
+<code>linear_feature_id</code> where <code>habitat</code> and <code>table</code> both carry it.
+<code><a href="frs_habitat_connect.html">frs_habitat_connect()</a></code> builds one from a known-habitat table, so known
+spawning keeps rearing connected to it while <code>spawning</code> stays modelled
+(fresh#189). In <code>"both"</code> mode its segments are also protected as phase 1
+protects a segment that is itself <code>label_connect</code>. <code>NULL</code> (default): only
+<code>label_connect</code> counts.</p></dd>
+
+
+<dt id="arg-connect-extra-upstream">connect_extra_upstream<a class="anchor" aria-label="anchor" href="#arg-connect-extra-upstream"></a></dt>
+<dd><p>Logical. Whether the upstream check (a
+connection upstream of the cluster: <code>"upstream"</code> mode, and the upstream
+half of <code>"both"</code>) takes <code>connect_extra</code> too. The downstream check always
+does. Default <code>TRUE</code>.</p></dd>
+
+
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>Logical. Print progress. Default <code>TRUE</code>.</p></dd>
 
@@ -168,6 +190,7 @@ segments, then validates each cluster by checking for
 <code><a href="frs_habitat.html">frs_habitat()</a></code>,
 <code><a href="frs_habitat_access.html">frs_habitat_access()</a></code>,
 <code><a href="frs_habitat_classify.html">frs_habitat_classify()</a></code>,
+<code><a href="frs_habitat_connect.html">frs_habitat_connect()</a></code>,
 <code><a href="frs_habitat_overlay.html">frs_habitat_overlay()</a></code>,
 <code><a href="frs_habitat_partition.html">frs_habitat_partition()</a></code>,
 <code><a href="frs_habitat_predicates.html">frs_habitat_predicates()</a></code>,

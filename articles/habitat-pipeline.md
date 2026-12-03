@@ -55,9 +55,8 @@ defaults](https://github.com/smnorris/bcfishpass/tree/main/parameters/example_ne
 thresholds per species. The second holds fresh-specific parameters:
 access gradient thresholds (hardcoded per species group in bcfishpass
 [`model_access_*.sql`](https://github.com/smnorris/bcfishpass/tree/main/model/01_access/sql))
-and minimum spawning gradients. Conceptually, salmonids do not spawn in
-flat water so we are experimenting with a default set at 0.25%. Load
-with
+and minimum spawning gradients, 0 by default as in bcfishpass. The
+scenarios below show what raising that floor does. Load with
 [`frs_params()`](https://newgraphenvironment.github.io/fresh/reference/frs_params.html).
 
 ``` r

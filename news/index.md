@@ -1,5 +1,58 @@
 # Changelog
 
+## fresh (development version)
+
+**Bundled parameters follow bcfishpass.** This changes output. -
+`inst/extdata/parameters_fresh.csv` sets `spawn_gradient_min` to 0 for
+every species, where it was 0.25%, and clusters bull trout rearing like
+chinook, coho, steelhead and westslope cutthroat
+(`cluster_rearing = TRUE`, both directions, 5% bridge gradient, 10,000
+m, 10 m confluence), where it was not clustered. Both are what
+bcfishpass’s habitat SQL does. A
+[`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
+or
+[`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md)
+run on the bundled defaults gains low-gradient spawning, and in
+[`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md),
+which runs the connectivity checks, bull trout rearing with no spawning
+connected to it is removed. A call that passes its own `params_fresh`,
+as link does, is unchanged. The table is built by the new
+`data-raw/parameters_fresh.R`
+([\#219](https://github.com/NewGraphEnvironment/fresh/issues/219)).
+
+- [`frs_habitat_overlay()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_overlay.md)
+  gains `range_mode`, how a bridged join matches a segment to a source
+  range: `"contain"` (the default, exact containment, unchanged),
+  `"contain_round"` (containment with both sides rounded to the metre,
+  as bcfishpass joins its known habitat) or `"overlap"` (the segment
+  ends more than 1 cm above the range’s start and starts more than 1 cm
+  below its end, for a network not broken at the range ends; a segment
+  that only touches a range end is not taken, even where its measure
+  overshoots that end by a few millimetres, as Freshwater Atlas measures
+  can)
+  ([\#178](https://github.com/NewGraphEnvironment/fresh/issues/178)).
+
+- New
+  [`frs_habitat_connect()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_connect.md),
+  the connectivity step
+  [`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
+  runs after classification, exported. Given `known`, a known-habitat
+  table, its known spawning keeps a rearing cluster connected as if it
+  were spawning; the trigger never sets `spawning` itself, and the
+  checks that run after the rearing cluster read the habitat it leaves.
+  `known_species` and `known_upstream` say which species and which check
+  take it. bcfishpass reads known spawning in its rearing model for bull
+  trout, chinook, coho, steelhead and westslope cutthroat, and in the
+  check for spawning upstream of rearing for bull trout alone.
+  [`frs_cluster()`](https://newgraphenvironment.github.io/fresh/reference/frs_cluster.md)
+  gains the primitive underneath, `connect_extra` and
+  `connect_extra_upstream`. Neither changes an existing call: given the
+  same parameters,
+  [`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md),
+  [`frs_cluster()`](https://newgraphenvironment.github.io/fresh/reference/frs_cluster.md)
+  and the overlay send the same SQL as before
+  ([\#189](https://github.com/NewGraphEnvironment/fresh/issues/189)).
+
 ## fresh 0.58.0
 
 Fixes [\#310](https://github.com/NewGraphEnvironment/fresh/issues/310),

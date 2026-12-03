@@ -71,6 +71,7 @@ boolean-flagged target.</p>
 <span>  habitat_types <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"spawning"</span>, <span class="st">"rearing"</span>, <span class="st">"lake_rearing"</span>, <span class="st">"wetland_rearing"</span><span class="op">)</span>,</span>
 <span>  by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"blue_line_key"</span>, <span class="st">"downstream_route_measure"</span><span class="op">)</span>,</span>
 <span>  species_col <span class="op">=</span> <span class="st">"species_code"</span>,</span>
+<span>  range_mode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"contain"</span>, <span class="st">"contain_round"</span>, <span class="st">"overlap"</span><span class="op">)</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -102,8 +103,8 @@ to resolve).</p></dd>
 segments table providing <code>id_segment</code> + <code>watershed_group_code</code> +
 the join keys in <code>by</code> + <code>downstream_route_measure</code> +
 <code>upstream_route_measure</code>. When provided, switches to a 3-way
-range-containment join on both keys, and <code>to</code> must carry
-<code>watershed_group_code</code> too. Default <code>NULL</code> (direct point-match
+range join on both keys (the rule is <code>range_mode</code>), and <code>to</code> must
+carry <code>watershed_group_code</code> too. Default <code>NULL</code> (direct point-match
 join — <code>to</code> must have the join keys).
 <strong>Note:</strong> the range column names are currently hardcoded to FWA
 convention (<code>downstream_route_measure</code> / <code>upstream_route_measure</code>).
@@ -134,6 +135,16 @@ mode a <code>by</code> with <code>id_segment</code> must name the other keys <co
 <dt id="arg-species-col">species_col<a class="anchor" aria-label="anchor" href="#arg-species-col"></a></dt>
 <dd><p>Character. Name of the column in <code>from</code> carrying
 the species code per row. Default <code>"species_code"</code>.</p></dd>
+
+
+<dt id="arg-range-mode">range_mode<a class="anchor" aria-label="anchor" href="#arg-range-mode"></a></dt>
+<dd><p>Character. How a bridge segment is matched to a
+<code>from</code> row's measure range: <code>"contain"</code> (default, exact containment),
+<code>"contain_round"</code> (containment with both sides rounded to the metre, as
+bcfishpass joins) or <code>"overlap"</code> (the segment ends more than 1 cm above
+the range's start and starts more than 1 cm below its end). See "Range
+rules".
+Applies only with <code>bridge</code>; any other value without one is an error.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
@@ -186,9 +197,8 @@ bridge table provides the link, with <code>id_segment</code>,
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>AND to.watershed_group_code <span class="ot">=</span> bridge.watershed_group_code</span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>AND to.linear_feature_id <span class="ot">=</span> bridge.linear_feature_id   <span class="sc">--</span> when both carry it</span>
 <span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>AND bridge.<span class="sc">&lt;</span>by[<span class="dv">1</span>]<span class="sc">&gt;</span> <span class="er">=</span> from.<span class="sc">&lt;</span>by[<span class="dv">1</span>]<span class="sc">&gt;</span></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>AND bridge.downstream_route_measure <span class="sc">&gt;=</span> from.downstream_route_measure</span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>AND bridge.upstream_route_measure   <span class="sc">&lt;=</span> from.upstream_route_measure</span></code></pre><p></p></div>
-<p>Range containment, not point match — covers the case where one
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>AND <span class="sc">&lt;</span>the range rule, range_mode<span class="sc">&gt;</span></span></code></pre><p></p></div>
+<p>A range rule, not a point match — covers the case where one
 <code>from</code> row's <code>[drm, urm]</code> range maps to multiple bridge segments
 (e.g. when other break sources fall inside the range). The join
 matches <code>watershed_group_code</code> as well as <code>id_segment</code>, because
@@ -199,7 +209,32 @@ matches <code>linear_feature_id</code> where both tables carry it: since fresh#2
 scoped the partition delete to the ground a job reinserts, one group can
 hold <strong>two jobs'</strong> rows with independently derived <code>id_segment</code> values,
 and the parent segment is what separates those.</p></li>
-</ul><p>Future bridges aren't required to be <code>fresh.streams</code> — any table
+</ul></div>
+
+<div class="section">
+<h3 id="range-rules-range-mode-bridged-only-">Range rules (<code>range_mode</code>, bridged only)<a class="anchor" aria-label="anchor" href="#range-rules-range-mode-bridged-only-"></a></h3>
+
+<ul><li><p><strong><code>"contain"</code></strong> (default) — the segment lies inside the <code>from</code>
+range, exact measures: <code>bridge.downstream_route_measure &gt;= from.downstream_route_measure AND bridge.upstream_route_measure &lt;= from.upstream_route_measure</code>. Unchanged from earlier releases.</p></li>
+<li><p><strong><code>"contain_round"</code></strong> — the same with both sides rounded to the metre
+(cast to <code>numeric</code>, so a half metre rounds up), which is how bcfishpass
+joins its known habitat to its streams. It fits a network broken at the
+range ends, where an end that sits a fraction of a metre off the
+segment's own end would otherwise fail exact containment.</p></li>
+<li><p><strong><code>"overlap"</code></strong> — the segment and the range share some length: the
+segment ends more than 1 cm above the range's start and starts more than
+1 cm below its end, so a neighbour that only touches a range end is not
+taken, even where its measure overshoots that end by the few
+millimetres Freshwater Atlas measures can (a segment's
+<code>upstream_route_measure</code> often lies a little past the next segment's
+<code>downstream_route_measure</code>). It fits a network that is not broken at
+the range ends. It
+credits the whole segment for any part inside the range, so a long
+segment overhangs the range.</p></li>
+</ul><p>The rules are not nested: a sub-metre segment just past a range end, such
+as <code>[200.1, 200.4]</code> against <code>[100, 200]</code>, is taken by <code>"contain_round"</code>
+and not by <code>"overlap"</code>.</p>
+<p>Future bridges aren't required to be <code>fresh.streams</code> — any table
 providing <code>id_segment</code> + the join-key columns + range columns
 works. Use cases include lake / wetland centerline segments or
 cottonwood-polygon segmentations pinned to a hydrology network.</p>
@@ -226,6 +261,7 @@ cottonwood-polygon segmentations pinned to a hydrology network.</p>
 <code><a href="frs_habitat.html">frs_habitat()</a></code>,
 <code><a href="frs_habitat_access.html">frs_habitat_access()</a></code>,
 <code><a href="frs_habitat_classify.html">frs_habitat_classify()</a></code>,
+<code><a href="frs_habitat_connect.html">frs_habitat_connect()</a></code>,
 <code><a href="frs_habitat_partition.html">frs_habitat_partition()</a></code>,
 <code><a href="frs_habitat_predicates.html">frs_habitat_predicates()</a></code>,
 <code><a href="frs_habitat_species.html">frs_habitat_species()</a></code>,
