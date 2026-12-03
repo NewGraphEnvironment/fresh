@@ -64,6 +64,7 @@ reference:
   contents:
   - frs_habitat
   - frs_habitat_classify
+  - frs_habitat_connect
   - frs_habitat_partition
   - frs_habitat_species
   - frs_habitat_access

@@ -1723,6 +1723,58 @@
 }
 
 
+#' Resolve a range-keyed known-habitat table onto segments
+#'
+#' Writes `to`, a session temp table with one row per bridge segment and
+#' species that some `from` row for that species covers under `range_mode`,
+#' on the same blue line, with a truthy indicator in `col`: the shape
+#' `frs_cluster(connect_extra = )` reads (fresh#189). The rows are distinct,
+#' so two source rows covering one segment give one row. `from` carries
+#' `blue_line_key`, the two route measures and `species_code`; `bridge` the
+#' first three, `id_segment` and `watershed_group_code`, and
+#' `linear_feature_id` is carried when it has one.
+#'
+#' @param conn A [DBI::DBIConnection-class] object.
+#' @param from,bridge Character. The known-habitat and segments tables.
+#' @param species Character vector. Species codes to resolve.
+#' @param col Character. The indicator column of `from`.
+#' @param range_mode Character. See `.frs_range_pred()`.
+#' @param to Character. A `pg_temp.` table name, dropped first.
+#' @return `to`, invisibly.
+#' @noRd
+.frs_known_segments <- function(conn, from, bridge, species, col,
+                                range_mode = "contain", to) {
+  .frs_validate_identifier(from, "known table")
+  .frs_validate_identifier(bridge, "bridge table")
+  .frs_validate_identifier(col, "known column")
+  .frs_validate_identifier(to, "known segments table")
+  stopifnot(is.character(species), length(species) > 0,
+            all(grepl("^[A-Za-z]+$", species)))
+  # The rows written carry the bridge's group, and every match against them
+  # equates it (fresh#308).
+  .frs_group_required(conn, bridge)
+  lfid <- "linear_feature_id" %in% .frs_cols_of(conn, bridge)
+  .frs_db_execute(conn, sprintf("DROP TABLE IF EXISTS %s", to))
+  .frs_db_execute(conn, sprintf(
+    "CREATE TEMP TABLE %s AS
+     SELECT DISTINCT s.id_segment, s.watershed_group_code,%s k.species_code
+     FROM %s s
+     INNER JOIN %s k ON s.blue_line_key = k.blue_line_key
+       AND %s
+     WHERE k.species_code IN (%s)
+       AND %s",
+    to,
+    if (lfid) " s.linear_feature_id," else "",
+    bridge, from, .frs_range_pred(range_mode),
+    paste(.frs_quote_string(species), collapse = ", "),
+    .frs_truthy_sql(paste0("k.", col))))
+  .frs_db_execute(conn, sprintf(
+    "CREATE INDEX ON %s (id_segment, watershed_group_code, species_code)", to))
+  .frs_db_execute(conn, sprintf("ANALYZE %s", to))
+  invisible(to)
+}
+
+
 #' Build the partition-overwrite DELETE for a persist target
 #'
 #' The statement for the key [.frs_persist_delete_key()] chose. Pure string

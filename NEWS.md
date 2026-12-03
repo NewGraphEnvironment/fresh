@@ -5,6 +5,8 @@
 
 * `frs_habitat_overlay()` gains `range_mode`, how a bridged join matches a segment to a source range: `"contain"` (the default, exact containment, unchanged), `"contain_round"` (containment with both sides rounded to the metre, as bcfishpass joins its known habitat) or `"overlap"` (any shared length, for a network not broken at the range ends; a segment that only touches a range end is not taken) ([#178](https://github.com/NewGraphEnvironment/fresh/issues/178)).
 
+* New `frs_habitat_connect()`, the connectivity step `frs_habitat()` runs after classification, exported. Given `known`, a known-habitat table, its known spawning keeps a rearing cluster connected as if it were spawning, and is never written into `spawning`. `known_species` and `known_upstream` say which species and which check take it, so a caller can reproduce bcfishpass, which reads known spawning in its rearing model for bull trout, chinook, coho, steelhead and westslope cutthroat, and in the check for spawning upstream of rearing for bull trout alone. `frs_cluster()` gains the primitive underneath, `connect_extra` and `connect_extra_upstream`. No existing call changes: `frs_habitat()` and every default send the same SQL as before ([#189](https://github.com/NewGraphEnvironment/fresh/issues/189)).
+
 # fresh 0.58.0
 
 Fixes [#310](https://github.com/NewGraphEnvironment/fresh/issues/310), [#312](https://github.com/NewGraphEnvironment/fresh/issues/312), [#311](https://github.com/NewGraphEnvironment/fresh/issues/311), [#21](https://github.com/NewGraphEnvironment/fresh/issues/21), [#30](https://github.com/NewGraphEnvironment/fresh/issues/30) and [#244](https://github.com/NewGraphEnvironment/fresh/issues/244).

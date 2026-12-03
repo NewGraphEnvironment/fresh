@@ -68,3 +68,9 @@ mandate; the merge stays with me.
 - Baseline recorder is a fake S4 `DBIConnection` (`tests/testthat/helper-sql_baseline_323.R`), so statements sent through `DBI::dbGetQuery()` are caught as well as `.frs_db_execute()`; 8 call records, 64 statements frozen at 024767ea. The classify capture was dropped with Phase 6.
 - Proved: a one-character change to `.frs_cluster_both()`'s phase 3 template fails both "both" records.
 - Next: Phase 2 (#219).
+
+## Phases 2-4, 2026-12-03
+- Phase 2 (#219): `data-raw/parameters_fresh.R`; 17 cells moved, no other; suite on main and on the Phase 2 commit identical test by test (findings.md). Commit fb51ccbb.
+- Phase 3 (#178): `range_mode` on the bridged overlay; three mutations each turned the test red. Commit ce1ddfd0.
+- Phase 4 (#189): `frs_cluster(connect_extra, connect_extra_upstream)` at the five label_connect sites, `.frs_known_segments()`, exported `frs_habitat_connect()`, `.frs_run_connectivity()` a wrapper with its seven formals. One fixture per site; removing each site's piece (and the upstream switch, the group arm, the species filter, the upstream list) turned its own test red. SQL baseline green throughout. `.frs_key_match()` pin 19 -> 20 (`.frs_cluster_extra()`). The real-network downstream fixture moved into `helper-synthetic.R`.
+- Next: Phase 5 (link unchanged).

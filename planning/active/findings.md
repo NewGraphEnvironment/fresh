@@ -124,6 +124,10 @@ FROM j;
 - Its known-habitat file (15,696 rows) carries indicator values `1`, `-1`, `-4` and empty; one row has a non-integer upstream measure.
 - The issue behind #258's case closed 2026-10-20. No open link issue or PR names a measure tolerance (searched 2026-12-03).
 
+## Phase 2 suite run, 2026-12-03
+
+Whole suite, `devtools::test()`, against the local docker fwapg (no `bcfishpass` schema), from two detached worktrees run concurrently: `origin/main` (17b17718) and the Phase 2 commit (fb51ccbb). main: 0 failed, 0 errors, 7 skipped tests, 3065 expectations passed. Phase 2: 0 failed, 0 errors, 7 skipped, 3084 passed. Compared test by test (file and test name): every test in both runs has identical pass, fail, skip and error counts; the only differences are the three tests the branch adds (19 expectations). No live test asserts a count that moved with the bundled defaults. The 7 skips: two `bcfishpass`-schema tests in `test-frs_params.R`, three fwapg migration-trial tests (`FRESH_FWAPG_TRIAL` unset), one `FRESH_FWAPG_CURRENT` gate, and the installed-package `frs_habitat()` workers test.
+
 ## Errors Encountered
 
 | Error | Resolution |

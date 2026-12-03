@@ -134,3 +134,94 @@
      ORDER BY id_segment", column, species, wsg))
   stats::setNames(d$flag, d$id_segment)
 }
+
+# A downstream cluster fixture on real FWA rows: frs_cluster(direction =
+# "downstream") traces with whse_basemapping.fwa_downstreamtrace(), which reads
+# the real network, so an invented one traces nothing. Used by
+# test-frs_connectivity_wsg.R and test-frs_cluster.R.
+
+# Two mainstem blue lines with a handful of segments each, neither of them an
+# ltree ancestor of the other. That is the condition that matters: a downstream
+# trace follows the wscode hierarchy, so it can only meet the other stream if
+# that stream's wscode is an ancestor of this one's. Being siblings under one
+# sub-basin is fine. The "stripped" assertions below are what would catch a
+# pair that turned out to be related after all.
+#
+# `ORDER BY` on the group pick as well as the pair: an unordered `LIMIT 1` takes
+# whatever row the scan reaches first, which moves with heap order, so a failure
+# could not be re-run against the pair that produced it.
+.cds_pick <- function(conn) {
+  d <- DBI::dbGetQuery(conn, "
+    WITH g AS (
+      SELECT min(watershed_group_code) AS w
+      FROM whse_basemapping.fwa_stream_networks_sp),
+    cand AS (
+      SELECT blue_line_key, wscode_ltree
+      FROM whse_basemapping.fwa_stream_networks_sp, g
+      WHERE watershed_group_code = g.w
+        AND blue_line_key = watershed_key
+        AND wscode_ltree IS NOT NULL AND localcode_ltree IS NOT NULL
+        AND NOT wscode_ltree <@ '999'
+      GROUP BY 1, 2
+      HAVING count(*) BETWEEN 3 AND 8)
+    SELECT g.w AS wsg, a.blue_line_key AS valid, b.blue_line_key AS invalid
+    FROM cand a
+    INNER JOIN cand b ON a.blue_line_key < b.blue_line_key
+      AND NOT a.wscode_ltree <@ b.wscode_ltree
+      AND NOT b.wscode_ltree <@ a.wscode_ltree
+    CROSS JOIN g
+    ORDER BY 2, 3
+    LIMIT 1")
+  if (nrow(d) == 0) return(NULL)
+  list(wsg = d$wsg[1], valid = d$valid[1], invalid = d$invalid[1])
+}
+
+# Copy both streams into the working table, then flag habitat so that the
+# `valid` stream carries label_connect on its lowest segment and label_cluster
+# just above it, while every segment of the `invalid` stream above its lowest
+# carries label_cluster and nothing carries label_connect.
+#
+# The insert repeats `.cds_pick()`'s own watershed-group and mainstem
+# predicates. Without them a blue line crossing a group boundary would
+# contribute segments the candidate query never counted, all labelled 'TEST' —
+# one population defined twice with different predicates.
+.cds_fixture <- function(conn, blks, species = "BT") {
+  .bkt_tables_create(conn)
+  DBI::dbExecute(conn, sprintf("
+    INSERT INTO pg_temp.bkt_streams
+    SELECT row_number() OVER (ORDER BY blue_line_key, downstream_route_measure),
+           linear_feature_id, blue_line_key, watershed_key,
+           downstream_route_measure, length_metre, gradient,
+           wscode_ltree, localcode_ltree, waterbody_key, 'TEST',
+           10, 1000, ST_Force2D(geom)
+    FROM whse_basemapping.fwa_stream_networks_sp
+    WHERE blue_line_key IN (%d, %d)
+      AND watershed_group_code = '%s'
+      AND blue_line_key = watershed_key",
+    blks[["valid"]], blks[["invalid"]], blks[["wsg"]]))
+  segs <- DBI::dbGetQuery(conn, "
+    SELECT id_segment, blue_line_key FROM pg_temp.bkt_streams
+    ORDER BY blue_line_key, downstream_route_measure")
+  a <- segs$id_segment[segs$blue_line_key == blks[["valid"]]]
+  b <- segs$id_segment[segs$blue_line_key == blks[["invalid"]]]
+  flag <- function(ids, col) {
+    if (length(ids) == 0) return(invisible(NULL))
+    DBI::dbExecute(conn, sprintf(
+      "UPDATE pg_temp.bkt_habitat SET %s = TRUE
+       WHERE species_code = '%s' AND id_segment IN (%s)",
+      col, species, paste(ids, collapse = ", ")))
+  }
+  # From the streams table, not a loop over ids: `id_segment` here is a
+  # row_number() while `linear_feature_id` is the real FWA one, so a
+  # hand-built pair gave the habitat row a parent that matches no segment, and
+  # every match keyed on the parent then found nothing (fresh#293).
+  DBI::dbExecute(conn, sprintf("
+    INSERT INTO pg_temp.bkt_habitat
+    SELECT id_segment, linear_feature_id, watershed_group_code, '%s',
+           TRUE, FALSE, FALSE, FALSE, FALSE
+    FROM pg_temp.bkt_streams", species))
+  flag(a[1], "spawning")
+  flag(a[2], "rearing")
+  flag(b[-1], "rearing")
+  list(a = a, b = b)
+}
