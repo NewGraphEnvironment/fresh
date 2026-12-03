@@ -22,25 +22,23 @@ Drafted 2026-12-03 with no plan gate in this pane; the owner sees these at the c
 - **#189: the rearing cluster only.** The spawning-cluster branch, `.frs_connected_waterbody()` and the lake and wetland bucket filter (#240, fresh's own) do not take the trigger.
 - **#189: three differences from bcfishpass are recorded, not built** (review; `findings.md`, "Where the trigger differs"): overlapping known rows with a negative value, a known-spawning reach that is not accessible, and coho's known rearing. None is asked by a member issue.
 - **Names, locked before the baseline:** `frs_habitat_overlay(range_mode = c("contain", "contain_round", "overlap"))`; `frs_cluster(connect_extra = NULL, connect_extra_upstream = TRUE)`; `frs_habitat_connect(conn, table, habitat, species, params, params_fresh, known = NULL, known_col = "spawning", known_species = NULL, known_upstream = NULL, range_mode = "contain", verbose = TRUE)`; internals `.frs_range_pred()`, `.frs_truthy_sql()` and `.frs_known_segments()`; script `data-raw/parameters_fresh.R`.
+- **#258: closed as no longer wanted; nothing is built** (owner, at the plan gate, 2026-12-03, decision 1, answer a). Phase 6 is skipped, the PR leaves #258 out of its `Fixes` line, and the owner closes it. Phase 1's classify capture, which existed only for Phase 6, is not taken.
+- **The known-spawning trigger's defaults apply it to every species with `cluster_rearing` and to every check** (owner, at the plan gate, 2026-12-03, decision 2, answer a): `known_species = NULL`, `known_upstream = NULL`; link's `bcfishpass` bundle sets `known_species = c("BT", "CH", "CO", "ST", "WCT")`, `known_upstream = "BT"` for parity.
+
 - **Version:** left to the merge. The PR body carries `Bump: minor` (a new export, new arguments, changed bundled defaults).
-
-## Open decisions
-
-1. **#258, the measure tolerance on the same-line access test and the override match: build it in this move, or close it?** The case that prompted it is settled on link's side: link's issue for it closed 2026-10-20, with accessibility now settled after classification in link's habitat gate. link still rounds its break positions and its overrides to the metre, so today's exact override match holds there, and no open link issue asks for a tolerance (searched 2026-12-03). Recommended: **close #258 as no longer wanted** and build nothing; the PR then leaves #258 out of its `Fixes` line and the owner closes it. The other answer, **build it**, is Phase 6 below, written out so either answer can run. Phases 1 to 5 do not depend on the answer.
-2. **The known-spawning trigger's defaults: every species and every check, or bcfishpass's pattern?** bcfishpass applies known spawning to the downstream-of-spawning rearing check for bull trout only, and to no check for sockeye. Phase 4 builds the two arguments that let a caller reproduce that exactly, so the only question is what a call that sets neither does. Recommended: **defaults apply the trigger to every species with `cluster_rearing` and to every check** (`known_species = NULL`, `known_upstream = NULL`), and link's `bcfishpass` bundle sets `known_species = c("BT", "CH", "CO", "ST", "WCT")`, `known_upstream = "BT"` for parity. The other answer: the defaults carry bcfishpass's lists. Phase 4 builds on the recommended defaults; the other answer changes two default values and their roxygen, nothing else.
 
 ## Phase 1: Baselines of today's SQL, before any edit
 
 Added by the review: three phases promise "the default sends the same SQL as before", and each proof needs the statements captured from unedited code. Taken once, here, so a later phase cannot make an earlier capture stale.
 
-- [ ] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 323 323-backlog-move-6-bcfishpass-parity-in-habi --batch 6` (T from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
-- [ ] Write `data-raw/sql_baseline_323.R`, after the pattern of `data-raw/predicates_fixture_0410.R`: it `devtools::load_all()`s, records every statement the functions below send, and writes them to `tests/testthat/fixtures/sql_baseline_323.rds`. Statements are recorded from `.frs_db_execute` **and** `DBI::dbGetQuery` / `DBI::dbExecute`: `.frs_cluster_both()` sends its phase 2 and phase 3 through `DBI::dbGetQuery()` (`R/frs_cluster.R:536`, `:609`), and the existing "both" test mocks the whole function, so mocking `.frs_db_execute` alone records neither. Mock `.frs_group_required()` and the column lookups as `tests/testthat/test-frs_cluster.R:64-78` does.
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 323 323-backlog-move-6-bcfishpass-parity-in-habi --batch 6` (T from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
+- [x] Write `data-raw/sql_baseline_323.R`, after the pattern of `data-raw/predicates_fixture_0410.R`: it `devtools::load_all()`s, records every statement the functions below send, and writes them to `tests/testthat/fixtures/sql_baseline_323.rds`. Statements are recorded from `.frs_db_execute` **and** `DBI::dbGetQuery` / `DBI::dbExecute`: `.frs_cluster_both()` sends its phase 2 and phase 3 through `DBI::dbGetQuery()` (`R/frs_cluster.R:536`, `:609`), and the existing "both" test mocks the whole function, so mocking `.frs_db_execute` alone records neither. Mock `.frs_group_required()` and the column lookups as `tests/testthat/test-frs_cluster.R:64-78` does.
   - `frs_habitat_overlay()`: one bridged default call (no mocked test in that file is bridged today).
   - `frs_cluster()`: one call per `direction` (`"upstream"`, `"downstream"`, `"both"`).
   - `.frs_run_connectivity()`: one call over species that reach the rearing cluster, the spawning cluster and the bucket filter.
-  - `frs_habitat_classify()`: one gated call with `barrier_overrides` (for Phase 6, cheap to take now).
-- [ ] Run it at this commit, before any file under `R/` changes, and commit the script and the fixture. The script's header records the commit it was run at.
-- [ ] A test, `tests/testthat/test-sql_baseline_323.R`, re-records the same calls with the same mocks and `expect_identical()`s them to the fixture. It passes now; it is what Phases 3, 4 and 6 must keep green with their defaults. Prove it can fail: change one character of one template, watch it go red, restore.
+  - ~~`frs_habitat_classify()`: one gated call with `barrier_overrides`~~ (only for Phase 6, which the owner's decision 1 skips: not taken).
+- [x] Run it at this commit, before any file under `R/` changes, and commit the script and the fixture. The script's header records the commit it was run at.
+- [x] A test, `tests/testthat/test-sql_baseline_323.R`, re-records the same calls with the same mocks and `expect_identical()`s them to the fixture. It passes now; it is what Phases 3, 4 and 6 must keep green with their defaults. Prove it can fail: change one character of one template, watch it go red, restore.
 
 ## Phase 2: Bundled parameters match bcfishpass (#219)
 
@@ -104,9 +102,9 @@ Added by the review: three phases promise "the default sends the same SQL as bef
 - [ ] Record the test count, the skip count and the result in `findings.md`.
 - [ ] File a link issue (review: #178's benefit has no home otherwise) carrying what link has to do to use the new range rules: opt its overlay into a `range_mode`, give its habitat gate's own containment test the same rule, and measure on a Babine sockeye run whether either rule recovers the known habitat #178 reports missing. This PR closes #178 on the mechanism, with no recovery number, and its body says so.
 
-## Phase 6: Measure tolerance on classify (#258) — only if the owner says build
+## Phase 6: Measure tolerance on classify (#258) — SKIPPED
 
-Skip this phase, and leave #258 out of the PR's `Fixes` line, unless the owner's answer to the open decision says build. Read the answer in #323's body, in the last `### Answered at the plan gate` subsection, before anything else.
+Skipped: the owner answered decision 1 "close #258, build nothing" at the plan gate (2026-12-03). Kept below as written, unticked, for the record.
 
 - [ ] Before building: the Phase 1 members re-check, run again.
 - [ ] Tests first, in `tests/testthat/test-frs_habitat_classify.R`, on synthetic tables: with `tolerance_m = 1`, a segment starting 3 mm above a break and one starting 3 mm below an unrounded break are both blocked, and an override 0.4 m from its break still lifts it (the issue's acceptance). `tolerance_m = 0` is judged by Phase 1's baseline test, not by a new one.

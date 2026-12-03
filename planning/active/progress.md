@@ -61,3 +61,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-03
+- Resumed: nothing in the plan's files moved on origin/main since the park; owner's answers to decisions 1 and 2 (both "a") recorded; #258 skipped (Phase 6).
+- Members check: FREE on #219, #189, #178, #258.
+- Baseline recorder is a fake S4 `DBIConnection` (`tests/testthat/helper-sql_baseline_323.R`), so statements sent through `DBI::dbGetQuery()` are caught as well as `.frs_db_execute()`; 8 call records, 64 statements frozen at 024767ea. The classify capture was dropped with Phase 6.
+- Proved: a one-character change to `.frs_cluster_both()`'s phase 3 template fails both "both" records.
+- Next: Phase 2 (#219).
