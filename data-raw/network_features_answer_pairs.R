@@ -23,14 +23,16 @@ env <- function(k, d) {
   v <- Sys.getenv(k)
   if (nzchar(v)) v else d
 }
-conn <- DBI::dbConnect(
+# PGHOSTADDR and PGSERVICE are unset for the connect: libpq takes the address
+# from either ahead of `host`, so FRESH_PGHOST alone would not decide it (#311).
+conn <- withr::with_envvar(c(PGHOSTADDR = NA, PGSERVICE = NA), DBI::dbConnect(
   RPostgres::Postgres(),
   host = env("FRESH_PGHOST", "localhost"),
   port = as.integer(env("FRESH_PGPORT", "5432")),
   dbname = env("FRESH_PGDATABASE", "fwapg"),
   user = env("FRESH_PGUSER", "postgres"),
   password = env("FRESH_PGPASSWORD", "postgres")
-)
+))
 on_exit <- function() DBI::dbDisconnect(conn)
 
 test_file <- "tests/testthat/test-frs_network_features-local.R"

@@ -36,15 +36,21 @@ skip_if_no_conn <- function(connect = frs_db_conn) {
 # inside its transaction, and a rollback there is not a full undo (`dblink` is
 # installed on the shared host). Never on CI: they need the database. Carries
 # frs_db_conn()'s timeout bounds (#305), so a silent host skips.
+#
+# PGHOSTADDR and PGSERVICE are unset for the connect (#311): libpq takes the
+# address from either ahead of `host`, so a shell that sets one for other work
+# would send a trial to that address while FRESH_PGHOST names another.
 frs_fwapg_conn <- function() {
-  do.call(DBI::dbConnect, c(list(
-    RPostgres::Postgres(),
-    host = Sys.getenv("FRESH_PGHOST", "localhost"),
-    port = as.integer(Sys.getenv("FRESH_PGPORT", "5432")),
-    dbname = Sys.getenv("FRESH_PGDATABASE", "fwapg"),
-    user = Sys.getenv("FRESH_PGUSER", "postgres"),
-    password = Sys.getenv("FRESH_PGPASSWORD", "postgres")
-  ), fresh:::.frs_conn_bounds()))
+  withr::with_envvar(c(PGHOSTADDR = NA, PGSERVICE = NA), {
+    do.call(DBI::dbConnect, c(list(
+      RPostgres::Postgres(),
+      host = Sys.getenv("FRESH_PGHOST", "localhost"),
+      port = as.integer(Sys.getenv("FRESH_PGPORT", "5432")),
+      dbname = Sys.getenv("FRESH_PGDATABASE", "fwapg"),
+      user = Sys.getenv("FRESH_PGUSER", "postgres"),
+      password = Sys.getenv("FRESH_PGPASSWORD", "postgres")
+    ), fresh:::.frs_conn_bounds()))
+  })
 }
 
 local_fwapg <- function(env = parent.frame()) {

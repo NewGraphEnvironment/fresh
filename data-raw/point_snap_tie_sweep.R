@@ -113,15 +113,17 @@ n_tops <- n_size("FRESH_SWEEP_TOPS", 400L)
 # -- the database -------------------------------------------------------------
 
 # FRESH_PG*, defaulting to the docker/ container. Never the inherited PG*.
+# PGHOSTADDR and PGSERVICE are unset for the connect: libpq takes the address
+# from either ahead of `host`, so FRESH_PGHOST alone would not decide it (#311).
 fwapg_conn <- function() {
-  DBI::dbConnect(
+  withr::with_envvar(c(PGHOSTADDR = NA, PGSERVICE = NA), DBI::dbConnect(
     RPostgres::Postgres(),
     host = Sys.getenv("FRESH_PGHOST", "localhost"),
     port = as.integer(Sys.getenv("FRESH_PGPORT", "5432")),
     dbname = Sys.getenv("FRESH_PGDATABASE", "fwapg"),
     user = Sys.getenv("FRESH_PGUSER", "postgres"),
     password = Sys.getenv("FRESH_PGPASSWORD", "postgres")
-  )
+  ))
 }
 
 conn <- fwapg_conn()
