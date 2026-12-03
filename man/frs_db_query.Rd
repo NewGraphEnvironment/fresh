@@ -4,25 +4,57 @@
 \alias{frs_db_query}
 \title{Query FWA PostgreSQL Database}
 \usage{
-frs_db_query(conn, query)
+frs_db_query(conn, query, params = NULL, drop_zm = TRUE)
 }
 \arguments{
 \item{conn}{A \link[DBI:DBIConnection-class]{DBI::DBIConnection} object (from \code{\link[=frs_db_conn]{frs_db_conn()}}).}
 
 \item{query}{Character. SQL query string.}
+
+\item{params}{\code{NULL} or a list of values bound to the query's \verb{$1}, \verb{$2},
+... placeholders, by position. \code{NULL} (default) or an empty list runs
+\code{query} as written.}
+
+\item{drop_zm}{Logical. Drop Z and M from every geometry column of the
+result. Default \code{TRUE}, so readers return 2D geometry; pass \code{FALSE} to
+keep the elevation (Z) and route measure (M) the Freshwater Atlas stores.}
 }
 \value{
 An \code{sf} data frame (if the query returns geometry) or a plain
 data frame.
 }
 \description{
-Executes a SQL query on an open connection. Uses \code{\link[sf:st_read]{sf::st_read()}} so
-spatial columns are returned as sf geometry.
+Executes a SQL query on an open connection. Spatial columns are returned as
+sf geometry.
+}
+\details{
+With \code{params = NULL} the query goes through \code{\link[sf:st_read]{sf::st_read()}}, as it always
+has. Given a list, the query is sent with its values bound server-side
+(\code{\link[DBI:dbGetQuery]{DBI::dbGetQuery()}} with \code{params}): write \verb{$1}, \verb{$2}, ... in the SQL and
+pass the values in that order. A bound value is data, never SQL, so a value
+holding a quote cannot change the query, and no number has to be formatted
+into the text. Binding is by position: RPostgres refuses named parameters,
+so names in \code{params} are dropped. Geometry columns of a bound query become
+\code{sfc} the way \code{\link[sf:st_read]{sf::st_read()}} converts them, with the CRS taken from the
+geometry's SRID. Two limits of the bound path: an SRID the local PROJ does
+not know gives an \code{NA} CRS, where \code{\link[sf:st_read]{sf::st_read()}} looks it up in the
+database's \code{spatial_ref_sys}; and \code{blob} columns are not tried as geometry.
 }
 \examples{
 \dontrun{
 conn <- frs_db_conn()
 frs_db_query(conn, "SELECT * FROM whse_basemapping.fwa_lakes_poly LIMIT 5")
+
+# Values bound by position, not pasted into the SQL
+frs_db_query(conn,
+  "SELECT * FROM whse_basemapping.fwa_lakes_poly
+    WHERE watershed_group_code = $1 AND area_ha > $2",
+  params = list("BULK", 100))
+
+# Keep Z (elevation) and M (route measure)
+frs_db_query(conn,
+  "SELECT * FROM whse_basemapping.fwa_stream_networks_sp LIMIT 5",
+  drop_zm = FALSE)
 DBI::dbDisconnect(conn)
 }
 }

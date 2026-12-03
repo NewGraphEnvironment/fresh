@@ -47,6 +47,8 @@
 #'   returned.
 #' @param limit Integer. Maximum rows to return. Default `NULL` (no limit).
 #' @param conn A [DBI::DBIConnection-class] object (from [frs_db_conn()]).
+#' @param drop_zm Logical. Drop Z and M from the returned geometry. Default
+#'   `TRUE`; `FALSE` keeps them. Passed to [frs_db_query()].
 #'
 #' @return An `sf` data frame of stream segments.
 #'
@@ -88,7 +90,8 @@ frs_stream_fetch <- function(
     limit = NULL,
     aoi = NULL,
     simplify_m = NULL,
-    order_by = "linear_feature_id"
+    order_by = "linear_feature_id",
+    drop_zm = TRUE
 ) {
   .frs_validate_identifier(table, "table")
   for (col in cols) .frs_validate_identifier(col, "column")
@@ -118,5 +121,5 @@ frs_stream_fetch <- function(
     if (!is.null(limit)) paste0(" LIMIT ", as.integer(limit))
   )
 
-  frs_db_query(conn, sql)
+  frs_db_query(conn, sql, drop_zm = drop_zm)
 }
