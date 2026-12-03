@@ -27,7 +27,7 @@ No plan gate ran in this pane: the coordinator dispatched this `park review` on 
 
 ## Phase 1: Batch 4, `frs_habitat()` job plumbing (#311, #310, #312)
 
-- [x] Before building: `. ~/Projects/repo/soul/skills/_shared/soul_shared.sh; T=$(soul_published_tree ~/Projects/repo/soul); bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 320 320-backlog-move-3-frs-habitat-job-plumbing --batch 4`. On a non-zero exit or any line not starting `FREE #`, build nothing of this batch: write the line under `## Open decisions` and stop.
+- [x] Before building: the backlog's members check for batch 4 (every member reported free). On a non-zero exit or any line not starting `FREE #`, build nothing of this batch: write the line under `## Open decisions` and stop.
 - [x] Read the owner's answers first: the last `### Answered at the plan gate` subsection of #320's body. Record each in `## Decided at the gate` and take it out of `## Open decisions` (the last one out takes the heading with it).
 
 **#311**
@@ -58,7 +58,7 @@ No plan gate ran in this pane: the coordinator dispatched this `park review` on 
 
 ## Phase 2: Batch 5, the `frs_db_query()` read path (#244, #21, #30)
 
-- [x] Before building: `. ~/Projects/repo/soul/skills/_shared/soul_shared.sh; T=$(soul_published_tree ~/Projects/repo/soul); bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 320 320-backlog-move-3-frs-habitat-job-plumbing --batch 5`. On a non-zero exit or any line not starting `FREE #`, build nothing of this batch: write the line under `## Open decisions` and stop.
+- [x] Before building: the backlog's members check for batch 5 (every member reported free). On a non-zero exit or any line not starting `FREE #`, build nothing of this batch: write the line under `## Open decisions` and stop.
 
 **#244**
 - [x] `R/frs_network_features.R`: the three reads through `.frs_db_get()`; retarget the mocks in `test-frs_network_features.R` (`mock_nf_db()` at 9-25 and the inline ones) and the spy in `test-frs_network_features-local.R` (70-74) to it, the spy still seeing the temp table.
