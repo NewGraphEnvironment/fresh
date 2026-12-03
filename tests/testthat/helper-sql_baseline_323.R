@@ -11,32 +11,33 @@
 
 .frs323_env <- new.env(parent = asNamespace("DBI"))
 
+.frs323_respond <- function(statement) {
+  cols <- c("id_segment", "watershed_group_code", "linear_feature_id",
+            "blue_line_key", "downstream_route_measure",
+            "upstream_route_measure", "species_code", "spawning",
+            "rearing", "lake_rearing", "wetland_rearing")
+  if (grepl("LIMIT 0", statement, fixed = TRUE)) {
+    return(as.data.frame(
+      stats::setNames(rep(list(character(0)), length(cols)), cols)))
+  }
+  if (grepl("DISTINCT species_code", statement, fixed = TRUE)) {
+    return(data.frame(species_code = c("CO", "ST")))
+  }
+  if (grepl("cluster_minimums", statement, fixed = TRUE)) {
+    return(data.frame(cluster_id = c(1L, 2L)))
+  }
+  data.frame(n = 0L)
+}
+
 .frs323_conn <- function() {
   if (!methods::isClass("FrsRecConn323", where = .frs323_env)) {
     methods::setClass("FrsRecConn323", contains = "DBIConnection",
       slots = c(log = "environment"), where = .frs323_env)
-    respond <- function(statement) {
-      cols <- c("id_segment", "watershed_group_code", "linear_feature_id",
-                "blue_line_key", "downstream_route_measure",
-                "upstream_route_measure", "species_code", "spawning",
-                "rearing", "lake_rearing", "wetland_rearing")
-      if (grepl("LIMIT 0", statement, fixed = TRUE)) {
-        return(as.data.frame(
-          stats::setNames(rep(list(character(0)), length(cols)), cols)))
-      }
-      if (grepl("DISTINCT species_code", statement, fixed = TRUE)) {
-        return(data.frame(species_code = c("CO", "ST")))
-      }
-      if (grepl("cluster_minimums", statement, fixed = TRUE)) {
-        return(data.frame(cluster_id = c(1L, 2L)))
-      }
-      data.frame(n = 0L)
-    }
     methods::setMethod("dbGetQuery",
       methods::signature("FrsRecConn323", "character"),
       function(conn, statement, ...) {
         conn@log$sql <- c(conn@log$sql, statement)
-        respond(statement)
+        .frs323_respond(statement)
       }, where = .frs323_env)
     methods::setMethod("dbExecute",
       methods::signature("FrsRecConn323", "character"),
