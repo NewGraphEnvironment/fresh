@@ -73,7 +73,8 @@ habitat via <code><a href="frs_habitat_classify.html">frs_habitat_classify()</a>
 <span>  workers <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>  password <span class="op">=</span> <span class="st">""</span>,</span>
 <span>  cleanup <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  conn_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -112,7 +113,8 @@ Auto-generated from <code>wsg</code> when available. Required when <code>wsg</co
 <dt id="arg-to-streams">to_streams<a class="anchor" aria-label="anchor" href="#arg-to-streams"></a></dt>
 <dd><p>Character or <code>NULL</code>. Schema-qualified table for
 persistent stream segments. Accumulates across runs, and must not be the
-working table <code>working.streams_&lt;label&gt;</code> that this call builds.</p>
+working table <code>&lt;schema&gt;.streams_&lt;label&gt;</code> that this call builds, where the
+schema is <code>getOption("fresh.schema_working", "working")</code>.</p>
 <p>Each run overwrites its own partition of the table and inserts its rows in
 one transaction, so a run that fails leaves the partition as it was. With
 <code>wsg</code> and no <code>aoi</code>, the partition is the watershed group. Otherwise — a
@@ -271,6 +273,17 @@ Values &gt; 1 require the <code>mirai</code> package. Only used in WSG mode.</p>
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>Logical. Print progress. Default <code>TRUE</code>.</p></dd>
+
+
+<dt id="arg-conn-args">conn_args<a class="anchor" aria-label="anchor" href="#arg-conn-args"></a></dt>
+<dd><p>Named list of libpq connection keywords for the parallel
+workers' connections, used only when <code>workers &gt; 1</code>. A worker cannot read
+back the options <code>conn</code> was opened with, so pass them again here: for
+example <code>list(connect_timeout = 30, sslmode = "require")</code>. Merged over
+<code><a href="frs_db_conn.html">frs_db_conn()</a></code>'s defaults the way its <code>...</code> is: a value replaces a
+default, <code>NULL</code> removes one. A <code>connect_timeout</code> here wins over
+<code>PGCONNECT_TIMEOUT</code>. <code>dbname</code>, <code>host</code>, <code>port</code>, <code>user</code> and <code>password</code> are
+refused: workers take them from <code>conn</code> and <code>password</code>. Default <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

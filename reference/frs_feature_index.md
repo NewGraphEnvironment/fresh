@@ -15,7 +15,7 @@ frs_feature_index(
   direction = "downstream",
   col_segment_id = "id_segment",
   col_feature_id = "feature_id",
-  to = "working.feature_index",
+  to = .frs_working("feature_index"),
   label_filter = NULL,
   overwrite = TRUE,
   verbose = TRUE
@@ -58,7 +58,8 @@ frs_feature_index(
 
 - to:
 
-  Character. Output table name. Default `"working.feature_index"`.
+  Character. Output table name. Default `<schema>.feature_index`, where
+  the schema is `getOption("fresh.schema_working", "working")`.
 
 - label_filter:
 

@@ -13,7 +13,7 @@ frs_habitat_access(
   conn,
   table,
   threshold,
-  to = "working.breaks_access",
+  to = .frs_working("breaks_access"),
   break_sources = NULL
 )
 ```
@@ -39,7 +39,8 @@ frs_habitat_access(
 - to:
 
   Character. Destination table for break points. Default
-  `"working.breaks_access"`.
+  `<schema>.breaks_access`, where the schema is
+  `getOption("fresh.schema_working", "working")`.
 
 - break_sources:
 

@@ -79,7 +79,8 @@ watershed group code, <code>sf</code> polygon, named list, or <code>NULL</code>.
 <dt id="arg-label">label<a class="anchor" aria-label="anchor" href="#arg-label"></a></dt>
 <dd><p>Character. Short label for table naming
 (e.g. <code>"bulk"</code>, <code>"study_area"</code>). Used in table names like
-<code>working.streams_{label}</code>, <code>working.breaks_access_{label}_{thr}</code>.</p></dd>
+<code>&lt;schema&gt;.streams_{label}</code>, <code>&lt;schema&gt;.breaks_access_{label}_{thr}</code>,
+where the schema is <code>getOption("fresh.schema_working", "working")</code>.</p></dd>
 
 
 <dt id="arg-species">species<a class="anchor" aria-label="anchor" href="#arg-species"></a></dt>

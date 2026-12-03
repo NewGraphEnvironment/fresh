@@ -14,7 +14,7 @@ or as a break source in
 frs_feature_find(
   conn,
   table,
-  to = "working.features",
+  to = .frs_working("features"),
   points_table = NULL,
   points = NULL,
   where = NULL,
@@ -43,7 +43,8 @@ frs_feature_find(
 
 - to:
 
-  Character. Destination table name. Default `"working.features"`.
+  Character. Destination table name. Default `<schema>.features`, where
+  the schema is `getOption("fresh.schema_working", "working")`.
 
 - points_table:
 

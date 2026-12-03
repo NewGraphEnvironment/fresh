@@ -18,7 +18,8 @@ frs_lake_fetch(
   limit = NULL,
   aoi = NULL,
   simplify_m = NULL,
-  order_by = "waterbody_poly_id"
+  order_by = "waterbody_poly_id",
+  drop_zm = TRUE
 )
 ```
 
@@ -86,6 +87,12 @@ frs_lake_fetch(
   table's unique key (one or more columns) when `table` is changed, or
   `NULL` for no `ORDER BY`. With `limit`, the first `limit` rows in this
   order are returned.
+
+- drop_zm:
+
+  Logical. Drop Z and M from the returned geometry. Default `TRUE`;
+  `FALSE` keeps them. Passed to
+  [`frs_db_query()`](https://newgraphenvironment.github.io/fresh/reference/frs_db_query.md).
 
 ## Value
 

@@ -17,7 +17,7 @@ and pass that table to
 frs_break(
   conn,
   table,
-  to = "working.breaks",
+  to = .frs_working("breaks"),
   attribute = NULL,
   threshold = NULL,
   interval = 100L,
@@ -47,7 +47,8 @@ frs_break(
 - to:
 
   Character. Destination table for break points. Default
-  `"working.breaks"`.
+  `<schema>.breaks`, where the schema is
+  `getOption("fresh.schema_working", "working")`.
 
 - attribute:
 

@@ -56,7 +56,7 @@ network. Produces a table with <code>blue_line_key</code>, <code>downstream_rout
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">frs_feature_find</span><span class="op">(</span></span>
 <span>  <span class="va">conn</span>,</span>
 <span>  <span class="va">table</span>,</span>
-<span>  to <span class="op">=</span> <span class="st">"working.features"</span>,</span>
+<span>  to <span class="op">=</span> <span class="fu">.frs_working</span><span class="op">(</span><span class="st">"features"</span><span class="op">)</span>,</span>
 <span>  points_table <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  points <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  where <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -85,7 +85,7 @@ network. Produces a table with <code>blue_line_key</code>, <code>downstream_rout
 
 <dt id="arg-to">to<a class="anchor" aria-label="anchor" href="#arg-to"></a></dt>
 <dd><p>Character. Destination table name. Default
-<code>"working.features"</code>.</p></dd>
+<code>&lt;schema&gt;.features</code>, where the schema is <code>getOption("fresh.schema_working", "working")</code>.</p></dd>
 
 
 <dt id="arg-points-table">points_table<a class="anchor" aria-label="anchor" href="#arg-points-table"></a></dt>

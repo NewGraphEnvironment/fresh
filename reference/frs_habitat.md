@@ -33,7 +33,8 @@ frs_habitat(
   workers = 1L,
   password = "",
   cleanup = TRUE,
-  verbose = TRUE
+  verbose = TRUE,
+  conn_args = list()
 )
 ```
 
@@ -75,7 +76,8 @@ frs_habitat(
 
   Character or `NULL`. Schema-qualified table for persistent stream
   segments. Accumulates across runs, and must not be the working table
-  `working.streams_<label>` that this call builds.
+  `<schema>.streams_<label>` that this call builds, where the schema is
+  `getOption("fresh.schema_working", "working")`.
 
   Each run overwrites its own partition of the table and inserts its
   rows in one transaction, so a run that fails leaves the partition as
@@ -249,6 +251,19 @@ frs_habitat(
 - verbose:
 
   Logical. Print progress. Default `TRUE`.
+
+- conn_args:
+
+  Named list of libpq connection keywords for the parallel workers'
+  connections, used only when `workers > 1`. A worker cannot read back
+  the options `conn` was opened with, so pass them again here: for
+  example `list(connect_timeout = 30, sslmode = "require")`. Merged over
+  [`frs_db_conn()`](https://newgraphenvironment.github.io/fresh/reference/frs_db_conn.md)'s
+  defaults the way its `...` is: a value replaces a default, `NULL`
+  removes one. A `connect_timeout` here wins over `PGCONNECT_TIMEOUT`.
+  `dbname`, `host`, `port`, `user` and `password` are refused: workers
+  take them from `conn` and `password`. Default
+  [`list()`](https://rdrr.io/r/base/list.html).
 
 ## Value
 

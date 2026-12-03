@@ -59,7 +59,7 @@ define access blocking per reach — equivalent to bcfishpass's
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">frs_barriers_minimal</span><span class="op">(</span></span>
 <span>  <span class="va">conn</span>,</span>
 <span>  <span class="va">from</span>,</span>
-<span>  to <span class="op">=</span> <span class="st">"working.barriers_minimal"</span>,</span>
+<span>  to <span class="op">=</span> <span class="fu">.frs_working</span><span class="op">(</span><span class="st">"barriers_minimal"</span><span class="op">)</span>,</span>
 <span>  tolerance <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  overwrite <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -82,7 +82,7 @@ columns via <code><a href="frs_col_join.html">frs_col_join()</a></code> if neede
 
 <dt id="arg-to">to<a class="anchor" aria-label="anchor" href="#arg-to"></a></dt>
 <dd><p>Character. Destination table for minimal barriers.
-Default <code>"working.barriers_minimal"</code>.</p></dd>
+Default <code>&lt;schema&gt;.barriers_minimal</code>, where the schema is <code>getOption("fresh.schema_working", "working")</code>.</p></dd>
 
 
 <dt id="arg-tolerance">tolerance<a class="anchor" aria-label="anchor" href="#arg-tolerance"></a></dt>

@@ -39,8 +39,9 @@ frs_habitat_partition(
 - label:
 
   Character. Short label for table naming (e.g. `"bulk"`,
-  `"study_area"`). Used in table names like `working.streams_{label}`,
-  `working.breaks_access_{label}_{thr}`.
+  `"study_area"`). Used in table names like `<schema>.streams_{label}`,
+  `<schema>.breaks_access_{label}_{thr}`, where the schema is
+  `getOption("fresh.schema_working", "working")`.
 
 - species:
 

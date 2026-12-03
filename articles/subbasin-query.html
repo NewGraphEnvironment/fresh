@@ -107,6 +107,7 @@ the stream network, not clipped spatially.
 <span></span>
 <span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/s2.html" class="external-link">sf_use_s2</a></span><span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># Needs the bcfishpass schema (shared tunnel DB): point PG* env vars at it</span></span>
 <span><span class="va">conn</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_db_conn.html">frs_db_conn</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">blk</span> <span class="op">&lt;-</span> <span class="fl">360873822</span></span>
@@ -137,39 +138,40 @@ the stream network, not clipped spatially.
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Roads, FSRs, railway — spatial query against AOI bbox, clip to subbasin</span></span>
+<span><span class="co"># The bbox corners are bound as query parameters ($1 to $4), not pasted in</span></span>
 <span><span class="va">bb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html" class="external-link">st_bbox</a></span><span class="op">(</span><span class="va">aoi</span><span class="op">)</span></span>
-<span><span class="va">env</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span>
-<span>  <span class="st">"ST_MakeEnvelope(%s, %s, %s, %s, 3005)"</span>,</span>
-<span>  <span class="va">bb</span><span class="op">[</span><span class="st">"xmin"</span><span class="op">]</span>, <span class="va">bb</span><span class="op">[</span><span class="st">"ymin"</span><span class="op">]</span>, <span class="va">bb</span><span class="op">[</span><span class="st">"xmax"</span><span class="op">]</span>, <span class="va">bb</span><span class="op">[</span><span class="st">"ymax"</span><span class="op">]</span></span>
-<span><span class="op">)</span></span>
+<span><span class="va">env</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">as.list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">bb</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"xmin"</span>, <span class="st">"ymin"</span>, <span class="st">"xmax"</span>, <span class="st">"ymax"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">roads</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_db_query.html">frs_db_query</a></span><span class="op">(</span><span class="va">conn</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span>
+<span><span class="va">roads</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_db_query.html">frs_db_query</a></span><span class="op">(</span><span class="va">conn</span>,</span>
 <span>  <span class="st">"SELECT transport_line_type_code, geom</span></span>
 <span><span class="st">   FROM whse_basemapping.transport_line</span></span>
 <span><span class="st">   WHERE transport_line_type_code IN</span></span>
 <span><span class="st">     ('RF','RH1','RH2','RA','RA1','RA2','RC1','RC2','RLO')</span></span>
-<span><span class="st">   AND ST_Intersects(geom, %s)"</span>, <span class="va">env</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="st">   AND ST_Intersects(geom, ST_MakeEnvelope($1, $2, $3, $4, 3005))"</span>,</span>
+<span>  params <span class="op">=</span> <span class="va">env</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">roads</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_collection_extract.html" class="external-link">st_collection_extract</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_binary_ops.html" class="external-link">st_intersection</a></span><span class="op">(</span><span class="va">roads</span>, <span class="va">aoi</span><span class="op">)</span>, <span class="st">"LINESTRING"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Split highways from other roads for distinct styling</span></span>
 <span><span class="va">highways</span> <span class="op">&lt;-</span> <span class="va">roads</span><span class="op">[</span><span class="va">roads</span><span class="op">$</span><span class="va">transport_line_type_code</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"RF"</span>, <span class="st">"RH1"</span>, <span class="st">"RH2"</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="va">roads_other</span> <span class="op">&lt;-</span> <span class="va">roads</span><span class="op">[</span><span class="op">!</span><span class="va">roads</span><span class="op">$</span><span class="va">transport_line_type_code</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"RF"</span>, <span class="st">"RH1"</span>, <span class="st">"RH2"</span><span class="op">)</span>, <span class="op">]</span></span>
 <span></span>
-<span><span class="va">fsr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_db_query.html">frs_db_query</a></span><span class="op">(</span><span class="va">conn</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span>
+<span><span class="va">fsr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_db_query.html">frs_db_query</a></span><span class="op">(</span><span class="va">conn</span>,</span>
 <span>  <span class="st">"SELECT road_section_name, geom</span></span>
 <span><span class="st">   FROM whse_forest_tenure.ften_road_section_lines_svw</span></span>
 <span><span class="st">   WHERE life_cycle_status_code = 'ACTIVE'</span></span>
 <span><span class="st">   AND file_type_description = 'Forest Service Road'</span></span>
-<span><span class="st">   AND ST_Intersects(geom, %s)"</span>, <span class="va">env</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="st">   AND ST_Intersects(geom, ST_MakeEnvelope($1, $2, $3, $4, 3005))"</span>,</span>
+<span>  params <span class="op">=</span> <span class="va">env</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">fsr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_collection_extract.html" class="external-link">st_collection_extract</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_binary_ops.html" class="external-link">st_intersection</a></span><span class="op">(</span><span class="va">fsr</span>, <span class="va">aoi</span><span class="op">)</span>, <span class="st">"LINESTRING"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">railway</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_db_query.html">frs_db_query</a></span><span class="op">(</span><span class="va">conn</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span>
+<span><span class="va">railway</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_db_query.html">frs_db_query</a></span><span class="op">(</span><span class="va">conn</span>,</span>
 <span>  <span class="st">"SELECT track_name, geom</span></span>
 <span><span class="st">   FROM whse_basemapping.gba_railway_tracks_sp</span></span>
-<span><span class="st">   WHERE ST_Intersects(geom, %s)"</span>, <span class="va">env</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="st">   WHERE ST_Intersects(geom, ST_MakeEnvelope($1, $2, $3, $4, 3005))"</span>,</span>
+<span>  params <span class="op">=</span> <span class="va">env</span></span>
+<span><span class="op">)</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">railway</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">railway</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_collection_extract.html" class="external-link">st_collection_extract</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_binary_ops.html" class="external-link">st_intersection</a></span><span class="op">(</span><span class="va">railway</span>, <span class="va">aoi</span><span class="op">)</span>, <span class="st">"LINESTRING"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>

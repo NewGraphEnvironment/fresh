@@ -56,7 +56,7 @@ that table to <code><a href="frs_break_apply.html">frs_break_apply()</a></code>.
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">frs_break</span><span class="op">(</span></span>
 <span>  <span class="va">conn</span>,</span>
 <span>  <span class="va">table</span>,</span>
-<span>  to <span class="op">=</span> <span class="st">"working.breaks"</span>,</span>
+<span>  to <span class="op">=</span> <span class="fu">.frs_working</span><span class="op">(</span><span class="st">"breaks"</span><span class="op">)</span>,</span>
 <span>  attribute <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  threshold <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  interval <span class="op">=</span> <span class="fl">100L</span>,</span>
@@ -84,7 +84,7 @@ that table to <code><a href="frs_break_apply.html">frs_break_apply()</a></code>.
 
 <dt id="arg-to">to<a class="anchor" aria-label="anchor" href="#arg-to"></a></dt>
 <dd><p>Character. Destination table for break points.
-Default <code>"working.breaks"</code>.</p></dd>
+Default <code>&lt;schema&gt;.breaks</code>, where the schema is <code>getOption("fresh.schema_working", "working")</code>.</p></dd>
 
 
 <dt id="arg-attribute">attribute<a class="anchor" aria-label="anchor" href="#arg-attribute"></a></dt>

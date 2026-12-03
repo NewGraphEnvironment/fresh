@@ -106,7 +106,7 @@ with <code>access_gradient_max</code>, <code>spawn_gradient_min</code>.</p></dd>
 
 <dt id="arg-to">to<a class="anchor" aria-label="anchor" href="#arg-to"></a></dt>
 <dd><p>Character or <code>NULL</code>. Output table name. Default <code>NULL</code> uses
-<code>working.streams_{sp}</code>.</p></dd>
+<code>&lt;schema&gt;.streams_{sp}</code>, where the schema is <code>getOption("fresh.schema_working", "working")</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -65,7 +65,8 @@ interest.</p>
 <span>  limit <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  aoi <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  simplify_m <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  order_by <span class="op">=</span> <span class="st">"linear_feature_id"</span></span>
+<span>  order_by <span class="op">=</span> <span class="st">"linear_feature_id"</span>,</span>
+<span>  drop_zm <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -139,6 +140,11 @@ the database. Drops M coordinates. Default <code>NULL</code> (full resolution).<
 unique key (one or more columns) when <code>table</code> is changed, or <code>NULL</code> for
 no <code>ORDER BY</code>. With <code>limit</code>, the first <code>limit</code> rows in this order are
 returned.</p></dd>
+
+
+<dt id="arg-drop-zm">drop_zm<a class="anchor" aria-label="anchor" href="#arg-drop-zm"></a></dt>
+<dd><p>Logical. Drop Z and M from the returned geometry. Default
+<code>TRUE</code>; <code>FALSE</code> keeps them. Passed to <code><a href="frs_db_query.html">frs_db_query()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

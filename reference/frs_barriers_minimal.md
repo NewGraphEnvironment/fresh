@@ -12,7 +12,7 @@ define access blocking per reach — equivalent to bcfishpass's
 frs_barriers_minimal(
   conn,
   from,
-  to = "working.barriers_minimal",
+  to = .frs_working("barriers_minimal"),
   tolerance = 1,
   overwrite = TRUE
 )
@@ -38,7 +38,8 @@ frs_barriers_minimal(
 - to:
 
   Character. Destination table for minimal barriers. Default
-  `"working.barriers_minimal"`.
+  `<schema>.barriers_minimal`, where the schema is
+  `getOption("fresh.schema_working", "working")`.
 
 - tolerance:
 

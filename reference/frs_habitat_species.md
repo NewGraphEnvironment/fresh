@@ -65,7 +65,8 @@ frs_habitat_species(
 - to:
 
   Character or `NULL`. Output table name. Default `NULL` uses
-  `working.streams_{sp}`.
+  `<schema>.streams_{sp}`, where the schema is
+  `getOption("fresh.schema_working", "working")`.
 
 ## Value
 
