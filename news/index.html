@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fresh</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.57.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.58.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,7 +38,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="fresh-development-version">fresh (development version)<a class="anchor" aria-label="anchor" href="#fresh-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.58.0" id="fresh-0580">fresh 0.58.0<a class="anchor" aria-label="anchor" href="#fresh-0580"></a></h2>
 <p>Fixes <a href="https://github.com/NewGraphEnvironment/fresh/issues/310" class="external-link">#310</a>, <a href="https://github.com/NewGraphEnvironment/fresh/issues/312" class="external-link">#312</a>, <a href="https://github.com/NewGraphEnvironment/fresh/issues/311" class="external-link">#311</a>, <a href="https://github.com/NewGraphEnvironment/fresh/issues/21" class="external-link">#21</a>, <a href="https://github.com/NewGraphEnvironment/fresh/issues/30" class="external-link">#30</a> and <a href="https://github.com/NewGraphEnvironment/fresh/issues/244" class="external-link">#244</a>.</p>
 <p><strong>Readers return 2D geometry.</strong> This changes output. - <code><a href="../reference/frs_db_query.html">frs_db_query()</a></code> gains <code>drop_zm = TRUE</code>, which drops Z (elevation) and M (route measure) from every geometry column of its result, and the stream, lake and wetland fetchers forward it. Every reader built on <code><a href="../reference/frs_db_query.html">frs_db_query()</a></code> now returns 2D geometry: the three fetchers, <code><a href="../reference/frs_network.html">frs_network()</a></code>, <code><a href="../reference/frs_network_upstream.html">frs_network_upstream()</a></code>, <code><a href="../reference/frs_network_downstream.html">frs_network_downstream()</a></code>, <code><a href="../reference/frs_point_locate.html">frs_point_locate()</a></code>, <code><a href="../reference/frs_point_snap.html">frs_point_snap()</a></code> without <code>to</code>, <code><a href="../reference/frs_watershed_at_measure.html">frs_watershed_at_measure()</a></code>, <code><a href="../reference/frs_watershed_split.html">frs_watershed_split()</a></code>, <code><a href="../reference/frs_waterbody_network.html">frs_waterbody_network()</a></code> and <code><a href="../reference/frs_network_prune.html">frs_network_prune()</a></code>. Pass <code>drop_zm = FALSE</code> to <code><a href="../reference/frs_db_query.html">frs_db_query()</a></code> or a fetcher to keep them. Tables fresh writes are unchanged (<a href="https://github.com/NewGraphEnvironment/fresh/issues/30" class="external-link">#30</a>).</p>
 <ul><li>

@@ -1,6 +1,6 @@
 # Changelog
 
-## fresh (development version)
+## fresh 0.58.0
 
 Fixes [\#310](https://github.com/NewGraphEnvironment/fresh/issues/310),
 [\#312](https://github.com/NewGraphEnvironment/fresh/issues/312),
