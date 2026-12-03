@@ -12,6 +12,13 @@
 - Commits: 14082ebf, 51579288, 05833a33, and the docs/lint commit after them.
 - Next: Phase 2 (#244, #21, #30, vignette).
 
+## Phase 2, 2026-12-03
+
+- Completed: #244 (`.frs_db_get()`, equality-tested), #21 (`params`), #30 (`drop_zm = TRUE`, fetchers forward it), vignette (bound bbox, live-checked on bcfishpass).
+- Tests: network_features 304 pass (bcfishpass live file included); `test-frs_db_query.R` 40 pass. Lint: only installed-package `object_usage` rows and one pre-existing live-file lint whose line text moved.
+- Commits: bf6b88e1, 25c15d27, 0cbdc495, and the lint commit after them.
+- Next: Phase 3 (link check, NEWS).
+
 ### Resume into a fresh session
 
 ### Resume

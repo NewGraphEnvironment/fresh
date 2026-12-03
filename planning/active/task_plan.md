@@ -74,7 +74,7 @@ No plan gate ran in this pane: the coordinator dispatched this `park review` on 
 
 **Vignette**
 - [x] `vignettes/subbasin-query.Rmd.orig` and `.Rmd`: the three bbox queries take `params`. Run the three queries live once, both forms, against a database that holds `transport_line`, `ften_road_section_lines_svw` and `gba_railway_tracks_sp`, and record that they return the same rows; if none is reachable, say so in `findings.md` and in the PR. Pre-knit with `update_gis = FALSE` (the data chunk only displays); restore `plot-subbasin-1.png` if the figure directory was wiped.
-- [ ] `devtools::document()`, `lintr` per file against `main`, the Phase 2 tests green.
+- [x] `devtools::document()`, `lintr` per file against `main`, the Phase 2 tests green.
 
 ## Phase 3: link and release
 

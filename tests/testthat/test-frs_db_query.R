@@ -62,12 +62,11 @@ test_that("bound params return what the literal query returns (no geometry)", {
   }
   # The literal form goes through sf::st_read(), which warns when a result
   # has no geometry column; the bound form does not.
-  lit <- suppressWarnings(frs_db_query(conn,
-    sql("watershed_group_code = 'ADMS' AND blue_line_key > 0")))
+  sql_lit <- sql("watershed_group_code = 'ADMS' AND blue_line_key > 0")
+  sql_bound <- sql("watershed_group_code = $1 AND blue_line_key > $2")
+  lit <- suppressWarnings(frs_db_query(conn, sql_lit))
   expect_no_warning(
-    bound <- frs_db_query(conn,
-      sql("watershed_group_code = $1 AND blue_line_key > $2"),
-      params = list("ADMS", 0L))
+    bound <- frs_db_query(conn, sql_bound, params = list("ADMS", 0L))
   )
   expect_false(inherits(bound, "sf"))
   expect_identical(nrow(bound), 5L)
@@ -87,9 +86,10 @@ test_that("params bind by position, and a value is never SQL", {
 
   # A quote in a value is data, not syntax
   evil <- "ADMS' OR '1'='1"
-  r <- frs_db_query(conn, paste(
-    "SELECT count(*)::int AS n FROM whse_basemapping.fwa_stream_networks_sp",
-    "WHERE watershed_group_code = $1"), params = list(evil))
+  sql_n <- paste("SELECT count(*)::int AS n",
+                 "FROM whse_basemapping.fwa_stream_networks_sp",
+                 "WHERE watershed_group_code = $1")
+  r <- frs_db_query(conn, sql_n, params = list(evil))
   expect_identical(r$n, 0L)
   r <- frs_db_query(conn, "SELECT $1::text AS v", params = list(evil))
   expect_identical(r$v, evil)
