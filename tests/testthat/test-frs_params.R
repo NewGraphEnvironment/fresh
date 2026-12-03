@@ -1258,3 +1258,19 @@ test_that(".frs_load_rules refuses a non-logical width_known_below_min", {
     unlink(tmp)
   }
 })
+
+# The bundled parameters_fresh.csv follows bcfishpass (fresh#219): no
+# spawning gradient floor for any species, and bull trout rearing clustered
+# like CH, CO, ST and WCT (load_habitat_linear_bt.sql at bcfishpass 7bafb952).
+test_that("bundled parameters_fresh.csv carries bcfishpass's values (#219)", {
+  pf <- utils::read.csv(system.file("extdata", "parameters_fresh.csv",
+    package = "fresh"), stringsAsFactors = FALSE)
+  expect_true(all(pf$spawn_gradient_min == 0))
+  bt <- pf[pf$species_code == "BT", ]
+  expect_equal(nrow(bt), 1L)
+  expect_true(isTRUE(bt$cluster_rearing))
+  expect_identical(bt$cluster_direction, "both")
+  expect_equal(bt$cluster_bridge_gradient, 0.05)
+  expect_equal(bt$cluster_bridge_distance, 10000)
+  expect_equal(bt$cluster_confluence_m, 10)
+})

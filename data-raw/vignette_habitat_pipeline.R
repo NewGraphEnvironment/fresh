@@ -49,13 +49,13 @@ params_co <- params_all$CO
 
 # Access gradient and spawn gradient min — fresh-specific additions.
 # Access thresholds sourced from bcfishpass model_access_ch_cm_co_pk_sk.sql:16
-# Spawn gradient min is our addition — bcfishpass defaults to 0.
+# Spawn gradient min is 0, as in bcfishpass (fresh#219); the scenarios below
+# set their own floors.
 params_fresh <- read.csv(system.file("extdata",
   "parameters_fresh.csv", package = "fresh"))
 
 # Coho-specific fresh params:
 #   access_gradient_max = 0.15 (15% — coho cannot pass)
-#   spawn_gradient_min = 0.0025 (0.25% — salmonids don't spawn in flat water)
 co_fresh <- params_fresh[params_fresh$species_code == "CO", ]
 
 # Maximum spawn gradient from bcfishpass (5.49%)
