@@ -33,7 +33,7 @@ test_that("downstream PSCIS barriers byte-identical to bcfp on ADMS", {
   # bcfp's model/01_access/01_model_access_natural.sh:163 builds
   # streams_dnstr_barriers with include_equivalents = 'true' — match
   # that for byte-identical parity.
-  ours <- frs_network_features(
+  expect_no_warning(ours <- frs_network_features(
     conn,
     segments            = "bcfishpass.streams",
     features            = "bcfishpass.barriers_pscis",
@@ -42,7 +42,7 @@ test_that("downstream PSCIS barriers byte-identical to bcfp on ADMS", {
     direction           = "downstream",
     aoi                 = "ADMS",
     include_equivalents = TRUE
-  )
+  ))
 
   # bcfp's streams_dnstr_barriers is a wide table with one row per
   # segment + multiple per-source array columns. Many ADMS rows have
@@ -93,7 +93,7 @@ test_that("wscode_col / localcode_col override works on bcfp.observations", {
   conn <- bcfp_conn()
   withr::defer(try(DBI::dbDisconnect(conn), silent = TRUE))
 
-  out <- frs_network_features(
+  expect_no_warning(out <- frs_network_features(
     conn,
     segments       = "bcfishpass.streams",
     features       = "bcfishpass.observations",
@@ -103,7 +103,7 @@ test_that("wscode_col / localcode_col override works on bcfp.observations", {
     aoi                    = "ADMS",
     features_wscode_col    = "wscode",
     features_localcode_col = "localcode"
-  )
+  ))
 
   expect_named(out, c("segmented_stream_id", "feature_ids"))
   expect_gt(nrow(out), 0L)
@@ -127,7 +127,7 @@ test_that("upstream PSCIS barriers structurally produce the inverse mapping",
   conn <- bcfp_conn()
   withr::defer(try(DBI::dbDisconnect(conn), silent = TRUE))
 
-  out <- frs_network_features(
+  expect_no_warning(out <- frs_network_features(
     conn,
     segments       = "bcfishpass.streams",
     features       = "bcfishpass.barriers_pscis",
@@ -135,7 +135,7 @@ test_that("upstream PSCIS barriers structurally produce the inverse mapping",
     feature_id_col = "barriers_pscis_id",
     direction      = "upstream",
     aoi            = "ADMS"
-  )
+  ))
 
   expect_named(out, c("segmented_stream_id", "feature_ids"))
   expect_gt(nrow(out), 0L)

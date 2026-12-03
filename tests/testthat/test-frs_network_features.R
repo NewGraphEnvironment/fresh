@@ -4,7 +4,7 @@
 # parity tests land in Phase 2 + Phase 3.
 
 # Mock both DB entry points. `.frs_db_execute` records each statement
-# (the aoi path's temp-table DDL and its DROP); `frs_db_query` records the
+# (the aoi path's temp-table DDL and its DROP); `.frs_db_get` records the
 # walk. `query_fn` replaces the walk's return, e.g. to make it throw.
 mock_nf_db <- function(query_fn = NULL, exec_fn = NULL, env = parent.frame()) {
   rec <- new.env()
@@ -16,7 +16,7 @@ mock_nf_db <- function(query_fn = NULL, exec_fn = NULL, env = parent.frame()) {
       if (!is.null(exec_fn)) exec_fn(sql)
       0L
     },
-    frs_db_query = function(conn, sql, ...) {
+    .frs_db_get = function(conn, sql, ...) {
       rec$query <- sql
       if (!is.null(query_fn)) return(query_fn(sql))
       tibble::tibble(segment_id = character(), feature_ids = character())
@@ -156,7 +156,7 @@ test_that("`include_equivalents` must be a single non-NA logical", {
 test_that("downstream direction composes fwa_downstream predicate", {
   captured <- NULL
   local_mocked_bindings(
-    frs_db_query = function(conn, sql, ...) {
+    .frs_db_get = function(conn, sql, ...) {
       captured <<- sql
       tibble::tibble(segment_id = "s1", feature_ids = "{f1}")
     }
@@ -175,7 +175,7 @@ test_that("downstream direction composes fwa_downstream predicate", {
 test_that("upstream direction composes fwa_upstream predicate", {
   captured <- NULL
   local_mocked_bindings(
-    frs_db_query = function(conn, sql, ...) {
+    .frs_db_get = function(conn, sql, ...) {
       captured <<- sql
       tibble::tibble(segment_id = "s1", feature_ids = "{f1}")
     }
@@ -194,7 +194,7 @@ test_that("upstream direction composes fwa_upstream predicate", {
 test_that("segments-first / features-second arg order in fwa predicate", {
   captured <- NULL
   local_mocked_bindings(
-    frs_db_query = function(conn, sql, ...) {
+    .frs_db_get = function(conn, sql, ...) {
       captured <<- sql
       tibble::tibble(segment_id = "s1", feature_ids = "{f1}")
     }
@@ -233,7 +233,7 @@ test_that("aoi scopes segments in the temp table's DDL, not the walk's WHERE", {
 test_that("aoi NULL omits the WHERE clause", {
   captured <- NULL
   local_mocked_bindings(
-    frs_db_query = function(conn, sql, ...) {
+    .frs_db_get = function(conn, sql, ...) {
       captured <<- sql
       tibble::tibble(segment_id = character(), feature_ids = character())
     }
@@ -251,7 +251,7 @@ test_that("aoi NULL omits the WHERE clause", {
 test_that("include_equivalents = FALSE (default) produces 'false' in SQL", {
   captured <- NULL
   local_mocked_bindings(
-    frs_db_query = function(conn, sql, ...) {
+    .frs_db_get = function(conn, sql, ...) {
       captured <<- sql
       tibble::tibble(segment_id = character(), feature_ids = character())
     }
@@ -269,7 +269,7 @@ test_that("include_equivalents = FALSE (default) produces 'false' in SQL", {
 test_that("include_equivalents = TRUE produces 'true' in SQL", {
   captured <- NULL
   local_mocked_bindings(
-    frs_db_query = function(conn, sql, ...) {
+    .frs_db_get = function(conn, sql, ...) {
       captured <<- sql
       tibble::tibble(segment_id = character(), feature_ids = character())
     }
@@ -287,8 +287,8 @@ test_that("include_equivalents = TRUE produces 'true' in SQL", {
 
 test_that("returned tibble preserves segment_id_col name verbatim", {
   local_mocked_bindings(
-    frs_db_query = function(conn, sql, ...) {
-      # frs_db_query returns the segment_id column under the alias used in
+    .frs_db_get = function(conn, sql, ...) {
+      # .frs_db_get returns the segment_id column under the alias used in
       # SELECT (here `segment_id`). The function should rename to match the
       # caller's segment_id_col input.
       tibble::tibble(segment_id = c("s1", "s2"),
@@ -311,7 +311,7 @@ test_that("returned tibble preserves segment_id_col name verbatim", {
 test_that("wscode/localcode args default to ltree-suffixed names on both sides", {
   captured <- NULL
   local_mocked_bindings(
-    frs_db_query = function(conn, sql, ...) {
+    .frs_db_get = function(conn, sql, ...) {
       captured <<- sql
       tibble::tibble(segment_id = character(), feature_ids = character())
     }
@@ -332,7 +332,7 @@ test_that("wscode/localcode args default to ltree-suffixed names on both sides",
 test_that("features-side override threads through SQL (segments stay default)", {
   captured <- NULL
   local_mocked_bindings(
-    frs_db_query = function(conn, sql, ...) {
+    .frs_db_get = function(conn, sql, ...) {
       captured <<- sql
       tibble::tibble(segment_id = character(), feature_ids = character())
     }
@@ -355,7 +355,7 @@ test_that("features-side override threads through SQL (segments stay default)", 
 test_that("segments-side and features-side overrides are independent", {
   captured <- NULL
   local_mocked_bindings(
-    frs_db_query = function(conn, sql, ...) {
+    .frs_db_get = function(conn, sql, ...) {
       captured <<- sql
       tibble::tibble(segment_id = character(), feature_ids = character())
     }
@@ -402,7 +402,7 @@ test_that("wscode/localcode args reject invalid identifiers", {
 
 test_that("feature_ids returned as list-column of character vectors", {
   local_mocked_bindings(
-    frs_db_query = function(conn, sql, ...) {
+    .frs_db_get = function(conn, sql, ...) {
       tibble::tibble(
         segment_id = c("s1", "s2", "s3"),
         feature_ids = c("{f1}", "{f2,f3,f4}", "{}")

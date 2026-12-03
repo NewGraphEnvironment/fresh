@@ -349,7 +349,7 @@ frs_network_features <- function(
           FILTER (WHERE b.%2$s IS NOT NULL) AS feature_ids
       %3$s
       GROUP BY a.%1$s", segment_id_col, feature_id_col, walk_from)
-    res <- frs_db_query(conn, sql)
+    res <- .frs_db_get(conn, sql)
     names(res)[1] <- segment_id_col
     res$feature_ids <- lapply(res$feature_ids, .frs_parse_pg_array)
     return(res)
@@ -362,7 +362,7 @@ frs_network_features <- function(
     sql <- sprintf("
       SELECT DISTINCT a.%s
       %s", segment_id_col, walk_from)
-    res <- frs_db_query(conn, sql)
+    res <- .frs_db_get(conn, sql)
     names(res)[1] <- segment_id_col
     res$has_features <- rep(TRUE, nrow(res))
     return(res)
@@ -405,7 +405,7 @@ frs_network_features <- function(
     features_localcode_col
   )
 
-  res <- frs_db_query(conn, sql)
+  res <- .frs_db_get(conn, sql)
   names(res)[1] <- segment_id_col
   # Postgres array literals (`pq__text` strings like `"{a,b,c}"`) become
   # an R list-column of character vectors so callers can `lengths()`,
