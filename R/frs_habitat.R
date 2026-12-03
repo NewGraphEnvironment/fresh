@@ -152,6 +152,14 @@
 #' @param password Character. Database password for parallel workers.
 #' @param cleanup Logical. Drop working tables when done. Default `TRUE`.
 #' @param verbose Logical. Print progress. Default `TRUE`.
+#' @param conn_args Named list of libpq connection keywords for the parallel
+#'   workers' connections, used only when `workers > 1`. A worker cannot read
+#'   back the options `conn` was opened with, so pass them again here: for
+#'   example `list(connect_timeout = 30, sslmode = "require")`. Merged over
+#'   [frs_db_conn()]'s defaults the way its `...` is: a value replaces a
+#'   default, `NULL` removes one. A `connect_timeout` here wins over
+#'   `PGCONNECT_TIMEOUT`. `dbname`, `host`, `port`, `user` and `password` are
+#'   refused: workers take them from `conn` and `password`. Default `list()`.
 #' @inheritParams frs_habitat_classify
 #' @inheritParams frs_network_segment
 #'
@@ -272,7 +280,8 @@ frs_habitat <- function(conn, wsg = NULL,
                         params_method = NULL,
                         workers = 1L,
                         password = "",
-                        cleanup = TRUE, verbose = TRUE) {
+                        cleanup = TRUE, verbose = TRUE,
+                        conn_args = list()) {
 
   if (!is.null(breaks_gradient)) {
     .frs_validate_gradient_thresholds(breaks_gradient, "breaks_gradient")
@@ -404,7 +413,11 @@ frs_habitat <- function(conn, wsg = NULL,
     stop("mirai package required for parallel execution (workers > 1)",
          call. = FALSE)
   }
-  conn_params <- if (use_parallel) .frs_conn_params(conn, password) else NULL
+  conn_params <- if (use_parallel) {
+    .frs_conn_params(conn, password, conn_args)
+  } else {
+    NULL
+  }
 
   # -- Per-job worker function -------------------------------------------------
   .run_job <- function(spec, conn_params, break_sources, breaks_gradient,

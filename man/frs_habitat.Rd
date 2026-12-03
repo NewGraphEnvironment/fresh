@@ -27,7 +27,8 @@ frs_habitat(
   workers = 1L,
   password = "",
   cleanup = TRUE,
-  verbose = TRUE
+  verbose = TRUE,
+  conn_args = list()
 )
 }
 \arguments{
@@ -184,6 +185,15 @@ Values > 1 require the \code{mirai} package. Only used in WSG mode.}
 \item{cleanup}{Logical. Drop working tables when done. Default \code{TRUE}.}
 
 \item{verbose}{Logical. Print progress. Default \code{TRUE}.}
+
+\item{conn_args}{Named list of libpq connection keywords for the parallel
+workers' connections, used only when \code{workers > 1}. A worker cannot read
+back the options \code{conn} was opened with, so pass them again here: for
+example \code{list(connect_timeout = 30, sslmode = "require")}. Merged over
+\code{\link[=frs_db_conn]{frs_db_conn()}}'s defaults the way its \code{...} is: a value replaces a
+default, \code{NULL} removes one. A \code{connect_timeout} here wins over
+\code{PGCONNECT_TIMEOUT}. \code{dbname}, \code{host}, \code{port}, \code{user} and \code{password} are
+refused: workers take them from \code{conn} and \code{password}. Default \code{list()}.}
 }
 \value{
 A data frame with columns \code{label}, \code{n_segments}, \code{n_species},
