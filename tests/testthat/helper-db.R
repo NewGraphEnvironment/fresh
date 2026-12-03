@@ -197,6 +197,50 @@ frs_test_tbl_parts <- function(tbl) {
   list(schema = p[[1]], table = p[[2]])
 }
 
+# A schema of this run's own, made the working schema (#310) for the calling
+# test, or a skip. Returns its name, "frs_<run id>". It lets a test run
+# frs_habitat() in watershed-group mode, whose scratch tables are named after
+# the group (streams_<wsg>) and so cannot carry the run id themselves.
+#
+# Plain CREATE SCHEMA, not IF NOT EXISTS: if the schema is already there,
+# something else in this run made it, and this call must neither share nor
+# drop it, so the error stands. Only a schema this call created is dropped,
+# CASCADE, on a connection of its own at the end of the calling test. A role
+# without CREATE on the database skips. setup-run_namespace.R drops one a
+# killed test left behind.
+local_frs_test_schema <- function(env = parent.frame()) {
+  schema <- paste0("frs_", frs_test_run_id)
+  stopifnot(grepl("^[a-z_][a-z0-9_]*$", schema), nchar(schema) <= 63L)
+  conn <- tryCatch(frs_db_conn(), error = function(e) NULL)
+  if (is.null(conn)) testthat::skip("DB connection failed")
+  on.exit(DBI::dbDisconnect(conn), add = TRUE)
+  can <- DBI::dbGetQuery(conn, paste(
+    "SELECT has_database_privilege(current_database(), 'CREATE') AS ok"))$ok
+  if (!isTRUE(can)) {
+    testthat::skip("role cannot create a schema in this database")
+  }
+  DBI::dbExecute(conn, sprintf("CREATE SCHEMA %s", schema))
+  withr::defer({
+    c2 <- frs_db_conn()
+    DBI::dbExecute(c2, sprintf("DROP SCHEMA IF EXISTS %s CASCADE", schema))
+    DBI::dbDisconnect(c2)
+  }, envir = env)
+  withr::local_options(fresh.schema_working = schema, .local_envir = env)
+  schema
+}
+
+# Drop the schema local_frs_test_schema() makes for this run, if a test left
+# it, and return its name (character(0) when there was none).
+frs_test_sweep_schema <- function(conn, run_id = frs_test_run_id) {
+  schema <- paste0("frs_", run_id)
+  there <- nrow(DBI::dbGetQuery(conn, sprintf(
+    "SELECT 1 FROM pg_namespace WHERE nspname = %s",
+    DBI::dbQuoteString(conn, schema)))) > 0L
+  if (!there) return(character())
+  DBI::dbExecute(conn, sprintf("DROP SCHEMA %s CASCADE", schema))
+  schema
+}
+
 # Drop every relation in `working` whose name carries this run's id, and
 # return the names found: the run id leads a frs_test_tbl() name and follows
 # the prefix of a frs_habitat() table named after a frs_test_label(). Run at

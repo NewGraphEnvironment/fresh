@@ -51,7 +51,8 @@ Auto-generated from \code{wsg} when available. Required when \code{wsg} is
 
 \item{to_streams}{Character or \code{NULL}. Schema-qualified table for
 persistent stream segments. Accumulates across runs, and must not be the
-working table \verb{working.streams_<label>} that this call builds.
+working table \verb{<schema>.streams_<label>} that this call builds, where the
+schema is \code{getOption("fresh.schema_working", "working")}.
 
 Each run overwrites its own partition of the table and inserts its rows in
 one transaction, so a run that fails leaves the partition as it was. With

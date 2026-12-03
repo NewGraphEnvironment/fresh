@@ -30,7 +30,7 @@
 #'   `"feature_id"`. If the feature table has no ID column, uses
 #'   row position.
 #' @param to Character. Output table name. Default
-#'   `"working.feature_index"`.
+#'   `<schema>.feature_index`, where the schema is `getOption("fresh.schema_working", "working")`.
 #' @param label_filter Character or `NULL`. SQL predicate to filter
 #'   features by label before indexing (e.g. `"label = 'blocked'"`).
 #' @param overwrite Logical. Drop `to` before creating. Default `TRUE`.
@@ -82,7 +82,7 @@ frs_feature_index <- function(conn, segments, features,
                                direction = "downstream",
                                col_segment_id = "id_segment",
                                col_feature_id = "feature_id",
-                               to = "working.feature_index",
+                               to = .frs_working("feature_index"),
                                label_filter = NULL,
                                overwrite = TRUE,
                                verbose = TRUE) {

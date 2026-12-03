@@ -13,7 +13,7 @@
 #' @param conn A [DBI::DBIConnection-class] object.
 #' @param table Character. Working streams table (for BLK scoping).
 #' @param to Character. Destination table name. Default
-#'   `"working.features"`.
+#'   `<schema>.features`, where the schema is `getOption("fresh.schema_working", "working")`.
 #' @param points_table Character or `NULL`. Schema-qualified table with
 #'   network-referenced features.
 #' @param points An `sf` object or `NULL`. User-provided points to snap
@@ -72,7 +72,7 @@
 #'
 #' DBI::dbDisconnect(conn)
 #' }
-frs_feature_find <- function(conn, table, to = "working.features",
+frs_feature_find <- function(conn, table, to = .frs_working("features"),
                              points_table = NULL, points = NULL,
                              where = NULL,
                              col_blk = "blue_line_key",

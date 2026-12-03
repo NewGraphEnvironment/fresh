@@ -7,7 +7,7 @@
 frs_break_find(
   conn,
   table,
-  to = "working.breaks",
+  to = .frs_working("breaks"),
   attribute = NULL,
   threshold = NULL,
   interval = 100L,
@@ -25,7 +25,7 @@ frs_break_find(
 (from \code{\link[=frs_extract]{frs_extract()}}).}
 
 \item{to}{Character. Destination table for break points.
-Default \code{"working.breaks"}.}
+Default \verb{<schema>.breaks}, where the schema is \code{getOption("fresh.schema_working", "working")}.}
 
 \item{attribute}{Character. Column name for threshold-based breaks.
 Currently only \code{"gradient"} is supported.}

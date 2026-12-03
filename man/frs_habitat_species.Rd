@@ -38,7 +38,7 @@ fly.}
 with \code{access_gradient_max}, \code{spawn_gradient_min}.}
 
 \item{to}{Character or \code{NULL}. Output table name. Default \code{NULL} uses
-\verb{working.streams_\{sp\}}.}
+\verb{<schema>.streams_\{sp\}}, where the schema is \code{getOption("fresh.schema_working", "working")}.}
 }
 \value{
 \code{conn} invisibly, for pipe chaining.

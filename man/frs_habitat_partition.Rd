@@ -24,7 +24,8 @@ watershed group code, \code{sf} polygon, named list, or \code{NULL}.}
 
 \item{label}{Character. Short label for table naming
 (e.g. \code{"bulk"}, \code{"study_area"}). Used in table names like
-\verb{working.streams_\{label\}}, \verb{working.breaks_access_\{label\}_\{thr\}}.}
+\verb{<schema>.streams_\{label\}}, \verb{<schema>.breaks_access_\{label\}_\{thr\}},
+where the schema is \code{getOption("fresh.schema_working", "working")}.}
 
 \item{species}{Data frame with columns \code{species_code},
 \code{access_gradient}, and \code{spawn_gradient_max}. One row per species.}

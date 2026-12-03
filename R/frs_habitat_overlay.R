@@ -195,7 +195,7 @@ frs_habitat_overlay <- function(conn, from, to,
   # --- Validate target columns ---
   to_parts <- strsplit(to, "\\.", fixed = FALSE)[[1]]
   if (length(to_parts) != 2L) {
-    stop("`to` must be schema-qualified (e.g. 'working.streams_habitat')",
+    stop("`to` must be schema-qualified (e.g. '<schema>.<table>')",
          call. = FALSE)
   }
   to_cols <- cols_of(to)
@@ -220,7 +220,7 @@ frs_habitat_overlay <- function(conn, from, to,
   # --- Validate source columns ---
   from_parts <- strsplit(from, "\\.", fixed = FALSE)[[1]]
   if (length(from_parts) != 2L) {
-    stop("`from` must be schema-qualified (e.g. 'working.user_habitat_classification')",
+    stop("`from` must be schema-qualified (e.g. '<schema>.<table>')",
          call. = FALSE)
   }
   from_cols <- cols_of(from)

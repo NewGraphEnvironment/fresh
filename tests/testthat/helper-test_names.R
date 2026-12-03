@@ -25,8 +25,11 @@
 # - "label": a frs_habitat() label not built with frs_test_label(), which
 #   would name frs_habitat()'s own working.streams_<label> tables;
 # - "wsg": a frs_habitat() call in watershed-group mode, whose working tables
-#   are named after the group and cannot be made per run;
-# - "to": a call that leaves `to` at a default inside the working schema.
+#   are named after the group and cannot be made per run, unless its block
+#   calls local_frs_test_schema(), which moves the working schema to one of
+#   the run's own (#310);
+# - "to": a call that leaves `to` at a default inside the working schema,
+#   spelled `working.` or as a call to .frs_working().
 #
 # Out of its sight: a bare table name ("test_x" compared with
 # information_schema's table_name), and a name assembled in a variable
@@ -57,7 +60,8 @@
 
 # Functions whose `to` defaults into the working schema, with the position of
 # `to` among their formals, read from the package so the list keeps itself
-# current.
+# current. A default names the schema literally or through .frs_working()
+# (#310), which resolves to `working.` unless a test moves it.
 .frs_test_default_to <- function(ns = asNamespace("fresh")) {
   out <- list()
   for (f in ls(ns, all.names = TRUE)) {
@@ -68,7 +72,9 @@
     # Deparsed straight from the list: a formal with no default is the empty
     # symbol, which errors when assigned and then read.
     txt <- paste(deparse(fm[["to"]]), collapse = "")
-    if (grepl("working\\.", txt)) out[[f]] <- match("to", names(fm))
+    if (grepl("working\\.|\\.frs_working\\(", txt)) {
+      out[[f]] <- match("to", names(fm))
+    }
   }
   unlist(out)
 }
@@ -167,6 +173,7 @@
       fc <- pd[pd$token == "SYMBOL_FUNCTION_CALL", ]
       is_live <- any(fc$text %in% live)
       is_test <- is.call(e) && identical(e[[1]], as.name("test_that"))
+      own_schema <- "local_frs_test_schema" %in% fc$text
       s <- pd[pd$token == "STR_CONST", ]
       val <- if (nrow(s)) .frs_test_str(all, s$id) else character()
       if (is_test && !is_live) next
@@ -188,7 +195,8 @@
               hit(file, fc$line1[j], "label", txt)
             }
           }
-          if ("wsg" %in% args$name || sum(args$name == "") >= 2L) {
+          wsg_mode <- "wsg" %in% args$name || sum(args$name == "") >= 2L
+          if (wsg_mode && !own_schema) {
             hit(file, fc$line1[j], "wsg", "frs_habitat() in wsg mode")
           }
         }

@@ -55,6 +55,12 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 - withr is in Imports; mirai is in Suggests.
 - The subbasin-query vignette's data chunk is `eval = params$update_gis`, so the pre-knitted `.Rmd` shows the queries without running them.
 
+## Phase 1, 2026-12-03
+
+- The Richfield ltree `100.190442.999098.995997.058910.432966` is in **ADMS**, not BULK (local fwapg, `fresh-db`); the schema test reads the group by query.
+- The `workers = 2` case skips under `devtools::test()`: the installed fresh is 0.57.1 and a daemon loads it. Run from an `R CMD INSTALL` into `/tmp/fresh320/lib` with `testthat::test_file(load_package = "installed")`, all three schema tests passed (3 + 3 + 1 expectations), parallel included, and left no `frs_` schema or run-named table.
+- Mutation: hardcoding `working.streams_` back into the mirai body makes the namespace scan fail naming `frs_habitat`.
+
 ## Errors Encountered
 
 | Error | Resolution |
