@@ -684,3 +684,80 @@ test_that("bridge: `to` and `bridge` must carry watershed_group_code", {
       bridge = "pg_temp.ov2_s", species = "SK", habitat_types = "spawning",
       verbose = FALSE))
 })
+
+# --- Range rules (fresh#178) ---
+#
+# One source range on blue line 100, [100, 200] m, and segments placed so the
+# three rules separate: A [100, 200]; B [99.6, 200.4]; C [80, 130];
+# D [200, 260], touching the range's top only; E [100, 200.5], whose top
+# rounds to 201 only with the ::numeric cast (half away from zero; a double
+# rounds half to even, to 200); G [200.1, 200.4], sub-metre just past the top,
+# taken by the rounded rule and not by overlap, so the modes are not nested;
+# H [40, 100.009], the neighbour below the range whose top overshoots the
+# range's start by 9 mm, as Freshwater Atlas measures do at segment
+# boundaries: it touches the range and overlap must not take it.
+# On blue line 200, F [100, 200] against a source range [100.4, 199.6], which
+# contains F only once the source side is rounded too.
+.ov_range_run <- function(conn, mode) {
+  for (t in c("ovr_h", "ovr_s", "ovr_k")) {
+    DBI::dbExecute(conn, sprintf("DROP TABLE IF EXISTS pg_temp.%s", t))
+  }
+  DBI::dbExecute(conn, "
+    CREATE TEMP TABLE ovr_s AS SELECT * FROM (VALUES
+      ('A', 'TEST'::text, 100::bigint, 100::double precision, 200::double precision),
+      ('B', 'TEST', 100, 99.6, 200.4),
+      ('C', 'TEST', 100, 80, 130),
+      ('D', 'TEST', 100, 200, 260),
+      ('E', 'TEST', 100, 100, 200.5),
+      ('G', 'TEST', 100, 200.1, 200.4),
+      ('H', 'TEST', 100, 40, 100.009),
+      ('F', 'TEST', 200, 100, 200)
+    ) v(id_segment, watershed_group_code, blue_line_key,
+        downstream_route_measure, upstream_route_measure)")
+  DBI::dbExecute(conn, "
+    CREATE TEMP TABLE ovr_h AS
+    SELECT id_segment, watershed_group_code, 'CO'::text AS species_code,
+           FALSE AS spawning
+    FROM ovr_s")
+  DBI::dbExecute(conn, "
+    CREATE TEMP TABLE ovr_k AS SELECT * FROM (VALUES
+      (100::bigint, 100::double precision, 200::double precision, 'CO'::text, 1),
+      (200, 100.4, 199.6, 'CO', 1)
+    ) v(blue_line_key, downstream_route_measure, upstream_route_measure,
+        species_code, spawning)")
+  frs_habitat_overlay(conn, from = "pg_temp.ovr_k", to = "pg_temp.ovr_h",
+    bridge = "pg_temp.ovr_s", species = "CO", habitat_types = "spawning",
+    range_mode = mode, verbose = FALSE)
+  DBI::dbGetQuery(conn,
+    "SELECT id_segment FROM pg_temp.ovr_h WHERE spawning ORDER BY 1")$id_segment
+}
+
+test_that("bridge range_mode separates contain, contain_round and overlap (#178)", {
+  skip_if_not(.frs_db_available(), "DB not available")
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  # The default is today's exact containment.
+  expect_identical(.ov_range_run(conn, "contain"), "A")
+  # bcfishpass's rule: both sides rounded to the metre. B rounds inside; E's
+  # top rounds to 201 (the cast); F is inside once its source rounds; G is
+  # sub-metre past the top and rounds to it.
+  expect_identical(.ov_range_run(conn, "contain_round"), c("A", "B", "F", "G"))
+  # Overlap: shared length past a 1 cm margin. D only touches the top, and H
+  # touches the start with a 9 mm overshoot: neither is taken. G lies wholly
+  # past the top.
+  expect_identical(.ov_range_run(conn, "overlap"), c("A", "B", "C", "E", "F"))
+})
+
+test_that("range_mode other than contain needs a bridge (#178)", {
+  skip_if_not(.frs_db_available(), "DB not available")
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  expect_error(
+    frs_habitat_overlay(conn, from = "pg_temp.x", to = "pg_temp.y",
+      range_mode = "overlap", verbose = FALSE),
+    "range_mode.*bridge")
+  expect_error(
+    frs_habitat_overlay(conn, from = "pg_temp.x", to = "pg_temp.y",
+      bridge = "pg_temp.z", range_mode = "nearby", verbose = FALSE),
+    "should be one of")
+})

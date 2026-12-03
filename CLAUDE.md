@@ -37,7 +37,9 @@ R/
   frs_db_conn.R              — DB connection via standard libpq PG* env vars
                                (PG_*_SHARE = deprecated fallback)
   frs_db_query.R             — execute SQL, return sf
-  frs_habitat.R              — orchestrator: multi-WSG/AOI habitat pipeline
+  frs_habitat.R              — orchestrator: multi-WSG/AOI habitat pipeline;
+                               frs_habitat_connect(), the connectivity step
+                               it runs after classify [link]
   frs_habitat_classify.R     — long-format habitat classification per species [link]
   frs_habitat_predicates.R   — SQL predicates for one species' habitat rules
   frs_habitat_overlay.R      — overlay flags from one table onto another
@@ -95,7 +97,7 @@ vignettes/                   — .Rmd.orig source, .Rmd pre-knitted output
 - **Two layers:**
   - **Generic primitives (domain-neutral):** `frs_classify()`, `frs_break_find()`, `frs_break_apply()`, `frs_network_segment()`, `frs_barriers_minimal()`, `frs_col_generate()`, `frs_col_join()`, `frs_aggregate()`, `frs_cluster()`. Classify on any attribute into any label column, break at any position, cluster by any rule. No assumptions about what's being modelled.
   - **Fish-habitat wrappers (domain-coupled):** `frs_habitat_classify()`, `frs_habitat()`, `frs_params()`. Output schema is fixed: `accessible / spawning / rearing / lake_rearing` booleans per `species_code`. Parameters YAML is species-keyed with `spawn / rear / spawn_connected` rule sections. For non-fish domains, compose the primitives on your own output schema rather than shoehorning through these wrappers.
-- `frs_habitat()` is the fish-workflow orchestrator — wraps `frs_network_segment()` + `frs_habitat_classify()` with mirai parallel workers
+- `frs_habitat()` is the fish-workflow orchestrator — wraps `frs_network_segment()` + `frs_habitat_classify()` + the connectivity step with mirai parallel workers. The connectivity step is the exported `frs_habitat_connect()`, which can also take a known-habitat table whose known spawning reaches the rearing cluster as a trigger (#189); `frs_habitat()` itself calls it through `.frs_run_connectivity()`, whose seven formals link pins
 - `frs_network_segment()` is domain-agnostic — segments any network at any break points
 - `frs_habitat_classify()` produces long-format output: one row per segment × species, joined to geometry via `id_segment`
 - `break_sources` with `label`, `label_col`, `label_map` for flexible network-referenced classification
@@ -298,7 +300,7 @@ Vectors of column names in internal code use `cols_` prefix so they cluster in t
 
 - `frs_noun_verb` pattern: `frs_network_segment`, `frs_point_snap`, `frs_stream_fetch`
 - Pipeline orchestrators wrap exported building blocks:
-  - `frs_habitat()` wraps `frs_network_segment()` + `frs_habitat_classify()`
+  - `frs_habitat()` wraps `frs_network_segment()` + `frs_habitat_classify()` + `frs_habitat_connect()`
   - `frs_network_segment()` wraps `frs_extract()` + `frs_break_find()` + `frs_break_apply()`
   - `frs_habitat_classify()` wraps `frs_classify()` per species
 

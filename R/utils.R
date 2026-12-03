@@ -1672,6 +1672,115 @@
 }
 
 
+#' The range rule matching a segment to a source row's measure range
+#'
+#' One builder for the three rules `frs_habitat_overlay()` and the
+#' known-habitat trigger of `frs_habitat_connect()` share (fresh#178,
+#' fresh#189), so the two cannot drift:
+#'
+#' - `"contain"`: the segment lies inside the range, exact measures.
+#' - `"contain_round"`: the same with both sides rounded to the metre, as
+#'   bcfishpass's `load_habitat_known.sql` joins. The `::numeric` cast is part
+#'   of the rule: `round()` on `double precision` rounds half to even, on
+#'   `numeric` half away from zero, and bcfishpass casts.
+#' - `"overlap"`: the segment ends more than 1 cm above the range's start and
+#'   starts more than 1 cm below its end, so a neighbour that only touches a
+#'   range end is not taken. Strict
+#'   inequalities are not enough on the Freshwater Atlas: a segment's
+#'   `upstream_route_measure` overshoots the next segment's
+#'   `downstream_route_measure` at about half of all boundaries, by up to
+#'   about 9 mm, so a range ending on a boundary would take the neighbour.
+#'
+#' @param mode Character. One of the three rules.
+#' @param seg,src Character. Aliases of the segment and the source row.
+#' @return Character scalar: a SQL conjunction, no leading or trailing `AND`.
+#' @noRd
+.frs_range_pred <- function(mode = c("contain", "contain_round", "overlap"),
+                            seg = "s", src = "k") {
+  mode <- match.arg(mode)
+  d <- "downstream_route_measure"
+  u <- "upstream_route_measure"
+  switch(mode,
+    # Spacing kept exactly as the overlay has always sent it.
+    contain = sprintf("%s.%s >= %s.%s AND %s.%s   <= %s.%s",
+                      seg, d, src, d, seg, u, src, u),
+    contain_round = sprintf(paste0(
+      "round(%s.%s::numeric) >= round(%s.%s::numeric)",
+      " AND round(%s.%s::numeric) <= round(%s.%s::numeric)"),
+      seg, d, src, d, seg, u, src, u),
+    overlap = sprintf("%s.%s > %s.%s + 0.01 AND %s.%s < %s.%s - 0.01",
+                      seg, u, src, d, seg, d, src, u))
+}
+
+
+#' SQL truthiness of an indicator column
+#'
+#' `lower(trim(<expr>::text)) IN ('true', 't', '1')`: one-argument `trim()`
+#' strips spaces only, and a value counts only if its text form is one of
+#' the three (so integer `1` and boolean TRUE count; numeric `1.0`, `-1`,
+#' `-4` and NULL do not). Shared by `frs_habitat_overlay()` and the
+#' known-habitat trigger.
+#'
+#' @param expr Character. A SQL expression, such as `"k.spawning"`.
+#' @return Character scalar.
+#' @noRd
+.frs_truthy_sql <- function(expr) {
+  sprintf("lower(trim(%s::text)) IN ('true', 't', '1')", expr)
+}
+
+
+#' Resolve a range-keyed known-habitat table onto segments
+#'
+#' Writes `to`, a session temp table with one row per bridge segment and
+#' species that some `from` row for that species covers under `range_mode`,
+#' on the same blue line, with a truthy indicator in `col`: the shape
+#' `frs_cluster(connect_extra = )` reads (fresh#189). The rows are distinct,
+#' so two source rows covering one segment give one row. `from` carries
+#' `blue_line_key`, the two route measures and `species_code`; `bridge` the
+#' first three, `id_segment` and `watershed_group_code`, and
+#' `linear_feature_id` is carried when it has one.
+#'
+#' @param conn A [DBI::DBIConnection-class] object.
+#' @param from,bridge Character. The known-habitat and segments tables.
+#' @param species Character vector. Species codes to resolve.
+#' @param col Character. The indicator column of `from`.
+#' @param range_mode Character. See `.frs_range_pred()`.
+#' @param to Character. A `pg_temp.` table name, dropped first.
+#' @return `to`, invisibly.
+#' @noRd
+.frs_known_segments <- function(conn, from, bridge, species, col,
+                                range_mode = "contain", to) {
+  .frs_validate_identifier(from, "known table")
+  .frs_validate_identifier(bridge, "bridge table")
+  .frs_validate_identifier(col, "known column")
+  .frs_validate_identifier(to, "known segments table")
+  stopifnot(is.character(species), length(species) > 0,
+            all(grepl("^[A-Za-z]+$", species)))
+  # The rows written carry the bridge's group, and every match against them
+  # equates it (fresh#308).
+  .frs_group_required(conn, bridge)
+  lfid <- "linear_feature_id" %in% .frs_cols_of(conn, bridge)
+  .frs_db_execute(conn, sprintf("DROP TABLE IF EXISTS %s", to))
+  .frs_db_execute(conn, sprintf(
+    "CREATE TEMP TABLE %s AS
+     SELECT DISTINCT s.id_segment, s.watershed_group_code,%s k.species_code
+     FROM %s s
+     INNER JOIN %s k ON s.blue_line_key = k.blue_line_key
+       AND %s
+     WHERE k.species_code IN (%s)
+       AND %s",
+    to,
+    if (lfid) " s.linear_feature_id," else "",
+    bridge, from, .frs_range_pred(range_mode),
+    paste(.frs_quote_string(species), collapse = ", "),
+    .frs_truthy_sql(paste0("k.", col))))
+  .frs_db_execute(conn, sprintf(
+    "CREATE INDEX ON %s (id_segment, watershed_group_code, species_code)", to))
+  .frs_db_execute(conn, sprintf("ANALYZE %s", to))
+  invisible(to)
+}
+
+
 #' Build the partition-overwrite DELETE for a persist target
 #'
 #' The statement for the key [.frs_persist_delete_key()] chose. Pure string

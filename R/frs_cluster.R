@@ -44,6 +44,20 @@
 #'   cluster's most-downstream point is within this distance of a
 #'   confluence, the upstream check also considers the parent stream.
 #'   Default `10`.
+#' @param connect_extra Character or `NULL`. Schema-qualified table of
+#'   segments that count as `label_connect` TRUE for the cluster checks
+#'   without being written into it: one row per segment and species, with
+#'   `id_segment`, `watershed_group_code`, `species_code`, and
+#'   `linear_feature_id` where `habitat` and `table` both carry it.
+#'   [frs_habitat_connect()] builds one from a known-habitat table, so known
+#'   spawning keeps rearing connected to it while `spawning` stays modelled
+#'   (fresh#189). In `"both"` mode its segments are also protected as phase 1
+#'   protects a segment that is itself `label_connect`. `NULL` (default): only
+#'   `label_connect` counts.
+#' @param connect_extra_upstream Logical. Whether the upstream check (a
+#'   connection upstream of the cluster: `"upstream"` mode, and the upstream
+#'   half of `"both"`) takes `connect_extra` too. The downstream check always
+#'   does. Default `TRUE`.
 #' @param verbose Logical. Print progress. Default `TRUE`.
 #'
 #' @return `conn` invisibly, for pipe chaining.
@@ -125,6 +139,8 @@ frs_cluster <- function(conn, table, habitat,
                         bridge_gradient = 0.05,
                         bridge_distance = 10000,
                         confluence_m = 10,
+                        connect_extra = NULL,
+                        connect_extra_upstream = TRUE,
                         verbose = TRUE) {
   .frs_validate_identifier(table, "streams table")
   .frs_validate_identifier(habitat, "habitat table")
@@ -136,6 +152,14 @@ frs_cluster <- function(conn, table, habitat,
   stopifnot(is.numeric(bridge_gradient), length(bridge_gradient) == 1)
   stopifnot(is.numeric(bridge_distance), length(bridge_distance) == 1)
   stopifnot(is.numeric(confluence_m), length(confluence_m) == 1)
+  if (!is.null(connect_extra)) {
+    stopifnot(is.character(connect_extra), length(connect_extra) == 1)
+    .frs_validate_identifier(connect_extra, "connect_extra table")
+  }
+  if (!is.logical(connect_extra_upstream) ||
+      length(connect_extra_upstream) != 1 || is.na(connect_extra_upstream)) {
+    stop("connect_extra_upstream must be TRUE or FALSE", call. = FALSE)
+  }
 
   # Every habitat match below equates the group, so a segment with none would
   # be read by no pass, and the species lookup would find nothing (fresh#308).
@@ -149,6 +173,27 @@ frs_cluster <- function(conn, table, habitat,
   # wrote, which this job has no streams for.
   lfid <- .frs_lfid_pair(conn, habitat, table)
   part_col <- if (lfid) "linear_feature_id" else "watershed_group_code"
+  # The extra rows are matched to the streams rows on the habitat key, so they
+  # carry every column of it (fresh#189).
+  if (!is.null(connect_extra)) {
+    cols_extra <- .frs_cols_of(conn, connect_extra)
+    if (length(cols_extra) == 0) {
+      stop(sprintf("connect_extra table %s not found", connect_extra),
+           call. = FALSE)
+    }
+    cols_need <- c("id_segment", "watershed_group_code", "species_code",
+                   if (lfid) "linear_feature_id")
+    miss <- setdiff(cols_need, cols_extra)
+    if (length(miss) > 0) {
+      stop(sprintf(paste0(
+        "connect_extra table %s is missing %s: its rows are matched to the ",
+        "streams rows on the key the habitat match uses"),
+        connect_extra, paste(miss, collapse = ", ")), call. = FALSE)
+    }
+  }
+  # The upstream check (spawning upstream of the cluster) takes the extra rows
+  # only where the caller says so; the downstream check always does.
+  extra_up <- if (connect_extra_upstream) connect_extra else NULL
   part <- .frs_wsg_in(table, part_col)
   if (is.null(species)) {
     species <- DBI::dbGetQuery(conn, sprintf(
@@ -177,14 +222,18 @@ frs_cluster <- function(conn, table, habitat,
       # then combined: valid if connected in EITHER direction
       .frs_cluster_both(conn, table, habitat,
         label_cluster, label_connect, sp,
-        confluence_m, bridge_gradient, bridge_distance)
+        confluence_m, bridge_gradient, bridge_distance,
+        connect_extra = connect_extra,
+        connect_extra_upstream = connect_extra_upstream)
     } else if (direction == "upstream") {
       .frs_cluster_upstream(conn, table, habitat,
-        label_cluster, label_connect, sp, confluence_m)
+        label_cluster, label_connect, sp, confluence_m,
+        connect_extra = extra_up)
     } else {
       .frs_cluster_downstream(conn, table, habitat,
         label_cluster, label_connect, sp,
-        bridge_gradient, bridge_distance)
+        bridge_gradient, bridge_distance,
+        connect_extra = connect_extra)
     }
 
     if (verbose) {
@@ -222,7 +271,8 @@ frs_cluster <- function(conn, table, habitat,
 #' @noRd
 .frs_cluster_upstream <- function(conn, table, habitat,
                                   label_cluster, label_connect,
-                                  species, confluence_m) {
+                                  species, confluence_m,
+                                  connect_extra = NULL) {
   sp_quoted <- .frs_quote_string(species)
   conf_m <- .frs_sql_num(confluence_m)
   # The habitat table is shared, and since fresh#293 narrowed the partition
@@ -232,6 +282,16 @@ frs_cluster <- function(conn, table, habitat,
   # it too.
   lfid <- .frs_lfid_pair(conn, habitat, table)
   lfid_col <- if (lfid) "\n         s.linear_feature_id," else ""
+  # Known spawning (fresh#189): a second branch over the same upstream test,
+  # taking the streams rows the extra table names. Absent, the text is
+  # unchanged.
+  up_extra <- if (is.null(connect_extra)) "" else paste0(
+    "\n       UNION",
+    "\n       SELECT DISTINCT cm.cluster_id",
+    "\n       FROM cluster_minimums cm",
+    "\n       INNER JOIN ", table, " st ON ",
+    .frs_cluster_extra(connect_extra, "st", sp_quoted, lfid),
+    "\n       WHERE\n", .frs_cluster_up_pred(conf_m, 9))
 
   sql <- sprintf(
     "WITH clustering AS (
@@ -270,19 +330,7 @@ frs_cluster <- function(conn, table, habitat,
          AND h2.%s IS TRUE
        INNER JOIN %s st ON %s
        WHERE
-         FWA_Upstream(
-           cm.blue_line_key, cm.downstream_route_measure,
-           cm.wscode_ltree, cm.localcode_ltree,
-           st.blue_line_key, st.downstream_route_measure,
-           st.wscode_ltree, st.localcode_ltree
-         )
-         OR (
-           cm.downstream_route_measure < %s
-           AND FWA_Upstream(
-             subpath(cm.wscode_ltree, 0, -1), cm.wscode_ltree,
-             st.wscode_ltree, st.localcode_ltree
-           )
-         )
+%s%s
      )
 
      UPDATE %s h
@@ -295,7 +343,7 @@ frs_cluster <- function(conn, table, habitat,
     sp_quoted, label_cluster,
     habitat, sp_quoted, label_connect, table,
     .frs_key_match("h2", "st", lfid),
-    conf_m,
+    .frs_cluster_up_pred(conf_m, 9), up_extra,
     habitat, label_cluster, .frs_key_match("h", "c", lfid), sp_quoted)
 
   .frs_db_execute(conn, sql)
@@ -313,12 +361,23 @@ frs_cluster <- function(conn, table, habitat,
 .frs_cluster_downstream <- function(conn, table, habitat,
                                     label_cluster, label_connect,
                                     species, bridge_gradient,
-                                    bridge_distance) {
+                                    bridge_distance,
+                                    connect_extra = NULL) {
   sp_quoted <- .frs_quote_string(species)
   bg <- .frs_sql_num(bridge_gradient)
   bd <- .frs_sql_num(bridge_distance)
   lfid <- .frs_lfid_pair(conn, habitat, table)
   lfid_col <- if (lfid) "\n         s.linear_feature_id," else ""
+  # Known spawning (fresh#189) counts as a connection on the traced segment
+  # too: an EXISTS on the streams rows, so no row is multiplied. Absent, the
+  # text is unchanged.
+  dn_open <- if (is.null(connect_extra)) "" else "("
+  dn_close <- if (is.null(connect_extra)) "" else paste0(
+    "\n         OR EXISTS (",
+    "\n           SELECT 1 FROM ", table, " s",
+    "\n           WHERE s.linear_feature_id = t.linear_feature_id",
+    "\n             AND ", .frs_cluster_extra(connect_extra, "s", sp_quoted,
+                                             lfid), "))")
 
   sql <- sprintf(
     "WITH clustering AS (
@@ -358,13 +417,13 @@ frs_cluster <- function(conn, table, habitat,
          t.wscode,
          t.downstream_route_measure,
          t.gradient,
-         EXISTS (
+         %sEXISTS (
            SELECT 1 FROM %s s
            INNER JOIN %s h2 ON %s
            WHERE s.linear_feature_id = t.linear_feature_id
              AND h2.species_code = %s
              AND h2.%s IS TRUE
-         ) AS has_connect,
+         )%s AS has_connect,
          -t.length_metre + SUM(t.length_metre) OVER (
            PARTITION BY cm.cluster_id
            ORDER BY t.wscode DESC, t.downstream_route_measure DESC
@@ -417,8 +476,8 @@ frs_cluster <- function(conn, table, habitat,
        AND c.cluster_id NOT IN (SELECT cluster_id FROM valid_clusters)",
     lfid_col, habitat, table, .frs_key_match("h", "s", lfid),
     sp_quoted, label_cluster,
-    table, habitat, .frs_key_match("h2", "s", lfid),
-    sp_quoted, label_connect,
+    dn_open, table, habitat, .frs_key_match("h2", "s", lfid),
+    sp_quoted, label_connect, dn_close,
     bd,
     bg,
     habitat, label_cluster, .frs_key_match("h", "c", lfid), sp_quoted)
@@ -447,12 +506,34 @@ frs_cluster <- function(conn, table, habitat,
 .frs_cluster_both <- function(conn, table, habitat,
                               label_cluster, label_connect,
                               species, confluence_m,
-                              bridge_gradient, bridge_distance) {
+                              bridge_gradient, bridge_distance,
+                              connect_extra = NULL,
+                              connect_extra_upstream = TRUE) {
   sp_quoted <- .frs_quote_string(species)
   conf_m <- .frs_sql_num(confluence_m)
   bg <- .frs_sql_num(bridge_gradient)
   bd <- .frs_sql_num(bridge_distance)
   lfid <- .frs_lfid_pair(conn, habitat, table)
+
+  # Known spawning (fresh#189) at each place label_connect is read: phase 2's
+  # upstream test (only with connect_extra_upstream), phase 3's traced
+  # segment, and phase 1's protection in the final UPDATE. Each is built whole
+  # here, so with no extra table every statement is today's text.
+  has_extra <- !is.null(connect_extra)
+  p2_extra <- if (!has_extra || !connect_extra_upstream) "" else paste0(
+    "\n     UNION",
+    "\n     SELECT DISTINCT cm.cluster_id",
+    "\n     FROM cluster_minimums cm",
+    "\n     INNER JOIN ", table, " st ON ",
+    .frs_cluster_extra(connect_extra, "st", sp_quoted, lfid),
+    "\n     WHERE\n", .frs_cluster_up_pred(conf_m, 7))
+  p3_open <- if (has_extra) "(" else ""
+  p3_close <- if (!has_extra) "" else paste0(
+    "\n           OR ", .frs_cluster_extra(connect_extra, "st", sp_quoted,
+                                             lfid), ")")
+  p1_extra <- if (!has_extra) "" else paste0(
+    "\n       AND NOT ", .frs_cluster_extra(connect_extra, "h", sp_quoted,
+                                             lfid))
 
   tmp_clusters <- sprintf("pg_temp.frs_clusters_%s",
     gsub("[^a-z0-9]", "", tolower(species)))
@@ -515,23 +596,11 @@ frs_cluster <- function(conn, table, habitat,
        AND h2.%s IS TRUE
      INNER JOIN %s st ON %s
      WHERE
-       FWA_Upstream(
-         cm.blue_line_key, cm.downstream_route_measure,
-         cm.wscode_ltree, cm.localcode_ltree,
-         st.blue_line_key, st.downstream_route_measure,
-         st.wscode_ltree, st.localcode_ltree
-       )
-       OR (
-         cm.downstream_route_measure < %s
-         AND FWA_Upstream(
-           subpath(cm.wscode_ltree, 0, -1), cm.wscode_ltree,
-           st.wscode_ltree, st.localcode_ltree
-         )
-       )",
+%s%s",
     tmp_clusters,
     habitat, sp_quoted, label_connect, table,
     .frs_key_match("h2", "st", lfid),
-    conf_m)
+    .frs_cluster_up_pred(conf_m, 7), p2_extra)
 
   valid_phase2 <- DBI::dbGetQuery(conn, sql_phase2)$cluster_id
 
@@ -559,7 +628,7 @@ frs_cluster <- function(conn, table, habitat,
          st.gradient,
          st.wscode_ltree,
          st.downstream_route_measure,
-         COALESCE(h2.%s, false) AS has_connect,
+         %sCOALESCE(h2.%s, false)%s AS has_connect,
          -st.length_metre + SUM(st.length_metre) OVER (
            PARTITION BY cm.cluster_id
            ORDER BY st.wscode_ltree DESC, st.downstream_route_measure DESC
@@ -601,7 +670,7 @@ frs_cluster <- function(conn, table, habitat,
      LEFT JOIN nearest_barrier b ON a.cluster_id = b.cluster_id
      WHERE b.rn IS NULL OR b.rn > a.rn",
     tmp_clusters,
-    label_connect,
+    p3_open, label_connect, p3_close,
     table, habitat, .frs_key_match("h2", "st", lfid), sp_quoted,
     bd,
     bg)
@@ -629,11 +698,61 @@ frs_cluster <- function(conn, table, habitat,
      FROM %s c
      WHERE %s
        AND h.species_code = %s
-       AND h.%s IS NOT TRUE
+       AND h.%s IS NOT TRUE%s
        %s",
     habitat, label_cluster, tmp_clusters, .frs_key_match("h", "c", lfid),
-    sp_quoted, label_connect,
+    sp_quoted, label_connect, p1_extra,
     valid_clause))
 
   .frs_db_execute(conn, sprintf("DROP TABLE IF EXISTS %s", tmp_clusters))
+}
+
+
+#' The upstream test of a cluster check
+#'
+#' `FWA_Upstream()` from the cluster minimum, or from its parent stream when
+#' the minimum lies within `confluence_m` of a confluence. Shared by
+#' `.frs_cluster_upstream()` and phase 2 of `.frs_cluster_both()`, and by the
+#' known-spawning branch of each (fresh#189), at the indent each statement
+#' has always carried.
+#'
+#' @param conf_m Character. The confluence distance, as `.frs_sql_num()`
+#'   writes it.
+#' @param ind Integer. Spaces before each line.
+#' @noRd
+.frs_cluster_up_pred <- function(conf_m, ind) {
+  lines <- c(
+    "FWA_Upstream(",
+    "  cm.blue_line_key, cm.downstream_route_measure,",
+    "  cm.wscode_ltree, cm.localcode_ltree,",
+    "  st.blue_line_key, st.downstream_route_measure,",
+    "  st.wscode_ltree, st.localcode_ltree",
+    ")",
+    "OR (",
+    paste0("  cm.downstream_route_measure < ", conf_m),
+    "  AND FWA_Upstream(",
+    "    subpath(cm.wscode_ltree, 0, -1), cm.wscode_ltree,",
+    "    st.wscode_ltree, st.localcode_ltree",
+    "  )",
+    ")")
+  paste0(strrep(" ", ind), lines, collapse = "\n")
+}
+
+
+#' Whether a row is named by the connect_extra table
+#'
+#' An `EXISTS` on the extra table for `species`, matched to the row aliased
+#' `row` on the habitat key (fresh#189). Never a join: phase 3 of
+#' `.frs_cluster_both()` sums `length_metre` over its traced rows, and a joined
+#' table with two rows for one segment would count that segment twice
+#' (fresh#242).
+#'
+#' @param extra Character. The extra table.
+#' @param row Character. Alias of a streams or habitat row in the statement.
+#' @param sp_quoted Character. The species code, quoted.
+#' @param lfid Logical. Whether the match carries `linear_feature_id`.
+#' @noRd
+.frs_cluster_extra <- function(extra, row, sp_quoted, lfid) {
+  sprintf("EXISTS (SELECT 1 FROM %s x WHERE %s AND x.species_code = %s)",
+          extra, .frs_key_match("x", row, lfid), sp_quoted)
 }

@@ -49,11 +49,10 @@
 #'   AND to.watershed_group_code = bridge.watershed_group_code
 #'   AND to.linear_feature_id = bridge.linear_feature_id   -- when both carry it
 #'   AND bridge.<by[1]> = from.<by[1]>
-#'   AND bridge.downstream_route_measure >= from.downstream_route_measure
-#'   AND bridge.upstream_route_measure   <= from.upstream_route_measure
+#'   AND <the range rule, range_mode>
 #'   ```
 #'
-#'   Range containment, not point match — covers the case where one
+#'   A range rule, not a point match — covers the case where one
 #'   `from` row's `[drm, urm]` range maps to multiple bridge segments
 #'   (e.g. when other break sources fall inside the range). The join
 #'   matches `watershed_group_code` as well as `id_segment`, because
@@ -64,6 +63,32 @@
 #'   scoped the partition delete to the ground a job reinserts, one group can
 #'   hold **two jobs'** rows with independently derived `id_segment` values,
 #'   and the parent segment is what separates those.
+#'
+#' ## Range rules (`range_mode`, bridged only)
+#'
+#' - **`"contain"`** (default) — the segment lies inside the `from`
+#'   range, exact measures: `bridge.downstream_route_measure >=
+#'   from.downstream_route_measure AND bridge.upstream_route_measure <=
+#'   from.upstream_route_measure`. Unchanged from earlier releases.
+#' - **`"contain_round"`** — the same with both sides rounded to the metre
+#'   (cast to `numeric`, so a half metre rounds up), which is how bcfishpass
+#'   joins its known habitat to its streams. It fits a network broken at the
+#'   range ends, where an end that sits a fraction of a metre off the
+#'   segment's own end would otherwise fail exact containment.
+#' - **`"overlap"`** — the segment and the range share some length: the
+#'   segment ends more than 1 cm above the range's start and starts more than
+#'   1 cm below its end, so a neighbour that only touches a range end is not
+#'   taken, even where its measure overshoots that end by the few
+#'   millimetres Freshwater Atlas measures can (a segment's
+#'   `upstream_route_measure` often lies a little past the next segment's
+#'   `downstream_route_measure`). It fits a network that is not broken at
+#'   the range ends. It
+#'   credits the whole segment for any part inside the range, so a long
+#'   segment overhangs the range.
+#'
+#' The rules are not nested: a sub-metre segment just past a range end, such
+#' as `[200.1, 200.4]` against `[100, 200]`, is taken by `"contain_round"`
+#' and not by `"overlap"`.
 #'
 #' Future bridges aren't required to be `fresh.streams` — any table
 #' providing `id_segment` + the join-key columns + range columns
@@ -83,8 +108,8 @@
 #'   segments table providing `id_segment` + `watershed_group_code` +
 #'   the join keys in `by` + `downstream_route_measure` +
 #'   `upstream_route_measure`. When provided, switches to a 3-way
-#'   range-containment join on both keys, and `to` must carry
-#'   `watershed_group_code` too. Default `NULL` (direct point-match
+#'   range join on both keys (the rule is `range_mode`), and `to` must
+#'   carry `watershed_group_code` too. Default `NULL` (direct point-match
 #'   join — `to` must have the join keys).
 #'   **Note:** the range column names are currently hardcoded to FWA
 #'   convention (`downstream_route_measure` / `upstream_route_measure`).
@@ -104,6 +129,13 @@
 #'   (see Two join modes).
 #' @param species_col Character. Name of the column in `from` carrying
 #'   the species code per row. Default `"species_code"`.
+#' @param range_mode Character. How a bridge segment is matched to a
+#'   `from` row's measure range: `"contain"` (default, exact containment),
+#'   `"contain_round"` (containment with both sides rounded to the metre, as
+#'   bcfishpass joins) or `"overlap"` (the segment ends more than 1 cm above
+#'   the range's start and starts more than 1 cm below its end). See "Range
+#'   rules".
+#'   Applies only with `bridge`; any other value without one is an error.
 #' @param verbose Logical. Print per-species per-habitat summary.
 #'   Default `TRUE`.
 #'
@@ -149,6 +181,8 @@ frs_habitat_overlay <- function(conn, from, to,
                                                   "lake_rearing", "wetland_rearing"),
                                 by = c("blue_line_key", "downstream_route_measure"),
                                 species_col = "species_code",
+                                range_mode = c("contain", "contain_round",
+                                               "overlap"),
                                 verbose = TRUE) {
 
   # --- Argument validation ---
@@ -160,6 +194,12 @@ frs_habitat_overlay <- function(conn, from, to,
     is.character(by), length(by) > 0,
     is.character(species_col), length(species_col) == 1L, nchar(species_col) > 0
   )
+  range_mode <- match.arg(range_mode)
+  if (is.null(bridge) && range_mode != "contain") {
+    stop(sprintf(paste0(
+      "range_mode = \"%s\" needs `bridge`: a direct join matches `by` ",
+      "exactly and has no range to apply it to."), range_mode), call. = FALSE)
+  }
   if (!is.null(bridge)) {
     stopifnot(is.character(bridge), length(bridge) == 1L, nchar(bridge) > 0)
     .frs_validate_identifier(bridge, "bridge")
@@ -327,8 +367,7 @@ frs_habitat_overlay <- function(conn, from, to,
     join_pred <- paste0(
       .frs_key_match("h", "s", .frs_lfid_pair(conn, to, bridge)),
       " AND ", bk_pred,
-      " AND s.downstream_route_measure >= k.downstream_route_measure",
-      " AND s.upstream_route_measure   <= k.upstream_route_measure")
+      " AND ", .frs_range_pred(range_mode))
   }
 
   # --- OR in flags per (habitat_type, species) ---
@@ -342,12 +381,12 @@ frs_habitat_overlay <- function(conn, from, to,
          WHERE %s
            AND h.species_code = %s
            AND k.%s = %s
-           AND lower(trim(k.%s::text)) IN ('true', 't', '1')
+           AND %s
            AND (h.%s IS NULL OR h.%s = FALSE)",
         to, hab, from_clause, join_pred,
         .frs_quote_string(sp),
         species_col, .frs_quote_string(sp),
-        hab,
+        .frs_truthy_sql(paste0("k.", hab)),
         hab, hab)
 
       n <- .frs_db_execute(conn, sql)

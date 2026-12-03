@@ -204,6 +204,7 @@ Other habitat:
 \code{\link{frs_habitat}()},
 \code{\link{frs_habitat_access}()},
 \code{\link{frs_habitat_classify}()},
+\code{\link{frs_habitat_connect}()},
 \code{\link{frs_habitat_overlay}()},
 \code{\link{frs_habitat_partition}()},
 \code{\link{frs_habitat_species}()},

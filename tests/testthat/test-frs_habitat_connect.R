@@ -1,0 +1,171 @@
+# frs_habitat_connect(): the connectivity step frs_habitat() runs after
+# classify, exported so link can call it with a known-habitat table whose
+# known spawning reaches the rearing cluster as a trigger (fresh#189).
+
+# link takes the internal through getFromNamespace() and pins its formals in
+# order, so it keeps them while the export carries the new arguments.
+test_that(".frs_run_connectivity keeps the formals link pins", {
+  expect_identical(names(formals(.frs_run_connectivity)),
+    c("conn", "table", "habitat", "species", "params", "params_fresh",
+      "verbose"))
+})
+
+test_that("known_species and known_upstream must be alphabetic codes", {
+  pf <- data.frame(species_code = "BT", cluster_rearing = TRUE)
+  expect_error(frs_habitat_connect("mock", "w.s", "w.h", "BT", list(), pf,
+    known = "w.k", known_species = "B T"), "known_species")
+  expect_error(frs_habitat_connect("mock", "w.s", "w.h", "BT", list(), pf,
+    known = "w.k", known_upstream = "BT;"), "known_upstream")
+})
+
+# A synthetic network with upstream_route_measure, which the bridge needs and
+# the shared fixture does not carry.
+.hc_fixture <- function(conn, segs) {
+  .bkt_fixture(conn, segs)
+  DBI::dbExecute(conn, "ALTER TABLE pg_temp.bkt_streams
+                        ADD COLUMN upstream_route_measure double precision")
+  DBI::dbExecute(conn, "UPDATE pg_temp.bkt_streams
+                        SET upstream_route_measure =
+                          downstream_route_measure + length_metre")
+}
+
+# A known-habitat table: one row per (blk, drm, urm, species, indicator).
+.hc_known <- function(conn, rows, name = "hc_known") {
+  DBI::dbExecute(conn, sprintf("DROP TABLE IF EXISTS pg_temp.%s", name))
+  DBI::dbExecute(conn, sprintf("CREATE TEMP TABLE %s (
+    blue_line_key integer, downstream_route_measure double precision,
+    upstream_route_measure double precision, species_code text,
+    spawning text)", name))
+  for (r in rows) {
+    DBI::dbExecute(conn, sprintf(
+      "INSERT INTO pg_temp.%s VALUES (%d, %s, %s, '%s', %s)", name,
+      as.integer(r[[1]]), r[[2]], r[[3]], r[[4]],
+      if (is.na(r[[5]])) "NULL" else sprintf("'%s'", r[[5]])))
+  }
+  paste0("pg_temp.", name)
+}
+
+test_that(".frs_known_segments resolves truthy known rows onto segments", {
+  skip_if_no_conn()
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  .hc_fixture(conn, rbind(.bkt_seg(1, 0), .bkt_seg(2, 1000),
+                          .bkt_seg(3, 2000)))
+  k <- .hc_known(conn, list(
+    list(1, 999.6, 2000.4, "BT", "1"),     # rounds to [1000, 2000]
+    list(1, 1000, 2000, "BT", "t"),        # covers segment 2 again
+    list(1, 2000, 3000, "BT", "-1"),       # negative: not a trigger
+    list(1, 0, 1000, "BT", "-4"),
+    list(1, 0, 1000, "BT", NA),
+    list(1, 0, 1000, "CO", "true")))       # another species
+  resolve <- function(mode, species = "BT") {
+    .frs_known_segments(conn, from = k, bridge = "pg_temp.bkt_streams",
+      species = species, col = "spawning", range_mode = mode,
+      to = "pg_temp.hc_out")
+    DBI::dbGetQuery(conn, "SELECT id_segment, watershed_group_code,
+        linear_feature_id, species_code
+      FROM pg_temp.hc_out ORDER BY species_code, id_segment")
+  }
+  got <- resolve("contain")
+  expect_identical(got$id_segment, 2L)     # one row, though two rows cover it
+  expect_identical(as.integer(got$linear_feature_id), 2L)
+  expect_identical(resolve("contain_round")$id_segment, 2L)
+  expect_identical(resolve("overlap")$id_segment, c(1L, 2L, 3L))
+  both <- resolve("contain", species = c("BT", "CO"))
+  expect_identical(paste(both$species_code, both$id_segment),
+                   c("BT 2", "CO 1"))
+})
+
+# BT rearing cluster {2} below segment 1, which is known spawning and not
+# modelled spawning. Nothing modelled is spawning, so the cluster survives
+# only on the trigger.
+.hc_params <- function() {
+  list(BT = list(rules = list(rear = list(list(edge_types = "stream")))),
+       CO = list(rules = list(rear = list(list(edge_types = "stream")))))
+}
+.hc_pf <- function() {
+  data.frame(species_code = c("BT", "CO"), cluster_rearing = TRUE,
+             cluster_direction = "both", cluster_bridge_gradient = 0.05,
+             cluster_bridge_distance = 10000, cluster_confluence_m = 10,
+             cluster_spawning = FALSE, stringsAsFactors = FALSE)
+}
+
+test_that("frs_habitat_connect: known spawning keeps rearing and is never written (#189)", {
+  skip_if_no_conn()
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  run <- function(known = TRUE, ...) {
+    .hc_fixture(conn, rbind(.bkt_seg(1, 2000), .bkt_seg(2, 1000, rear = TRUE)))
+    k <- if (known) .hc_known(conn, list(list(1, 2000, 3000, "BT", "1"))) else
+      NULL
+    frs_habitat_connect(conn, "pg_temp.bkt_streams", "pg_temp.bkt_habitat",
+      species = "BT", params = .hc_params(), params_fresh = .hc_pf(),
+      known = k, verbose = FALSE, ...)
+    list(rear = .bkt_flags(conn, "rearing")[["2"]],
+         spawn = .bkt_flags(conn, "spawning"))
+  }
+  expect_false(run(known = FALSE)$rear)
+  got <- run()
+  expect_true(got$rear)
+  expect_false(any(got$spawn))
+  # A species outside known_species takes no trigger; a species outside
+  # known_upstream loses a cluster whose known spawning is upstream only.
+  expect_false(run(known_species = "CO")$rear)
+  expect_false(run(known_upstream = "CO")$rear)
+  expect_true(run(known_upstream = "BT")$rear)
+  # The temp table does not outlive the call.
+  expect_false(DBI::dbGetQuery(conn,
+    "SELECT to_regclass('pg_temp.frs_known_trigger') IS NOT NULL AS x")$x)
+})
+
+test_that("frs_habitat_connect: a bad known table is refused, an empty one does nothing (#189)", {
+  skip_if_no_conn()
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  .hc_fixture(conn, rbind(.bkt_seg(1, 2000), .bkt_seg(2, 1000, rear = TRUE)))
+  call <- function(k, ...) {
+    frs_habitat_connect(conn, "pg_temp.bkt_streams", "pg_temp.bkt_habitat",
+      species = "BT", params = .hc_params(), params_fresh = .hc_pf(),
+      known = k, verbose = FALSE, ...)
+  }
+  expect_error(call("pg_temp.hc_absent"), "not found")
+  k <- .hc_known(conn, list(list(1, 2000, 3000, "BT", "1")))
+  expect_error(call(k, known_col = "rearing"), "rearing")
+  DBI::dbExecute(conn, "DROP TABLE IF EXISTS pg_temp.hc_norange")
+  DBI::dbExecute(conn, "CREATE TEMP TABLE hc_norange AS
+    SELECT blue_line_key, downstream_route_measure, species_code, spawning
+    FROM pg_temp.hc_known")
+  expect_error(call("pg_temp.hc_norange"), "upstream_route_measure")
+  # Empty: the same result as no known table at all.
+  call(.hc_known(conn, list(), name = "hc_empty"))
+  expect_false(.bkt_flags(conn, "rearing")[["2"]])
+})
+
+# known_upstream's reach depends on the species' cluster_direction: left out
+# of it, a species clustered "upstream" takes no trigger (fresh#189,
+# code-check round 4).
+test_that("frs_habitat_connect: a species outside known_upstream, by cluster_direction (#189)", {
+  skip_if_no_conn()
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  run <- function(direction, known_upstream = "CO") {
+    # Rearing cluster {2} at 1000-2000 m, the known reach segment 1 above it.
+    .hc_fixture(conn, rbind(.bkt_seg(2, 1000, rear = TRUE), .bkt_seg(1, 2000)))
+    k <- .hc_known(conn, list(list(1, 2000, 3000, "BT", "1")))
+    pf <- .hc_pf()
+    pf$cluster_direction <- direction
+    frs_habitat_connect(conn, "pg_temp.bkt_streams", "pg_temp.bkt_habitat",
+      species = "BT", params = .hc_params(), params_fresh = pf, known = k,
+      known_upstream = known_upstream, verbose = FALSE)
+    .bkt_flags(conn, "rearing")[["2"]]
+  }
+  # "upstream": the trigger above the cluster counts only through
+  # known_upstream.
+  expect_false(run("upstream"))
+  expect_true(run("upstream", known_upstream = "BT"))
+  # "downstream" traces the real FWA network (fwa_downstreamtrace), which
+  # this invented one is not: that the downstream check takes the trigger
+  # whatever connect_extra_upstream says is pinned on real rows in
+  # test-frs_cluster.R ("connect_extra: downstream check takes known spawning
+  # downstream").
+})

@@ -1261,16 +1261,157 @@ frs_habitat_species <- function(conn, species_code, base_tbl, breaks,
 }
 
 
-#' Run post-classification connectivity checks
+#' Run the connectivity checks on classified habitat
 #'
-#' Scans species params for rules with `requires_connected`. For each
-#' match, calls [frs_cluster()] with the appropriate label swap and
-#' cluster parameters from `params_fresh`.
+#' The step [frs_habitat()] runs after [frs_habitat_classify()]: per
+#' species, rearing clusters with no spawning connected to them lose
+#' `rearing` ([frs_cluster()], when `params_fresh` sets `cluster_rearing`
+#' and the species' `params` carry rules), then the spawning and lake and
+#' wetland bucket connectivity checks its rules and `params_fresh` call for
+#' run, as in [frs_habitat()].
 #'
-#' @noRd
-.frs_run_connectivity <- function(conn, table, habitat,
-                                  species, params, params_fresh,
-                                  verbose = TRUE) {
+#' ## Known spawning as a rearing trigger
+#'
+#' With `known`, a range-keyed known-habitat table (one row per blue line,
+#' measure range and species, with an indicator column per habitat type, as
+#' [frs_habitat_overlay()] reads), the segments `known_col` marks count as
+#' spawning for the rearing cluster check, and for no other. The trigger
+#' never sets `spawning` itself; the checks that run after the rearing
+#' cluster read the habitat it leaves. The segments are matched to the known
+#' ranges by `range_mode` (see [frs_habitat_overlay()]), and an indicator
+#' counts exactly where [frs_habitat_overlay()] would set the flag: both read
+#' it with the same test.
+#'
+#' bcfishpass reads known spawning in its rearing model this way, but not for
+#' every species in every check: its rearing-on-spawning and
+#' rearing-upstream-of-spawning blocks read it for bull trout, chinook, coho,
+#' steelhead and westslope cutthroat, its rearing-downstream-of-spawning block
+#' for bull trout alone, and sockeye reads none. In `frs_cluster()`'s terms
+#' that block is the upstream check (spawning upstream of the cluster). The
+#' second example below sets those lists, with `range_mode =
+#' "contain_round"`, bcfishpass's join. Three differences no argument
+#' removes: where
+#' known rows overlap with a `1` and a negative value, bcfishpass takes the
+#' minimum and does not trigger, where any `1` triggers here; bcfishpass's
+#' rearing-on-spawning block has no access test, where here an inaccessible
+#' segment has no `rearing` to keep; and bcfishpass writes coho's known
+#' rearing into its coho model, which this function does not.
+#'
+#' @param conn A [DBI::DBIConnection-class] object (from [frs_db_conn()]).
+#' @param table Character. Schema-qualified segmented streams table (from
+#'   [frs_network_segment()]), carrying `watershed_group_code`, and
+#'   `blue_line_key` and both route measures when `known` is given.
+#' @param habitat Character. Schema-qualified habitat table (from
+#'   [frs_habitat_classify()]), updated in place.
+#' @param species Character vector. Species codes to check.
+#' @param params Named list from [frs_params()].
+#' @param params_fresh Data frame from `parameters_fresh.csv`.
+#' @param known Character or `NULL`. Schema-qualified known-habitat table
+#'   with `blue_line_key`, `downstream_route_measure`,
+#'   `upstream_route_measure`, `species_code` and `known_col`. `NULL`
+#'   (default): no trigger, the step as [frs_habitat()] runs it. An empty
+#'   table changes nothing.
+#' @param known_col Character. The indicator column of `known` read as
+#'   spawning. Default `"spawning"`.
+#' @param known_species Character vector or `NULL`. Species whose rearing
+#'   cluster takes the trigger, in the checks `known_upstream` and the
+#'   species' `cluster_direction` allow. `NULL` (default): every species in
+#'   `species` with `cluster_rearing`.
+#' @param known_upstream Character vector or `NULL`. Species whose upstream
+#'   check (spawning upstream of the cluster) takes the trigger. `NULL`
+#'   (default): every species that takes the trigger. What a species left out
+#'   still takes depends on its `cluster_direction`: with `"both"`, the
+#'   downstream check and the protection of a segment that is itself known
+#'   spawning; with `"downstream"`, the downstream check; with `"upstream"`,
+#'   nothing.
+#' @param range_mode Character. How a segment is matched to a known range:
+#'   `"contain"` (default), `"contain_round"` or `"overlap"`, as in
+#'   [frs_habitat_overlay()].
+#' @param verbose Logical. Print progress. Default `TRUE`.
+#'
+#' @return `conn` invisibly.
+#'
+#' @family habitat
+#'
+#' @export
+#'
+#' @examples
+#' \dontrun{
+#' conn <- frs_db_conn()
+#' params <- frs_params(csv = system.file("extdata",
+#'   "parameters_habitat_thresholds.csv", package = "fresh"))
+#' pf <- utils::read.csv(system.file("extdata", "parameters_fresh.csv",
+#'   package = "fresh"))
+#'
+#' # After frs_network_segment() and frs_habitat_classify(): the same
+#' # connectivity step frs_habitat() runs.
+#' frs_habitat_connect(conn, "fresh.streams", "fresh.streams_habitat",
+#'   species = c("BT", "CO"), params = params, params_fresh = pf)
+#'
+#' # With known spawning as a rearing trigger, for the species and checks
+#' # bcfishpass reads it in.
+#' frs_habitat_connect(conn, "fresh.streams", "fresh.streams_habitat",
+#'   species = c("BT", "CO"), params = params, params_fresh = pf,
+#'   known = "ws.user_habitat_classification",
+#'   known_species = c("BT", "CH", "CO", "ST", "WCT"),
+#'   known_upstream = "BT", range_mode = "contain_round")
+#'
+#' DBI::dbDisconnect(conn)
+#' }
+frs_habitat_connect <- function(conn, table, habitat, species, params,
+                                params_fresh, known = NULL,
+                                known_col = "spawning",
+                                known_species = NULL,
+                                known_upstream = NULL,
+                                range_mode = "contain",
+                                verbose = TRUE) {
+  for (nm in c("known_species", "known_upstream")) {
+    v <- get(nm)
+    if (!is.null(v) && (!is.character(v) || !all(grepl("^[A-Za-z]+$", v)))) {
+      stop(sprintf("%s must be alphabetic species codes", nm), call. = FALSE)
+    }
+  }
+  range_mode <- match.arg(range_mode, c("contain", "contain_round", "overlap"))
+
+  # Known spawning, resolved onto segments once for every species that
+  # takes it (fresh#189).
+  known_tbl <- NULL
+  sp_known <- character(0)
+  if (!is.null(known)) {
+    .frs_validate_identifier(known, "known table")
+    .frs_validate_identifier(known_col, "known_col")
+    cols_k <- .frs_cols_of(conn, known)
+    if (length(cols_k) == 0) {
+      stop(sprintf("known table %s not found", known), call. = FALSE)
+    }
+    miss <- setdiff(c("blue_line_key", "downstream_route_measure",
+                      "upstream_route_measure", "species_code", known_col),
+                    cols_k)
+    if (length(miss) > 0) {
+      stop(sprintf("known table %s is missing %s", known,
+                   paste(miss, collapse = ", ")), call. = FALSE)
+    }
+    miss <- setdiff(c("blue_line_key", "downstream_route_measure",
+                      "upstream_route_measure"), .frs_cols_of(conn, table))
+    if (length(miss) > 0) {
+      stop(sprintf(
+        "streams table %s is missing %s, which the known ranges are matched on",
+        table, paste(miss, collapse = ", ")), call. = FALSE)
+    }
+    sp_known <- params_fresh$species_code[
+      params_fresh$species_code %in% species &
+        vapply(params_fresh$cluster_rearing, isTRUE, logical(1))]
+    if (!is.null(known_species)) sp_known <- intersect(sp_known, known_species)
+    if (length(sp_known) > 0) {
+      known_tbl <- "pg_temp.frs_known_trigger"
+      on.exit(.frs_db_execute(conn,
+        sprintf("DROP TABLE IF EXISTS %s", known_tbl)), add = TRUE)
+      .frs_known_segments(conn, from = known, bridge = table,
+        species = sp_known, col = known_col, range_mode = range_mode,
+        to = known_tbl)
+    }
+  }
+
   for (sp in species) {
     ps <- params[[sp]]
     if (is.null(ps) || is.null(ps[["rules"]])) next
@@ -1288,7 +1429,11 @@ frs_habitat_species <- function(conn, species_code, base_tbl, breaks,
         label_cluster = "rearing", label_connect = "spawning",
         species = sp, direction = dir,
         bridge_gradient = bg, bridge_distance = bd,
-        confluence_m = cm, verbose = verbose)
+        confluence_m = cm,
+        connect_extra = if (sp %in% sp_known) known_tbl else NULL,
+        connect_extra_upstream = is.null(known_upstream) ||
+          sp %in% known_upstream,
+        verbose = verbose)
     }
 
     # Check spawning connectivity (requires_connected: rearing)
@@ -1385,6 +1530,22 @@ frs_habitat_species <- function(conn, species_code, base_tbl, breaks,
       }
     }
   }
+  invisible(conn)
+}
+
+
+#' Run post-classification connectivity checks
+#'
+#' [frs_habitat_connect()] with no known-habitat trigger. Kept with these
+#' seven formals, in this order: link takes it through `getFromNamespace()`
+#' and checks them (fresh#189).
+#'
+#' @noRd
+.frs_run_connectivity <- function(conn, table, habitat,
+                                  species, params, params_fresh,
+                                  verbose = TRUE) {
+  frs_habitat_connect(conn, table, habitat, species, params, params_fresh,
+    verbose = verbose)
 }
 
 

@@ -13,6 +13,7 @@ frs_habitat_overlay(
   habitat_types = c("spawning", "rearing", "lake_rearing", "wetland_rearing"),
   by = c("blue_line_key", "downstream_route_measure"),
   species_col = "species_code",
+  range_mode = c("contain", "contain_round", "overlap"),
   verbose = TRUE
 )
 }
@@ -33,8 +34,8 @@ to resolve).}
 segments table providing \code{id_segment} + \code{watershed_group_code} +
 the join keys in \code{by} + \code{downstream_route_measure} +
 \code{upstream_route_measure}. When provided, switches to a 3-way
-range-containment join on both keys, and \code{to} must carry
-\code{watershed_group_code} too. Default \code{NULL} (direct point-match
+range join on both keys (the rule is \code{range_mode}), and \code{to} must
+carry \code{watershed_group_code} too. Default \code{NULL} (direct point-match
 join — \code{to} must have the join keys).
 \strong{Note:} the range column names are currently hardcoded to FWA
 convention (\code{downstream_route_measure} / \code{upstream_route_measure}).
@@ -57,6 +58,14 @@ mode a \code{by} with \code{id_segment} must name the other keys \code{to} carri
 
 \item{species_col}{Character. Name of the column in \code{from} carrying
 the species code per row. Default \code{"species_code"}.}
+
+\item{range_mode}{Character. How a bridge segment is matched to a
+\code{from} row's measure range: \code{"contain"} (default, exact containment),
+\code{"contain_round"} (containment with both sides rounded to the metre, as
+bcfishpass joins) or \code{"overlap"} (the segment ends more than 1 cm above
+the range's start and starts more than 1 cm below its end). See "Range
+rules".
+Applies only with \code{bridge}; any other value without one is an error.}
 
 \item{verbose}{Logical. Print per-species per-habitat summary.
 Default \code{TRUE}.}
@@ -115,11 +124,10 @@ bridge table provides the link, with \code{id_segment},
 AND to.watershed_group_code = bridge.watershed_group_code
 AND to.linear_feature_id = bridge.linear_feature_id   -- when both carry it
 AND bridge.<by[1]> = from.<by[1]>
-AND bridge.downstream_route_measure >= from.downstream_route_measure
-AND bridge.upstream_route_measure   <= from.upstream_route_measure
+AND <the range rule, range_mode>
 }\if{html}{\out{</div>}}
 
-Range containment, not point match — covers the case where one
+A range rule, not a point match — covers the case where one
 \code{from} row's \verb{[drm, urm]} range maps to multiple bridge segments
 (e.g. when other break sources fall inside the range). The join
 matches \code{watershed_group_code} as well as \code{id_segment}, because
@@ -131,6 +139,32 @@ scoped the partition delete to the ground a job reinserts, one group can
 hold \strong{two jobs'} rows with independently derived \code{id_segment} values,
 and the parent segment is what separates those.
 }
+}
+
+\subsection{Range rules (\code{range_mode}, bridged only)}{
+\itemize{
+\item \strong{\code{"contain"}} (default) — the segment lies inside the \code{from}
+range, exact measures: \verb{bridge.downstream_route_measure >= from.downstream_route_measure AND bridge.upstream_route_measure <= from.upstream_route_measure}. Unchanged from earlier releases.
+\item \strong{\code{"contain_round"}} — the same with both sides rounded to the metre
+(cast to \code{numeric}, so a half metre rounds up), which is how bcfishpass
+joins its known habitat to its streams. It fits a network broken at the
+range ends, where an end that sits a fraction of a metre off the
+segment's own end would otherwise fail exact containment.
+\item \strong{\code{"overlap"}} — the segment and the range share some length: the
+segment ends more than 1 cm above the range's start and starts more than
+1 cm below its end, so a neighbour that only touches a range end is not
+taken, even where its measure overshoots that end by the few
+millimetres Freshwater Atlas measures can (a segment's
+\code{upstream_route_measure} often lies a little past the next segment's
+\code{downstream_route_measure}). It fits a network that is not broken at
+the range ends. It
+credits the whole segment for any part inside the range, so a long
+segment overhangs the range.
+}
+
+The rules are not nested: a sub-metre segment just past a range end, such
+as \verb{[200.1, 200.4]} against \verb{[100, 200]}, is taken by \code{"contain_round"}
+and not by \code{"overlap"}.
 
 Future bridges aren't required to be \code{fresh.streams} — any table
 providing \code{id_segment} + the join-key columns + range columns
@@ -188,6 +222,7 @@ Other habitat:
 \code{\link{frs_habitat}()},
 \code{\link{frs_habitat_access}()},
 \code{\link{frs_habitat_classify}()},
+\code{\link{frs_habitat_connect}()},
 \code{\link{frs_habitat_partition}()},
 \code{\link{frs_habitat_predicates}()},
 \code{\link{frs_habitat_species}()},

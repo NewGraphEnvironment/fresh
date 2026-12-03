@@ -902,7 +902,10 @@ test_that("no habitat key is built with the parent segment switched off", {
 
   # The count is pinned too, so a site cannot be deleted into compliance. It
   # moves when a join is added or removed; read the diff before changing it.
-  expect_identical(length(calls), 19L)
+  # 20 since fresh#189: .frs_cluster_extra() matches the known-spawning rows
+  # to a streams or habitat row, one builder for the five statements that
+  # take them.
+  expect_identical(length(calls), 20L)
   expect_true(all(from_pair_test))
 })
 
