@@ -57,15 +57,15 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 ## Phase 1, 2026-12-03
 
-- The Richfield ltree `100.190442.999098.995997.058910.432966` is in **ADMS**, not BULK (local fwapg, `fresh-db`); the schema test reads the group by query.
-- The `workers = 2` case skips under `devtools::test()`: the installed fresh is 0.57.1 and a daemon loads it. Run from an `R CMD INSTALL` into `/tmp/fresh320/lib` with `testthat::test_file(load_package = "installed")`, all three schema tests passed (3 + 3 + 1 expectations), parallel included, and left no `frs_` schema or run-named table.
+- The Richfield ltree `100.190442.999098.995997.058910.432966` is in **ADMS**, not BULK (local fwapg); the schema test reads the group by query.
+- The `workers = 2` case skips under `devtools::test()`: the installed fresh is 0.57.1 and a daemon loads it. Run from an `R CMD INSTALL` into a temporary library with `testthat::test_file(load_package = "installed")`, all three schema tests passed (3 + 3 + 1 expectations), parallel included, and left no `frs_` schema or run-named table.
 - Mutation: hardcoding `working.streams_` back into the mirai body makes the namespace scan fail naming `frs_habitat`.
 
 ## Phase 2, 2026-12-03
 
 - #244: on main's reads the new equality test errors and fails (warnings, no comparisons recorded); on the branch all three modes are `identical()` to `frs_db_query()`'s result. The bcfishpass live file ran (share connection reachable) and passed under `expect_no_warning()`.
 - #21 / #30: bound and literal queries `identical()` with and without geometry and at both `drop_zm`; `fwa_stream_networks_sp` geometry is XYZM, lakes are 2D.
-- Vignette: the local fwapg holds none of the three road/rail tables; the `.Renviron` database holds only the railway. On the bcfishpass instance (`PG_*_SHARE`) with the cached AOI's bbox, literal vs bound: roads 402 / 402, FSR 28 / 28, railway 13 / 13, each `identical()` (`/tmp/fresh320/vignette_bbox_check.R`, not committed: a one-off probe). The pre-knit (`update_gis = FALSE`) also restored one comment line `.Rmd.orig` already carried.
+- Vignette: the local fwapg holds none of the three road/rail tables; a second fwapg holds only the railway. On the bcfishpass instance (`PG_*_SHARE`) with the cached AOI's bbox, literal vs bound: roads 402 / 402, FSR 28 / 28, railway 13 / 13, each `identical()` (a temporary library, not committed: a one-off probe). The pre-knit (`update_gis = FALSE`) also restored one comment line `.Rmd.orig` already carried.
 
 ## Validation, 2026-12-03
 
