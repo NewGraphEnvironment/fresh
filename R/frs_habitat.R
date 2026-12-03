@@ -940,16 +940,16 @@ frs_habitat_partition <- function(conn, aoi, label, species,
   # -- Build jobs ------------------------------------------------------------
   jobs <- lapply(seq_len(nrow(species)), function(i) {
     sc <- species$species_code[i]
+    thr_acc <- .frs_thr_label(species$access_gradient[i])
+    thr_hab <- .frs_thr_label(species$spawn_gradient_max[i])
     list(
       partition = label,
       species_code = sc,
       base_tbl = base_tbl,
       access_threshold = species$access_gradient[i],
       habitat_threshold = species$spawn_gradient_max[i],
-      acc_tbl = .frs_working(paste0("breaks_access_", label, "_",
-                       .frs_thr_label(species$access_gradient[i]))),
-      hab_tbl = .frs_working(paste0("breaks_habitat_", label, "_",
-                       .frs_thr_label(species$spawn_gradient_max[i]))),
+      acc_tbl = .frs_working(paste0("breaks_access_", label, "_", thr_acc)),
+      hab_tbl = .frs_working(paste0("breaks_habitat_", label, "_", thr_hab)),
       to = .frs_working(paste0("streams_", label, "_", tolower(sc))),
       params_sp = params[[sc]],
       fresh_sp = params_fresh[params_fresh$species_code == sc, ]

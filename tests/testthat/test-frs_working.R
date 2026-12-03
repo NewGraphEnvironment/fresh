@@ -51,6 +51,6 @@ test_that("no function in the namespace hardcodes the working schema", {
   # hardcoded name in a deparse.
   expect_gt(n_scanned, 100L)
   expect_true(any(grepl("working\\.", deparse(function() "working.x"))))
-  expect(length(hits) == 0L, paste(
-    "hardcoded working schema in:", paste(hits, collapse = ", ")))
+  msg <- paste("hardcoded working schema in:", paste(hits, collapse = ", "))
+  expect(length(hits) == 0L, msg)
 })

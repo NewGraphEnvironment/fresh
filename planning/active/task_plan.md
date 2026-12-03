@@ -53,8 +53,8 @@ No plan gate ran in this pane: the coordinator dispatched this `park review` on 
 - [x] (Not applicable: answered "build".) If answered "close": comment on #312 with the reason and leave it for the PR body to close.
 
 **Docs**
-- [ ] `CLAUDE.md`: the option in Key Patterns and Naming Conventions; the testing section's per-run names gain `local_frs_test_schema()` and the wsg-mode rule; the `FRESH_PG*` section says `PGHOSTADDR` / `PGSERVICE` are ignored for that connection.
-- [ ] `devtools::document()`, `lintr` per file against `main` (no new lints), and the Phase 1 tests green against the local fwapg.
+- [x] `CLAUDE.md`: the option in Key Patterns and Naming Conventions; the testing section's per-run names gain `local_frs_test_schema()` and the wsg-mode rule; the `FRESH_PG*` section says `PGHOSTADDR` / `PGSERVICE` are ignored for that connection.
+- [x] `devtools::document()`, `lintr` per file against `main` (no new lints), and the Phase 1 tests green against the local fwapg.
 
 ## Phase 2: Batch 5, the `frs_db_query()` read path (#244, #21, #30)
 

@@ -214,8 +214,8 @@ local_frs_test_schema <- function(env = parent.frame()) {
   conn <- tryCatch(frs_db_conn(), error = function(e) NULL)
   if (is.null(conn)) testthat::skip("DB connection failed")
   on.exit(DBI::dbDisconnect(conn), add = TRUE)
-  can <- DBI::dbGetQuery(conn, paste(
-    "SELECT has_database_privilege(current_database(), 'CREATE') AS ok"))$ok
+  sql_can <- "SELECT has_database_privilege(current_database(), 'CREATE') AS ok"
+  can <- DBI::dbGetQuery(conn, sql_can)$ok
   if (!isTRUE(can)) {
     testthat::skip("role cannot create a schema in this database")
   }

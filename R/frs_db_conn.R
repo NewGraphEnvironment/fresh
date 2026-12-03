@@ -266,8 +266,9 @@ frs_db_conn <- function(
   }
   # Checked here, not left to .frs_conn_bounds(): through do.call() an
   # unnamed element would bind to connect_timeout by position.
-  if (length(conn_args) > 0L &&
-      (is.null(names(conn_args)) || any(!nzchar(names(conn_args))))) {
+  nms <- names(conn_args)
+  unnamed <- is.null(nms) || any(!nzchar(nms))
+  if (length(conn_args) > 0L && unnamed) {
     stop("frs_habitat(): conn_args must be named libpq connection keywords.",
          call. = FALSE)
   }
@@ -282,12 +283,12 @@ frs_db_conn <- function(
   info <- DBI::dbGetInfo(conn)
   ct_arg <- conn_args[["connect_timeout"]]
   rest <- conn_args[setdiff(names(conn_args), "connect_timeout")]
-  bounds <- tryCatch(
-    do.call(.frs_conn_bounds, c(list(connect_timeout = ct_arg), rest)),
-    error = function(e) {
-      stop(sub("^frs_db_conn\\(\\):", "frs_habitat(): conn_args:",
-               conditionMessage(e)), call. = FALSE)
-    })
+  args_bounds <- c(list(connect_timeout = ct_arg), rest)
+  relabel <- function(e) {
+    stop(sub("^frs_db_conn\\(\\):", "frs_habitat(): conn_args:",
+             conditionMessage(e)), call. = FALSE)
+  }
+  bounds <- tryCatch(do.call(.frs_conn_bounds, args_bounds), error = relabel)
   ct_env <- Sys.getenv("PGCONNECT_TIMEOUT")
   if (is.null(ct_arg) && nzchar(ct_env)) bounds$connect_timeout <- ct_env
   c(list(

@@ -11,9 +11,10 @@ richfield <- "100.190442.999098.995997.058910.432966"
 richfield_aoi <- sprintf("wscode_ltree <@ '%s'::ltree", richfield)
 
 richfield_wsg <- function(conn) {
-  w <- DBI::dbGetQuery(conn, sprintf(
-    "SELECT DISTINCT watershed_group_code AS w
-       FROM whse_basemapping.fwa_stream_networks_sp WHERE %s", richfield_aoi))$w
+  sql <- paste("SELECT DISTINCT watershed_group_code AS w",
+               "FROM whse_basemapping.fwa_stream_networks_sp WHERE",
+               richfield_aoi)
+  w <- DBI::dbGetQuery(conn, sql)$w
   if (length(w) != 1L) {
     testthat::skip(sprintf("Richfield subtree spans %d groups here", length(w)))
   }
@@ -21,10 +22,10 @@ richfield_wsg <- function(conn) {
 }
 
 schema_tables <- function(conn, schema) {
-  DBI::dbGetQuery(conn, sprintf(
-    "SELECT table_name FROM information_schema.tables
-      WHERE table_schema = %s ORDER BY table_name",
-    DBI::dbQuoteString(conn, schema)))$table_name
+  sql <- paste("SELECT table_name FROM information_schema.tables",
+               "WHERE table_schema =", DBI::dbQuoteString(conn, schema),
+               "ORDER BY table_name")
+  DBI::dbGetQuery(conn, sql)$table_name
 }
 
 test_that("frs_habitat() in wsg mode writes its tables to the working schema", {
@@ -57,9 +58,11 @@ test_that("frs_habitat() workers write to the caller's working schema", {
   skip_if_not(.frs_db_available(), "DB not available")
   skip_if_not_installed("mirai")
   mirai::daemons(1)
-  has_branch <- tryCatch(
-    isTRUE(mirai::mirai(exists(".frs_working", asNamespace("fresh")))[]),
-    error = function(e) FALSE)
+  probe <- function() {
+    m <- mirai::mirai(exists(".frs_working", asNamespace("fresh")))
+    isTRUE(m[])
+  }
+  has_branch <- tryCatch(probe(), error = function(e) FALSE)
   mirai::daemons(0)
   skip_if_not(has_branch,
               "a mirai daemon loads an installed fresh without #310")
@@ -98,9 +101,9 @@ test_that("with the option unset, frs_habitat() writes to working", {
               to_streams = NULL, to_habitat = NULL, verbose = FALSE)
 
   p <- frs_test_tbl_parts(streams)
-  n <- DBI::dbGetQuery(conn, sprintf(
-    "SELECT count(*)::int AS n FROM information_schema.tables
-      WHERE table_schema = %s AND table_name = %s",
-    DBI::dbQuoteString(conn, p$schema), DBI::dbQuoteString(conn, p$table)))$n
+  sql <- paste("SELECT count(*)::int AS n FROM information_schema.tables",
+               "WHERE table_schema =", DBI::dbQuoteString(conn, p$schema),
+               "AND table_name =", DBI::dbQuoteString(conn, p$table))
+  n <- DBI::dbGetQuery(conn, sql)$n
   expect_identical(n, 1L)
 })

@@ -5,7 +5,14 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `320-backlog-move-3-frs-habitat-job-plumbing` off origin/main
 - Scaffolded PWF baseline from issue #320 with the drafted phases
-- Next: parked 2026-12-02; paste the block under ### Resume into a fresh session
+- Next: parked 2026-12-02; paste the block under ## Phase 1, 2026-12-03
+
+- Completed: #311 (`frs_fwapg_conn()` and the three `data-raw/` `FRESH_PG*` connects unset `PGHOSTADDR` / `PGSERVICE`), #310 (`fresh.schema_working` through `.frs_working()`, spec-carried names in both job bodies, `local_frs_test_schema()`, guard extension), #312 (`frs_habitat(conn_args =)`), CLAUDE.md.
+- Tests: `test-frs_habitat*` 368 pass / 1 skip (the parallel case, which passed from a temporary-library install); the touched files green; lint per file adds only `object_usage_linter` rows from lintr reading the installed 0.57.1.
+- Commits: 14082ebf, 51579288, 05833a33, and the docs/lint commit after them.
+- Next: Phase 2 (#244, #21, #30, vignette).
+
+### Resume into a fresh session
 
 ### Resume
 
