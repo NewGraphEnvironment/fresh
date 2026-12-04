@@ -111,7 +111,7 @@ conn <- frs_db_conn()
 DBI::dbDisconnect(conn)
 
 # Explicit arguments override the environment per field
-conn <- frs_db_conn(port = 63333, dbname = "bcfishpass")
+conn <- frs_db_conn(host = "db.example.org", dbname = "bcfishpass")
 DBI::dbDisconnect(conn)
 
 # A slow link: wait longer to connect

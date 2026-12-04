@@ -1,20 +1,15 @@
-# Fetch barrier falls from bcfishpass (remote DB via SSH tunnel)
+# Fetch barrier falls from bcfishpass
 #
 # Source: bcfishpass.falls_vw (materialized from CABD waterfalls + FISS obstacles)
 # Canonical repo: https://github.com/smnorris/bcfishpass
 #
-# Requires SSH tunnel on port 63333:
-#   ssh -L 63333:localhost:5432 <remote>
+# Needs a connection with the bcfishpass schema. frs_db_conn() reads the
+# standard PG* env vars: point them at a database that has it, or pass
+# args explicitly.
 #
 # Falls data is stable — re-run when bcfishpass refreshes CABD data.
 
-conn <- DBI::dbConnect(
-  RPostgres::Postgres(),
-  host = "localhost",
-  port = 63333,
-  dbname = "bcfishpass",
-  user = "newgraph"
-)
+conn <- fresh::frs_db_conn()
 
 falls <- DBI::dbGetQuery(conn,
   "SELECT blue_line_key,

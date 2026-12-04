@@ -23,9 +23,9 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | - [x] 6 | #323 | 6: bcfishpass parity (4 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/350 | A | 1, 2, 3 | fable then opus |
 | - [x] 7 | #324 | 7: docker image and loader rebuild (5 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/337 | D | — | opus |
 | - [ ] 8 | #325 | 8: gradient breaks (2 issues) | open | A | 1, 3, 5, 10 | fable then opus |
-| - [ ] 9 | #354 | 10: link guard (2 issues) | open | C | — | opus |
+| - [x] 9 | #354 | 10: link guard (2 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/368 | C | — | opus |
 | - [ ] 10 | #355 | 11, 15: connectivity step and parameter reads, whole-group persist key (5 issues) | open | A | 5, 9 | opus |
-| - [ ] 11 | #356 | 12: vignettes on fresh's own outputs (5 issues) | open | B | — | opus |
+| - [x] 11 | #356 | 12: vignettes on fresh's own outputs (5 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/366 | B | — | opus |
 | - [ ] 12 | #357 | 13: local database build checks (2 issues) | open | A | 5, 8, 10 | opus |
 | - [ ] 13 | #358 | 14: move an existing local fwapg, and rebuild the lut (2 issues) | **waiting** on fwapg's fix to the lut's fallback predicate, the one #304 names, merged to fwapg's `newgraph` branch | D | — | opus |
 
@@ -127,7 +127,7 @@ One full rebuild verifies all five: the loader fix in the open PR #254 (closes #
 
 ### 10. Link guard
 
-- [ ] Carried by move 9, #354
+- [x] Carried by move 9, #354 (merged in https://github.com/NewGraphEnvironment/fresh/pull/368)
 
 **Touches:** a new `tests/testthat/test-link_contract.R`, a new `.github/workflows/link-tests.yaml`
 
@@ -143,7 +143,7 @@ Four defects in what the connectivity step and the habitat readers take from the
 
 ### 12. Vignettes on fresh's own outputs
 
-- [ ] Carried by move 11, #356
+- [x] Carried by move 11, #356 (merged in https://github.com/NewGraphEnvironment/fresh/pull/366)
 
 **Touches:** `vignettes/`, `data-raw/example_byman_ailport.R`, `data-raw/vignette_habitat_pipeline.R`, `data-raw/bcfishpass_crossings.R`, `data-raw/bcfishpass_falls.R`, `inst/extdata/byman_ailport.rds`, `inst/extdata/byman_ailport_aoi.gpkg`, `inst/extdata/byman_ailport_subbasins.rds`, `inst/extdata/byman_ailport_subbasins_no_aoi.rds`, `inst/extdata/byman_ailport_habitat.rds`, `inst/extdata/subbasin_data.rds`, `R/frs_channel_width.R`, `man/frs_channel_width.Rd`, `R/frs_db_conn.R`, `man/frs_db_conn.Rd`, `.Rbuildignore`
 
