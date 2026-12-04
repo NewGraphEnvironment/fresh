@@ -110,7 +110,8 @@ set) of their group replaces every species' rows.
 \verb{(id_segment, watershed_group_code)} plus the same columns where \code{table}
 has no \code{linear_feature_id}, built on the first write to a table that has
 no unique index of its own. So \code{overwrite = FALSE} over ground the table
-already holds raises a duplicate-key error and writes nothing, and a
+already holds raises a duplicate-key error and writes nothing (a row
+with NULL in a key column is not constrained), and a
 table that already holds duplicate keys is refused, with the query that
 lists them, before anything is deleted.}
 

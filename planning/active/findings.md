@@ -236,6 +236,35 @@ added lint is in a file or block this branch wrote, and all are
 which lintr resolves against the installed package (`code-check-r.md`). The two
 `brace_linter` lints the new helper had are fixed.
 
+## Phase 3: link is unchanged (2026-12-04)
+
+- Function diff between fresh `main` and the branch, both installed: changed
+  `.frs_habitat_target`, `.frs_near_river_table`, `.frs_persist_streams`,
+  `frs_habitat`, `frs_habitat_classify`; added the three key helpers. link
+  reaches the first, second and fifth through `frs_habitat_classify()`; its
+  `fresh::frs_habitat` mentions are roxygen only. The four internals it takes
+  through `getFromNamespace()` are identical, `.frs_run_connectivity`'s seven
+  formals unchanged.
+- The link-shaped test (ids 1..n, near_river rule, classify twice, overlay,
+  order-child, connectivity) passes with the key in place.
+- link `main` (0.104.0) suite against fresh `main` and the branch, each from its
+  own temporary library: 1,723 tests each, 1,710 passed and 13 skipped each,
+  0 differing tests.
+- **Not run:** the cost script (`data-raw/habitat_key_cost_322.R`) — the
+  session's budget ran short; owed. A full link pipeline per group — owed at
+  link's next pin bump.
+
+## Code-check (branch, 3 rounds)
+
+Round 1: 3 fragile (integer64 audit counts, timed build, invariant scope),
+fixed. Round 2: 2 fragile (a recreated table's index name skipped silently,
+CLAUDE.md on link's working key), fixed, neither inside a round-1 fix. Round 3:
+named the mechanism (a label trusted for the property it names), enumerated its
+7 sites in the diff, and found it holding at all but one: a whole-group write
+from a source without `linear_feature_id` writes NULL parents, which the key does
+not constrain. That is #353, pre-existing and filed in Phase 0; the docs that
+promised an append always raises now say NULL-keyed rows are not constrained.
+
 ## Errors Encountered
 
 | Error | Resolution |
