@@ -64,6 +64,11 @@ streams <- frs_db_query(conn,
 lakes <- frs_network(conn, blk, drm_byman, upstream_measure = drm_ailport,
   tables = list(lakes = "whse_basemapping.fwa_lakes_poly")
 )
+# frs_network() returns rows in no fixed order: sort on all attributes, then
+# the geometry's text
+lakes <- lakes[do.call(order, c(unname(as.list(st_drop_geometry(lakes))),
+  list(st_as_text(st_geometry(lakes)), method = "radix"))), ]
+rownames(lakes) <- NULL
 
 # --- Clean up working tables ---
 DBI::dbExecute(conn, "DROP TABLE IF EXISTS working.byman_example")

@@ -42,6 +42,9 @@ tryCatch({
     falls = vignette_falls_table()
   ))
 
+  # frs_network() returns a table's rows in no fixed order
+  result <- lapply(result, vignette_rows_sort)
+
   message("Classifying coho habitat on ", nrow(result$streams), " segments...")
   hab <- vignette_habitat_run(conn, result$streams$linear_feature_id,
     "vignette_fwa_network_query")

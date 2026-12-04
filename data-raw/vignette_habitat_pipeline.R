@@ -121,7 +121,8 @@ tryCatch({
   # Snapshot of the network before any breaks (for edge type plot)
   before <- frs_db_query(conn,
     "SELECT gradient, channel_width, edge_type, waterbody_key, geom
-     FROM working.byman_habitat")
+     FROM working.byman_habitat
+     ORDER BY linear_feature_id, downstream_route_measure")
 
   # ==========================================================================
   # Step 2: Access barriers
@@ -168,7 +169,8 @@ tryCatch({
      JOIN whse_basemapping.fwa_stream_networks_sp s
        ON b.blue_line_key = s.blue_line_key
        AND b.downstream_route_measure >= s.downstream_route_measure
-       AND b.downstream_route_measure < s.upstream_route_measure")
+       AND b.downstream_route_measure < s.upstream_route_measure
+     ORDER BY b.blue_line_key, b.downstream_route_measure")
 
   # ==========================================================================
   # Step 3: Habitat classification
@@ -228,7 +230,8 @@ tryCatch({
     "SELECT linear_feature_id, blue_line_key, edge_type, gradient,
             channel_width, waterbody_key, lake_ha, accessible, co_spawning,
             co_rearing, co_lake_rearing, habitat_type, geom
-     FROM working.byman_habitat")
+     FROM working.byman_habitat
+     ORDER BY linear_feature_id, downstream_route_measure")
 
   # ==========================================================================
   # Step 4: Waterbodies
@@ -247,6 +250,8 @@ tryCatch({
         from = "working.byman_habitat",
         extra_where = "co_rearing IS TRUE")))
 
+  waterbodies <- lapply(waterbodies, vignette_rows_sort)
+
   # All accessible waterbodies (background layer for mapping)
   all_wb <- frs_network(conn, blk, drm_byman,
     upstream_measure = drm_ailport, clip = aoi,
@@ -255,6 +260,7 @@ tryCatch({
         from = "working.byman_habitat", extra_where = "accessible IS TRUE"),
       wetlands = list(table = "whse_basemapping.fwa_wetlands_poly",
         from = "working.byman_habitat", extra_where = "accessible IS TRUE")))
+  all_wb <- lapply(all_wb, vignette_rows_sort)
 
   # ==========================================================================
   # Step 5: Aggregate habitat upstream of crossings
@@ -319,7 +325,8 @@ tryCatch({
 
   scenarios <- frs_db_query(conn,
     "SELECT co_spawning, co_spawn_025, co_spawn_05, co_spawn_075, geom
-     FROM working.byman_habitat")
+     FROM working.byman_habitat
+     ORDER BY linear_feature_id, downstream_route_measure")
 
   # ==========================================================================
   # Falls for mapping

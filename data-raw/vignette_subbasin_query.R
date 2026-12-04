@@ -105,7 +105,7 @@ tryCatch({
   )
   result$fish_obs <- frs_network(conn_obs, blk, drm_byman,
     upstream_measure = drm_ailport, tables = list(fish_obs = tbl_obs))
-  for (k in c("crossings", "falls", "fish_obs")) {
+  for (k in names(result)) {
     result[[k]] <- vignette_rows_sort(result[[k]])
   }
 
