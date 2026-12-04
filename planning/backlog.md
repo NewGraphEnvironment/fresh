@@ -21,7 +21,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | - [x] 6 | #323 | 6: bcfishpass parity (4 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/350 | A | 1, 2, 3 | fable then opus |
 | - [x] 7 | #324 | 7: docker image and loader rebuild (5 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/337 | D | — | opus |
 | - [ ] 8 | #325 | 8: gradient breaks (2 issues) | open | A | 1, 3, 5, 10 | fable then opus |
-| - [ ] 9 | #354 | 10: link guard (2 issues) | open | C | — | opus |
+| - [x] 9 | #354 | 10: link guard (2 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/368 | C | — | opus |
 | - [ ] 10 | #355 | 11: connectivity step and parameter reads (4 issues) | open | A | 5, 9 | opus |
 | - [ ] 11 | #356 | 12: vignettes on fresh's own outputs (5 issues) | open | B | — | opus |
 | - [ ] 12 | #357 | 13: local database build checks (2 issues) | open | A | 5, 8, 10 | opus |
@@ -124,7 +124,7 @@ One full rebuild verifies all five: the loader fix in the open PR #254 (closes #
 
 ### 10. Link guard
 
-- [ ] Carried by move 9, #354
+- [x] Carried by move 9, #354 (merged in https://github.com/NewGraphEnvironment/fresh/pull/368)
 
 **Touches:** a new `tests/testthat/test-link_contract.R`, a new `.github/workflows/link-tests.yaml`
 
