@@ -102,10 +102,11 @@ precipitation is not treated as 0.
 
 \strong{Matching fwapg.} fwapg computes \code{MODELLED} once per
 \code{wscode_ltree} / \code{localcode_ltree} pair, from the largest upstream area
-among that pair's watershed polygons. So every segment on a reach gets the
-width at its downstream end. To reproduce it, join that group maximum as
-the area column (second example). On the Bulkley group, that join
-puts 94\% of \code{MODELLED} rows within 5\%.
+over the watershed polygons \code{fwa_streams_watersheds_lut} assigns to that
+pair's segments, taken per watershed group. Joining that maximum as the
+area column (the last example) reproduces fwapg's widths: on the Bulkley
+group, 3,445 of 11,334 \code{MODELLED} rows match exactly and 10,649 lie
+within 5\%.
 }
 \examples{
 \dontrun{
