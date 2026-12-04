@@ -55,3 +55,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-04
+
+- Completed: the contract test (`link_internals.R`, `test-link_contract.R`) with its mutation table; `link_tests.R` with its fixture and arm-mutation tables; the local dry run; the `link-tests` workflow; the `CLAUDE.md` sentence; #365 filed for #329's second part; code-check rounds 1 to 3 and the enumeration; CI proof on throwaway PRs #363 (green, run 47349037451) and #364 (red, run 47349041321), both closed and their branches deleted; code-check round 4 (clean) over the two dependency-install commits the CI proof needed; validation (suite with the database refused, lint compared with `main`).
+- Commits: 712d297c, 59f475c4, bf72867f, fb16be23, 39397710, 057e258e, b61bfa87, dcc5c84c, 37ae9f02, and the verdict commit after it.
+- A headless build ran 12:46Z to 14:08Z and stopped (rc=1) while the proof runs were still in flight; a resumed session recorded the proof and finished from there.
+- Next: archive, open the PR. The merge is the owner's.
