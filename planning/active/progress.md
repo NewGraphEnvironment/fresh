@@ -73,3 +73,15 @@ mandate; the merge stays with me.
 
 - `prwaits`: no row waits on a PR, so nothing to open. Backlog pass committed as 1f62de07; pass scratch removed from the git dir.
 - Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`.
+
+## Code-check (branch), 2026-12-04
+
+| Round | Findings | Fixed | Accepted | Inside previous fix? |
+|-------|----------|-------|----------|----------------------|
+| 1 | 0 | 0 | 0 | — |
+| 2 | 1 | 1 | 0 | no |
+| 3 | 0 | 0 | 0 | no |
+
+- Round 2's one finding: task_plan.md's placed count said "every open issue is placed by an open batch", false for singles, tracks and umbrellas. That sentence had been reworded once already at the pre-baseline Plan review (review-plan.md item 10), not in a code-check round, so the clause was cut rather than reworded (78ed511f).
+- Round 3 enumerated every quantified or counted sentence the branch wrote (80 rows, review-round3.md) and found each true; it noted four imprecise ones that no reader would act on.
+- Ended: clean at round 3. Verdict in review-verdict.md.
