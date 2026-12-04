@@ -85,7 +85,7 @@ All 37 of the frozen set are placed:
 - 7 move umbrellas: #322, #325, #354, #355, #356, #357, #358.
 - This sweep's own issue: #361, on the `**Verified:**` line.
 
-None was closed or transferred, and every open issue is placed by an open batch. #304 is also named in ticked batch 7, but open batch 14 is what places it.
+None was closed or transferred. #304 is also named in ticked batch 7, but open batch 14 is what places it.
 
 Two notes that need no change: batch 2's Order row and move 5's row still count the closed #218, which PR #360 closed. They are left for move 5's merge to tick.
 
