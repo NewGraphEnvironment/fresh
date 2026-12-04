@@ -134,8 +134,8 @@ Umbrella titles and bodies: `findings.md`, `## Umbrella drafts`.
 
 - [x] Tests pass (nothing in `R/` or `tests/` changes; `planning/` is in `.Rbuildignore`)
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 Verification:
 - `backlog_moves.sh unplaced` over the frozen set prints only #338.
