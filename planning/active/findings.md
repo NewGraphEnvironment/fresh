@@ -209,6 +209,33 @@ red-set test fails there except the owner-key test, which `main` passes
 trivially because it builds no index at all; the sweep's "existing unique index"
 row is what makes that test bite.
 
+## Phase 4: every sentence that called `id_segment` unique (2026-12-04)
+
+A grep of `R/` and `man/` for "unique" beside `id_segment`, each with its verdict
+under the plan's rule (unique within a group is true of a table link numbered,
+false of a shared table fresh built):
+
+| site | verdict | change |
+|---|---|---|
+| `frs_cluster()` `habitat` | "unique only within a group", then qualified by the lfid sentence | "at most unique within" |
+| `frs_feature_index()` description and example | about `fresh.streams` (link-numbered): true, but reads as a property of every table | "at most unique within" |
+| `frs_habitat_overlay()` direct and bridged modes | same | "at most unique within" |
+| `frs_order_child()` | same | "at most unique within" |
+| `frs_habitat_classify()` example | names the key `(id_segment, watershed_group_code, linear_feature_id)` | "at most unique WITHIN" |
+| `frs_habitat()` `to_streams` (history of the pre-0.53.0 key) | same | "at most unique within" |
+| `frs_network_segment()` "Assigns a unique `id_segment`" | **false**: unique within `to` only | says so, and how each kind of row is numbered |
+| `frs_network_segment()` example | named the pair as the link back | names the parent too |
+| `.frs_persist_delete_key()` (internal) | says which artifact each half is about | unchanged |
+| `frs_break_apply()` `segment_id` | silent on uniqueness | gains: new rows take `max + row_number()`, unique within `table` only |
+
+`pkgdown::check_pkgdown()`: no problems. `lintr`, compared per file, linter and
+line against a worktree of `origin/main`: 1,822 lints there, 1,912 here; every
+added lint is in a file or block this branch wrote, and all are
+`indentation_linter` hanging-indent lints in the shape the package's existing
+`sprintf()` SQL carries, or `object_usage_linter` on the new helpers' names,
+which lintr resolves against the installed package (`code-check-r.md`). The two
+`brace_linter` lints the new helper had are fixed.
+
 ## Errors Encountered
 
 | Error | Resolution |

@@ -111,7 +111,7 @@ overlay. Shape-translation lives with the consumer.
 directly. SQL does \verb{to.<by> = from.<by>} (point match). A \code{by}
 holding \code{id_segment} must also hold \code{watershed_group_code} when \code{to}
 carries it, and \code{linear_feature_id} when both \code{to} and \code{from} carry
-it: \code{id_segment} is unique only within a watershed group, so the
+it: \code{id_segment} is at most unique within a watershed group, so the
 short key would update every group holding the same id. Such a call
 is refused. The default point join needs neither.
 \item \strong{Bridged (\code{bridge = "<segments_table>"})} — the \code{to} table is
@@ -131,7 +131,7 @@ A range rule, not a point match — covers the case where one
 \code{from} row's \verb{[drm, urm]} range maps to multiple bridge segments
 (e.g. when other break sources fall inside the range). The join
 matches \code{watershed_group_code} as well as \code{id_segment}, because
-\code{id_segment} is unique only within a watershed group: a \code{to} table
+\code{id_segment} is at most unique within a watershed group: a \code{to} table
 holding several groups (as \code{fresh.streams_habitat} does) has other
 groups' rows at the same \code{id_segment}, and they are left alone. It also
 matches \code{linear_feature_id} where both tables carry it: since fresh#293

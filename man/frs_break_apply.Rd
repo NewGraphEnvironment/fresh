@@ -24,7 +24,9 @@ frs_break_apply(
 
 \item{segment_id}{Character. Column name used as the segment identifier
 in \code{table}. Default \code{"linear_feature_id"} (FWA base table). Use
-\code{"segmented_stream_id"} for bcfishpass tables.}
+\code{"segmented_stream_id"} for bcfishpass tables. The original row keeps
+its id and its start; each new row takes \code{max(segment_id) + row_number()} over \code{table}, so new ids are unique within \code{table} only,
+and can equal an id another table holds.}
 
 \item{measure_precision}{Integer. Decimal places break measures are
 rounded to before splitting; breaks that round to the same position

@@ -213,8 +213,8 @@ WHERE <habitat>.id_segment = s.id_segment
 Bracketed clauses are emitted only when the corresponding parameter
 is non-NULL.
 
-Both tables must carry \code{watershed_group_code}: \code{id_segment} is unique
-only within a watershed group, so the join matches both, and a shared
+Both tables must carry \code{watershed_group_code}: \code{id_segment} is at most
+unique within a watershed group, so the join matches both, and a shared
 \code{habitat} table holding other groups' rows (as \code{fresh.streams_habitat}
 does) leaves those rows alone. The count returned and the verbose lines
 cover the groups present in \code{table}, not the whole habitat table.

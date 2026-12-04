@@ -9,7 +9,7 @@
 #' traversal via ltree codes.
 #'
 #' The output is keyed on `id_segment` and `watershed_group_code`, one row
-#' per segment of `segments`: `id_segment` is unique only within a
+#' per segment of `segments`: `id_segment` is at most unique within a
 #' watershed group, so a table holding several groups (a persisted
 #' `fresh.streams`) repeats values across them, and a join back on
 #' `id_segment` alone would cross them (fresh#218, fresh#277). Join on both.
@@ -57,7 +57,7 @@
 #'   to = "working.crossings_dnstr")
 #'
 #' # Query: segments with confirmed barriers downstream. Join on both key
-#' # columns: `id_segment` is unique only within a watershed group, and
+#' # columns: `id_segment` is at most unique within a watershed group, and
 #' # `fresh.streams` holds many (fresh#218).
 #' DBI::dbGetQuery(conn, "
 #'   SELECT s.id_segment, s.watershed_group_code, i.features_dnstr
