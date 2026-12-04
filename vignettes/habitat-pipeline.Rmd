@@ -329,7 +329,8 @@ lake_rearing$lake_ha <- round(lake_rearing$lake_ha, 1)
 stopifnot(all(lake_rearing$lake_ha >= 2))
 knitr::kable(lake_rearing, row.names = FALSE,
   col.names = c("Waterbody key", "Area (ha)", "Lake rearing (km)"),
-  caption = "Lake rearing by waterbody: stream length through each lake or reservoir of at least 2 ha within accessible reaches.")
+  caption = paste("Lake rearing by waterbody: stream length through each",
+    "lake or reservoir of at least 2 ha within accessible reaches."))
 ```
 
 ## Spawning scenarios

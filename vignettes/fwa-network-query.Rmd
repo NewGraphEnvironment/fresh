@@ -82,8 +82,12 @@ library(sf)
 # data from data-raw/vignette_fwa_network_query.R
 d <- readRDS(system.file("extdata", "fwa_network_query.rds",
   package = "fresh"))
-aoi <- d$aoi; streams <- d$streams; habitat <- d$habitat
-lakes <- d$lakes; wetlands <- d$wetlands; falls <- d$falls
+aoi <- d$aoi
+streams <- d$streams
+habitat <- d$habitat
+lakes <- d$lakes
+wetlands <- d$wetlands
+falls <- d$falls
 
 n_type <- table(factor(habitat$habitat_type,
   levels = c("Spawning", "Rearing", "Lake rearing")))
