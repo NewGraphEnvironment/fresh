@@ -84,7 +84,9 @@ new segments at the break measures.</p>
 <dt id="arg-segment-id">segment_id<a class="anchor" aria-label="anchor" href="#arg-segment-id"></a></dt>
 <dd><p>Character. Column name used as the segment identifier
 in <code>table</code>. Default <code>"linear_feature_id"</code> (FWA base table). Use
-<code>"segmented_stream_id"</code> for bcfishpass tables.</p></dd>
+<code>"segmented_stream_id"</code> for bcfishpass tables. The original row keeps
+its id and its start; each new row takes <code>max(segment_id) + row_number()</code> over <code>table</code>, so new ids are unique within <code>table</code> only,
+and can equal an id another table holds.</p></dd>
 
 
 <dt id="arg-measure-precision">measure_precision<a class="anchor" aria-label="anchor" href="#arg-measure-precision"></a></dt>

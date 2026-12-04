@@ -135,9 +135,9 @@ Shape-translation lives with the consumer.
   directly. SQL does `to.<by> = from.<by>` (point match). A `by` holding
   `id_segment` must also hold `watershed_group_code` when `to` carries
   it, and `linear_feature_id` when both `to` and `from` carry it:
-  `id_segment` is unique only within a watershed group, so the short key
-  would update every group holding the same id. Such a call is refused.
-  The default point join needs neither.
+  `id_segment` is at most unique within a watershed group, so the short
+  key would update every group holding the same id. Such a call is
+  refused. The default point join needs neither.
 
 - **Bridged (`bridge = "<segments_table>"`)** — the `to` table is keyed
   by `(id_segment, watershed_group_code)` (e.g. `fresh.streams_habitat`)
@@ -155,13 +155,13 @@ Shape-translation lives with the consumer.
   row's `[drm, urm]` range maps to multiple bridge segments (e.g. when
   other break sources fall inside the range). The join matches
   `watershed_group_code` as well as `id_segment`, because `id_segment`
-  is unique only within a watershed group: a `to` table holding several
-  groups (as `fresh.streams_habitat` does) has other groups' rows at the
-  same `id_segment`, and they are left alone. It also matches
-  `linear_feature_id` where both tables carry it: since fresh#293 scoped
-  the partition delete to the ground a job reinserts, one group can hold
-  **two jobs'** rows with independently derived `id_segment` values, and
-  the parent segment is what separates those.
+  is at most unique within a watershed group: a `to` table holding
+  several groups (as `fresh.streams_habitat` does) has other groups'
+  rows at the same `id_segment`, and they are left alone. It also
+  matches `linear_feature_id` where both tables carry it: since
+  fresh#293 scoped the partition delete to the ground a job reinserts,
+  one group can hold **two jobs'** rows with independently derived
+  `id_segment` values, and the parent segment is what separates those.
 
 ### Range rules (`range_mode`, bridged only)
 

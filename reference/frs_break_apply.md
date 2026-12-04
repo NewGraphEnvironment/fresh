@@ -41,7 +41,10 @@ frs_break_apply(
 
   Character. Column name used as the segment identifier in `table`.
   Default `"linear_feature_id"` (FWA base table). Use
-  `"segmented_stream_id"` for bcfishpass tables.
+  `"segmented_stream_id"` for bcfishpass tables. The original row keeps
+  its id and its start; each new row takes
+  `max(segment_id) + row_number()` over `table`, so new ids are unique
+  within `table` only, and can equal an id another table holds.
 
 - measure_precision:
 

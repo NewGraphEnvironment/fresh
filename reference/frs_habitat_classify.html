@@ -83,7 +83,9 @@ row per segment x species.</p>
 
 <dt id="arg-table">table<a class="anchor" aria-label="anchor" href="#arg-table"></a></dt>
 <dd><p>Character. Schema-qualified segmented streams table
-(from <code><a href="frs_network_segment.html">frs_network_segment()</a></code>).</p></dd>
+(from <code><a href="frs_network_segment.html">frs_network_segment()</a></code>). <code>id_segment</code> must be unique within it:
+the habitat rows are keyed on it, and a repeated id would write two rows
+with one key.</p></dd>
 
 
 <dt id="arg-to">to<a class="anchor" aria-label="anchor" href="#arg-to"></a></dt>
@@ -93,7 +95,7 @@ classifications (e.g. <code>"fresh.streams_habitat"</code>).</p></dd>
 
 <dt id="arg-species">species<a class="anchor" aria-label="anchor" href="#arg-species"></a></dt>
 <dd><p>Character vector. Species codes to classify
-(e.g. <code>c("CO", "BT")</code>).</p></dd>
+(e.g. <code>c("CO", "BT")</code>). A code given twice is classified once.</p></dd>
 
 
 <dt id="arg-params">params<a class="anchor" aria-label="anchor" href="#arg-params"></a></dt>
@@ -178,7 +180,17 @@ backfills them one group at a time. And a species' rows that no later
 custom-AOI run classifies are not removed by one, so they keep an
 <code>id_segment</code> from the numbering of the run that wrote them: within a
 parent segment they are ambiguous until a whole-group run (<code>wsg_code</code>
-set) of their group replaces every species' rows.</p></dd>
+set) of their group replaces every species' rows.</p>
+<p><code>to</code> and <code>&lt;to&gt;_near_river</code> carry a unique index on
+<code>(linear_feature_id, id_segment)</code> plus <code>species_code</code> (or, on
+<code>&lt;to&gt;_near_river</code>, <code>measure</code>, <code>threshold</code> and <code>distance_max</code>), or on
+<code>(id_segment, watershed_group_code)</code> plus the same columns where <code>table</code>
+has no <code>linear_feature_id</code>, built on the first write to a table that has
+no unique index of its own. So <code>overwrite = FALSE</code> over ground the table
+already holds raises a duplicate-key error and writes nothing (a row
+with NULL in a key column is not constrained), and a
+table that already holds duplicate keys is refused, with the query that
+lists them, before anything is deleted.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
@@ -281,7 +293,7 @@ is not found.</p>
 <span class="r-in"><span>  species <span class="op">=</span> <span class="st">"CO"</span>,</span></span>
 <span class="r-in"><span>  wsg_code <span class="op">=</span> <span class="st">"BULK"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Join geometry back for mapping. `id_segment` is unique only WITHIN a</span></span></span>
+<span class="r-in"><span><span class="co"># Join geometry back for mapping. `id_segment` is at most unique WITHIN a</span></span></span>
 <span class="r-in"><span><span class="co"># watershed group, and on a shared table one group can hold rows from more</span></span></span>
 <span class="r-in"><span><span class="co"># than one job, so the key is (id_segment, watershed_group_code,</span></span></span>
 <span class="r-in"><span><span class="co"># linear_feature_id) — the parent segment is what separates two jobs' rows</span></span></span>

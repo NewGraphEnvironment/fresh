@@ -277,8 +277,8 @@ break + filter approaches are out of scope here.</p>
 <span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a>  [<span class="kw">AND</span> s.gradient <span class="op">&lt;=</span> <span class="op">&lt;</span>gradient_max<span class="op">&gt;</span>]</span></code></pre><p></p></div>
 <p>Bracketed clauses are emitted only when the corresponding parameter
 is non-NULL.</p>
-<p>Both tables must carry <code>watershed_group_code</code>: <code>id_segment</code> is unique
-only within a watershed group, so the join matches both, and a shared
+<p>Both tables must carry <code>watershed_group_code</code>: <code>id_segment</code> is at most
+unique within a watershed group, so the join matches both, and a shared
 <code>habitat</code> table holding other groups' rows (as <code>fresh.streams_habitat</code>
 does) leaves those rows alone. The count returned and the verbose lines
 cover the groups present in <code>table</code>, not the whole habitat table.</p>

@@ -84,8 +84,8 @@ and ltree columns (from <code><a href="frs_network_segment.html">frs_network_seg
 <dt id="arg-habitat">habitat<a class="anchor" aria-label="anchor" href="#arg-habitat"></a></dt>
 <dd><p>Character. Schema-qualified habitat table with boolean
 label columns (from <code><a href="frs_habitat_classify.html">frs_habitat_classify()</a></code>). Must carry
-<code>watershed_group_code</code>: <code>id_segment</code> is unique only within a watershed
-group. Every join also matches <code>linear_feature_id</code> where both tables
+<code>watershed_group_code</code>: <code>id_segment</code> is at most unique within a
+watershed group. Every join also matches <code>linear_feature_id</code> where both tables
 carry it, because a shared habitat table can hold <strong>another job's rows
 for other ground in the same group</strong> since fresh#293 scoped the partition
 delete to the ground a job reinserts, and the parent segment is what

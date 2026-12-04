@@ -235,8 +235,8 @@ of scope here.
 Bracketed clauses are emitted only when the corresponding parameter is
 non-NULL.
 
-Both tables must carry `watershed_group_code`: `id_segment` is unique
-only within a watershed group, so the join matches both, and a shared
+Both tables must carry `watershed_group_code`: `id_segment` is at most
+unique within a watershed group, so the join matches both, and a shared
 `habitat` table holding other groups' rows (as `fresh.streams_habitat`
 does) leaves those rows alone. The count returned and the verbose lines
 cover the groups present in `table`, not the whole habitat table.

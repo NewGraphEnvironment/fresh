@@ -39,6 +39,8 @@ frs_habitat_classify(
 
   Character. Schema-qualified segmented streams table (from
   [`frs_network_segment()`](https://newgraphenvironment.github.io/fresh/reference/frs_network_segment.md)).
+  `id_segment` must be unique within it: the habitat rows are keyed on
+  it, and a repeated id would write two rows with one key.
 
 - to:
 
@@ -47,7 +49,8 @@ frs_habitat_classify(
 
 - species:
 
-  Character vector. Species codes to classify (e.g. `c("CO", "BT")`).
+  Character vector. Species codes to classify (e.g. `c("CO", "BT")`). A
+  code given twice is classified once.
 
 - params:
 
@@ -137,6 +140,17 @@ frs_habitat_classify(
   they keep an `id_segment` from the numbering of the run that wrote
   them: within a parent segment they are ambiguous until a whole-group
   run (`wsg_code` set) of their group replaces every species' rows.
+
+  `to` and `<to>_near_river` carry a unique index on
+  `(linear_feature_id, id_segment)` plus `species_code` (or, on
+  `<to>_near_river`, `measure`, `threshold` and `distance_max`), or on
+  `(id_segment, watershed_group_code)` plus the same columns where
+  `table` has no `linear_feature_id`, built on the first write to a
+  table that has no unique index of its own. So `overwrite = FALSE` over
+  ground the table already holds raises a duplicate-key error and writes
+  nothing (a row with NULL in a key column is not constrained), and a
+  table that already holds duplicate keys is refused, with the query
+  that lists them, before anything is deleted.
 
 - verbose:
 
@@ -245,7 +259,7 @@ frs_habitat_classify(conn,
   species = "CO",
   wsg_code = "BULK")
 
-# Join geometry back for mapping. `id_segment` is unique only WITHIN a
+# Join geometry back for mapping. `id_segment` is at most unique WITHIN a
 # watershed group, and on a shared table one group can hold rows from more
 # than one job, so the key is (id_segment, watershed_group_code,
 # linear_feature_id) — the parent segment is what separates two jobs' rows

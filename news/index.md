@@ -1,5 +1,35 @@
 # Changelog
 
+## fresh (development version)
+
+- The three tables fresh writes now carry a unique key, built on the
+  first write to a table that has no unique index or primary key of its
+  own:
+  [`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)’s
+  `to_streams` on `(linear_feature_id, id_segment)`, the long-format
+  habitat table of
+  [`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md)
+  and
+  [`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
+  on that plus `species_code`, and `<to>_near_river` on that plus
+  `measure`, `threshold` and `distance_max`; on a network with no
+  `linear_feature_id`, `(id_segment, watershed_group_code)` takes the
+  place of the first two. `overwrite = FALSE` over ground the table
+  already holds now raises a duplicate-key error and writes nothing,
+  where it wrote every row a second time (rows with NULL in a key column
+  are not constrained; one way they are written is
+  [\#353](https://github.com/NewGraphEnvironment/fresh/issues/353)). A
+  table that already holds duplicate keys is refused, with the query
+  that lists them, before anything is deleted, and
+  [`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
+  checks an existing `to_streams` before it classifies. A table that
+  already carries a unique key, such as link’s persist tables, keeps it
+  and gains nothing.
+  [`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md)
+  classifies a species given twice once
+  ([\#218](https://github.com/NewGraphEnvironment/fresh/issues/218),
+  [\#322](https://github.com/NewGraphEnvironment/fresh/issues/322)).
+
 ## fresh 0.59.0
 
 **Bundled parameters follow bcfishpass.** This changes output. -
