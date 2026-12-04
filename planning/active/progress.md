@@ -54,3 +54,12 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-04
+
+- Resumed: nothing moved on `origin/main` since the park (e3186ad), so the plan stood; #361 holds no gate answers and the plan no open decisions.
+- Step 0: `NewGraphEnvironment/fresh` is public. Frozen set (37) written from `findings.md`.
+- Step 5 re-list: no `GO-CLOSED`, no `GO-MERGED`; two `GO-NEW`, left for the next pass: #362 (`frs_habitat_species()` lake_rearing with no area floor) and #365 (export the internals link calls).
+- Applied `findings.md`'s backlog diff cleanly. Coverage: all 37 placed (#361 exempt). Tick check: every open move ticks on a copy. `lanes`: the one `LANES-NEW` is `CLASH 5 10` gaining `research/id_segment_identity.md`, as reported. Model read: every open move names a rubric word.
+- Step 6: drafted #355's body (`umbrella_355.md`, `UMBRELLAS=1`); the scan over it and `planning/backlog.md` is clean. One wording change from the report: the opening's list now reads "..., the overlay's docs promise rows that do not count, and a whole-group classify ..." (the existing "and" moved to the new last item).
+- Commits: this one

@@ -93,10 +93,10 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Phase 1: Write the pass and check it (`/backlog-sweep` steps 0, 5, 6, and step 7's file checks)
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`). Write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there. Refuse when that section is missing or empty.
-- [ ] Step 5: the re-list against the frozen set, applying each `GO-CLOSED` / `GO-NEW` / `GO-MERGED` as that step says. Then apply `findings.md`'s `## Backlog edits` diff to `planning/backlog.md` (the new `**Verified:**` line, move 10's row, Order row 15, the `### 15.` section), and pass the coverage check with `SWEEP_ISSUE=361`.
-- [ ] Step 7's file checks, run here because no umbrella number is new: the tick check on a copy, `lanes` (expect only the `CLASH 5 10` line named above), and the model read. Fix the file before anything public changes.
-- [ ] Step 6: draft #355's new body (its current body with the edit above) to `$GD/umbrella_355.md` after the go stamp, and set `UMBRELLAS=1`. Then the scan over `planning/backlog.md` and that draft.
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`). Write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there. Refuse when that section is missing or empty.
+- [x] Step 5: the re-list against the frozen set, applying each `GO-CLOSED` / `GO-NEW` / `GO-MERGED` as that step says. Then apply `findings.md`'s `## Backlog edits` diff to `planning/backlog.md` (the new `**Verified:**` line, move 10's row, Order row 15, the `### 15.` section), and pass the coverage check with `SWEEP_ISSUE=361`.
+- [x] Step 7's file checks, run here because no umbrella number is new: the tick check on a copy, `lanes` (expect only the `CLASH 5 10` line named above), and the model read. Fix the file before anything public changes.
+- [x] Step 6: draft #355's new body (its current body with the edit above) to `$GD/umbrella_355.md` after the go stamp, and set `UMBRELLAS=1`. Then the scan over `planning/backlog.md` and that draft.
 
 ## Phase 2: The umbrella (`/backlog-sweep` step 7)
 
@@ -112,9 +112,9 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Validation
 
-- [ ] Coverage check: all 37 frozen issues placed (#361 exempt)
-- [ ] Public scan clean over `planning/backlog.md` and `umbrella_355.md`
-- [ ] Every open move ticks cleanly on a copy
+- [x] Coverage check: all 37 frozen issues placed (#361 exempt)
+- [x] Public scan clean over `planning/backlog.md` and `umbrella_355.md`
+- [x] Every open move ticks cleanly on a copy
 - [ ] `/code-check` clean (once over the branch)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
