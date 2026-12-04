@@ -58,3 +58,8 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-04
+
+- Phases 0-5 built: audit, tests, key, link comparison, docs, 3 code-check rounds, archive. Commits c649530e..HEAD.
+- Owed: cost script run; link's pre-run check at its next pin bump; a fourth review round over the last doc commit.
