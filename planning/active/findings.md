@@ -160,6 +160,23 @@ Fixtures, 20 cases now, all as expected; four new: link has no list on both (1),
 | 19 | return shapes vs what link's call sites read | mutations 8 to 10 |
 | 20 | the rule in prose: script header, workflow header, `CLAUDE.md`, `link_internals.R`'s comment, this plan's decisions | each re-read against the code after round 3 and rewritten where it lagged (both headers, the plan's failure list) |
 
+## CI proof (#328), 2026-12-04
+
+Two throwaway PRs off this branch, closed once recorded: #363 (`354-ci-green`, the branch as is) and #364 (`354-ci-red`, the branch with `.frs_sql_num(x)` renamed to `(value)` and its `link_internals.R` entry edited to match). Both runs at branch head `dcc5c84c`, link `b424bbdf`, base fresh `e3186ad7` (main):
+
+| run | PR | job | result |
+|---|---|---|---|
+| 47349037451 | #363 green | 22.6 min | success. base 1724 tests, 0 failing, 279 skipped; PR 1724, 0, 279 (PR fresh at merge `936815ce`). fresh loaded from `lib-base` and `lib-pr` respectively, before and after. Internals: PR `same`, base `fresh has no list`. "No regression in link's suite." |
+| 47349041321 | #364 red | 23.9 min | failure at `compare`. PR 1724 tests, 2 failing: `test-lnk_preflight_fresh.R` "lnk_preflight_fresh passes against the real required set" and "each declared internal's formals equal the installed fresh's (#504)"; the re-run of that file against the PR (22 tests, 3 failing expectations) held both. Internals: `differ; link only: .frs_sql_num(x); fresh only: .frs_sql_num(value)`. Exit 1 on both. |
+
+The red run's PR side loading the renamed formal is what proves the PR library holds the PR's fresh. `timeout-minutes: 60` leaves room over the ~23-minute jobs. The three earlier pairs of runs failed in dependency setup (Errors Encountered, below), each reported as "neither run produced results" by `compare`, as designed.
+
+## Validation, 2026-12-04
+
+- `devtools::test()` with the database refused (`PGHOST=127.0.0.1`, `PGPORT=1`, set inside R): 966 tests, 0 failing, 249 skipped (database); `test-link_contract.R` ran all 6 tests, none skipped; `test-test_table_names.R` 17 passing.
+- `lintr::lint_package()` on a worktree of `origin/main` and on the branch, counted per file, linter and source line: identical (1,617 rows each). `lintr::lint(".github/scripts/link_tests.R")`: no lints.
+- `git diff --stat origin/main...HEAD`: `.github/`, `tests/testthat/link_internals.R`, `tests/testthat/test-link_contract.R`, `CLAUDE.md`, `planning/`. No file link reaches (`R/`, `NAMESPACE`, `inst/`) changes.
+
 ## Errors Encountered
 
 | Error | Resolution |

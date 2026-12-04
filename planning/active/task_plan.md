@@ -105,9 +105,9 @@ No plan gate in this pane: a coordinator-dispatched `park review` (2026-12-03), 
 
   Print link's sha.
 - [x] `lintr::lint(".github/scripts/link_tests.R")` clean: `lint_package()` does not reach `.github/` (review). Then `/code-check`, commit.
-- [ ] CI proof, after the push. This PR's own link-tests run is green, with both runs' totals and fresh shas in its log; that proves the plumbing. A throwaway draft PR off this branch renames `.frs_sql_num()`'s formal. It must go red, naming link's `test-lnk_preflight_fresh.R` tests and the internals-list check, which also proves the PR side loaded the PR's fresh. Close it and delete its branch. Record both run ids in `findings.md`.
+- [x] CI proof, after the push. This PR's own link-tests run is green, with both runs' totals and fresh shas in its log; that proves the plumbing. A throwaway draft PR off this branch renames `.frs_sql_num()`'s formal. It must go red, naming link's `test-lnk_preflight_fresh.R` tests and the internals-list check, which also proves the PR side loaded the PR's fresh. Close it and delete its branch. Record both run ids in `findings.md`. (Done through two throwaway PRs, #363 green and #364 red, since this branch's own PR opens after the proof.)
 - [x] Add the sentence to `CLAUDE.md`'s link paragraph (gate answer 2).
-- [ ] File #329's second part (export the four internals, or give link exported equivalents) as its own issue naming move 9, placed nowhere in `planning/backlog.md`. Edit #329's body to point at it.
+- [x] File #329's second part (export the four internals, or give link exported equivalents) as its own issue naming move 9, placed nowhere in `planning/backlog.md`. Edit #329's body to point at it. (Filed as #365.)
 
 ## Owed at the end (reported, done after merge)
 
@@ -115,8 +115,8 @@ No plan gate in this pane: a coordinator-dispatched `park review` (2026-12-03), 
 
 ## Validation
 
-- [ ] Tests pass (`devtools::test()`; the new file runs without a database)
-- [ ] `lintr::lint_package()` adds no lint, compared per file and line against `main`, and `.github/scripts/link_tests.R` lints clean
+- [x] Tests pass (`devtools::test()`; the new file runs without a database)
+- [x] `lintr::lint_package()` adds no lint, compared per file and line against `main`, and `.github/scripts/link_tests.R` lints clean
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
