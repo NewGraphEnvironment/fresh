@@ -63,3 +63,13 @@ mandate; the merge stays with me.
 - Applied `findings.md`'s backlog diff cleanly. Coverage: all 37 placed (#361 exempt). Tick check: every open move ticks on a copy. `lanes`: the one `LANES-NEW` is `CLASH 5 10` gaining `research/id_segment_identity.md`, as reported. Model read: every open move names a rubric word.
 - Step 6: drafted #355's body (`umbrella_355.md`, `UMBRELLAS=1`); the scan over it and `planning/backlog.md` is clean. One wording change from the report: the opening's list now reads "..., the overlay's docs promise rows that do not count, and a whole-group classify ..." (the existing "and" moved to the new last item).
 - Commits: this one
+
+## Phase 2, 2026-12-04
+
+- #355 retitled "Backlog move 10: connectivity step, parameter reads and the whole-group persist key" and its body replaced by the scanned draft; `members_check.sh --list` on the live body prints `#353	15` beside batch 11's four.
+- No closure to comment.
+
+## Phase 3, 2026-12-04
+
+- `prwaits`: no row waits on a PR, so nothing to open. Backlog pass committed as 1f62de07; pass scratch removed from the git dir.
+- Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`.

@@ -100,13 +100,13 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Phase 2: The umbrella (`/backlog-sweep` step 7)
 
-- [ ] Edit #355's title and body to the scanned draft (`gh issue edit 355 --title … --body-file`), and check that `members_check.sh --list` on the new body lists `#353	15`.
-- [ ] No closure to comment.
+- [x] Edit #355's title and body to the scanned draft (`gh issue edit 355 --title … --body-file`), and check that `members_check.sh --list` on the new body lists `#353	15`.
+- [x] No closure to comment.
 
 ## Phase 3: Commit, review, PR (`/backlog-sweep` step 8)
 
-- [ ] Step 8's `prwaits` / `unwait` block (no row waits on a PR today, so it should print nothing).
-- [ ] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 0 moves, 1 batch, 0 closures").
+- [x] Step 8's `prwaits` / `unwait` block (no row waits on a PR today, so it should print nothing).
+- [x] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 0 moves, 1 batch, 0 closures").
 - [ ] `/code-check` after the last edit to `planning/backlog.md`.
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #361` outside any code span (there are no agreed closures to add).
 
