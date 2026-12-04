@@ -2,9 +2,11 @@
 
 **Verified:** 2026-11-22 against 53 open issues · **Produced by:** a read of every open issue body (`gh issue list --state open`) and its comments, each premise checked against `origin/main` at 1dcc7a3 (v0.55.1), every closure claim probed in the tree · the sweep's own issue, #315
 
+**Verified:** 2026-12-03 against 32 open issues · **Produced by:** a read of every open issue this file did not place (`backlog_moves.sh unplaced`) and its comments, each premise checked against `origin/main` at 70ac023 (v0.59.0); link's `getFromNamespace()` calls into fresh read at link's `origin/main`; the fwapg and link issues the bodies name, read for state · the sweep's own issue, #338
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for a blocker outside this file (the owner, another repo, a PR, a count).
-When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue, naming the move it was split from, and leaves it out of this file: the next `/backlog-sweep` reads an issue the file does not name as unplaced, and folds it into a move other than the one it was split from.
+When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue, naming the move it was split from, and places it nowhere in this file. The split may be recorded by number only in a `**Verified:**` paragraph, the move's state cell, its batch's carry line or an `## Order` table's `gate` cell, which `backlog_moves.sh unplaced` reads as provenance: the next `/backlog-sweep` reads the issue as unplaced, and folds it into a move other than the one it was split from.
 `/gh-pr-merge` step 9c ticks the move on merge, and opens a move `**waiting** on PR #N` (this repo's PR, and no other condition) when that PR merges; `/compact-prep` names the next, skipping a move whose `waits on` names a move not yet ticked. A plan that defers one of its batches sets that section's first line to `- [ ] Not yet in a move`: the tick leaves it open and says so, and `next` names it once the move is done, for the next pass to place. A `NONE` from `backlog_moves.sh next` that names batch sections means those batches have no move yet, and a plain `NONE` is not the end either while an open issue is named nowhere here (`/compact-prep` counts them): run `/backlog-sweep` again, the backlog is not finished.
 
 ## Moves
@@ -18,25 +20,35 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | - [ ] 5 | #322 | 2: id_segment identity at assignment (2 issues) | open | A | 1, 3, 4, 6 | fable then opus |
 | - [x] 6 | #323 | 6: bcfishpass parity (4 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/350 | A | 1, 2, 3 | fable then opus |
 | - [x] 7 | #324 | 7: docker image and loader rebuild (5 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/337 | D | — | opus |
-| - [ ] 8 | #325 | 8: gradient breaks (2 issues) | open | A | 1, 3, 5 | fable then opus |
+| - [ ] 8 | #325 | 8: gradient breaks (2 issues) | open | A | 1, 3, 5, 10 | fable then opus |
+| - [ ] 9 | #354 | 10: link guard (2 issues) | open | C | — | opus |
+| - [ ] 10 | #355 | 11: connectivity step and parameter reads (4 issues) | open | A | 5, 9 | opus |
+| - [ ] 11 | #356 | 12: vignettes on fresh's own outputs (5 issues) | open | B | — | opus |
+| - [ ] 12 | #357 | 13: local database build checks (2 issues) | open | A | 5, 8, 10 | opus |
+| - [ ] 13 | #358 | 14: move an existing local fwapg, and rebuild the lut (2 issues) | **waiting** on fwapg's fix to the lut's fallback predicate, the one #304 names, merged to fwapg's `newgraph` branch | D | — | opus |
 
-Lanes: moves sharing a file run one after the other (A, the core habitat code, parity included); docs (B) and docker (D) run beside lane A once their `waits on` moves are ticked.
+Lanes: moves sharing a file run one after the other (A, the core habitat code and every move that edits `CLAUDE.md`); the link guard (C), vignettes (B) and docker (D) run beside lane A once their `waits on` moves are ticked. Move 5's `data-raw/` was narrowed on 2026-12-03 to the orphan audit its batch plans (a new script, or the existing habitat audit extended), so it no longer holds every `data-raw/` file; its plan may rename the new script.
 
 Tracks are separate efforts, not moves, each worked across several repos from its own umbrella: speed (`track:speed`) carries #65, #167, #199 and #275; package boundaries (`track:package-boundaries`) carries #288.
 
 ## Order
 
-| # | tracking | batch | issues | gate | why here |
-|---|---|---|---:|---|---|
-| 1 | #318 | watershed-group keying fixes: #294, #308, #277 | 3 | #308's option; #277 refuse or document | the keying family's third recurrence; #294 deletes other groups' rows |
-| 2 | #322 | id_segment identity at assignment: #218, #300 | 2 | the persisted key (stored data) | one key design; waits on batch 1 |
-| 3 | #319 | rules loading and persist validators: #267, #222, #239, #251, #250 | 5 | #251 floor; #222 missing flag column | three silent misclassifications, one loader |
-| 4 | #320 | frs_habitat() job plumbing: #310, #312, #311 | 3 | schema option or argument; `conn_args` | one job-setup path |
-| 5 | #320 | frs_db_query read path: #21, #30, #244 | 3 | `drop_zm` default (breaking) | one function |
-| 6 | #323 | bcfishpass parity: #219, #189, #178, #258 | 4 | what bcfishpass uses; trigger or rewrite | one parity oracle |
-| 7 | #324 | docker image and loader rebuild: #253, #68, #304, #306, #302 | 5 | the image move | one full rebuild verifies all |
-| 8 | #325 | gradient breaks: #85, #257 | 2 | exit breaks vs parity | one vertex walk |
-| 9 | #321 | docs, naming and research re-verification: #303, #255, #299, #11, #227, #316, #317 | 7 | the README opening line | one writing pass |
+| # | tracking | batch | issues | gate | headless | why here |
+|---|---|---|---:|---|---|---|
+| 1 | #318 | watershed-group keying fixes: #294, #308, #277 | 3 | #308's option; #277 refuse or document | — | the keying family's third recurrence; #294 deletes other groups' rows |
+| 2 | #322 | id_segment identity at assignment: #218, #300 | 2 | the persisted key (stored data) | — | one key design; waits on batch 1 |
+| 3 | #319 | rules loading and persist validators: #267, #222, #239, #251, #250 | 5 | #251 floor; #222 missing flag column | — | three silent misclassifications, one loader |
+| 4 | #320 | frs_habitat() job plumbing: #310, #312, #311 | 3 | schema option or argument; `conn_args` | — | one job-setup path |
+| 5 | #320 | frs_db_query read path: #21, #30, #244 | 3 | `drop_zm` default (breaking) | — | one function |
+| 6 | #323 | bcfishpass parity: #219, #189, #178, #258 | 4 | what bcfishpass uses; trigger or rewrite | — | one parity oracle |
+| 7 | #324 | docker image and loader rebuild: #253, #68, #304, #306, #302 | 5 | the image move | — | one full rebuild verifies all |
+| 8 | #325 | gradient breaks: #85, #257 | 2 | exit breaks vs parity | — | one vertex walk |
+| 9 | #321 | docs, naming and research re-verification: #303, #255, #299, #11, #227, #316, #317 | 7 | the README opening line | — | one writing pass |
+| 10 | #354 | link guard: #329, #328 | 2 | #328's workflow here or in the shared workflows repo; #329's exports as their own issue or not | — | one oracle, link's own suite and internals list, for every later merge |
+| 11 | #355 | connectivity step and parameter reads: #352, #349, #330, #351 | 4 | #352 one target per species or per rule; #351 correct the docs or widen the test; #330 read reservoirs or freeze the wide path; #349 `""` as missing or `na.strings` | — | one link before/after and #323's SQL baseline cover all four |
+| 12 | #356 | vignettes on fresh's own outputs: #345, #340, #346, #341, #342 | 5 | #345 persisted outputs or a fresh run with the bundled CSVs; #342 ship the `.Rmd.orig` sources or not | — | one regeneration and re-knit of every vignette |
+| 13 | #357 | local database build checks: #334, #336 | 2 | #336's option (re-key, point the trial example elsewhere, or carry the fwapg rework); #334 call `process.sh` or repeat its load steps | — | one scratch fwapg built from `docker/` verifies both |
+| 14 | #358 | move an existing local fwapg, and rebuild the lut: #335, #304 | 2 | a change to the owner's machine; also bring fwapg functions current; re-publish the lut's Parquet copy | — | one before/after of link's outputs over one maintenance window |
 
 ### 1. Watershed-group keying fixes
 
@@ -50,7 +62,7 @@ Tracks are separate efforts, not moves, each worked across several repos from it
 
 - [ ] Carried by move 5, #322
 
-**Touches:** `R/utils.R`, `R/frs_break.R`, `R/frs_network_segment.R`, `R/frs_habitat_classify.R`, `R/frs_habitat_overlay.R`, `R/frs_near_river.R`, `research/id_segment_identity.md`, `data-raw/`, `CLAUDE.md`
+**Touches:** `R/utils.R`, `R/frs_break.R`, `R/frs_network_segment.R`, `R/frs_habitat_classify.R`, `R/frs_habitat_overlay.R`, `R/frs_near_river.R`, `research/id_segment_identity.md`, a new `data-raw/id_segment_audit_300.R`, `data-raw/habitat_audit_293.R`, `CLAUDE.md`
 
 #218's docs are mostly done; its unique index is not, and as proposed it is unsafe (81 of 275 derived ids collide inside one group), so the key must include `linear_feature_id`. #300's orphaned rows need the same design, and a migration or audit. Gate: the persisted key (stored data). Waits on batch 1.
 
@@ -110,6 +122,46 @@ One full rebuild verifies all five: the loader fix in the open PR #254 (closes #
 
 #303 and #255: the README's opening and its capability list and roadmap. #299: two verb-first `data-raw/` names now. #11: vignette citations. #227: `pipeline_wsg.R` defaults to BULK. #316 and #317: two research files with no Verified date. Gate: the README opening line.
 
+### 10. Link guard
+
+- [ ] Carried by move 9, #354
+
+**Touches:** a new `tests/testthat/test-link_contract.R`, a new `.github/workflows/link-tests.yaml`
+
+#329: a test pins the formals of the four internals link reaches through `getFromNamespace()`: `.frs_run_connectivity()`, `.frs_habitat_models()`, `.frs_near_river_specs()` and `.frs_sql_num()` (link's own list, read 2026-12-03, names the same four; link's side of the contract has shipped). #328: a pull-request workflow runs link's test suite against the branch's fresh and against `main`, and fails only on a test that passes on `main` and fails on the branch. Together they automate the link check `CLAUDE.md` asks of every merge, which every later move here would otherwise repeat by hand. `CLAUDE.md` already names both issues as the automation, so it needs no edit here. Gate: #328's workflow lives in this repo or in the shared workflows repo; #329's second part, exporting the four, is filed as its own issue if wanted, since it edits `R/`, `NAMESPACE`, `man/` and `_pkgdown.yml`.
+
+### 11. Connectivity step and parameter reads
+
+- [ ] Carried by move 10, #355
+
+**Touches:** `R/frs_habitat.R`, `R/frs_params.R`, `R/frs_habitat_overlay.R`, `R/frs_habitat_classify.R`, `R/frs_cluster.R`, `R/utils.R`, `man/frs_habitat_overlay.Rd`, `man/frs_habitat_species.Rd`, `man/frs_habitat_connect.Rd`, `NEWS.md`, `CLAUDE.md`, `tests/testthat/test-frs_habitat_connect.R`, `tests/testthat/test-frs_params.R`, `tests/testthat/test-frs_habitat_overlay.R`, `tests/testthat/test-frs_habitat.R`, `tests/testthat/fixtures/sql_baseline_323.rds`, `tests/testthat/helper-sql_baseline_323.R`
+
+Four defects in what the connectivity step and the habitat readers take from their inputs. #352: the first `requires_connected` spawn rule decides the check for all of a species' spawning, and the waterbody arm ignores the named target. #349: a blank `cluster_direction` reads as `""`, so the default never applies and `frs_cluster()` stops. #330: `frs_habitat_species()`'s `lake_rearing` reads lakes only, while the long-format bucket reads reservoirs too. #351: the overlay's docs and a NEWS bullet say the indicator test is whitespace insensitive, and it trims spaces only. #352, #349 and #351 were found in #323's review and reach code link calls, so one before/after of link's suite and #323's committed SQL baseline cover them; #330, from #319's review, shares `R/frs_habitat.R`, and `tests/testthat/test-frs_habitat.R` is its oracle. Gate: #352 one target per species (the loader refuses a second) or a check per rule; #351 correct the two sentences, or widen the test, which changes which rows count; #330 read reservoirs (which also makes `CLAUDE.md`'s sentence on #330 false), or say the wide path is frozen; #349 treat `""` as missing at the two reads, or read the CSV with `na.strings` everywhere fresh reads it in `R/`; the habitat vignette's own read of the file is batch 12's, under either option. In flight elsewhere: link has open work opting its overlay call into fresh's range rules (search `repo:NewGraphEnvironment/link is:open range_mode`), which a wider #351 test would change under it. Waits on move 5, which edits `R/utils.R` and `R/frs_habitat_overlay.R`, and on move 9, whose workflow is the link check. Moves 8 and 12 wait on this one, since all three edit `CLAUDE.md` and this move ranks above both.
+
+### 12. Vignettes on fresh's own outputs
+
+- [ ] Carried by move 11, #356
+
+**Touches:** `vignettes/`, `data-raw/example_byman_ailport.R`, `data-raw/vignette_habitat_pipeline.R`, `data-raw/bcfishpass_crossings.R`, `data-raw/bcfishpass_falls.R`, `inst/extdata/byman_ailport.rds`, `inst/extdata/byman_ailport_aoi.gpkg`, `inst/extdata/byman_ailport_subbasins.rds`, `inst/extdata/byman_ailport_subbasins_no_aoi.rds`, `inst/extdata/byman_ailport_habitat.rds`, `inst/extdata/subbasin_data.rds`, `R/frs_channel_width.R`, `man/frs_channel_width.Rd`, `R/frs_db_conn.R`, `man/frs_db_conn.Rd`, `.Rbuildignore`
+
+#345: two vignettes read coho habitat, two read crossings or falls, and the habitat vignette's data script reads crossings, all from `bcfishpass` tables. #340: four `data-raw/` scripts and three vignette files describe one machine's database connection, and `frs_db_conn()`'s published example passes the same port. #346: the watershed layers the vignettes read carry no citation. #341: a habitat-vignette sentence says lake rearing uses channel width, and `frs_channel_width()`'s parity paragraph overstates its recipe. #342: the `.Rmd.orig` sources ship in the tarball. One regeneration of the vignette data and one re-knit of every vignette verify all five, and #345's choice decides what #340's headers say. A re-knit that runs fresh's classification shows output from before moves 5, 8 and 10, which is accepted. Batch 12 also reads `parameters_fresh.csv` with `na.strings = c("", "NA")` where the habitat vignette and its data script read it (`vignettes/habitat-pipeline.Rmd:74`, `data-raw/vignette_habitat_pipeline.R:54`), so a blank `cluster_direction` (#349, move 10) reads as missing whichever of #349's options move 10 takes. Gate: #345 read fresh's persisted outputs, or run fresh's classification with the bundled `falls.csv` and `crossings.csv`; #342 ship the sources or exclude them.
+
+### 13. Local database build checks
+
+- [ ] Carried by move 12, #357
+
+**Touches:** `docker/load.sh`, `docker/README.md`, `tests/testthat/test-frs_fwapg_gate.R`, `tests/testthat/helper-db.R`, `tests/testthat/test-frs_migration_trial.R`, a new `data-raw/logs/bcfishobs_load_334/`, `CLAUDE.md`
+
+#334: `docker/load.sh --bcfishobs` runs `make all`, and bcfishobs has had no Makefile since October 2024, so stage 4 fails. #336: the fwapg gate folds the head-case measure and the watershed fix into one key, and `CLAUDE.md`'s `FRESH_FWAPG_TRIAL` example names a migration that carries only the second. One scratch fwapg built from `docker/` with `--bcfishobs` verifies the loader and runs the gate under `FRESH_FWAPG_CURRENT=true`. The scratch build sets its own `FRESH_DB_DATA`, `FRESH_DB_PORT` and container names, so it never touches the database move 13 moves. Gate: #336 key each gated test on its own behaviour, point the trial example at the rework's branch, or carry the rework onto the fwapg branch the loader builds (work in the fwapg fork); #334 call `process.sh` and stop it before it publishes, or repeat its two load steps in fresh's loader. Waits on moves 5, 8 and 10, which edit `CLAUDE.md`.
+
+### 14. Move an existing local fwapg, and rebuild the lut
+
+- [ ] Carried by move 13, #358
+
+**Touches:** a new `data-raw/fwapg_move_335.R`, a new `data-raw/logs/fwapg_move_335/`
+
+#335: an existing local fwapg is still on the old image (GEOS 3.9.0), so moving it means a collation rebuild, a PostGIS extension update and a before/after of link's outputs. #304: a database built on arm64 misses lut rows whose stream midpoint lies on a watershed edge (2,835 in 239 groups); the fix is the lut's fallback predicate in fwapg, open there, after which the lut is rebuilt and its per-group Parquet copy re-published. #304's third ask, listing the other derived tables built under GEOS 3.9.0, is read against its own later measurement, which puts the miss in the architecture rather than the GEOS version: only the lut uses a spatial predicate in fwapg's load. #335's last step is the same rebuild, so the move waits for the fwapg fix and pays for one before/after of link's outputs, over one window with link runs stopped. Gate: a change to the owner's machine and its database; whether to bring the database's fwapg functions current in the same window; re-publishing the Parquet copy; or run #335 now without the lut, and pay a second before/after later. In flight elsewhere: fwapg has a second, larger lut gap open (segments with no lookup row at all; search `repo:NewGraphEnvironment/fwapg is:open fwa_streams_watersheds_lut`), which the same rebuild would pick up if it lands first.
+
 ## Singles
 
 - #105: feature-code categories; nothing consumes them today. Keep, or close on the owner's word.
@@ -130,3 +182,4 @@ One full rebuild verifies all five: the loader fix in the open PR #254 (closes #
 - #233: closed, superseded by batch 5.
 - #235: closed, superseded: #64 done, #199, #65 and #167 on the speed track.
 - #236: closed, superseded: #227 in batch 9, #85 in batch 8, #105 a single.
+- #258: closed, no longer wanted: the owner decided at move 6's plan gate (2026-12-03) to build nothing, since link fixed the case that prompted it on its own side.

@@ -14,17 +14,23 @@ No plan gate in this pane: a `/coordinator` dispatched this session (`GATE=coord
 - **Move 5's `data-raw/` is narrowed** to its orphan audit: a new `data-raw/id_segment_audit_300.R`, or the existing `data-raw/habitat_audit_293.R` extended. As a whole directory it clashed with moves 11 and 13, which edit other `data-raw/` files. #322's body still says `data-raw/`, so the build comments on #322 to say so; move 5's session may rename the script.
 - **The link guard does not edit `CLAUDE.md`.** Its line 28 already names #328 and #329 as the automation, and stays true once they ship. So move 9, the top-ranked move, is free now, in a lane of its own (C).
 - **#329's export option is filed as its own issue if wanted.** It edits `R/`, `NAMESPACE`, `man/` and `_pkgdown.yml` (move 8's), which the guard's Touches do not cover.
-- **`CLAUDE.md` clashes are settled by the default.** Move 12 waits on moves 5 and 8 (the owner may reverse 8/12 under Open decisions). Move 10 waits on move 5 for `R/utils.R`, `R/frs_habitat_classify.R` and `R/frs_habitat_overlay.R`, and on move 9 for the link check.
+- **`CLAUDE.md` clashes are settled by the default.** Move 12 waits on moves 5 and 8 (the owner kept that order at the gate). Move 10 waits on move 5 for `R/utils.R`, `R/frs_habitat_classify.R`, `R/frs_habitat_overlay.R` and `CLAUDE.md`, and on move 9 for the link check. Code-check round 1 (2026-12-04) found move 10 edits `CLAUDE.md` too (#330's sentence), so moves 8 and 12 also wait on move 10, which ranks above both: move 8's row gains `10`, a row the owner already had.
 - **Moves 12 and 13 share one machine's `docker/` stack.** Move 12's scratch build sets its own `FRESH_DB_DATA`, `FRESH_DB_PORT` and container names, said in its batch.
 - **Move 13's state cell describes its check in words:** fwapg's lut fallback fix, the one #304 names, merged to fwapg's `newgraph` branch. Neither the file nor these notes carry another repo's issue number.
 - **The `## Order` table gains the `headless` column.** Every row reads `—`, since every batch has a gate.
 - **The header's split paragraph takes the current wording:** a split recorded in a `**Verified:**` paragraph, a state cell, a carry line or a gate cell is provenance, and still reads as unplaced.
 
+- **The owner's answers to the plan's open decisions** (#338's body, "Answered at the plan gate, 2026-12-03"), each the default:
+  1. #105 and #246: keep both as singles; no closures this pass.
+  2. Order of moves 8 and 12: move 12 waits on move 8.
+  3. Move 13: wait for fwapg's lut fix.
+  4. `frs_db_conn()`'s example: kept in move 11.
+
 ## Report
 
 ### Proposed closures
 
-None to make. #258 (a measure tolerance on classify) was closed at 21:37Z on 2026-12-03, before the frozen re-list, as no longer wanted. The owner had decided at move 6's plan gate to build nothing. The file records it under `## Closed and transferred`. The owner-filed singles #105 and #246 are asked again under Open decisions.
+None to make. #258 (a measure tolerance on classify) was closed at 21:37Z on 2026-12-03, before the frozen re-list, as no longer wanted. The owner had decided at move 6's plan gate to build nothing. The file records it under `## Closed and transferred`. The owner kept the singles #105 and #246 at the gate.
 
 ### Moves and batches
 
@@ -48,7 +54,7 @@ Five new moves, one batch each. Every model is `opus`: each is multi-file work w
 
 **Move 11, batch 12: vignettes on fresh's own outputs** (#345, #340, #346, #341, #342). Lane B; free now.
 - #345: two vignettes read coho habitat from `bcfishpass`, and two read crossings or falls. The habitat vignette's data script also reads crossings.
-- #340: one machine's tunnel and port in four `data-raw/` scripts and three vignette files (both `.Rmd.orig` files and the knitted `subbasin-query.Rmd`). `frs_db_conn()`'s published example (`R/frs_db_conn.R:89`) passes the same port, so it is folded in; see Open decisions.
+- #340: one machine's tunnel and port in four `data-raw/` scripts and three vignette files (both `.Rmd.orig` files and the knitted `subbasin-query.Rmd`). `frs_db_conn()`'s published example (`R/frs_db_conn.R:89`) passes the same port, so it is folded in, as the owner kept at the gate.
 - #346: `references.bib` cites the stream network, lakes and wetlands only.
 - #341: `vignettes/habitat-pipeline.Rmd:180` says lake rearing uses channel width; `R/frs_channel_width.R:75-80` overstates the group-max recipe.
 - #342: `.Rbuildignore` does not exclude the two `.Rmd.orig` files.
@@ -80,10 +86,11 @@ No recurrence promotes anything this pass.
 
 ### Lanes the pass makes
 
-`lanes` on the draft prints four `CLASH` pairs, each with a wait:
+`lanes` on the draft printed four `CLASH` pairs, each with a wait; code-check round 1 added two more, 8/10 and 10/12:
 - 5/8 (existing).
 - 5/10 (`R/utils.R`, `R/frs_habitat_classify.R`, `R/frs_habitat_overlay.R`): 10 waits on 5.
 - 5/12 and 8/12 (`CLAUDE.md`): 12 waits on both.
+- 8/10 and 10/12 (`CLAUDE.md`, added by code-check round 1): 8 and 12 wait on 10.
 
 No existing row's `waits on` changes. Move 5's `data-raw/` directory clashes with 11 and 13 are gone after the narrowing. Free now: move 5 (lane A, in its own session), move 9 (lane C) and move 11 (lane B).
 
@@ -102,27 +109,20 @@ public repo: the file and the umbrella bodies will be scanned before writing. Th
 
 Umbrella titles and bodies: `findings.md`, `## Umbrella drafts`.
 
-## Open decisions
-
-1. **#105 and #246.** #105 (feature-code categories) and #246 (upstream area for placeholder segments) have waited on the owner's word since the last pass. Keep both as singles, or close either? A close goes in the PR body's `Closes` lines, with a reason comment at step 7.
-2. **Order of moves 8 and 12.** By default move 12 (a broken loader stage and one `CLAUDE.md` example) waits on move 8 (gradient breaks, with #85's parity gate and #257's possible split). The other way round starts the small fix sooner and makes move 8 wait on 12, which changes a row the owner already has.
-3. **Move 13: wait, or move now.** Move 13 waits for fwapg's lut fix, so an existing database stays on GEOS 3.9.0 until then. Moving it now means a second before/after of link's outputs when the lut is rebuilt. Wait (the default), or open move 13 now and split the lut rebuild into its own issue?
-4. **`frs_db_conn()`'s example in move 11.** Folded in by default: it publishes the same one-machine port #340 removes from scripts, but #340's own done-when grep does not cover `R/`. Keep it in move 11, or leave it for the next pass?
-
 ## Phase 1: Write the pass
 
-- [ ] `git fetch` and `git merge origin/main`: the branch is off 70ac023, and a move that merges first ticks `planning/backlog.md` on `main`. Then `git apply --check planning/active/backlog_draft.patch`. If move 5 is ticked by then, drop the patch's hunk that narrows its Touches and redo the lanes check below.
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`). Write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty.
-- [ ] `/backlog-sweep` step 5's re-list against the frozen set, and its go stamp. Note each `GO-CLOSED` (placed under Closed after the apply) and each `GO-NEW` (left for the next pass).
-- [ ] Apply this plan's draft (`git apply planning/active/backlog_draft.patch`), then each `GO-CLOSED` and any change the owner's answers make. Run step 5's coverage check with `SWEEP_ISSUE=338`.
-- [ ] `/backlog-sweep` step 6: draft the five umbrella bodies from `findings.md` to `$GD/umbrella_<n>.md` after the go stamp, with `UMBRELLAS=5`. Then run the public scan over `planning/backlog.md` and every draft.
+- [x] `git fetch` and `git merge origin/main`: the branch is off 70ac023, and a move that merges first ticks `planning/backlog.md` on `main`. Then `git apply --check planning/active/backlog_draft.patch`. If move 5 is ticked by then, drop the patch's hunk that narrows its Touches and redo the lanes check below.
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`). Write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty.
+- [x] `/backlog-sweep` step 5's re-list against the frozen set, and its go stamp. Note each `GO-CLOSED` (placed under Closed after the apply) and each `GO-NEW` (left for the next pass).
+- [x] Apply this plan's draft (`git apply planning/active/backlog_draft.patch`), then each `GO-CLOSED` and any change the owner's answers make. Run step 5's coverage check with `SWEEP_ISSUE=338`.
+- [x] `/backlog-sweep` step 6: draft the five umbrella bodies from `findings.md` to `$GD/umbrella_<n>.md` after the go stamp, with `UMBRELLAS=5`. Then run the public scan over `planning/backlog.md` and every draft.
 
 ## Phase 2: File and record
 
-- [ ] Step 7: file the five umbrellas through `--body-file`, titles and bodies as in `findings.md`. Replace the stand-ins #9001-#9005 in `planning/backlog.md` with the filed numbers (Moves row, Order row and carry line, three each).
-- [ ] Step 7: comment on #322 that the sweep narrowed its batch's `data-raw/` Touches to the orphan audit, naming the two paths.
-- [ ] Step 7: run the tick check on a copy, then `lanes` again. Expect the four pairs above (5/8, 5/10, 5/12, 8/12), each with its wait, and no `UNKNOWN`. Then the model check.
-- [ ] Step 7: for each closure the owner agrees under Open decisions, scan its reason with `public_leak_scan`, then post it as a comment on the issue without closing it.
+- [x] Step 7: file the five umbrellas through `--body-file`, titles and bodies as in `findings.md`. Replace the stand-ins #9001-#9005 in `planning/backlog.md` with the filed numbers (Moves row, Order row and carry line, three each).
+- [x] Step 7: comment on #322 that the sweep narrowed its batch's `data-raw/` Touches to the orphan audit, naming the two paths.
+- [x] Step 7: run the tick check on a copy, then `lanes` again. Expect the pairs above (5/8, 5/10, 5/12, 8/12, and after code-check round 1 8/10 and 10/12), each with its wait, and no `UNKNOWN`. Then the model check.
+- [x] Step 7: for each closure the owner agreed at the gate (none this pass), scan its reason with `public_leak_scan`, then post it as a comment on the issue without closing it.
 - [ ] `/code-check` on the staged `planning/backlog.md`, before the commit.
 - [ ] Step 8 on this branch, never on `main`: open any move whose PR has merged, then commit `planning/backlog.md` (`Backlog pass: 5 moves, 5 batches, <c> closures`) and push the branch.
 

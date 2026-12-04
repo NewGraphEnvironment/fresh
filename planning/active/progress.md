@@ -53,3 +53,12 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phases 1-2, 2026-12-04 (UTC)
+
+- Resumed from the park; the branch was current with `origin/main` (nothing moved since 70ac023). #338's body held the owner's answers to all four open decisions, each the default; recorded under the plan's decisions.
+- Step 5 re-list: no `GO-CLOSED`; one `GO-NEW`, #353 (a whole-group classify writing NULL parents), filed 00:39Z after the report and left for the next pass.
+- Applied `backlog_draft.patch` (identical to the parked draft); coverage: all 32 frozen issues placed, #338 exempt.
+- Public scan clean on `planning/backlog.md` and the five umbrella drafts. Filed umbrellas #354 (move 9), #355 (10), #356 (11), #357 (12), #358 (13); stand-ins replaced, three each.
+- Tick check clean on a copy; `lanes` prints the four expected pairs (5/8, 5/10, 5/12, 8/12), each with its wait, no `UNKNOWN`; models all in the rubric; `free` names moves 5, 9 and 11.
+- Commented on #322 with the narrowed Touches. No closures this pass.

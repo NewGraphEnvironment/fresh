@@ -83,10 +83,14 @@ After the Plan review's corrections:
 
 ```
 CLASH 5 8: R/frs_break.R, CLAUDE.md                                (existing)
-CLASH 5 10: R/utils.R, R/frs_habitat_classify.R, R/frs_habitat_overlay.R   new: 10 waits on 5
+CLASH 5 10: R/utils.R, R/frs_habitat_classify.R, R/frs_habitat_overlay.R, CLAUDE.md   new: 10 waits on 5
 CLASH 5 12: CLAUDE.md                                               new: 12 waits on 5
+CLASH 8 10: CLAUDE.md                                               new: 8 waits on 10
 CLASH 8 12: CLAUDE.md                                               new: 12 waits on 8
+CLASH 10 12: CLAUDE.md                                              new: 12 waits on 10
 ```
+
+The 8/10 and 10/12 pairs came from code-check round 1 (2026-12-04): #330's reservoirs option makes `CLAUDE.md`'s sentence on #330 false, so move 10 edits `CLAUDE.md` too. Move 10 ranks above moves 8 and 12, so by the sweep's rule both wait on it; move 8's row gains `10`.
 
 Every other pair is `FREE`. The first draft had six new pairs, while move 9 listed `CLAUDE.md` and move 5's Touches held all of `data-raw/`. `free` on the draft names move 5 (`/planning-init #322`, lane A), move 9 (stand-in #9001, lane C) and move 11 (stand-in #9003, lane B).
 
@@ -139,16 +143,16 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 **Why here:** #352, #349 and #351 were found in #323's review and reach code link calls, so one before/after of link's suite and #323's committed SQL baseline (`tests/testthat/fixtures/sql_baseline_323.rds`) cover them together. #330, from #319's review, shares `R/frs_habitat.R`, and `tests/testthat/test-frs_habitat.R` is its oracle.
 
-**Touches:** `R/frs_habitat.R`, `R/frs_params.R`, `R/frs_habitat_overlay.R`, `R/frs_habitat_classify.R`, `R/frs_cluster.R`, `R/utils.R`, `man/frs_habitat_overlay.Rd`, `man/frs_habitat_species.Rd`, `man/frs_habitat_connect.Rd`, `NEWS.md`, `tests/testthat/test-frs_habitat_connect.R`, `tests/testthat/test-frs_params.R`, `tests/testthat/test-frs_habitat_overlay.R`, `tests/testthat/test-frs_habitat.R`, `tests/testthat/fixtures/sql_baseline_323.rds`, `tests/testthat/helper-sql_baseline_323.R`
+**Touches:** `R/frs_habitat.R`, `R/frs_params.R`, `R/frs_habitat_overlay.R`, `R/frs_habitat_classify.R`, `R/frs_cluster.R`, `R/utils.R`, `man/frs_habitat_overlay.Rd`, `man/frs_habitat_species.Rd`, `man/frs_habitat_connect.Rd`, `NEWS.md`, `CLAUDE.md`, `tests/testthat/test-frs_habitat_connect.R`, `tests/testthat/test-frs_params.R`, `tests/testthat/test-frs_habitat_overlay.R`, `tests/testthat/test-frs_habitat.R`, `tests/testthat/fixtures/sql_baseline_323.rds`, `tests/testthat/helper-sql_baseline_323.R`
 
 **To decide at the gate:**
 
 - #352: one `requires_connected` target per species, with the loader refusing a second; or a check per rule over the segments that rule classified.
 - #351: correct the two sentences; or widen the test, which changes which rows count.
-- #330: read reservoirs too; or say the wide path is frozen.
-- #349: treat `""` as missing at the two direction reads; or read the CSV with `na.strings` at every read site in `R/`, leaving the habitat vignette's own `read.csv()` to move 11.
+- #330: read reservoirs too, which also makes `CLAUDE.md`'s sentence on #330 false; or say the wide path is frozen.
+- #349: treat `""` as missing at the two direction reads; or read the CSV with `na.strings` at every read site in `R/`. The habitat vignette's own read of the file is move 11's (#356), under either option.
 
-In flight elsewhere: link is opting its overlay call into fresh's range rules (search `repo:NewGraphEnvironment/link is:open range_mode`), and a wider #351 test would change rows under it. Waits on move 5 (`R/utils.R`, `R/frs_habitat_classify.R`, `R/frs_habitat_overlay.R`) and on move 9, whose workflow is the link check.
+In flight elsewhere: link is opting its overlay call into fresh's range rules (search `repo:NewGraphEnvironment/link is:open range_mode`), and a wider #351 test would change rows under it. Waits on move 5 (`R/utils.R`, `R/frs_habitat_classify.R`, `R/frs_habitat_overlay.R`) and on move 9, whose workflow is the link check. Moves 8 (#325) and 12 (#357) wait on this one, since all three edit `CLAUDE.md`.
 
 | issue | title |
 |---|---|
@@ -171,7 +175,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 ## Batch 12: Vignettes on fresh's own outputs
 
-**Why here:** One regeneration of the vignette data and one re-knit of every vignette verify all five, and #345's choice decides what #340's headers say. A re-knit that runs fresh's classification shows output from before moves 5, 8 and 10, which is accepted.
+**Why here:** One regeneration of the vignette data and one re-knit of every vignette verify all five, and #345's choice decides what #340's headers say. A re-knit that runs fresh's classification shows output from before moves 5, 8 and 10, which is accepted. This batch also reads `parameters_fresh.csv` with `na.strings = c("", "NA")` where the habitat vignette and its data script read it (`vignettes/habitat-pipeline.Rmd:74`, `data-raw/vignette_habitat_pipeline.R:54`), so a blank `cluster_direction` (#349, move 10's #355) reads as missing whichever of #349's options move 10 takes.
 
 **Touches:** `vignettes/`, `data-raw/example_byman_ailport.R`, `data-raw/vignette_habitat_pipeline.R`, `data-raw/bcfishpass_crossings.R`, `data-raw/bcfishpass_falls.R`, `inst/extdata/byman_ailport.rds`, `inst/extdata/byman_ailport_aoi.gpkg`, `inst/extdata/byman_ailport_subbasins.rds`, `inst/extdata/byman_ailport_subbasins_no_aoi.rds`, `inst/extdata/byman_ailport_habitat.rds`, `inst/extdata/subbasin_data.rds`, `R/frs_channel_width.R`, `man/frs_channel_width.Rd`, `R/frs_db_conn.R`, `man/frs_db_conn.Rd`, `.Rbuildignore`
 
@@ -213,7 +217,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 - #336: key each gated test on its own behaviour; point `CLAUDE.md`'s trial example at the rework's branch; or carry the rework onto the fwapg branch the loader builds (work in the fwapg fork).
 - #334: call `process.sh` and stop it before the parquet dump and the S3 ACL call; or repeat its two load steps in fresh's loader, which cannot publish by accident.
 
-In flight elsewhere: fwapg's follow-up for the `fwa_indexpoint()` rework is open (search `repo:NewGraphEnvironment/fwapg is:open indexpoint`). Waits on moves 5 and 8, which edit `CLAUDE.md`.
+In flight elsewhere: fwapg's follow-up for the `fwa_indexpoint()` rework is open (search `repo:NewGraphEnvironment/fwapg is:open indexpoint`). Waits on moves 5, 8 and 10, which edit `CLAUDE.md`.
 
 | issue | title |
 |---|---|
@@ -254,9 +258,16 @@ In flight elsewhere: fwapg also has a larger lut gap open, for segments with no 
 | #304 | fwa_streams_watersheds_lut misses streams whose midpoint is on a watershed edge, on arm64 builds |
 ```
 
+## At the go (2026-12-04 UTC)
+
+- `GO-NEW`: #353, filed after the report. Left for the next pass, unplaced.
+- `GO-CLOSED`: none. `GO-MERGED`: none.
+- Umbrellas filed: move 9 #354, move 10 #355, move 11 #356, move 12 #357, move 13 #358.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
 | `diff -U1 --label` failed: the shell's `diff` is a wrapper over `git diff` | `/usr/bin/diff` |
+| BSD `sed` has no `\b`, so replacing the stand-ins changed nothing and the checks ran on stand-ins | `perl -pi` with `(?!\d)` |
 | The Plan review was asked to run synchronously and the harness backgrounded it | waited for its completion notification before committing |
