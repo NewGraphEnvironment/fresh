@@ -108,7 +108,7 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 - [x] Step 8's `prwaits` / `unwait` block (no row waits on a PR today, so it should print nothing).
 - [x] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 0 moves, 1 batch, 0 closures").
 - [x] `/code-check` after the last edit to `planning/backlog.md`.
-- [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #361` outside any code span (there are no agreed closures to add).
+- [x] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #361` outside any code span (there are no agreed closures to add).
 
 ## Validation
 
@@ -117,7 +117,7 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 - [x] Every open move ticks cleanly on a copy
 - [x] `/code-check` clean (once over the branch)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
