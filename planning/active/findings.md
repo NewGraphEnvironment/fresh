@@ -166,5 +166,6 @@ Fixtures, 20 cases now, all as expected; four new: link has no list on both (1),
 |-------|------------|
 | The fixture harness passed the PR's internals string only for four-element cases, so the first run of the new internals cases read all wrong | `length(cs) >= 4`; a harness result that contradicts the code is checked against the harness first |
 | First CI runs (47346113074, 47346117147): `setup-r-dependencies` failed, `Could not solve package dependencies: deps::../fresh-pr: Conflicts with deps::../fresh-base`. `compare` then failed on "neither run produced results", as designed | pak takes one `deps::` ref per package: resolve from the PR's fresh only, then `devtools::install_deps("fresh-base", upgrade = "never")` for anything the base needs beyond it |
+| Second CI runs (47348290952, 47348299379): `devtools::install_deps()` stopped, "The package \"remotes\" is required" (deprecated in devtools 2.5.0) | `any::remotes` in `extra-packages`, `remotes::install_deps()` |
 | An assertion on `formals(frs_habitat_connect)` inside `local_mocked_bindings()` read the mock and failed unmutated | Read the real formals before mocking; check the unmutated baseline is green before any mutation run |
 | link's tests reached the local fwapg despite `PGPORT=1` (hard-coded `localhost:5432`) | `PGSSLMODE=require`, which the SSL-less container refuses |
