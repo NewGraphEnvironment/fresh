@@ -48,7 +48,7 @@ Five new moves, one batch each. Every model is `opus`: each is multi-file work w
 - #349: a blank `cluster_direction` reads as `""`, so the fallbacks at `R/frs_habitat.R:1424` and `:1496` never fire and `frs_cluster()` stops.
 - #330: `frs_habitat_species()` still reads `fwa_lakes_poly` alone (`R/frs_habitat.R:1232`).
 - #351: `R/frs_habitat_overlay.R:24`, `man/frs_habitat_overlay.Rd:99` and `NEWS.md:624` say "whitespace insensitive"; `.frs_truthy_sql()` is `lower(trim(x::text))`.
-- Why here: #352, #349 and #351 came from #323's review and reach code link calls, so one before/after of link's suite and #323's SQL baseline cover them. #330 came from #319's review; it shares `R/frs_habitat.R`, and no test calls `frs_habitat_species()` today, so its reservoirs option needs a new test (code-check round 3).
+- Why here: #352, #349 and #351 came from #323's review and reach code link calls, so one before/after of link's suite and #323's SQL baseline cover #349 and #351; #352's per-rule option changes the waterbody arm SK and KO take, which neither reaches (the baseline's connectivity record runs CO and BT), so it needs a test on that arm (code-check round 4). #330 came from #319's review; it shares `R/frs_habitat.R`, and no test calls `frs_habitat_species()` today, so its reservoirs option needs a new test (code-check round 3).
 - Gate: #352 one target per species (the loader refuses a second target or distance; SK and KO each carry two rules with the same one in the bundled rules, which link also ships) or a check per rule; #351 correct the docs, or widen the test, which changes which rows count; #330 read reservoirs, or freeze the wide path; #349 `""` as missing at the two reads, or `na.strings` at every read site in `R/`, roxygen examples included; the habitat vignette and its data script read the file for `access_gradient_max` alone and need no change (code-check round 2).
 - In flight elsewhere: link is opting its overlay call into fresh's range rules (search `repo:NewGraphEnvironment/link is:open range_mode`); a wider #351 test would change rows under it.
 
@@ -123,8 +123,8 @@ Umbrella titles and bodies: `findings.md`, `## Umbrella drafts`.
 - [x] Step 7: comment on #322 that the sweep narrowed its batch's `data-raw/` Touches to the orphan audit, naming the two paths.
 - [x] Step 7: run the tick check on a copy, then `lanes` again. Expect the pairs above (5/8, 5/10, 5/12, 8/12, and after code-check round 1 8/10 and 10/12), each with its wait, and no `UNKNOWN`. Then the model check.
 - [x] Step 7: for each closure the owner agreed at the gate (none this pass), scan its reason with `public_leak_scan`, then post it as a comment on the issue without closing it.
-- [ ] `/code-check` on the staged `planning/backlog.md`, before the commit.
-- [ ] Step 8 on this branch, never on `main`: open any move whose PR has merged, then commit `planning/backlog.md` (`Backlog pass: 5 moves, 5 batches, <c> closures`) and push the branch.
+- [x] `/code-check` on the staged `planning/backlog.md`, before the commit.
+- [x] Step 8 on this branch, never on `main`: open any move whose PR has merged, then commit `planning/backlog.md` (`Backlog pass: 5 moves, 5 batches, <c> closures`) and push the branch.
 
 ## Phase 3: PR
 
@@ -132,8 +132,8 @@ Umbrella titles and bodies: `findings.md`, `## Umbrella drafts`.
 
 ## Validation
 
-- [ ] Tests pass (nothing in `R/` or `tests/` changes; `planning/` is in `.Rbuildignore`)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] Tests pass (nothing in `R/` or `tests/` changes; `planning/` is in `.Rbuildignore`)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
