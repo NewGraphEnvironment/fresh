@@ -11,9 +11,8 @@ Move 5 of `planning/backlog.md`, one batch (batch 2), two members:
 
 The issue names two things for the plan gate: the unique key for persisted habitat
 tables (stored data), and a migration or an orphan audit for the rows #300 describes.
-Nobody was at this pane, so they are under `## Open decisions` with a recommendation,
-beside two more the plan review raised, and the phases below are written for the
-recommended answers. The plan review ran before this baseline
+They were drafted with a recommendation each, beside two more the plan review raised;
+the owner answered all four at the plan gate (below). The plan review ran before this baseline
 (`planning/active/review-plan.md`); each phase says what it changed.
 
 ## What exploration found (2026-12-03, `origin/main` at 70ac0230, v0.59.0)
@@ -74,7 +73,25 @@ derived id can equal the other's base `linear_feature_id` (81 of one measured ru
 275 derived ids did; `tests/testthat/test-habitat_partition_293.R` already asserts
 duplicates under the pair).
 
-## Open decisions
+## Decided at the gate
+
+### Answered by the owner at the plan gate, 2026-12-03 (issue #322 body)
+
+1. **The unique key fresh enforces on the tables it creates: (a).** The parent segment
+   plus `id_segment`, a unique index on each of the three tables, created when fresh
+   first writes one; a table that already holds duplicate keys is refused on every
+   write until deduplicated or dropped.
+2. **What happens to #300 after this pull request: (b).** Build the extent key next, in
+   this move, as a second pull request, whatever the audit counts. So this pull request
+   ships the enforced key and the audit, refers to #300 without closing it, and leaves
+   the umbrella #322 open for the second pull request; no separate extent-key issue is
+   filed.
+3. **A target that already carries a unique key fresh did not create: (a).** Leave it:
+   fresh adds its own index only to a table with no unique index or primary key.
+4. **The move is named for assignment: (a).** Both assignment sites keep their values;
+   `R/frs_break.R` and `R/frs_network_segment.R` change in roxygen only.
+
+#### The options as drafted at the park
 
 1. **The unique key fresh enforces on the tables it creates (stored data).**
    - (a) Recommended: the parent segment plus `id_segment`, as in the table above, a
@@ -123,7 +140,7 @@ duplicates under the pair).
    - (b) Hold the move open until a change at assignment, or the extent key of
      decision 2, has shipped.
 
-## Decided at the gate
+### Mechanism choices
 
 No plan gate ran in this pane: the plan was drafted for the coordinator's plan gate.
 These are mechanism choices made by the planning session on 2026-12-03, each with its
@@ -160,15 +177,15 @@ with its date and the database it came from. A number that disproves a finding
 above, or a duplicate key on a table fresh wrote, stops the phase and goes under
 `## Open decisions`.
 
-- [ ] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 322 322-backlog-move-5-id-segment-identity-at-as --batch 2` (T from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
-- [ ] Read the answers to the open decisions (the issue body's last `### Answered at the plan gate` subsection), record them under "Decided at the gate", and take them out of `## Open decisions`. Ask what is still listed before Phase 1.
-- [ ] Write `data-raw/habitat_key_audit_322.R`, modelled on `data-raw/habitat_audit_293.R`: it connects through `frs_db_conn()`, sets `statement_timeout`, takes an output directory, and writes `data-raw/logs/habitat_key_322/`. It loads the source tree (`devtools::load_all()`), not the installed package. It records how many tables of each shape it read; a run that read none is not a measurement.
-- [ ] The audit, part 1, the candidate key: for every streams-shaped, habitat-shaped and `near_river`-shaped table the connection reaches, the count of duplicate groups under the recommended key and under #218's pair (among rows with no NULL key column), the NULL count in each key column, and which unique index or primary key the table already has (`pg_index`). Reported in two sets, tables where some row has `id_segment = linear_feature_id` (numbered by fresh) and tables where none has (numbered by link), as `data-raw/persist_audit_282.R` splits them. Committed as counts by shape, with no schema names.
-- [ ] The audit, part 2, leftover rows: pair a habitat or `near_river` table with a streams table by name only (`<x>` with `<x>_habitat`, `<x>_habitat_near_river`), and report per pair the share of rows that match a streams row on `(linear_feature_id, id_segment, watershed_group_code)`, so a wrong pairing shows as a share near zero instead of as leftovers. Then, per pair: rows that match no streams row, and parents where a species' set of `id_segment` values differs from the streams table's. An id that happens to match is invisible to this, and the report says so.
-- [ ] Confirm finding 1 on a table: `fresh.streams` rows numbered in `(blue_line_key, downstream_route_measure)` order within one group, so the research note's correction rests on the table and not only on link's source.
-- [ ] Reproduce #300 on tables current code builds. The one configuration that keeps both runs' rows: two `frs_habitat()` runs over the 464-row custom AOI the tests call `richfield_aoi`, with two labels from `frs_test_label()`, **one shared `to_habitat`** and `to_streams = NULL`; the first for coho and bull trout, the second for coho alone (their access thresholds differ in `inst/extdata/parameters_fresh.csv`; two species that share one cut identically). Assert the two runs' segment counts differ. Count the first run's bull trout rows against the second run's streams table: how many match no row, how many match a row with the same start and a different `upstream_route_measure`, and how many match on both measures. The middle count is the misreading #300 is about and has never been measured.
-- [ ] Answer #300's two unmeasured questions with one `pg_temp` fixture each: `frs_cluster(species = NULL)` and `frs_habitat_overlay()`'s species discovery both read species from the habitat table (`R/frs_cluster.R`, `R/frs_habitat_overlay.R`), so a species with only leftover rows is expected to be picked up. Record what each then does. A defect is filed as its own issue, not fixed in this branch.
-- [ ] Measure the two write shapes the review could not settle by reading: what `overwrite = FALSE` does on a second run over the same ground, and whether a whole-group write from a streams table without `linear_feature_id` into a habitat target that has the column leaves rows with NULL in it. The first is Phase 1's before-number; the second is filed as its own issue if it does.
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 322 322-backlog-move-5-id-segment-identity-at-as --batch 2` (T from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
+- [x] Read the answers to the open decisions (the issue body's last `### Answered at the plan gate` subsection), record them under "Decided at the gate", and take them out of `## Open decisions`. Ask what is still listed before Phase 1.
+- [x] Write `data-raw/habitat_key_audit_322.R`, modelled on `data-raw/habitat_audit_293.R`: it connects through `frs_db_conn()`, sets `statement_timeout`, takes an output directory, and writes `data-raw/logs/habitat_key_322/`. It loads the source tree (`devtools::load_all()`), not the installed package. It records how many tables of each shape it read; a run that read none is not a measurement.
+- [x] The audit, part 1, the candidate key: for every streams-shaped, habitat-shaped and `near_river`-shaped table the connection reaches, the count of duplicate groups under the recommended key and under #218's pair (among rows with no NULL key column), the NULL count in each key column, and which unique index or primary key the table already has (`pg_index`). Reported in two sets, tables where some row has `id_segment = linear_feature_id` (numbered by fresh) and tables where none has (numbered by link), as `data-raw/persist_audit_282.R` splits them. Committed as counts by shape, with no schema names.
+- [x] The audit, part 2, leftover rows: pair a habitat or `near_river` table with a streams table by name only (`<x>` with `<x>_habitat`, `<x>_habitat_near_river`), and report per pair the share of rows that match a streams row on `(linear_feature_id, id_segment, watershed_group_code)`, so a wrong pairing shows as a share near zero instead of as leftovers. Then, per pair: rows that match no streams row, and parents where a species' set of `id_segment` values differs from the streams table's. An id that happens to match is invisible to this, and the report says so.
+- [x] Confirm finding 1 on a table: `fresh.streams` rows numbered in `(blue_line_key, downstream_route_measure)` order within one group, so the research note's correction rests on the table and not only on link's source.
+- [x] Reproduce #300 on tables current code builds. The one configuration that keeps both runs' rows: two `frs_habitat()` runs over the 464-row custom AOI the tests call `richfield_aoi`, with two labels from `frs_test_label()`, **one shared `to_habitat`** and `to_streams = NULL`; the first for coho and bull trout, the second for coho alone (their access thresholds differ in `inst/extdata/parameters_fresh.csv`; two species that share one cut identically). Assert the two runs' segment counts differ. Count the first run's bull trout rows against the second run's streams table: how many match no row, how many match a row with the same start and a different `upstream_route_measure`, and how many match on both measures. The middle count is the misreading #300 is about and has never been measured.
+- [x] Answer #300's two unmeasured questions with one `pg_temp` fixture each: `frs_cluster(species = NULL)` and `frs_habitat_overlay()`'s species discovery both read species from the habitat table (`R/frs_cluster.R`, `R/frs_habitat_overlay.R`), so a species with only leftover rows is expected to be picked up. Record what each then does. A defect is filed as its own issue, not fixed in this branch.
+- [x] Measure the two write shapes the review could not settle by reading: what `overwrite = FALSE` does on a second run over the same ground, and whether a whole-group write from a streams table without `linear_feature_id` into a habitat target that has the column leaves rows with NULL in it. The first is Phase 1's before-number; the second is filed as its own issue if it does.
 
 ## Phase 1: Tests first
 
@@ -239,7 +256,7 @@ does not reach `.frs_persist_streams()` (confirmed by the plan review's trace).
 - [ ] #218's first ask, every sentence that calls `id_segment` unique. List each with a verdict, in `R/frs_network_segment.R`, `R/frs_break.R`, `R/frs_habitat_classify.R`, `R/frs_near_river.R`, `R/frs_habitat_overlay.R`, `R/frs_habitat.R`, `R/frs_cluster.R`, `R/frs_order_child.R`, `R/frs_feature_index.R`, and any other a grep of `R/` and `man/` finds. The rule (plan review, finding 15): "unique only within a watershed group" is true of a table link numbered and **false** of a shared table fresh built, where two jobs' ids collide inside one group; each such sentence says which, or names the key instead. `frs_break_apply()`'s `segment_id` gains the sentence that new rows take `max + row_number()` and are unique within `table` only. `devtools::document()`.
 - [ ] `NEWS.md`: one bullet under the development heading, saying what is enforced, on which three tables, what an `overwrite = FALSE` append and a table with duplicates now do, and that a repeated species is written once. No version change; `Bump: minor` goes in the pull request body.
 - [ ] Issue bodies, edited and not appended: #218 says what shipped and why the key differs from the one it proposed; #300 gains the measured counts, and its `data-raw/` path is corrected to `data-raw/habitat_audit_293.R`.
-- [ ] Under open decision 2 (a): file the extent-key issue, naming move 5, with Phase 0's counts, both measures in its design, and the list of readers it changes, and leave it out of `planning/backlog.md`. Under (b) or (c), do what the answer says instead.
+- [ ] Decision 2 is (b): no extent-key issue is filed. #300's body says the extent key is the second pull request of move 5, and #322's body says the move continues after this pull request.
 - [ ] `pkgdown::check_pkgdown()`; `lintr::lint_package()` compared per file against a worktree of `origin/main`.
 
 ## Phase 5: Review, archive, pull request
@@ -250,7 +267,7 @@ does not reach `.frs_persist_streams()` (confirmed by the plan review's trace).
 - [ ] `/code-check branch`, three rounds at least, ending on a list of every claim the branch writes with its evidence.
 - [ ] `git fetch` and read what landed on `main` while the branch was built; merge `origin/main`, never rebase.
 - [ ] `/planning-archive`, the README carrying `## Measurement` and `## Evidence` (`data-raw/logs/habitat_key_322/*`).
-- [ ] `/gh-pr-push`: the body closes the move's umbrella and #218, treats #300 as open decision 2 was answered, and carries `Bump: minor`.
+- [ ] `/gh-pr-push`: the body closes #218, refers to #300 and the umbrella #322 without closing them (decision 2 (b): the extent key is this move's second pull request), and carries `Bump: minor`.
 
 ## Owed at the end (reported, done after merge)
 

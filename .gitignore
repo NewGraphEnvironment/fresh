@@ -21,3 +21,6 @@ figure/
 # Audit detail that names every schema on the instance it ran against; the
 # committed evidence is the aggregated summary beside it (fresh#293).
 data-raw/logs/habitat_293/tables.csv
+# fresh#322 audit: per-table files name every schema on the instance
+data-raw/logs/habitat_key_322/*_tables.csv
+data-raw/logs/habitat_key_322/*_pairs.csv

@@ -1,0 +1,6 @@
+"shape","numbered_by","n_tables","n_multi_group","n_rows","n_rows_null_key_col","n_tables_dup_key","dup_groups_key","n_tables_dup_pair","dup_groups_pair","n_tables_any_unique","n_tables_key_idx"
+"streams","empty",2,0,0,0,0,0,0,0,2,0
+"streams","fresh",3,1,22059,0,0,0,0,0,0,0
+"streams","link",24,7,28753304,0,0,0,0,0,24,0
+"habitat","no_lfid",1,0,464,0,0,0,0,0,0,0
+"near_river","no_lfid",9,4,1723285,0,0,0,0,0,9,9

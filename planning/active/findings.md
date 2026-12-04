@@ -105,7 +105,82 @@ rows hold no measure of the segment.
 released. Phase 3 installs link's `main` into temporary libraries for the suite
 comparison and leaves the shared library alone.
 
+## Phase 0 measurements, 2026-12-04 (branch at 195b7cfc + Phase 0 scripts)
+
+### The audit (`data-raw/habitat_key_audit_322.R`, logs `data-raw/logs/habitat_key_322/<db>_*`)
+
+Three databases, run 2026-12-04 00:35-00:44 UTC: the fwapg the tests' `PG*`
+names (`testfwapg`, 39 tables), the local Docker fwapg (`dockerfwapg`, 382 tables)
+and the shared bcfishpass instance (`bcfishpass`, 11 tables).
+432 tables of the three shapes in all.
+
+- **Duplicate key groups: 0 everywhere**, under fresh's key and under #218's
+  pair, on every table of every shape (summary files, `dup_groups_*`). No table
+  fresh wrote holds a duplicate, so Phase 0's stop condition was not met.
+- **NULL in a key column: 0 rows** on every table.
+- **Unique indexes already present:** every link-numbered persisted `streams`
+  table carries one (24 of 24 on testfwapg, 156 of 156 locally): link's primary
+  key on `(id_segment, watershed_group_code)`. link's persisted
+  `streams_near_river` tables without `linear_feature_id` carry a primary key on
+  `(id_segment, watershed_group_code, measure, threshold, distance_max)`, which
+  is exactly fresh's key for that shape (9 of 9, 18 of 18). No fresh-numbered
+  table and no long-format habitat table carries any unique index (0 of 4 + 3
+  streams, 0 of 136 habitat).
+- **Leftover rows (Part 2): 0** in 236 name-paired tables (1 on bcfishpass, 9
+  on testfwapg, 226 locally), every pair matching its streams table on the key at
+  share 1.0, and 0 parents where a species' id set differs from the streams
+  table's. A shared instance holds few pairs a leftover could be in, as the plan
+  expected (link drops its working habitat table every run).
+- **Finding 1 confirmed on tables (Part 3):** in all 180 non-empty
+  link-persisted `streams` tables (24 + 156), `id_segment` equals
+  `row_number() OVER (PARTITION BY watershed_group_code ORDER BY blue_line_key,
+  downstream_route_measure)` on every row (0 out of order, every group starting
+  at 1), `fresh.streams` (99 groups, 3,815,147 rows on testfwapg) among them.
+
+### #300 reproduced (`data-raw/habitat_leftover_repro_322.R`, `repro_300.csv`)
+
+Two `frs_habitat()` runs over the Richfield Creek subtree, two labels, one
+shared `to_habitat`, `to_streams = NULL`; first CO + BT, then CO alone, on
+testfwapg. Run 1 cut the AOI into 864 segments, run 2 into 464. Afterwards 464 CO
+rows (run 2's) and 864 BT rows (run 1's, every one a leftover):
+
+| leftover BT rows against run 2's streams table | rows |
+|---|---|
+| no segment with that id on that parent | 673 |
+| a segment with that id, same start, different end (the misreading) | 67 |
+| a segment with that id, different start | 0 |
+| a segment with that id and both measures equal | 124 |
+
+So 67 of 864 (8%) are read as habitat on a different stretch by any reader
+keyed on the id or on the start; 673 (78%) read as nothing.
+
+### #300's two unmeasured questions (one `pg_temp` fixture, 2026-12-04)
+
+On the `helper-near_river.R` network: classify CO + BT, remove parent 15 from
+the streams table, classify CO alone (custom AOI).
+
+- `frs_cluster(species = NULL)` discovers BT, a species present only as an
+  earlier run's rows, and processes it ("BT: 8 disconnected removed").
+- `frs_habitat_overlay(species = NULL)` discovers BT from the whole `to` table
+  and flips 8 BT rows. The rows on the parent that left the network (BT and CO,
+  one each) are untouched: both readers act only on rows that join a current
+  streams row. So a leftover is acted on exactly when its id still names a
+  current segment, which is #300's misreading, not a separate defect. Not filed.
+
+### The two write shapes the review could not settle
+
+- **`overwrite = FALSE` a second time over the same ground:** on `main` it
+  writes every row again (the Phase 1 test "a second append ... raises" fails
+  there with the count doubled); on the branch it raises a duplicate-key error
+  and the table is unchanged.
+- **A whole-group write from a streams table with no `linear_feature_id` into a
+  habitat target that has it** succeeds and writes NULL there in every row (9
+  of 9). Filed as #353; not fixed here. The new index does not constrain those
+  rows.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| Audit wrapper exited 1 although all three audits exited 0 | `tail -1 a b c` is invalid; each log carries its own `exit=` line, read those |
+| `share_match` warned "NAs produced by integer64 overflow" | RPostgres returns bigint as integer64; convert to double before dividing |
