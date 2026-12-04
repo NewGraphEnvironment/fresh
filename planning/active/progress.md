@@ -62,3 +62,17 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-04
+
+- Gate answers 1 (a), 2 (a), 3 (a) read from #356 (OWNER); members check all `FREE`; main had not moved since the park.
+- Completed 1a-1f: producer scripts on `frs_db_conn()` (2bb5fbba); `frs_channel_width()` parity paragraph (e10bb17f); vignettes on fresh's own habitat, crossings and falls, data-raw pattern, citations, NEWS (52b39a02); lint and ordering fixes (e07d6e00, 9a3ddaaf); code-check rounds 1-5 (e17a3413, c1ad265a, 8def5447). Follow-up filed: #362 (`frs_habitat_species()` lake rule). #342's body records decision 3.
+- Done-when output, 2026-12-04:
+  - 1a: `git grep -n -i -e tunnel -e 'PGPORT=' -- 'data-raw/*.R' vignettes/` lists only `data-raw/network_features_answer_pairs.R:19` (`FRESH_PGPORT`); `git grep -n 63333 -- 'data-raw/*.R' vignettes/ R/` empty.
+  - 1b: `git grep -n "Lake rearing uses channel width" -- vignettes/` empty; "channel width threshold" / "recover" in habitat-pipeline.Rmd: none; the Rd has no "per-segment", "per segment" or "midpoint", and names `fwa_streams_watersheds_lut` and the per-watershed-group maximum.
+  - 1c: `git grep -n -E 'bcfishpass\.(streams_|crossings|falls)' -- vignettes/ data-raw/example_byman_ailport.R 'data-raw/vignette_*.R'` empty.
+  - 1e: layer-by-citation list in `findings.md`.
+  - 1f: `tar tzf fresh_0.60.0.tar.gz | grep -c Rmd.orig` is 0.
+- Validation: `devtools::test()` against the local fwapg: 3,219 passed, 0 failed, 0 errors, 8 skips (bcfishpass schema absent, no migration trial, mirai daemons). `devtools::check(--no-tests)`: 0 errors, 0 warnings, 1 note (future file timestamps); vignettes rebuilt and examples ran. `pkgdown::check_pkgdown()`: no problems. lintr: new lints are hanging-indent continuations in the package's prevailing style; new semicolons and long lines fixed. link: `R/` changes roxygen only; `falls.csv` / `crossings.csv` md5s unchanged, so link's suite was not run. Every data script reruns "unchanged".
+- `/code-check branch`: 5 rounds, ended by enumeration (round 3 found drift inside round 1's fixed block; the 8 shown code blocks all match their scripts). Verdict at 8def5447.
+- Next: archive, PR.

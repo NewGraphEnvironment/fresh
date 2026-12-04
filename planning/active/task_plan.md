@@ -95,7 +95,7 @@ The database is the local `docker/` fwapg. Each script calls `frs_db_conn()`, wh
 - [x] Under 3(a): both vignettes load their `.rds` like `habitat-pipeline`, `.Rmd.orig` deleted, setup comment names the script. CLAUDE.md lines 91, 110 and 415-422 rewritten; `vignettes/figure/` and `^vignettes/figure$` in `.Rbuildignore` deleted
 - [x] ~~Under 3(b)~~: not taken (3(a) chosen)
 - [x] A `stopifnot()` for every number the prose quotes, in the chunk that computes it
-- [ ] `R CMD INSTALL` the branch, then `pkgdown::build_articles()`; read each figure against the cartography self-review
+- [x] `R CMD INSTALL` the branch, then `pkgdown::build_articles()`; read each figure against the cartography self-review
 
 ### 1e. #346: cite the watershed layers
 
@@ -105,18 +105,18 @@ The database is the local `docker/` fwapg. Each script calls `frs_db_conn()`, wh
 
 ### 1f. #342: the decision
 
-- [ ] Decision 3 recorded in #342's body. Under (a) or (b), `R CMD build` then `tar tzf fresh_*.tar.gz | grep -c Rmd.orig` is 0
-- [ ] File the `frs_habitat_species()` lake-rule follow-up issue (naming move 11, placed nowhere)
+- [x] Decision 3 recorded in #342's body. Under (a) or (b), `R CMD build` then `tar tzf fresh_*.tar.gz | grep -c Rmd.orig` is 0
+- [x] File the `frs_habitat_species()` lake-rule follow-up issue (naming move 11, placed nowhere)
 
 ## Validation
 
-- [ ] `devtools::test()` passes, and `devtools::check()` passes with the vignettes
-- [ ] `lintr` per-file comparison against `origin/main` adds no lint
-- [ ] `pkgdown::check_pkgdown()` clean
+- [x] `devtools::test()` passes, and `devtools::check()` passes with the vignettes
+- [x] `lintr` per-file comparison against `origin/main` adds no lint
+- [x] `pkgdown::check_pkgdown()` clean
 - [ ] CI R-CMD-check and pkgdown green on the PR (live knits need gq and tmap there)
-- [ ] link: `git diff origin/main -- R/` changes only roxygen (`#'`) lines, and the `falls.csv` / `crossings.csv` md5s are unchanged. Then no function link reaches has changed, so link's suite is not run. Any non-roxygen `R/` change means running it against `main` and the branch, per CLAUDE.md
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] link: `git diff origin/main -- R/` changes only roxygen (`#'`) lines, and the `falls.csv` / `crossings.csv` md5s are unchanged. Then no function link reaches has changed, so link's suite is not run. Any non-roxygen `R/` change means running it against `main` and the branch, per CLAUDE.md
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion, then `/gh-pr-push`; the PR body closes #356, #345, #340, #346, #341 and #342
 
 Verification: each "Done when" line above is run and its output pasted into `progress.md`.
