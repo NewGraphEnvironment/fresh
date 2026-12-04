@@ -72,6 +72,9 @@ classify()
 res <- list()
 for (arm in c("A", "B", "B", "A")) {
   if (arm == "A") {
+    # The key in place before the clock starts: a B arm dropped it, and its
+    # one-time build is the `build` measure below, not a per-write cost.
+    .frs_unique_key_ensure(conn, hab, "species_code")
     secs <- classify()
   } else {
     drop_unique()

@@ -1488,9 +1488,12 @@
 #' The key is the parent segment and `id_segment`, plus the table's own extra
 #' columns (`species_code` on a habitat table; `measure`, `threshold` and
 #' `distance_max` on a `near_river` table). It rests on one property of the
-#' writers: within one parent segment, every row of a table comes from one
-#' job, because a custom-AOI overwrite deletes by `linear_feature_id` and a
-#' whole-group overwrite deletes the group. `(id_segment,
+#' writers: within one parent segment and one value of the extra columns,
+#' every row of a table comes from one job, because a custom-AOI overwrite
+#' deletes by `linear_feature_id` scoped to exactly those columns (the
+#' species, or the `near_river` pairs, it writes) and a whole-group overwrite
+#' deletes the group. Two jobs' rows can share a parent under different
+#' species, so the extra columns are part of the key, not decoration. `(id_segment,
 #' watershed_group_code)`, the pair fresh#218 proposed, is not that key on a
 #' table that carries the parent: two jobs' rows can share a group, and one
 #' job's derived `id_segment` can equal the other's base `linear_feature_id`

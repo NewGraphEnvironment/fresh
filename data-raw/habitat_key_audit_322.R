@@ -103,13 +103,16 @@ extra_of <- function(shape) {
   switch(shape, streams = character(), habitat = "species_code",
          near_river = c("measure", "threshold", "distance_max"))
 }
+# Every count is fetched as double precision: RPostgres returns bigint as
+# integer64, which ifelse() and rbind() turn into near-zero doubles that sum
+# to 0 (code-check-r.md, "A database driver's value is not a base R type").
 qid <- function(sch, tbl) {
   paste0(DBI::dbQuoteIdentifier(conn, sch), ".",
          DBI::dbQuoteIdentifier(conn, tbl))
 }
 dup_count <- function(q, key) {
   DBI::dbGetQuery(conn, sprintf(
-    "SELECT count(*)::bigint AS n_groups, coalesce(sum(n), 0)::bigint AS n_rows
+    "SELECT count(*)::double precision AS n_groups, coalesce(sum(n), 0)::double precision AS n_rows
      FROM (SELECT count(*) AS n FROM %s WHERE %s GROUP BY %s HAVING count(*) > 1) d",
     q, paste(key, "IS NOT NULL", collapse = " AND "),
     paste(key, collapse = ", ")))
@@ -140,15 +143,15 @@ for (i in seq_len(nrow(cand))) {
   key_pair <- c("id_segment", "watershed_group_code", ex)
   res <- tryCatch({
     n <- DBI::dbGetQuery(conn, sprintf(
-      "SELECT count(*)::bigint AS n_rows,
+      "SELECT count(*)::double precision AS n_rows,
               count(DISTINCT watershed_group_code)::int AS n_groups,
-              count(*) FILTER (WHERE id_segment IS NULL)::bigint AS n_null_seg,
-              count(*) FILTER (WHERE watershed_group_code IS NULL)::bigint AS n_null_wsg,
+              count(*) FILTER (WHERE id_segment IS NULL)::double precision AS n_null_seg,
+              count(*) FILTER (WHERE watershed_group_code IS NULL)::double precision AS n_null_wsg,
               %s AS n_null_lfid,
               %s AS fresh_numbered
        FROM %s", if (cand$has_lfid[i]) {
-         "count(*) FILTER (WHERE linear_feature_id IS NULL)::bigint"
-       } else "NULL::bigint",
+         "count(*) FILTER (WHERE linear_feature_id IS NULL)::double precision"
+       } else "NULL::double precision",
        if (cand$has_lfid[i]) {
          "bool_or(id_segment::bigint = linear_feature_id)"
        } else "NULL::boolean", q))
@@ -226,9 +229,9 @@ for (j in seq_len(nrow(others))) {
   }
   r <- tryCatch({
     m <- DBI::dbGetQuery(conn, sprintf(
-      "SELECT count(*)::bigint AS n_rows,
+      "SELECT count(*)::double precision AS n_rows,
               count(*) FILTER (WHERE EXISTS (
-                SELECT 1 FROM %s s WHERE %s))::bigint AS n_match
+                SELECT 1 FROM %s s WHERE %s))::double precision AS n_match
        FROM %s h", qs, on, qh))
     n_parent_diff <- if (others$shape[j] == "habitat" && lfid) {
       DBI::dbGetQuery(conn, sprintf(
@@ -241,7 +244,7 @@ for (j in seq_len(nrow(others))) {
            SELECT linear_feature_id, watershed_group_code,
                   array_agg(DISTINCT id_segment ORDER BY id_segment) AS ids
            FROM %s GROUP BY 1, 2)
-         SELECT count(*)::bigint AS n
+         SELECT count(*)::double precision AS n
          FROM hs JOIN ss USING (linear_feature_id, watershed_group_code)
          WHERE hs.ids <> ss.ids", qh, qs))$n
     } else NA_real_
@@ -258,10 +261,7 @@ for (j in seq_len(nrow(others))) {
 }
 pairs <- do.call(rbind, pair_rows)
 if (!is.null(pairs) && nrow(pairs) > 0) {
-  # As doubles: RPostgres returns bigint as integer64, whose division warns.
-  pairs$n_rows <- as.numeric(pairs$n_rows)
-  pairs$n_match <- as.numeric(pairs$n_match)
-  pairs$share_match <- ifelse(pairs$n_rows > 0, pairs$n_match / pairs$n_rows,
+    pairs$share_match <- ifelse(pairs$n_rows > 0, pairs$n_match / pairs$n_rows,
                               NA_real_)
   utils::write.csv(pairs, out("pairs.csv"), row.names = FALSE)
   ps <- do.call(rbind, lapply(
@@ -291,8 +291,8 @@ ord_rows <- lapply(seq_len(nrow(persist)), function(k) {
   q <- qid(p[1], p[2])
   DBI::dbGetQuery(conn, sprintf(
     "SELECT count(DISTINCT watershed_group_code)::int AS n_groups,
-            count(*)::bigint AS n_rows,
-            count(*) FILTER (WHERE id_segment <> rn)::bigint AS n_out_of_order,
+            count(*)::double precision AS n_rows,
+            count(*) FILTER (WHERE id_segment <> rn)::double precision AS n_out_of_order,
             count(DISTINCT watershed_group_code) FILTER (
               WHERE min_seg = 1)::int AS n_groups_start_at_1
      FROM (SELECT watershed_group_code, id_segment,

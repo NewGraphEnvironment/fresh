@@ -216,9 +216,12 @@ first write to a table that has no unique index or primary key of its own:
 | habitat, long format | `(linear_feature_id, id_segment, species_code)` | `(id_segment, watershed_group_code, species_code)` |
 | `<to>_near_river` | `(linear_feature_id, id_segment, measure, threshold, distance_max)` | `(id_segment, watershed_group_code, measure, threshold, distance_max)` |
 
-It rests on one property of the writers: **within one parent segment, every row
-of a table comes from one job**, because a custom-AOI overwrite deletes by
-`linear_feature_id` and a whole-group overwrite deletes the group. That holds
+It rests on one property of the writers: **within one parent segment and one
+value of the table's extra key columns, every row comes from one job**, because
+a custom-AOI overwrite deletes by `linear_feature_id` scoped to exactly those
+columns (the species, or the `near_river` pairs, it writes) and a whole-group
+overwrite deletes the group. Two jobs' rows do share parents under different
+species (the reproduction above), which is why `species_code` is in the key. That holds
 only while `id_segment` is unique within the working table and no species is
 classified twice; `frs_habitat_classify()` now deduplicates `species`.
 
