@@ -92,7 +92,7 @@ No recurrence promotes anything this pass.
 - 5/12 and 8/12 (`CLAUDE.md`): 12 waits on both.
 - 8/10 and 10/12 (`CLAUDE.md`, added by code-check round 1): 8 and 12 wait on 10.
 
-No existing row's `waits on` changes. Move 5's `data-raw/` directory clashes with 11 and 13 are gone after the narrowing. Free now: move 5 (lane A, in its own session), move 9 (lane C) and move 11 (lane B).
+Move 8's existing row gains `10` in `waits on` (code-check round 1); no other existing row's changes. Move 5's `data-raw/` directory clashes with 11 and 13 are gone after the narrowing. Free now: move 5 (lane A, in its own session), move 9 (lane C) and move 11 (lane B).
 
 ### Placed count
 

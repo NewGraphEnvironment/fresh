@@ -62,3 +62,5 @@ mandate; the merge stays with me.
 - Public scan clean on `planning/backlog.md` and the five umbrella drafts. Filed umbrellas #354 (move 9), #355 (10), #356 (11), #357 (12), #358 (13); stand-ins replaced, three each.
 - Tick check clean on a copy; `lanes` prints the four expected pairs (5/8, 5/10, 5/12, 8/12), each with its wait, no `UNKNOWN`; models all in the rubric; `free` names moves 5, 9 and 11.
 - Commented on #322 with the narrowed Touches. No closures this pass.
+- Code-check round 1 (`review-round1.md`): two findings, both confirmed and fixed. Move 10 edits `CLAUDE.md` too (#330's sentence at `CLAUDE.md:351`), so moves 8 and 12 now wait on move 10 (move 8's row gains `10`). The habitat vignette's read of `parameters_fresh.csv` is batch 12's under either #349 option. #355, #356 and #357's bodies edited to match.
+- Committed the pass: 52bae2c.
