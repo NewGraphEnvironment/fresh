@@ -72,15 +72,22 @@ is only sound where that column is unique across the whole table; a target
 carrying it while the working table does not, or the reverse, is an error
 rather than a fallback. And a table written by a release before 0.53.0 may
 be missing rows: a custom-AOI run then keyed its delete on \code{id_segment}
-alone, which is unique only within a watershed group, so it could remove
+alone, which is at most unique within a watershed group, so it could remove
 rows no run put back. Re-running an affected group with \code{wsg} and no \code{aoi}
 repairs it, the whole-group overwrite being self-healing — but a table
 that must also gain \code{linear_feature_id} is repaired one group at a time,
 and a custom-AOI run refuses a target still holding NULL-keyed rows from
-the groups not yet re-run.}
+the groups not yet re-run.
+
+The table gets a unique index on \verb{(linear_feature_id, id_segment)}, or
+\verb{(id_segment, watershed_group_code)} without \code{linear_feature_id}, unless
+it already carries a unique index or primary key of its own. An existing
+table holding duplicate keys is refused before the run classifies, so the
+shared habitat tables are not rewritten first.}
 
 \item{to_habitat}{Character or \code{NULL}. Schema-qualified table for
-habitat classifications. Long format: one row per segment x species.}
+habitat classifications. Long format: one row per segment x species.
+Carries a unique key as \code{\link[=frs_habitat_classify]{frs_habitat_classify()}}'s \code{to} does.}
 
 \item{break_sources}{List of additional break source specs (falls,
 crossings, etc.), or \code{NULL}. Gradient access barriers are generated

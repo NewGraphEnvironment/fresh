@@ -33,11 +33,13 @@
 #'
 #' @param conn A [DBI::DBIConnection-class] object (from [frs_db_conn()]).
 #' @param table Character. Schema-qualified segmented streams table
-#'   (from [frs_network_segment()]).
+#'   (from [frs_network_segment()]). `id_segment` must be unique within it:
+#'   the habitat rows are keyed on it, and a repeated id would write two rows
+#'   with one key.
 #' @param to Character. Schema-qualified output table for habitat
 #'   classifications (e.g. `"fresh.streams_habitat"`).
 #' @param species Character vector. Species codes to classify
-#'   (e.g. `c("CO", "BT")`).
+#'   (e.g. `c("CO", "BT")`). A code given twice is classified once.
 #' @param params Named list from [frs_params()]. Default reads from
 #'   bundled CSV.
 #' @param params_fresh Data frame from `parameters_fresh.csv`. Default
@@ -100,6 +102,16 @@
 #'   `id_segment` from the numbering of the run that wrote them: within a
 #'   parent segment they are ambiguous until a whole-group run (`wsg_code`
 #'   set) of their group replaces every species' rows.
+#'
+#'   `to` and `<to>_near_river` carry a unique index on
+#'   `(linear_feature_id, id_segment)` plus `species_code` (or, on
+#'   `<to>_near_river`, `measure`, `threshold` and `distance_max`), or on
+#'   `(id_segment, watershed_group_code)` plus the same columns where `table`
+#'   has no `linear_feature_id`, built on the first write to a table that has
+#'   no unique index of its own. So `overwrite = FALSE` over ground the table
+#'   already holds raises a duplicate-key error and writes nothing, and a
+#'   table that already holds duplicate keys is refused, with the query that
+#'   lists them, before anything is deleted.
 #' @param verbose Logical. Print progress. Default `TRUE`.
 #'
 #' @return `conn` invisibly, for pipe chaining.
@@ -146,7 +158,7 @@
 #'   species = "CO",
 #'   wsg_code = "BULK")
 #'
-#' # Join geometry back for mapping. `id_segment` is unique only WITHIN a
+#' # Join geometry back for mapping. `id_segment` is at most unique WITHIN a
 #' # watershed group, and on a shared table one group can hold rows from more
 #' # than one job, so the key is (id_segment, watershed_group_code,
 #' # linear_feature_id) — the parent segment is what separates two jobs' rows
@@ -181,6 +193,8 @@ frs_habitat_classify <- function(conn, table, to,
   .frs_validate_identifier(table, "streams table")
   .frs_validate_identifier(to, "output table")
   stopifnot(is.character(species), length(species) > 0)
+  # A repeated code would classify and write every row twice (fresh#322).
+  species <- unique(species)
   stopifnot(is.logical(gate), length(gate) == 1)
   if (!is.null(barrier_overrides)) {
     .frs_validate_identifier(barrier_overrides, "barrier_overrides table")

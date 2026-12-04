@@ -178,9 +178,42 @@ the streams table, classify CO alone (custom AOI).
   of 9). Filed as #353; not fixed here. The new index does not constrain those
   rows.
 
+## Phase 2: the guards, each shown to fire (2026-12-04)
+
+`dev/mutation_sweep.R` on the local Docker fwapg (over the tailnet one test run
+took about 5 minutes with other jobs on that database; locally the whole sweep
+took minutes). Results in `data-raw/logs/habitat_key_322/mutation_sweep_results*.csv`.
+
+| site | caught by |
+|---|---|
+| habitat target ensures key | each table carries its key (6 tests red) |
+| near_river table ensures key | each table carries its key |
+| persist streams ensures key | each table carries its key |
+| to_streams checked before classify | a to_streams holding duplicates is refused before classify (pipeline file) |
+| lookup counts only unique (`indisunique`) | each table carries its key (the plain `near_river` index has the key's columns) |
+| non-DBI connection returns | the mocked classify tests in test-frs_habitat_classify.R |
+| existing unique index: no DDL | the owner-key test and the two-connection test |
+| key column absent: no DDL | a target that has not gained the parent column yet (test added for it) |
+| duplicates counted among non-NULL | the legacy target left to the NULL-key guard |
+| duplicates refused | a target holding duplicate keys is refused |
+| index name carries table hash | two tables whose names truncate alike |
+| lost race reads again | two connections ensuring one table's key |
+| species deduplicated | a repeated species code writes each row once |
+
+13 of 13 caught, every baseline 0 red and 0 skipped. The mirai job body's copy
+of the to_streams check is not sweepable (a daemon runs the installed package);
+the two-worker test in test-frs_habitat_schema.R covers that body.
+
+The red-first set was confirmed on the baseline commit in a worktree: every
+red-set test fails there except the owner-key test, which `main` passes
+trivially because it builds no index at all; the sweep's "existing unique index"
+row is what makes that test bite.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
 | Audit wrapper exited 1 although all three audits exited 0 | `tail -1 a b c` is invalid; each log carries its own `exit=` line, read those |
+| A sweep run through `Rscript -e 'source(...)'` printed nothing and exited 0 | its main is gated on `sys.nframe() == 0`; run it as a script with `R_ENVIRON_USER=/dev/null` and shell `PG*` to aim it at another database |
+| Sweep site "non-DBI connection returns" resolved in `.frs_add_id_segment` | the line occurs three times in `R/utils.R`; occurrence 3 |
 | `share_match` warned "NAs produced by integer64 overflow" | RPostgres returns bigint as integer64; convert to double before dividing |

@@ -33,9 +33,6 @@ k322_n <- function(conn, tbl, where = "TRUE") {
                                 tbl, where))$n
 }
 
-# The Richfield Creek subtree the frs_habitat() tests use (464 segments).
-k322_aoi <- "wscode_ltree <@ '100.190442.999098.995997.058910.432966'::ltree"
-
 k322_params <- function() {
   frs_params(csv = system.file("extdata",
     "parameters_habitat_thresholds.csv", package = "fresh"), rules_yaml = NULL)
@@ -282,44 +279,6 @@ test_that("a repeated species code writes each row once", {
                    k322_n(conn, "pg_temp.nr_streams"))
 })
 
-test_that("a to_streams holding duplicate keys is refused before the job classifies", {
-  skip_if_not(.frs_db_available(), "DB not available")
-  conn <- frs_db_conn()
-  st <- frs_test_tbl("k322_fs_streams")
-  hab <- frs_test_tbl("k322_fs_habitat")
-  tbls <- c(st, hab, paste0(hab, "_near_river"),
-            frs_test_label_tbl("k322fs"),
-            frs_test_label_tbl("k322fs", "streams_%s_breaks"),
-            frs_test_label_tbl("k322fs", "barriers_%s_gradient"))
-  on.exit({
-    for (t in tbls) {
-      DBI::dbExecute(conn, sprintf("DROP TABLE IF EXISTS %s CASCADE", t))
-    }
-    DBI::dbDisconnect(conn)
-  })
-  for (t in tbls) {
-    DBI::dbExecute(conn, sprintf("DROP TABLE IF EXISTS %s CASCADE", t))
-  }
-  run <- function(sp) {
-    frs_habitat(conn, aoi = k322_aoi, species = sp,
-      label = frs_test_label("k322fs"), to_streams = st, to_habitat = hab,
-      verbose = FALSE)
-  }
-  run("CO")
-  expect_true(k322_has_key(conn, st, c("linear_feature_id", "id_segment")))
-  k322_drop_unique(conn, st)
-  DBI::dbExecute(conn, sprintf(
-    "INSERT INTO %s SELECT * FROM %s ORDER BY id_segment LIMIT 1", st, st))
-  snap <- function() {
-    DBI::dbGetQuery(conn, sprintf(
-      "SELECT species_code, count(*)::int AS n FROM %s
-        GROUP BY 1 ORDER BY 1", hab))
-  }
-  h0 <- snap()
-  expect_error(run("BT"), "share one key")
-  expect_identical(snap(), h0)
-})
-
 test_that("a target that has not gained the parent column yet is not keyed on the pair", {
   skip_if_no_conn()
   conn <- frs_db_conn()
@@ -395,4 +354,64 @@ test_that("an overwrite of the same ground twice passes on either delete key", {
     expect_identical(k322_n(conn, "pg_temp.k322_ows"),
                      k322_n(conn, "pg_temp.nr_streams"))
   }
+})
+
+test_that("a link-shaped run reaches every step with the key in place", {
+  # link numbers its working streams table 1..n in (blue_line_key,
+  # downstream_route_measure) order with linear_feature_id kept, one watershed
+  # group, and drops its habitat and near_river tables before classify. It
+  # never reaches .frs_persist_streams(). Every step it takes after classify
+  # only updates flags, so none can break the key; this shows none is stopped.
+  skip_if_no_conn()
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  .nr_fixture(conn, .nr_tributary())
+  DBI::dbExecute(conn, "UPDATE pg_temp.nr_streams s SET id_segment = r.rn
+    FROM (SELECT linear_feature_id, row_number() OVER (
+            ORDER BY blue_line_key, downstream_route_measure) AS rn
+          FROM pg_temp.nr_streams) r
+    WHERE r.linear_feature_id = s.linear_feature_id")
+  DBI::dbExecute(conn, "ALTER TABLE pg_temp.nr_streams
+    ADD COLUMN upstream_route_measure double precision,
+    ADD COLUMN stream_order_parent integer")
+  DBI::dbExecute(conn, "UPDATE pg_temp.nr_streams SET
+    upstream_route_measure = downstream_route_measure + length_metre,
+    stream_order_parent = CASE WHEN blue_line_key = 2 THEN 5 END")
+  for (t in c("pg_temp.k322_lk", "pg_temp.k322_lk_near_river",
+              "pg_temp.k322_lk_known")) {
+    DBI::dbExecute(conn, sprintf("DROP TABLE IF EXISTS %s", t))
+  }
+  params <- frs_params(csv = system.file("extdata",
+    "parameters_habitat_thresholds.csv", package = "fresh"))
+  params$CH$rules <- list(rear = list(list(
+    edge_types_explicit = 1000L,
+    near_river = list(discharge_min = 3, distance_max = 1000))))
+  params_fresh <- utils::read.csv(system.file("extdata",
+    "parameters_fresh.csv", package = "fresh"), stringsAsFactors = FALSE)
+  classify <- function() {
+    frs_habitat_classify(conn, table = "pg_temp.nr_streams",
+      to = "pg_temp.k322_lk", species = c("CH", "CO"), params = params,
+      params_fresh = params_fresh, gate = FALSE, verbose = FALSE)
+  }
+  expect_no_error(classify())
+  # A run resumed at its classify step.
+  expect_no_error(classify())
+  expect_true(k322_has_key(conn, "pg_temp.k322_lk",
+    c("linear_feature_id", "id_segment", "species_code")))
+  expect_true(k322_has_key(conn, "pg_temp.k322_lk_near_river",
+    c("linear_feature_id", "id_segment", "measure", "threshold",
+      "distance_max")))
+  DBI::dbExecute(conn, "CREATE TABLE pg_temp.k322_lk_known AS
+    SELECT blue_line_key, downstream_route_measure, upstream_route_measure,
+      'CO'::text AS species_code, TRUE AS spawning, TRUE AS rearing
+    FROM pg_temp.nr_streams WHERE blue_line_key = 2")
+  expect_no_error(frs_habitat_overlay(conn, from = "pg_temp.k322_lk_known",
+    to = "pg_temp.k322_lk", bridge = "pg_temp.nr_streams", species = "CO",
+    habitat_types = c("spawning", "rearing"), verbose = FALSE))
+  expect_no_error(frs_order_child(conn, table = "pg_temp.nr_streams",
+    habitat = "pg_temp.k322_lk", species = "CO", verbose = FALSE))
+  expect_no_error(.frs_run_connectivity(conn, "pg_temp.nr_streams",
+    "pg_temp.k322_lk", c("CH", "CO"), params, params_fresh, verbose = FALSE))
+  expect_identical(k322_n(conn, "pg_temp.k322_lk"),
+                   2L * k322_n(conn, "pg_temp.nr_streams"))
 })

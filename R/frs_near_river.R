@@ -499,6 +499,9 @@ frs_near_river <- function(conn, table, to, threshold, distance_max,
       "CREATE INDEX IF NOT EXISTS %s_lfid_idx ON %s (linear_feature_id)",
       to_name, to))
   }
+  # The unique key (fresh#322). The plain index above has the same columns
+  # on a network with no linear_feature_id; only a unique one counts.
+  .frs_unique_key_ensure(conn, to, c("measure", "threshold", "distance_max"))
   invisible(lfid)
 }
 

@@ -175,6 +175,10 @@
 
   key <- .frs_persist_delete_key(to, table, wsg_code, cols_to, cols_from)
   if (overwrite) .frs_null_key_guard(conn, to, key, cols_added)
+  # The unique key (fresh#322): after the NULL-key guard, so a legacy target
+  # sees that guard's message, and outside `if (overwrite)`, so an append is
+  # held to it too. Autocommitted, before the overwrite's transaction opens.
+  .frs_unique_key_ensure(conn, to, "species_code")
   list(key = key, lfid = lfid && "linear_feature_id" %in% cols_to,
        cols_to = cols_to, cols_from = cols_from)
 }
@@ -1474,6 +1478,154 @@
 }
 
 
+#' The unique key fresh enforces on a table it writes
+#'
+#' One chooser for all three writers -- [.frs_habitat_target()],
+#' `.frs_near_river_table()` and [.frs_persist_streams()] -- as
+#' [.frs_persist_delete_key()] is one chooser for the delete key (fresh#322).
+#' Three copies of one rule drifting is what the earlier keying defects were.
+#'
+#' The key is the parent segment and `id_segment`, plus the table's own extra
+#' columns (`species_code` on a habitat table; `measure`, `threshold` and
+#' `distance_max` on a `near_river` table). It rests on one property of the
+#' writers: within one parent segment, every row of a table comes from one
+#' job, because a custom-AOI overwrite deletes by `linear_feature_id` and a
+#' whole-group overwrite deletes the group. `(id_segment,
+#' watershed_group_code)`, the pair fresh#218 proposed, is not that key on a
+#' table that carries the parent: two jobs' rows can share a group, and one
+#' job's derived `id_segment` can equal the other's base `linear_feature_id`
+#' (research/id_segment_identity.md). A network with no `linear_feature_id`
+#' has no parent to key on, and the pair is the identity there is.
+#'
+#' Pure, with no connection, so its proof runs on CI.
+#'
+#' @param cols Character vector. The table's column names.
+#' @param extra Character vector. The table's extra key columns.
+#' @return Character vector of key column names.
+#' @noRd
+.frs_unique_key_cols <- function(cols, extra = character()) {
+  base <- if ("linear_feature_id" %in% cols) {
+    c("linear_feature_id", "id_segment")
+  } else {
+    c("id_segment", "watershed_group_code")
+  }
+  c(base, extra)
+}
+
+
+#' Unique indexes and primary keys of a table, by their columns
+#'
+#' Read from `pg_index`, never by name: an index name is truncated at 63
+#' bytes, so two tables can share one, and a table may carry its owner's key
+#' under any name. Only an index that constrains every row counts: valid,
+#' with no predicate and no expression column.
+#'
+#' @param conn A [DBI::DBIConnection-class] object.
+#' @param to Character. Table name.
+#' @return List of character vectors, one per unique index.
+#' @noRd
+.frs_unique_indexes <- function(conn, to) {
+  d <- DBI::dbGetQuery(conn, sprintf(
+    "SELECT array_to_string(ARRAY(
+       SELECT a.attname FROM unnest(i.indkey) WITH ORDINALITY k(attnum, ord)
+       JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum
+       ORDER BY k.ord), ',') AS cols
+     FROM pg_index i
+     WHERE i.indrelid = to_regclass(%s)
+       AND (i.indisunique OR i.indisprimary) AND i.indisvalid
+       AND i.indpred IS NULL AND i.indexprs IS NULL",
+    .frs_quote_string(to)))
+  strsplit(as.character(d$cols), ",", fixed = TRUE)
+}
+
+
+#' Ensure a table fresh writes carries a unique key, refusing duplicates
+#'
+#' Called by each writer before its overwrite transaction opens, and by
+#' [frs_habitat()]'s job bodies on an existing `to_streams` before they
+#' classify, so a refusal comes before the job has rewritten anything
+#' (fresh#322). In this order:
+#'
+#' 1. A connection that is not a `DBIConnection` (the mocks the unit tests
+#'    use) has no table to look at: return.
+#' 2. Any unique index or primary key already on the table: return, with no
+#'    DDL. Ours from an earlier run, or one its owner made -- link's persist
+#'    tables carry a primary key on `(id_segment, watershed_group_code)`, and
+#'    a table constrained by its owner keeps that owner's key alone (#322,
+#'    gate decision 3). Read first because `CREATE INDEX IF NOT EXISTS` takes
+#'    its SHARE lock before it looks, and that conflicts with another job's
+#'    open write.
+#' 3. A key column the table lacks (one a later `ALTER` adds): return. Its
+#'    rows will hold NULL there, which a unique index does not constrain.
+#' 4. Count duplicate key groups among rows with no NULL key column, and
+#'    refuse if there are any, before anything is deleted. A count, not a
+#'    failed `CREATE`, so a caller's open transaction is not aborted and the
+#'    refusal arrives as itself. Rows with a NULL key column are left out:
+#'    they are the staged backfill [.frs_null_key_guard()] describes, and the
+#'    index would not constrain them either.
+#' 5. Create the index, under a name that carries a hash of the table's
+#'    qualified name so two long names truncated alike cannot collide. If the
+#'    create raises -- another connection built it first -- read `pg_index`
+#'    again and accept the index that is there; otherwise re-raise.
+#'
+#' @param conn A [DBI::DBIConnection-class] object.
+#' @param to Character. Schema-qualified table.
+#' @param extra Character vector. The table's extra key columns; see
+#'   [.frs_unique_key_cols()].
+#' @param cols Character vector or `NULL`. Columns the key is chosen from
+#'   beside `to`'s own. [frs_habitat()] passes the working table's, so a
+#'   `to_streams` that has not yet gained `linear_feature_id` is not keyed on
+#'   the pair: the key then names a column `to` lacks, and step 3 returns.
+#' @return The key columns, invisibly, or `stop()`.
+#' @noRd
+.frs_unique_key_ensure <- function(conn, to, extra = character(),
+                                   cols = NULL) {
+  if (!inherits(conn, "DBIConnection")) return(invisible(NULL))
+  .frs_validate_identifier(to, "table")
+  cols_to <- .frs_cols_of(conn, to)
+  if (length(cols_to) == 0) return(invisible(NULL))
+  key <- .frs_unique_key_cols(unique(c(cols, cols_to)), extra)
+
+  if (length(.frs_unique_indexes(conn, to)) > 0) return(invisible(key))
+  if (!all(key %in% cols_to)) return(invisible(key))
+
+  key_q <- vapply(key, function(k) {
+    as.character(DBI::dbQuoteIdentifier(conn, k))
+  }, character(1))
+  key_sql <- paste(key_q, collapse = ", ")
+  not_null <- paste(key_q, "IS NOT NULL", collapse = " AND ")
+  list_sql <- sprintf(
+    "SELECT %s, count(*) FROM %s WHERE %s GROUP BY %s HAVING count(*) > 1",
+    key_sql, to, not_null, key_sql)
+  n_dup <- DBI::dbGetQuery(conn, sprintf(
+    "SELECT count(*)::bigint AS n FROM (%s) d", list_sql))$n
+  if (length(n_dup) == 1 && !is.na(n_dup) && n_dup > 0) {
+    stop(sprintf(paste0(
+      "%s holds %s group(s) of rows that share one key (%s), so no write can ",
+      "keep it unique: the overwrite would leave them, or write beside them. ",
+      "List them with:\n  %s\nThen delete the duplicates, or drop %s and ",
+      "re-run."), to, format(n_dup, big.mark = ","), key_sql, list_sql, to),
+      call. = FALSE)
+  }
+
+  q <- DBI::dbGetQuery(conn, sprintf(
+    "SELECT n.nspname AS sch, c.relname AS rel, md5(n.nspname || '.' || c.relname) AS h
+     FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+     WHERE c.oid = to_regclass(%s)", .frs_quote_string(to)))
+  idx <- paste0(substr(q$rel, 1, 40), "_uk_", substr(q$h, 1, 12))
+  tryCatch(
+    .frs_db_execute(conn, sprintf(
+      "CREATE UNIQUE INDEX IF NOT EXISTS %s ON %s (%s)",
+      DBI::dbQuoteIdentifier(conn, idx), to, key_sql)),
+    error = function(e) {
+      found <- tryCatch(.frs_unique_indexes(conn, to),
+                        error = function(e2) list())
+      if (length(found) == 0) stop(e)
+    })
+  invisible(key)
+}
+
+
 #' Refuse a whole-group delete key that is not the group the table holds
 #'
 #' A non-NULL `wsg_code` asserts that the job covers its watershed group in
@@ -1889,6 +2041,8 @@
   # different column than the delete uses.
   key <- .frs_persist_delete_key(to, from, wsg_code, cols$cols_to, cols$cols_from)
   .frs_null_key_guard(conn, to, key, cols$cols_added)
+  # The unique key (fresh#322), before the transaction below opens.
+  .frs_unique_key_ensure(conn, to)
 
   # The delete and the insert are one unit of work: autocommitted separately,
   # anything that stops the pair between them -- a statement_timeout, a
