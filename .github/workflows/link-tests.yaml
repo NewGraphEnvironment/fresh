@@ -46,11 +46,28 @@ jobs:
         uses: actions/checkout@v5
         with:
           path: fresh-pr
+          fetch-depth: 2
+
+      # A PR's checkout is its merge commit, whose first parent is the base it
+      # was merged onto: a re-run days later still compares against that base,
+      # not the base branch's tip by then. A dispatch compares against main.
+      - name: Pin the base
+        id: base
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            ref=$(git -C fresh-pr rev-parse HEAD^1) || exit 1
+          else
+            ref=main
+          fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "base fresh at $ref"
 
       - name: Check out the base's fresh
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.base_ref || 'main' }}
+          ref: ${{ steps.base.outputs.ref }}
           path: fresh-base
 
       - name: Check out link's default branch
@@ -70,14 +87,16 @@ jobs:
           ref: ${{ steps.link.outputs.sha }}
           path: link-pr
 
-      # link's tests read refs/remotes/origin/main.
+      # link's tests read refs/remotes/origin/main: point it at the one sha
+      # both checkouts hold, so the two runs read the same link.
       - name: Give each link checkout origin/main
+        env:
+          LINK_SHA: ${{ steps.link.outputs.sha }}
         run: |
           for d in link-base link-pr; do
-            git -C "$d" rev-parse --verify -q refs/remotes/origin/main >/dev/null ||
-              git -C "$d" fetch -q --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+            git -C "$d" update-ref refs/remotes/origin/main "$LINK_SHA" || exit 1
           done
-          echo "link at ${{ steps.link.outputs.sha }}"
+          echo "link at $LINK_SHA"
 
       - uses: r-lib/actions/setup-pandoc@v2
 

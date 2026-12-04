@@ -109,6 +109,18 @@ Each arm mutated away in a copy of the script, fixtures re-run:
 - **Broken PR, same setup:** this branch with `.frs_sql_num(x)` renamed to `(value)` and its `link_internals.R` entry edited to match, reinstalled into the PR library. PR run 570 s. `compare` with the six directories: two regressions in link's `test-lnk_preflight_fresh.R` ("passes against the real required set", "each declared internal's formals equal the installed fresh's (#504)"); the re-run of that one file against both libraries (22 tests each, base green, PR 3 failing expectations) held both; the internals check reported `link only: .frs_sql_num(x); fresh only: .frs_sql_num(value)`. Exit 1.
 
 
+## Code-check round 1, 2026-12-04
+
+Five findings, all fixed (`review-round1.md`):
+
+1. The forwarding mock takes `...`, so a reorder of `frs_habitat_connect()`'s first six formals passed. The test now pins them; reordering `known` before `params_fresh` turns it red (1 failing test, scratch worktree).
+2. A base run with no results let the PR pass unchecked. It now counts every PR failure.
+3. The internals check failed every PR once `main` and link disagree. It now fails only when the PR's result differs from the base's.
+4. The second link checkout fetched link's `main` again, which could have moved. Both checkouts' `origin/main` now point at the pinned sha.
+5. The base checkout took the base branch's tip at job start, so a re-run compared against a moved base. It is now the merge commit's first parent.
+
+Fixtures re-run with three new cases (base did not run and the PR fails a test: 1; base did not run and the PR is clean: 0; the same internals difference on both sides: 0): all 16 as expected.
+
 ## Errors Encountered
 
 | Error | Resolution |

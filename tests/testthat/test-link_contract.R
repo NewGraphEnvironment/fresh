@@ -5,10 +5,9 @@
 source(test_path("link_internals.R"), local = TRUE)
 
 test_that("the list of internals link calls is the four link names", {
-  expect_identical(
-    sort(names(frs_link_internals)),
-    sort(c(".frs_run_connectivity", ".frs_habitat_models",
-           ".frs_near_river_specs", ".frs_sql_num")))
+  want <- c(".frs_run_connectivity", ".frs_habitat_models",
+            ".frs_near_river_specs", ".frs_sql_num")
+  expect_identical(sort(names(frs_link_internals)), sort(want))
 })
 
 test_that("each internal link calls keeps its formals, in order", {
@@ -35,10 +34,8 @@ test_that(".frs_habitat_models returns one cw / mad string per group", {
 
 test_that(".frs_near_river_specs returns typed measure, threshold, distance_max", {
   # link: .lnk_near_river_pairs(), called with both models on its persist path.
-  params <- list(
-    CH = list(rules = list(
-      rear = list(list(near_river = list(discharge_min = 3,
-                                         distance_max = 500))))))
+  rule <- list(near_river = list(discharge_min = 3, distance_max = 500))
+  params <- list(CH = list(rules = list(rear = list(rule))))
   specs <- .frs_near_river_specs(params, "CH", c("cw", "mad"))
   expect_s3_class(specs, "data.frame")
   expect_identical(names(specs), c("measure", "threshold", "distance_max"))
@@ -67,7 +64,11 @@ test_that(".frs_sql_num returns one SQL literal for a scalar", {
 
 test_that(".frs_run_connectivity forwards every argument to frs_habitat_connect", {
   # link: lnk_pipeline_connect() ignores the return value, so only the
-  # forwarding is pinned.
+  # forwarding is pinned. The first six go by position, so the callee's first
+  # six formals are pinned too: the mock below takes `...` and cannot see them.
+  expect_identical(names(formals(frs_habitat_connect))[1:6],
+                   c("conn", "table", "habitat", "species", "params",
+                     "params_fresh"))
   seen <- NULL
   local_mocked_bindings(frs_habitat_connect = function(...) {
     seen <<- list(...)

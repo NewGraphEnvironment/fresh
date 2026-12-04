@@ -12,10 +12,11 @@
 #
 # `compare` exits 1 when a test regresses (no failure or error against the
 # base, one against the PR; or present against the base, absent against the
-# PR), when the PR run did not run while the base did, when neither ran, when
-# a run loaded fresh from the wrong library or left link's checkout dirty, or
-# when link's list of fresh internals differs from the PR's
-# tests/testthat/link_internals.R. Given the six directories, it first re-runs
+# PR; with no base results, any failure against the PR), when the PR run did
+# not run, when a run loaded fresh from the wrong library or left link's
+# checkout dirty, or when link's list of fresh internals differs from the
+# PR's tests/testthat/link_internals.R and the base's result was not the same
+# difference. Given the six directories, it first re-runs
 # the files holding regressions against both, and fails only on those that
 # hold. Tests failing against both, and tests that skipped or ran fewer
 # expectations against the PR, are listed and do not fail.
@@ -218,18 +219,23 @@ compare_runs <- function(base_csv, pr_csv, dirs = NULL) {
   } else if (!identical(pr$meta$ran, "yes")) {
     fail <- c(fail, "the PR run produced no results; the base run did")
   } else if (!identical(base$meta$ran, "yes")) {
-    cat("\nThe base run produced no results: nothing to compare against.\n")
+    # Nothing to compare against: every test failing against the PR counts.
+    cat("\nThe base run produced no results: every PR failure counts as a regression.\n")
+    base$tests <- pr$tests[0, ]
   }
   if (identical(pr$meta$ran, "yes")) {
     cat(sprintf("\nInternals, PR: %s\n", pr$meta$internals))
     cat(sprintf("Internals, base: %s\n", base$meta$internals))
-    if (!identical(pr$meta$internals, "same")) {
+    # Fail on a difference this PR makes: once main and link disagree, a PR
+    # that leaves the internals alone reports the same difference as its base.
+    if (!identical(pr$meta$internals, "same") &&
+          !identical(pr$meta$internals, base$meta$internals)) {
       fail <- c(fail, paste("link's list of fresh internals and the PR's:",
                             pr$meta$internals))
     }
   }
 
-  if (identical(base$meta$ran, "yes") && identical(pr$meta$ran, "yes")) {
+  if (identical(pr$meta$ran, "yes") && !is.null(base$tests)) {
     b <- base$tests
     p <- pr$tests
     kb <- key_of(b)
