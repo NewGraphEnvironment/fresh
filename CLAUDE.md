@@ -88,7 +88,7 @@ tests/testthat/              — unit tests
 inst/extdata/                — bundled CSVs (falls, crossings, params, species)
 data-raw/                    — data refresh scripts
 docker/                      — local fwapg Docker setup
-vignettes/                   — .Rmd.orig source, .Rmd pre-knitted output
+vignettes/                   — .Rmd knitted live from cached data
 ```
 
 ## Key Patterns
@@ -107,7 +107,7 @@ vignettes/                   — .Rmd.orig source, .Rmd pre-knitted output
 - Scratch tables (the `to` defaults of `frs_break_find()`, `frs_break()`, `frs_feature_find()`, `frs_feature_index()`, `frs_barriers_minimal()`, `frs_habitat_access()`, and every table `frs_habitat()` builds for a job) live in `options(fresh.schema_working)`, default `"working"`, read only through the internal `.frs_working(name)`, which refuses anything but a bare lower-case identifier (#310). `frs_habitat()` resolves it once and carries it in each job spec, because an option does not reach a mirai daemon; a test scans the namespace for a hardcoded `working.`
 - Returns sf objects for spatial results
 - Requires PostgreSQL with fwapg (bcfishpass/bcfishobs optional, per-function)
-- Vignette data cached in `inst/extdata/` with `update_gis` YAML param (FALSE = cached, TRUE = live DB)
+- Vignette data cached in `inst/extdata/` by `data-raw/vignette_<name>.R` (or `example_byman_ailport.R`); vignettes knit live from the `.rds`
 
 ## Dependencies
 
@@ -412,14 +412,14 @@ All cached test/vignette data must be regenerable via a script in `data-raw/`. N
 
 **How to apply:** before committing a cached `.rds` / `.gpkg` / `.tif`, ensure a `data-raw/<name>.R` script that produces it exists. Example: `data-raw/example_byman_ailport.R` generates all byman-ailport cached data.
 
-### Vignette `.Rmd.orig` pattern
+### Vignette data: `data-raw/` scripts, live knits
 
-- `.Rmd.orig` = source with live DB queries; `.Rmd` = pre-knitted cached version
-- `params$update_gis` controls live vs cached: `TRUE` = hit DB, `FALSE` = use RDS
-- Knit with: `params <- list(update_gis = TRUE); knitr::knit("vignettes/name.Rmd.orig", output = "vignettes/name.Rmd")`
-- Copy figures: `cp figure/*.png vignettes/figure/`
-- `subbasin-query` figure (`plot-subbasin-1.png`) gets accidentally deleted when wiping `vignettes/figure/` — always restore
-- Bookdown cross-refs (`\@ref`) don't work with pre-knit pattern — don't use them in vignettes
+- Each vignette's data comes from a `data-raw/` script that writes an `.rds` to `inst/extdata/`; the vignette loads it with `system.file()` and every chunk runs at knit time, so no vignette needs a database. The setup chunk names its script. No `.Rmd.orig` pre-knit sources (#342).
+- `habitat-pipeline`: `data-raw/vignette_habitat_pipeline.R`; `subbasin-query`: `data-raw/vignette_subbasin_query.R`; `fwa-network-query`: `data-raw/vignette_fwa_network_query.R`. Helpers they share (loading the bundled `falls.csv` / `crossings.csv` with network position, running `frs_habitat()` on an area) are in `data-raw/vignette_shared.R`.
+- The habitat they show is fresh's own classification: falls from `falls.csv` block access (labelled `blocked`); crossings do not. No vignette reads a `bcfishpass.*` table; bcfishpass is named as the CSVs' source and the parity reference.
+- They run against a database fwapg built (`docker/`), except two things `subbasin-query` reads: the road, forest service road and railway layers, which a `docker/` database never holds, and fish observations, which it holds only when loaded with `--bcfishobs`. The script reads each from a second database named by `LAYERS_PG*` when the first lacks it.
+- Each script rewrites a bundle only when its content changed, and sorts feature tables `frs_network()` returns in no fixed order, so a rerun on the same database leaves git clean.
+- Bookdown cross-refs (`\@ref`) don't work on the pkgdown site — don't use them in vignettes
 
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->
 
