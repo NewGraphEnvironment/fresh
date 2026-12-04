@@ -141,13 +141,13 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 ## Batch 11: Connectivity step and parameter reads
 
-**Why here:** #352, #349 and #351 were found in #323's review and reach code link calls, so one before/after of link's suite and #323's committed SQL baseline (`tests/testthat/fixtures/sql_baseline_323.rds`) cover them together. #330, from #319's review, shares `R/frs_habitat.R`, and `tests/testthat/test-frs_habitat.R` is its oracle.
+**Why here:** #352, #349 and #351 were found in #323's review and reach code link calls, so one before/after of link's suite and #323's committed SQL baseline (`tests/testthat/fixtures/sql_baseline_323.rds`) cover them together. #330, from #319's review, shares `R/frs_habitat.R`; no test calls `frs_habitat_species()` today, so its reservoirs option needs a new one in `tests/testthat/test-frs_habitat.R`.
 
 **Touches:** `R/frs_habitat.R`, `R/frs_params.R`, `R/frs_habitat_overlay.R`, `R/frs_habitat_classify.R`, `R/frs_cluster.R`, `R/utils.R`, `man/frs_habitat_overlay.Rd`, `man/frs_habitat_species.Rd`, `man/frs_habitat_connect.Rd`, `man/frs_cluster.Rd`, `man/frs_habitat_partition.Rd`, `NEWS.md`, `CLAUDE.md`, `tests/testthat/test-frs_habitat_connect.R`, `tests/testthat/test-frs_params.R`, `tests/testthat/test-frs_habitat_overlay.R`, `tests/testthat/test-frs_habitat.R`, `tests/testthat/fixtures/sql_baseline_323.rds`, `tests/testthat/helper-sql_baseline_323.R`
 
 **To decide at the gate:**
 
-- #352: one `requires_connected` target per species, with the loader refusing a second; or a check per rule over the segments that rule classified.
+- #352: one `requires_connected` target per species, with the loader refusing a second target or distance (SK and KO each carry two connected spawn rules with the same target and distance in the bundled `inst/extdata/parameters_habitat_rules.yaml`, which link also ships, so refusing a second rule outright would stop link runs); or a check per rule over the segments that rule classified.
 - #351: correct the two sentences; or widen the test, which changes which rows count.
 - #330: read reservoirs too, which also makes `CLAUDE.md`'s sentence on #330 false; or say the wide path is frozen.
 - #349: treat `""` as missing at the two direction reads; or read the CSV with `na.strings` at every read site in `R/`, roxygen examples included (`R/frs_cluster.R` and `R/frs_habitat.R` read it in examples). The habitat vignette and its data script read the file for `access_gradient_max` alone, so neither read needs changing.
@@ -208,7 +208,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 ## Batch 13: Local database build checks
 
-**Why here:** One scratch fwapg built from `docker/` with `--bcfishobs` verifies the loader and runs the gate under `FRESH_FWAPG_CURRENT=true`. The scratch build is a second instance as `docker/README.md` ("A second instance") sets one up: its own compose project (`COMPOSE_PROJECT_NAME`), files, container names, `FRESH_DB_PORT` and `FRESH_DB_DATA`. Without its own project, compose would recreate the existing database's container from the changed values.
+**Why here:** One scratch fwapg built from `docker/` with `--bcfishobs` verifies the loader and runs the gate under `FRESH_FWAPG_CURRENT=true`. The scratch build is a second instance set up exactly as `docker/README.md`'s "A second instance" does, with every variable that section exports (its own compose project and image among them). Without its own project, compose would recreate the existing database's container from the changed values, and without the image an older pin in `docker/.env` would build it on the old image.
 
 **Touches:** `docker/load.sh`, `docker/README.md`, `tests/testthat/test-frs_fwapg_gate.R`, `tests/testthat/helper-db.R`, `tests/testthat/test-frs_migration_trial.R`, a new `data-raw/logs/bcfishobs_load_334/`, `CLAUDE.md`
 
@@ -240,7 +240,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 **Why here:** #335's last step is #304's lut rebuild, so one before/after of link's outputs, over one window with link runs stopped, covers both.
 
-**Touches:** a new `data-raw/fwapg_move_335.R`, a new `data-raw/logs/fwapg_move_335/`
+**Touches:** a new `data-raw/fwapg_move_335.R`, a new `data-raw/logs/fwapg_move_335/`, `research/fwapg_channel_width.md` (its count of Bulkley segments with no lut input changes once the lut is rebuilt)
 
 **To decide at the gate:**
 
