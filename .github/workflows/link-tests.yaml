@@ -111,13 +111,13 @@ jobs:
           working-directory: link-base
           # pak takes one deps:: ref per package, so the base's fresh gets
           # whatever it needs beyond the PR's in the next step.
-          extra-packages: any::devtools, any::testthat, deps::../fresh-pr
+          extra-packages: any::devtools, any::testthat, any::remotes, deps::../fresh-pr
 
       # link's Remotes: pull in a released fresh; each run must load only its own.
       - name: Install each fresh into its own library
         run: |
           Rscript -e 'while (length(p <- find.package("fresh", quiet = TRUE))) remove.packages("fresh", lib = dirname(p[1]))'
-          Rscript -e 'devtools::install_deps("fresh-base", upgrade = "never")'
+          Rscript -e 'remotes::install_deps("fresh-base", upgrade = "never")'
           mkdir -p "$RUNNER_TEMP/lib-base" "$RUNNER_TEMP/lib-pr"
           R CMD INSTALL --library="$RUNNER_TEMP/lib-base" fresh-base
           R CMD INSTALL --library="$RUNNER_TEMP/lib-pr" fresh-pr
