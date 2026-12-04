@@ -15,6 +15,7 @@ knitr::opts_chunk$set(
   fig.width = 8,
   fig.height = 6
 )
+# data from data-raw/vignette_fwa_network_query.R
 ```
 
 `fresh` [@fresh] wraps the network functions of
@@ -40,7 +41,8 @@ its lake and wetland styles from gq's layer registry [@gq].
 
 The data were pulled and classified by
 `data-raw/vignette_fwa_network_query.R` against a database built by fwapg.
-The query is one `frs_network()` call:
+The query is one `frs_network()` call, which also reads the bundled falls
+placed on the network:
 
 ```r
 blk <- 360873822
@@ -51,7 +53,10 @@ aoi <- frs_watershed_at_measure(conn, blk, drm)
 result <- frs_network(conn, blk, drm, tables = list(
   streams = "whse_basemapping.fwa_stream_networks_sp",
   lakes = "whse_basemapping.fwa_lakes_poly",
-  wetlands = "whse_basemapping.fwa_wetlands_poly"
+  wetlands = "whse_basemapping.fwa_wetlands_poly",
+  falls = list(table = "working.vignette_falls",
+    cols = c("falls_name", "height_m", "barrier_ind", "blue_line_key",
+             "downstream_route_measure", "watershed_group_code", "geom"))
 ))
 ```
 
@@ -79,7 +84,6 @@ frs_habitat(conn,
 library(fresh)
 library(sf)
 
-# data from data-raw/vignette_fwa_network_query.R
 d <- readRDS(system.file("extdata", "fwa_network_query.rds",
   package = "fresh"))
 aoi <- d$aoi

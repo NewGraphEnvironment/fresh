@@ -15,6 +15,7 @@ knitr::opts_chunk$set(
   fig.width = 8.5,
   fig.height = 10
 )
+# data from data-raw/vignette_habitat_pipeline.R
 ```
 
 > **This vignette walks through the primitives** — `frs_break_find`,
@@ -86,6 +87,10 @@ params_co <- params_all$CO
 params_fresh <- read.csv(system.file("extdata",
   "parameters_fresh.csv", package = "fresh"))
 co_fresh <- params_fresh[params_fresh$species_code == "CO", ]
+
+# Lake rearing floor: the L rule of coho's rear rules (rules YAML)
+lake_ha_min <- Filter(function(r) identical(r$waterbody_type, "L"),
+  params_co$rules$rear)[[1]]$lake_ha_min
 ```
 
 ```{r params-check, include = FALSE}

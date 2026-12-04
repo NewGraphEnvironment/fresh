@@ -1,8 +1,9 @@
 # Generate cached data for the subbasin-query vignette
 #
 # Pulls everything between Byman Creek and Ailport Creek on the Neexdzii Kwa
-# (Upper Bulkley River) with one frs_network() call: streams, lakes,
-# wetlands, fish observations, and the bundled crossings and falls.
+# (Upper Bulkley River) with frs_network(): streams, lakes, wetlands and the
+# bundled crossings and falls in one call, and fish observations in a second
+# (on the database that holds them, below).
 # Classifies coho habitat there with frs_habitat() (barrier falls from the
 # bundled falls.csv block access; crossings do not), clips roads, forest
 # service roads and railway to the subbasin, and saves it all to

@@ -15,6 +15,7 @@ knitr::opts_chunk$set(
   fig.width = 8.5,
   fig.height = 10
 )
+# data from data-raw/vignette_subbasin_query.R
 ```
 
 Network subtraction: query everything *between* two points on the same blue
@@ -24,7 +25,7 @@ boundary. No spatial clipping needed.
 Here we zoom into a subbasin of the Neexdzii Kwa (Upper Bulkley River) in the
 traditional territory of the Wet'suwet'en, bounded by Byman Creek (downstream)
 and Ailport Creek (upstream). We pull streams, lakes, wetlands, crossings,
-fish observations, and falls in a single `frs_network()` call from fresh
+fish observations, and falls with `frs_network()` from fresh
 [@fresh], then classify coho salmon habitat on those streams with
 `frs_habitat()`. Streams, lakes and wetlands come from the BC Freshwater Atlas
 [@flnrord2021FreshwaterAtlasa; @flnrord2021FreshwaterAtlas; @flnrord2021FreshwaterAtlasc],
@@ -74,12 +75,17 @@ result <- frs_network(conn, blk, drm_byman, upstream_measure = drm_ailport,
     lakes = "whse_basemapping.fwa_lakes_poly",
     wetlands = "whse_basemapping.fwa_wetlands_poly",
     crossings = "working.vignette_crossings",
-    fish_obs = "bcfishobs.fiss_fish_obsrvtn_events_vw",
     falls = list(table = "working.vignette_falls",
       cols = c("falls_name", "height_m", "barrier_ind", "blue_line_key",
                "downstream_route_measure", "watershed_group_code", "geom"))
   )
 )
+
+# Fish observations: a second call, since the database holding bcfishobs's
+# observations can be another one (see the script's header)
+result$fish_obs <- frs_network(conn_obs, blk, drm_byman,
+  upstream_measure = drm_ailport,
+  tables = list(fish_obs = "bcfishobs.fiss_fish_obsrvtn_events_vw"))
 ```
 
 where `working.vignette_crossings` and `working.vignette_falls` are the
@@ -95,7 +101,6 @@ library(tmap)
 
 sf_use_s2(FALSE)
 
-# data from data-raw/vignette_subbasin_query.R
 d <- readRDS(system.file("extdata", "subbasin_data.rds", package = "fresh"))
 aoi <- d$aoi; result <- d$result; roads_other <- d$roads_other
 highways <- d$highways; fsr <- d$fsr; railway <- d$railway

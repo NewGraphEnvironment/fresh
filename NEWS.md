@@ -1,6 +1,6 @@
 # fresh (development version)
 
-- The vignettes show fresh's own coho habitat, classified by `frs_habitat()` (or the walkthrough's primitives) with the barrier falls in the bundled `falls.csv`, and the bundled crossings, rather than bcfishpass's model views. Each is knitted live from data a `data-raw/` script builds against a database fwapg built, so the `.Rmd.orig` sources no longer ship; the walkthrough's lake rearing follows the rules' lake and reservoir area floor; the vignettes cite the Freshwater Atlas watershed layers; and the `frs_channel_width()` docs state fwapg's area input as fwapg computes it (#345, #340, #346, #341, #342).
+- The vignettes show fresh's own coho habitat, classified by `frs_habitat()` (or the walkthrough's primitives) with the barrier falls in the bundled `falls.csv`, and the bundled crossings, rather than bcfishpass's model views. Each is knitted live from data a `data-raw/` script builds (against a database fwapg built, plus, for `subbasin-query`, one holding the road layers and fish observations), so the `.Rmd.orig` sources no longer ship; the walkthrough's lake rearing follows the rules' lake and reservoir area floor; the vignettes cite the Freshwater Atlas watershed layers; and the `frs_channel_width()` docs state fwapg's area input as fwapg computes it (#345, #340, #346, #341, #342).
 
 # fresh 0.60.0
 
