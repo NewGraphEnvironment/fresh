@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fresh</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.60.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.60.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,8 +38,9 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="fresh-development-version">fresh (development version)<a class="anchor" aria-label="anchor" href="#fresh-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.60.1" id="fresh-0601">fresh 0.60.1<a class="anchor" aria-label="anchor" href="#fresh-0601"></a></h2>
 <ul><li>The vignettes show fresh’s own coho habitat, classified by <code><a href="../reference/frs_habitat.html">frs_habitat()</a></code> (or the walkthrough’s primitives) with the barrier falls in the bundled <code>falls.csv</code>, and the bundled crossings, rather than bcfishpass’s model views. Each is knitted live from data a <code>data-raw/</code> script builds (against a database fwapg built, plus, for <code>subbasin-query</code>, one holding the road layers and fish observations), so the <code>.Rmd.orig</code> sources no longer ship; the walkthrough’s lake rearing follows the rules’ lake and reservoir area floor; the vignettes cite the Freshwater Atlas watershed layers; and the <code><a href="../reference/frs_channel_width.html">frs_channel_width()</a></code> docs state fwapg’s area input as fwapg computes it (<a href="https://github.com/NewGraphEnvironment/fresh/issues/345" class="external-link">#345</a>, <a href="https://github.com/NewGraphEnvironment/fresh/issues/340" class="external-link">#340</a>, <a href="https://github.com/NewGraphEnvironment/fresh/issues/346" class="external-link">#346</a>, <a href="https://github.com/NewGraphEnvironment/fresh/issues/341" class="external-link">#341</a>, <a href="https://github.com/NewGraphEnvironment/fresh/issues/342" class="external-link">#342</a>).</li>
+<li>A contract test pins the four fresh internals link calls through <code><a href="https://rdrr.io/r/utils/getFromNamespace.html" class="external-link">getFromNamespace()</a></code>, their formals and the return shapes link reads, so a change to any of them fails a fresh test (<a href="https://github.com/NewGraphEnvironment/fresh/issues/329" class="external-link">#329</a>). No exported function changes.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.60.0" id="fresh-0600">fresh 0.60.0<a class="anchor" aria-label="anchor" href="#fresh-0600"></a></h2>

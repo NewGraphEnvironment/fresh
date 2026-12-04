@@ -1,6 +1,6 @@
 # Changelog
 
-## fresh (development version)
+## fresh 0.60.1
 
 - The vignettes show fresh’s own coho habitat, classified by
   [`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
@@ -19,6 +19,12 @@
   [\#346](https://github.com/NewGraphEnvironment/fresh/issues/346),
   [\#341](https://github.com/NewGraphEnvironment/fresh/issues/341),
   [\#342](https://github.com/NewGraphEnvironment/fresh/issues/342)).
+- A contract test pins the four fresh internals link calls through
+  [`getFromNamespace()`](https://rdrr.io/r/utils/getFromNamespace.html),
+  their formals and the return shapes link reads, so a change to any of
+  them fails a fresh test
+  ([\#329](https://github.com/NewGraphEnvironment/fresh/issues/329)). No
+  exported function changes.
 
 ## fresh 0.60.0
 
