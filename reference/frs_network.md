@@ -130,8 +130,7 @@ Other traverse:
 # --- What frs_network returns (bundled data) ---
 d <- readRDS(system.file("extdata", "byman_ailport.rds", package = "fresh"))
 names(d)  # aoi, streams, co, lakes, roads, highways, fsr, railway
-#> [1] "aoi"      "streams"  "co"       "lakes"    "roads"    "highways" "fsr"     
-#> [8] "railway" 
+#> [1] "aoi"     "streams" "lakes"  
 
 message("Streams: ", nrow(d$streams), " | Lakes: ", nrow(d$lakes))
 #> Streams: 2167 | Lakes: 89

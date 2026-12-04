@@ -178,10 +178,12 @@ offset of 1, an input of 0 is still written. Unlike fwapg, a <code>NULL</code>
 precipitation is not treated as 0.</p>
 <p><strong>Matching fwapg.</strong> fwapg computes <code>MODELLED</code> once per
 <code>wscode_ltree</code> / <code>localcode_ltree</code> pair, from the largest upstream area
-among that pair's watershed polygons. So every segment on a reach gets the
-width at its downstream end. To reproduce it, join that group maximum as
-the area column (second example). On the Bulkley group, that join
-puts 94% of <code>MODELLED</code> rows within 5%.</p>
+over the watershed polygons <code>fwa_streams_watersheds_lut</code> assigns to that
+pair's segments, taken per watershed group. Joining that maximum as the
+area column (the last example) gives fwapg's formula its own input: on
+the Bulkley group's 11,334 <code>MODELLED</code> rows with inputs, fresh's width
+equals that formula's on all of them. Against the widths fwapg stores
+there, 3,445 match exactly and 10,649 lie within 5%.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

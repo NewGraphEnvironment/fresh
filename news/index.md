@@ -1,5 +1,25 @@
 # Changelog
 
+## fresh (development version)
+
+- The vignettes show fresh’s own coho habitat, classified by
+  [`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
+  (or the walkthrough’s primitives) with the barrier falls in the
+  bundled `falls.csv`, and the bundled crossings, rather than
+  bcfishpass’s model views. Each is knitted live from data a `data-raw/`
+  script builds (against a database fwapg built, plus, for
+  `subbasin-query`, one holding the road layers and fish observations),
+  so the `.Rmd.orig` sources no longer ship; the walkthrough’s lake
+  rearing follows the rules’ lake and reservoir area floor; the
+  vignettes cite the Freshwater Atlas watershed layers; and the
+  [`frs_channel_width()`](https://newgraphenvironment.github.io/fresh/reference/frs_channel_width.md)
+  docs state fwapg’s area input as fwapg computes it
+  ([\#345](https://github.com/NewGraphEnvironment/fresh/issues/345),
+  [\#340](https://github.com/NewGraphEnvironment/fresh/issues/340),
+  [\#346](https://github.com/NewGraphEnvironment/fresh/issues/346),
+  [\#341](https://github.com/NewGraphEnvironment/fresh/issues/341),
+  [\#342](https://github.com/NewGraphEnvironment/fresh/issues/342)).
+
 ## fresh 0.60.0
 
 - The three tables fresh writes now carry a unique key, built on the

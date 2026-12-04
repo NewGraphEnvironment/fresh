@@ -108,10 +108,10 @@ streams <- d$streams
 
 # FWA streams carry Z (elevation) and M (route measure) on every vertex
 head(sf::st_coordinates(streams[1, ]))
-#>             X       Y    Z         M L1
-#> [1,] 990484.4 1062687 1270  58.03441  1
-#> [2,] 990509.5 1062667 1270  89.87584  1
-#> [3,] 990524.9 1062656 1270 108.99646  1
+#>             X       Y L1
+#> [1,] 976774.8 1072709  1
+#> [2,] 976808.9 1072737  1
+#> [3,] 976871.3 1072773  1
 
 if (FALSE) { # \dontrun{
 # --- Live DB: extract, generate, break ---

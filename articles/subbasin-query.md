@@ -6,23 +6,37 @@ the upstream boundary. No spatial clipping needed.
 
 Here we zoom into a subbasin of the Neexdzii Kwa (Upper Bulkley River)
 in the traditional territory of the Wet’suwet’en, bounded by Byman Creek
-(downstream) and Ailport Creek (upstream). We pull streams, coho
-habitat, lakes, wetlands, crossings, fish observations, and falls in a
-single
+(downstream) and Ailport Creek (upstream). We pull streams, lakes,
+wetlands, crossings, fish observations, and falls with
 [`frs_network()`](https://newgraphenvironment.github.io/fresh/reference/frs_network.md)
-call from fresh (Irvine 2026a). Streams, lakes and wetlands come from
-the BC Freshwater Atlas (Ministry of Forests, Lands, Natural Resource
-Operations and Rural Development 2021b, 2021a, 2021c); coho habitat,
-crossings and falls from bcfishpass (Norris 2024b); and fish
-observations from the provincial fish observation data (Ministry of
-Environment, Knowledge Management 2024) as placed on the network by
-bcfishobs (Norris 2024a), all in a PostgreSQL database built by fwapg
-(Norris 2024c). Roads (Ministry of Forests, Lands, Natural Resource
-Operations and Rural Development 2020a), forest service roads (Ministry
+from fresh (Irvine 2026a), then classify coho salmon habitat on those
+streams with
+[`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md).
+Streams, lakes and wetlands come from the BC Freshwater Atlas (Ministry
 of Forests, Lands, Natural Resource Operations and Rural Development
-2020b), and railway (GeoBC 2025) are fetched via spatial query against
-the subbasin polygon. The map is drawn with tmap (Tennekes 2018) on sf
-objects (Pebesma 2018), styled from gq’s layer registry (Irvine 2026b).
+2021b, 2021a, 2021c), and the subbasin polygon from
+[`frs_watershed_at_measure()`](https://newgraphenvironment.github.io/fresh/reference/frs_watershed_at_measure.md),
+which fwapg (Norris 2024c) builds from the Freshwater Atlas watersheds,
+assessment watersheds and watershed groups (GeoBC 2022, 2011a, 2011b).
+Crossings and falls are the tables bundled with fresh
+(`inst/extdata/crossings.csv` and `falls.csv`), taken from bcfishpass
+(Norris 2024b), and fish observations come from the provincial fish
+observation data (Ministry of Environment, Knowledge Management 2024) as
+placed on the network by bcfishobs (Norris 2024a). Roads (Ministry of
+Forests, Lands, Natural Resource Operations and Rural Development
+2020a), forest service roads (Ministry of Forests, Lands, Natural
+Resource Operations and Rural Development 2020b), and railway (GeoBC
+2025) are fetched via spatial query against the subbasin polygon. The
+keymap draws the Bulkley and Morice watershed groups. The map is drawn
+with tmap (Tennekes 2018) on sf objects (Pebesma 2018), styled from gq’s
+layer registry (Irvine 2026b).
+
+Coho habitat is fresh’s classification with its bundled habitat rules.
+Falls that block fish passage (`barrier_ind = TRUE`, the only falls the
+bundled table holds) stop access; crossings do not, so the habitat shown
+is the potential behind falls and steep gradients. bcfishpass models
+coho habitat for the same streams, and it is the reference fresh’s
+classification is compared against.
 
 Note that lakes and wetlands returned by
 [`frs_network()`](https://newgraphenvironment.github.io/fresh/reference/frs_network.md)
@@ -32,106 +46,55 @@ clips them to the subbasin polygon (see
 [`frs_clip()`](https://newgraphenvironment.github.io/fresh/reference/frs_clip.md));
 this vignette leaves them whole.
 
+The data were pulled and classified by
+`data-raw/vignette_subbasin_query.R`. The query between the two points:
+
 ``` r
-
-library(fresh)
-library(sf)
-library(tmap)
-
-sf_use_s2(FALSE)
-
-# Needs the bcfishpass schema (shared tunnel DB): point PG* env vars at it
-conn <- frs_db_conn()
 
 blk <- 360873822
 drm_byman <- 208877     # just upstream of Byman Creek
 drm_ailport <- 233564   # just upstream of Ailport Creek
 
 # Subbasin polygon (downstream watershed minus upstream watershed)
-aoi <- frs_watershed_at_measure(conn, blk, drm_byman, upstream_measure = drm_ailport)
+aoi <- frs_watershed_at_measure(conn, blk, drm_byman,
+  upstream_measure = drm_ailport)
 
-# Network features between the two points
 result <- frs_network(conn, blk, drm_byman, upstream_measure = drm_ailport,
   tables = list(
     streams = "whse_basemapping.fwa_stream_networks_sp",
-    co = list(
-      table = "bcfishpass.streams_co_vw",
-      cols = c("segmented_stream_id", "blue_line_key", "gnis_name",
-               "stream_order", "mapping_code", "rearing", "spawning",
-               "access", "geom"),
-      wscode_col = "wscode",
-      localcode_col = "localcode"
-    ),
     lakes = "whse_basemapping.fwa_lakes_poly",
     wetlands = "whse_basemapping.fwa_wetlands_poly",
-    crossings = "bcfishpass.crossings",
-    fish_obs = "bcfishobs.fiss_fish_obsrvtn_events_vw",
-    falls = "bcfishpass.falls_vw"
+    crossings = "working.vignette_crossings",
+    falls = list(table = "working.vignette_falls",
+      cols = c("falls_name", "height_m", "barrier_ind", "blue_line_key",
+               "downstream_route_measure", "watershed_group_code", "geom"))
   )
 )
 
-# Roads, FSRs, railway — spatial query against AOI bbox, clip to subbasin
-# The bbox corners are bound as query parameters ($1 to $4), not pasted in
-bb <- st_bbox(aoi)
-env <- as.list(unname(bb[c("xmin", "ymin", "xmax", "ymax")]))
-
-roads <- frs_db_query(conn,
-  "SELECT transport_line_type_code, geom
-   FROM whse_basemapping.transport_line
-   WHERE transport_line_type_code IN
-     ('RF','RH1','RH2','RA','RA1','RA2','RC1','RC2','RLO')
-   AND ST_Intersects(geom, ST_MakeEnvelope($1, $2, $3, $4, 3005))",
-  params = env
-)
-roads <- st_collection_extract(st_intersection(roads, aoi), "LINESTRING")
-
-# Split highways from other roads for distinct styling
-highways <- roads[roads$transport_line_type_code %in% c("RF", "RH1", "RH2"), ]
-roads_other <- roads[!roads$transport_line_type_code %in% c("RF", "RH1", "RH2"), ]
-
-fsr <- frs_db_query(conn,
-  "SELECT road_section_name, geom
-   FROM whse_forest_tenure.ften_road_section_lines_svw
-   WHERE life_cycle_status_code = 'ACTIVE'
-   AND file_type_description = 'Forest Service Road'
-   AND ST_Intersects(geom, ST_MakeEnvelope($1, $2, $3, $4, 3005))",
-  params = env
-)
-fsr <- st_collection_extract(st_intersection(fsr, aoi), "LINESTRING")
-
-railway <- frs_db_query(conn,
-  "SELECT track_name, geom
-   FROM whse_basemapping.gba_railway_tracks_sp
-   WHERE ST_Intersects(geom, ST_MakeEnvelope($1, $2, $3, $4, 3005))",
-  params = env
-)
-if (nrow(railway) > 0) {
-  railway <- st_collection_extract(st_intersection(railway, aoi), "LINESTRING")
-}
-
-# Keymap data: BC outline + Bulkley/Morice watershed groups
-bc <- frs_db_query(conn,
-  "SELECT ST_Simplify(geom, 5000) as geom FROM whse_basemapping.fwa_bcboundary"
-)
-wsg <- frs_db_query(conn,
-  "SELECT watershed_group_code, geom
-   FROM whse_basemapping.fwa_watershed_groups_poly
-   WHERE watershed_group_code IN ('BULK', 'MORR')"
-)
-
-# Cache for fast rebuilds
-saveRDS(
-  list(aoi = aoi, result = result, roads_other = roads_other,
-       highways = highways, fsr = fsr, railway = railway, bc = bc, wsg = wsg),
-  "../inst/extdata/subbasin_data.rds"
-)
+# Fish observations: a second call, since the database holding bcfishobs's
+# observations can be another one (see the script's header)
+result$fish_obs <- frs_network(conn_obs, blk, drm_byman,
+  upstream_measure = drm_ailport,
+  tables = list(fish_obs = "bcfishobs.fiss_fish_obsrvtn_events_vw"))
 ```
+
+where `working.vignette_crossings` and `working.vignette_falls` are the
+bundled crossings and falls with the watershed codes of the segment each
+lies on, which
+[`frs_network()`](https://newgraphenvironment.github.io/fresh/reference/frs_network.md)
+traverses by. The falls columns are named because
+[`frs_network()`](https://newgraphenvironment.github.io/fresh/reference/frs_network.md)’s
+preset for a falls table expects bcfishpass’s `falls_id`, which the
+bundled table does not carry.
 
 ``` r
 
 library(fresh)
+#> 
+#>  'Before, my competitiveness and my desire to reach a position enslaved me. I didn't value everything I received from the fruits of my labor because I gave importance and I revered power and material things.' - Farruko
+#>   source
 library(sf)
-#> Linking to GEOS 3.13.0, GDAL 3.8.5, PROJ 9.5.1; sf_use_s2() is TRUE
+#> Linking to GEOS 3.12.1, GDAL 3.8.4, PROJ 9.4.0; sf_use_s2() is TRUE
 library(tmap)
 
 sf_use_s2(FALSE)
@@ -143,9 +106,9 @@ highways <- d$highways; fsr <- d$fsr; railway <- d$railway
 bc <- d$bc; wsg <- d$wsg
 ```
 
-2167 stream segments, 1286 coho habitat segments, 89 lakes, 323
-wetlands, crossings, 9 coho observations (161 total fish observations),
-and 8 falls — all from network subtraction, no spatial clip. 184 road
+2167 stream segments, 537 coho habitat segments, 89 lakes, 323 wetlands,
+341 crossings, 8 coho observations (102 total fish observations), and 4
+barrier falls — all from network subtraction, no spatial clip. 178 road
 segments, 19 forest service road segments, and 10 railway segments
 clipped to the subbasin.
 
@@ -153,11 +116,10 @@ clipped to the subbasin.
 
 reg <- gq::gq_reg_main()
 
-# Simplify coho habitat to spawning / rearing / access
-co <- result$co
-co$habitat_type <- ifelse(co$spawning > 0, "Spawning",
-  ifelse(co$rearing > 0, "Rearing", NA_character_))
-co$habitat_type <- factor(co$habitat_type, levels = c("Spawning", "Rearing"))
+# Coho habitat as one class per segment
+co <- result$habitat
+co$habitat_type <- factor(co$habitat_type,
+  levels = c("Spawning", "Rearing", "Lake rearing"))
 
 logo_path <- system.file("logo", "nge_icon_200.png", package = "gq")
 
@@ -224,26 +186,26 @@ if (nrow(railway) > 0) {
   m <- m + tm_shape(railway) + tm_lines(col = "black", lwd = 0.8, lty = "twodash")
 }
 
-# Coho habitat — access segments as stream-colored, spawning/rearing classified
-co_access <- co[is.na(co$habitat_type), ]
+# Coho habitat: spawning / rearing / lake rearing classified
 co_habitat <- co[!is.na(co$habitat_type), ]
 
-if (nrow(co_access) > 0) {
-  m <- m + tm_shape(co_access) + tm_lines(col = "#a9e0ff", lwd = 0.3)
-}
 m <- m +
 tm_shape(co_habitat) +
   tm_lines(
     col = "habitat_type",
     col.scale = tm_scale_categorical(
-      levels = c("Spawning", "Rearing"),
-      values = c("#129bdb", "#ff9f85")
+      levels = c("Spawning", "Rearing", "Lake rearing"),
+      values = c("#129bdb", "#ff9f85", "#41AB5D")
     ),
     col.legend = tm_legend(title = "Modelled Coho Habitat"),
     lwd = 1.2
   )
 
 # Points
+if (nrow(result$crossings) > 0) {
+  m <- m + tm_shape(result$crossings) +
+    tm_symbols(shape = 4, fill = "grey30", col = "grey30", size = 0.25)
+}
 if (nrow(result$falls) > 0) {
   m <- m + tm_shape(result$falls) +
     tm_symbols(shape = 15, fill = "black", size = 0.5)
@@ -259,7 +221,7 @@ m <- m +
 tm_add_legend(
   type = "lines",
   labels = c("Stream", "Highway", "Road", "Forest Service Road", "Railway"),
-  fill = c("#a9e0ff", "#ffc485", "#484848", "#787878", "black"),
+  col = c("#a9e0ff", "#ffc485", "#484848", "#787878", "black"),
   lwd = c(0.5, 1.3, 0.5, 0.3, 0.8),
   lty = c("solid", "solid", "solid", "solid", "twodash")
 ) +
@@ -270,10 +232,10 @@ tm_add_legend(
 ) +
 tm_add_legend(
   type = "symbols",
-  labels = c("Falls", "CO Observation"),
-  shape = c(15, 17),
-  fill = c("black", "#db1e2a"),
-  size = c(0.5, 0.5)
+  labels = c("Barrier falls", "Crossing", "CO Observation"),
+  shape = c(15, 4, 17),
+  fill = c("black", "grey30", "#db1e2a"),
+  size = c(0.5, 0.25, 0.5)
 )
 
 # Layout: tight margins, elements close to frame edges
@@ -302,20 +264,33 @@ print(keymap, vp = grid::viewport(x = 0.86, y = 0.12, width = 0.25, height = 0.2
 ```
 
 ![Byman-Ailport subbasin of the Neexdzii Kwa showing coho spawning
-(blue) and rearing (salmon) habitat from bcfishpass. Falls and coho
-observations from FISS. Highways (yellow), roads (dark grey), forest
-service roads (light grey), and railway (dashed) clipped to the
-subbasin. Inset shows the Bulkley and Morice watershed groups within
-British Columbia.](figure/plot-subbasin-1.png)
+(blue), rearing (salmon) and lake rearing (green) habitat classified by
+fresh. Black squares: barrier falls; grey crosses: road and stream
+crossings, both from the tables bundled with fresh. Red triangles: coho
+observations. Highways (yellow), roads (dark grey), forest service roads
+(light grey), and railway (dashed) clipped to the subbasin. Inset shows
+the Bulkley and Morice watershed groups within British
+Columbia.](subbasin-query_files/figure-html/plot-subbasin-1.png)
 
-Byman-Ailport subbasin of the Neexdzii Kwa showing coho spawning (blue)
-and rearing (salmon) habitat from bcfishpass. Falls and coho
-observations from FISS. Highways (yellow), roads (dark grey), forest
-service roads (light grey), and railway (dashed) clipped to the
-subbasin. Inset shows the Bulkley and Morice watershed groups within
-British Columbia.
+Byman-Ailport subbasin of the Neexdzii Kwa showing coho spawning (blue),
+rearing (salmon) and lake rearing (green) habitat classified by fresh.
+Black squares: barrier falls; grey crosses: road and stream crossings,
+both from the tables bundled with fresh. Red triangles: coho
+observations. Highways (yellow), roads (dark grey), forest service roads
+(light grey), and railway (dashed) clipped to the subbasin. Inset shows
+the Bulkley and Morice watershed groups within British Columbia.
 
 ## References
+
+GeoBC. 2011a. *Freshwater Atlas Assessment Watersheds*. BC Data
+Catalogue.
+<https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-assessment-watersheds>.
+
+GeoBC. 2011b. *Freshwater Atlas Watershed Groups*. BC Data Catalogue.
+<https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-watershed-groups>.
+
+GeoBC. 2022. *Freshwater Atlas Watersheds*. BC Data Catalogue.
+<https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-watersheds>.
 
 GeoBC. 2025. *Railway Track Line*. BC Data Catalogue.
 <https://catalogue.data.gov.bc.ca/dataset/railway-track-line>.

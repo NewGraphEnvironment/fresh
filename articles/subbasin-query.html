@@ -77,125 +77,80 @@ upstream of the upstream boundary. No spatial clipping needed.</p>
 <p>Here we zoom into a subbasin of the Neexdzii Kwa (Upper Bulkley
 River) in the traditional territory of the Wet’suwet’en, bounded by
 Byman Creek (downstream) and Ailport Creek (upstream). We pull streams,
-coho habitat, lakes, wetlands, crossings, fish observations, and falls
-in a single <code><a href="../reference/frs_network.html">frs_network()</a></code> call from fresh <span class="citation">(Irvine 2026a)</span>. Streams, lakes and wetlands come
-from the BC Freshwater Atlas <span class="citation">(Ministry of
-Forests, Lands, Natural Resource Operations and Rural Development 2021b,
-2021a, 2021c)</span>; coho habitat, crossings and falls from bcfishpass
-<span class="citation">(Norris 2024b)</span>; and fish observations from
-the provincial fish observation data <span class="citation">(Ministry of
-Environment, Knowledge Management 2024)</span> as placed on the network
-by bcfishobs <span class="citation">(Norris 2024a)</span>, all in a
-PostgreSQL database built by fwapg <span class="citation">(Norris
-2024c)</span>. Roads <span class="citation">(Ministry of Forests, Lands,
-Natural Resource Operations and Rural Development 2020a)</span>, forest
-service roads <span class="citation">(Ministry of Forests, Lands,
-Natural Resource Operations and Rural Development 2020b)</span>, and
-railway <span class="citation">(GeoBC 2025)</span> are fetched via
-spatial query against the subbasin polygon. The map is drawn with tmap
-<span class="citation">(Tennekes 2018)</span> on sf objects <span class="citation">(Pebesma 2018)</span>, styled from gq’s layer registry
+lakes, wetlands, crossings, fish observations, and falls with
+<code><a href="../reference/frs_network.html">frs_network()</a></code> from fresh <span class="citation">(Irvine
+2026a)</span>, then classify coho salmon habitat on those streams with
+<code><a href="../reference/frs_habitat.html">frs_habitat()</a></code>. Streams, lakes and wetlands come from the BC
+Freshwater Atlas <span class="citation">(Ministry of Forests, Lands,
+Natural Resource Operations and Rural Development 2021b, 2021a,
+2021c)</span>, and the subbasin polygon from
+<code><a href="../reference/frs_watershed_at_measure.html">frs_watershed_at_measure()</a></code>, which fwapg <span class="citation">(Norris 2024c)</span> builds from the Freshwater Atlas
+watersheds, assessment watersheds and watershed groups <span class="citation">(GeoBC 2022, 2011a, 2011b)</span>. Crossings and falls
+are the tables bundled with fresh
+(<code>inst/extdata/crossings.csv</code> and <code>falls.csv</code>),
+taken from bcfishpass <span class="citation">(Norris 2024b)</span>, and
+fish observations come from the provincial fish observation data <span class="citation">(Ministry of Environment, Knowledge Management
+2024)</span> as placed on the network by bcfishobs <span class="citation">(Norris 2024a)</span>. Roads <span class="citation">(Ministry of Forests, Lands, Natural Resource
+Operations and Rural Development 2020a)</span>, forest service roads
+<span class="citation">(Ministry of Forests, Lands, Natural Resource
+Operations and Rural Development 2020b)</span>, and railway <span class="citation">(GeoBC 2025)</span> are fetched via spatial query
+against the subbasin polygon. The keymap draws the Bulkley and Morice
+watershed groups. The map is drawn with tmap <span class="citation">(Tennekes 2018)</span> on sf objects <span class="citation">(Pebesma 2018)</span>, styled from gq’s layer registry
 <span class="citation">(Irvine 2026b)</span>.</p>
+<p>Coho habitat is fresh’s classification with its bundled habitat
+rules. Falls that block fish passage (<code>barrier_ind = TRUE</code>,
+the only falls the bundled table holds) stop access; crossings do not,
+so the habitat shown is the potential behind falls and steep gradients.
+bcfishpass models coho habitat for the same streams, and it is the
+reference fresh’s classification is compared against.</p>
 <p>Note that lakes and wetlands returned by <code><a href="../reference/frs_network.html">frs_network()</a></code>
 can straddle watershed boundaries — they are matched by waterbody key on
 the stream network, not clipped spatially.
 <code>frs_network(clip = aoi)</code> clips them to the subbasin polygon
 (see <code><a href="../reference/frs_clip.html">frs_clip()</a></code>); this vignette leaves them whole.</p>
+<p>The data were pulled and classified by
+<code>data-raw/vignette_subbasin_query.R</code>. The query between the
+two points:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/NewGraphEnvironment/fresh" class="external-link">fresh</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-spatial.github.io/sf/" class="external-link">sf</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/r-tmap/tmap" class="external-link">tmap</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/s2.html" class="external-link">sf_use_s2</a></span><span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Needs the bcfishpass schema (shared tunnel DB): point PG* env vars at it</span></span>
-<span><span class="va">conn</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_db_conn.html">frs_db_conn</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">blk</span> <span class="op">&lt;-</span> <span class="fl">360873822</span></span>
+<code class="sourceCode R"><span><span class="va">blk</span> <span class="op">&lt;-</span> <span class="fl">360873822</span></span>
 <span><span class="va">drm_byman</span> <span class="op">&lt;-</span> <span class="fl">208877</span>     <span class="co"># just upstream of Byman Creek</span></span>
 <span><span class="va">drm_ailport</span> <span class="op">&lt;-</span> <span class="fl">233564</span>   <span class="co"># just upstream of Ailport Creek</span></span>
 <span></span>
 <span><span class="co"># Subbasin polygon (downstream watershed minus upstream watershed)</span></span>
-<span><span class="va">aoi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_watershed_at_measure.html">frs_watershed_at_measure</a></span><span class="op">(</span><span class="va">conn</span>, <span class="va">blk</span>, <span class="va">drm_byman</span>, upstream_measure <span class="op">=</span> <span class="va">drm_ailport</span><span class="op">)</span></span>
+<span><span class="va">aoi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_watershed_at_measure.html">frs_watershed_at_measure</a></span><span class="op">(</span><span class="va">conn</span>, <span class="va">blk</span>, <span class="va">drm_byman</span>,</span>
+<span>  upstream_measure <span class="op">=</span> <span class="va">drm_ailport</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Network features between the two points</span></span>
 <span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_network.html">frs_network</a></span><span class="op">(</span><span class="va">conn</span>, <span class="va">blk</span>, <span class="va">drm_byman</span>, upstream_measure <span class="op">=</span> <span class="va">drm_ailport</span>,</span>
 <span>  tables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    streams <span class="op">=</span> <span class="st">"whse_basemapping.fwa_stream_networks_sp"</span>,</span>
-<span>    co <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>      table <span class="op">=</span> <span class="st">"bcfishpass.streams_co_vw"</span>,</span>
-<span>      cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"segmented_stream_id"</span>, <span class="st">"blue_line_key"</span>, <span class="st">"gnis_name"</span>,</span>
-<span>               <span class="st">"stream_order"</span>, <span class="st">"mapping_code"</span>, <span class="st">"rearing"</span>, <span class="st">"spawning"</span>,</span>
-<span>               <span class="st">"access"</span>, <span class="st">"geom"</span><span class="op">)</span>,</span>
-<span>      wscode_col <span class="op">=</span> <span class="st">"wscode"</span>,</span>
-<span>      localcode_col <span class="op">=</span> <span class="st">"localcode"</span></span>
-<span>    <span class="op">)</span>,</span>
 <span>    lakes <span class="op">=</span> <span class="st">"whse_basemapping.fwa_lakes_poly"</span>,</span>
 <span>    wetlands <span class="op">=</span> <span class="st">"whse_basemapping.fwa_wetlands_poly"</span>,</span>
-<span>    crossings <span class="op">=</span> <span class="st">"bcfishpass.crossings"</span>,</span>
-<span>    fish_obs <span class="op">=</span> <span class="st">"bcfishobs.fiss_fish_obsrvtn_events_vw"</span>,</span>
-<span>    falls <span class="op">=</span> <span class="st">"bcfishpass.falls_vw"</span></span>
+<span>    crossings <span class="op">=</span> <span class="st">"working.vignette_crossings"</span>,</span>
+<span>    falls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>table <span class="op">=</span> <span class="st">"working.vignette_falls"</span>,</span>
+<span>      cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"falls_name"</span>, <span class="st">"height_m"</span>, <span class="st">"barrier_ind"</span>, <span class="st">"blue_line_key"</span>,</span>
+<span>               <span class="st">"downstream_route_measure"</span>, <span class="st">"watershed_group_code"</span>, <span class="st">"geom"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Roads, FSRs, railway — spatial query against AOI bbox, clip to subbasin</span></span>
-<span><span class="co"># The bbox corners are bound as query parameters ($1 to $4), not pasted in</span></span>
-<span><span class="va">bb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html" class="external-link">st_bbox</a></span><span class="op">(</span><span class="va">aoi</span><span class="op">)</span></span>
-<span><span class="va">env</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">as.list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">bb</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"xmin"</span>, <span class="st">"ymin"</span>, <span class="st">"xmax"</span>, <span class="st">"ymax"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">roads</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_db_query.html">frs_db_query</a></span><span class="op">(</span><span class="va">conn</span>,</span>
-<span>  <span class="st">"SELECT transport_line_type_code, geom</span></span>
-<span><span class="st">   FROM whse_basemapping.transport_line</span></span>
-<span><span class="st">   WHERE transport_line_type_code IN</span></span>
-<span><span class="st">     ('RF','RH1','RH2','RA','RA1','RA2','RC1','RC2','RLO')</span></span>
-<span><span class="st">   AND ST_Intersects(geom, ST_MakeEnvelope($1, $2, $3, $4, 3005))"</span>,</span>
-<span>  params <span class="op">=</span> <span class="va">env</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">roads</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_collection_extract.html" class="external-link">st_collection_extract</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_binary_ops.html" class="external-link">st_intersection</a></span><span class="op">(</span><span class="va">roads</span>, <span class="va">aoi</span><span class="op">)</span>, <span class="st">"LINESTRING"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Split highways from other roads for distinct styling</span></span>
-<span><span class="va">highways</span> <span class="op">&lt;-</span> <span class="va">roads</span><span class="op">[</span><span class="va">roads</span><span class="op">$</span><span class="va">transport_line_type_code</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"RF"</span>, <span class="st">"RH1"</span>, <span class="st">"RH2"</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="va">roads_other</span> <span class="op">&lt;-</span> <span class="va">roads</span><span class="op">[</span><span class="op">!</span><span class="va">roads</span><span class="op">$</span><span class="va">transport_line_type_code</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"RF"</span>, <span class="st">"RH1"</span>, <span class="st">"RH2"</span><span class="op">)</span>, <span class="op">]</span></span>
-<span></span>
-<span><span class="va">fsr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_db_query.html">frs_db_query</a></span><span class="op">(</span><span class="va">conn</span>,</span>
-<span>  <span class="st">"SELECT road_section_name, geom</span></span>
-<span><span class="st">   FROM whse_forest_tenure.ften_road_section_lines_svw</span></span>
-<span><span class="st">   WHERE life_cycle_status_code = 'ACTIVE'</span></span>
-<span><span class="st">   AND file_type_description = 'Forest Service Road'</span></span>
-<span><span class="st">   AND ST_Intersects(geom, ST_MakeEnvelope($1, $2, $3, $4, 3005))"</span>,</span>
-<span>  params <span class="op">=</span> <span class="va">env</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">fsr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_collection_extract.html" class="external-link">st_collection_extract</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_binary_ops.html" class="external-link">st_intersection</a></span><span class="op">(</span><span class="va">fsr</span>, <span class="va">aoi</span><span class="op">)</span>, <span class="st">"LINESTRING"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">railway</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_db_query.html">frs_db_query</a></span><span class="op">(</span><span class="va">conn</span>,</span>
-<span>  <span class="st">"SELECT track_name, geom</span></span>
-<span><span class="st">   FROM whse_basemapping.gba_railway_tracks_sp</span></span>
-<span><span class="st">   WHERE ST_Intersects(geom, ST_MakeEnvelope($1, $2, $3, $4, 3005))"</span>,</span>
-<span>  params <span class="op">=</span> <span class="va">env</span></span>
-<span><span class="op">)</span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">railway</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">railway</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_collection_extract.html" class="external-link">st_collection_extract</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_binary_ops.html" class="external-link">st_intersection</a></span><span class="op">(</span><span class="va">railway</span>, <span class="va">aoi</span><span class="op">)</span>, <span class="st">"LINESTRING"</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="co"># Keymap data: BC outline + Bulkley/Morice watershed groups</span></span>
-<span><span class="va">bc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_db_query.html">frs_db_query</a></span><span class="op">(</span><span class="va">conn</span>,</span>
-<span>  <span class="st">"SELECT ST_Simplify(geom, 5000) as geom FROM whse_basemapping.fwa_bcboundary"</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">wsg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_db_query.html">frs_db_query</a></span><span class="op">(</span><span class="va">conn</span>,</span>
-<span>  <span class="st">"SELECT watershed_group_code, geom</span></span>
-<span><span class="st">   FROM whse_basemapping.fwa_watershed_groups_poly</span></span>
-<span><span class="st">   WHERE watershed_group_code IN ('BULK', 'MORR')"</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Cache for fast rebuilds</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>aoi <span class="op">=</span> <span class="va">aoi</span>, result <span class="op">=</span> <span class="va">result</span>, roads_other <span class="op">=</span> <span class="va">roads_other</span>,</span>
-<span>       highways <span class="op">=</span> <span class="va">highways</span>, fsr <span class="op">=</span> <span class="va">fsr</span>, railway <span class="op">=</span> <span class="va">railway</span>, bc <span class="op">=</span> <span class="va">bc</span>, wsg <span class="op">=</span> <span class="va">wsg</span><span class="op">)</span>,</span>
-<span>  <span class="st">"../inst/extdata/subbasin_data.rds"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># Fish observations: a second call, since the database holding bcfishobs's</span></span>
+<span><span class="co"># observations can be another one (see the script's header)</span></span>
+<span><span class="va">result</span><span class="op">$</span><span class="va">fish_obs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_network.html">frs_network</a></span><span class="op">(</span><span class="va">conn_obs</span>, <span class="va">blk</span>, <span class="va">drm_byman</span>,</span>
+<span>  upstream_measure <span class="op">=</span> <span class="va">drm_ailport</span>,</span>
+<span>  tables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>fish_obs <span class="op">=</span> <span class="st">"bcfishobs.fiss_fish_obsrvtn_events_vw"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>where <code>working.vignette_crossings</code> and
+<code>working.vignette_falls</code> are the bundled crossings and falls
+with the watershed codes of the segment each lies on, which
+<code><a href="../reference/frs_network.html">frs_network()</a></code> traverses by. The falls columns are named
+because <code><a href="../reference/frs_network.html">frs_network()</a></code>’s preset for a falls table expects
+bcfishpass’s <code>falls_id</code>, which the bundled table does not
+carry.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/NewGraphEnvironment/fresh" class="external-link">fresh</a></span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  <span style="font-style: italic;">'Before, my competitiveness and my desire to reach a position enslaved me. I didn't value everything I received from the fruits of my labor because I gave importance and I revered power and material things.'</span> <span style="color: #555555;">- Farruko</span></span></span>
+<span><span class="co">#&gt;   <span style="color: #0000BB;">source</span></span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-spatial.github.io/sf/" class="external-link">sf</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; Linking to GEOS 3.13.0, GDAL 3.8.5, PROJ 9.5.1; sf_use_s2() is TRUE</span></span>
+<span><span class="co">#&gt; Linking to GEOS 3.12.1, GDAL 3.8.4, PROJ 9.4.0; sf_use_s2() is TRUE</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/r-tmap/tmap" class="external-link">tmap</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/s2.html" class="external-link">sf_use_s2</a></span><span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span></span>
@@ -205,25 +160,24 @@ the stream network, not clipped spatially.
 <span><span class="va">aoi</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">aoi</span>; <span class="va">result</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">result</span>; <span class="va">roads_other</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">roads_other</span></span>
 <span><span class="va">highways</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">highways</span>; <span class="va">fsr</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">fsr</span>; <span class="va">railway</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">railway</span></span>
 <span><span class="va">bc</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">bc</span>; <span class="va">wsg</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">wsg</span></span></code></pre></div>
-<p>2167 stream segments, 1286 coho habitat segments, 89 lakes, 323
-wetlands, crossings, 9 coho observations (161 total fish observations),
-and 8 falls — all from network subtraction, no spatial clip. 184 road
-segments, 19 forest service road segments, and 10 railway segments
-clipped to the subbasin.</p>
+<p>2167 stream segments, 537 coho habitat segments, 89 lakes, 323
+wetlands, 341 crossings, 8 coho observations (102 total fish
+observations), and 4 barrier falls — all from network subtraction, no
+spatial clip. 178 road segments, 19 forest service road segments, and 10
+railway segments clipped to the subbasin.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reg</span> <span class="op">&lt;-</span> <span class="fu">gq</span><span class="fu">::</span><span class="fu"><a href="https://newgraphenvironment.github.io/gq/reference/gq_reg_main.html" class="external-link">gq_reg_main</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Simplify coho habitat to spawning / rearing / access</span></span>
-<span><span class="va">co</span> <span class="op">&lt;-</span> <span class="va">result</span><span class="op">$</span><span class="va">co</span></span>
-<span><span class="va">co</span><span class="op">$</span><span class="va">habitat_type</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">co</span><span class="op">$</span><span class="va">spawning</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="st">"Spawning"</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">co</span><span class="op">$</span><span class="va">rearing</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="st">"Rearing"</span>, <span class="cn">NA_character_</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">co</span><span class="op">$</span><span class="va">habitat_type</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">co</span><span class="op">$</span><span class="va">habitat_type</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Spawning"</span>, <span class="st">"Rearing"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># Coho habitat as one class per segment</span></span>
+<span><span class="va">co</span> <span class="op">&lt;-</span> <span class="va">result</span><span class="op">$</span><span class="va">habitat</span></span>
+<span><span class="va">co</span><span class="op">$</span><span class="va">habitat_type</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">co</span><span class="op">$</span><span class="va">habitat_type</span>,</span>
+<span>  levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Spawning"</span>, <span class="st">"Rearing"</span>, <span class="st">"Lake rearing"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">logo_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"logo"</span>, <span class="st">"nge_icon_200.png"</span>, package <span class="op">=</span> <span class="st">"gq"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tmap_mode.html" class="external-link">tmap_mode</a></span><span class="op">(</span><span class="st">"plot"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ tmap modes "plot" - "view"</span></span>
-<span><span class="co">#&gt; ℹ toggle with `tmap::ttm()`</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> tmap modes <span style="color: #0000BB; font-weight: bold;">"plot"</span> - <span style="color: #0000BB;">"view"</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> toggle with `tmap::ttm()`</span></span>
 <span></span>
 <span><span class="co"># Keymap inset</span></span>
 <span><span class="va">keymap</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">bc</span><span class="op">)</span> <span class="op">+</span></span>
@@ -266,8 +220,8 @@ clipped to the subbasin.</p>
 <span>            fontface <span class="op">=</span> <span class="st">"italic"</span>, shadow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── tmap v3 code detected ───────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; [v3-&gt;v4] `tm_text()`: migrate the layer options 'shadow' to 'options =</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">tmap v3 code detected</span> <span style="color: #00BBBB;">───────────────────────────────────────────────────────</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">[v3-&gt;v4]</span> `tm_text()`: migrate the layer options 'shadow' to 'options =</span></span>
 <span><span class="co">#&gt; opt_tm_text(&lt;HERE&gt;)'</span></span>
 <span></span>
 <span><span class="co"># Transport — FSRs first (thinnest), then roads, highways on top</span></span>
@@ -284,26 +238,26 @@ clipped to the subbasin.</p>
 <span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="va">m</span> <span class="op">+</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">railway</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_lines.html" class="external-link">tm_lines</a></span><span class="op">(</span>col <span class="op">=</span> <span class="st">"black"</span>, lwd <span class="op">=</span> <span class="fl">0.8</span>, lty <span class="op">=</span> <span class="st">"twodash"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="co"># Coho habitat — access segments as stream-colored, spawning/rearing classified</span></span>
-<span><span class="va">co_access</span> <span class="op">&lt;-</span> <span class="va">co</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">co</span><span class="op">$</span><span class="va">habitat_type</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="co"># Coho habitat: spawning / rearing / lake rearing classified</span></span>
 <span><span class="va">co_habitat</span> <span class="op">&lt;-</span> <span class="va">co</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">co</span><span class="op">$</span><span class="va">habitat_type</span><span class="op">)</span>, <span class="op">]</span></span>
 <span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">co_access</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="va">m</span> <span class="op">+</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">co_access</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_lines.html" class="external-link">tm_lines</a></span><span class="op">(</span>col <span class="op">=</span> <span class="st">"#a9e0ff"</span>, lwd <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
 <span><span class="va">m</span> <span class="op">&lt;-</span> <span class="va">m</span> <span class="op">+</span></span>
 <span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">co_habitat</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_lines.html" class="external-link">tm_lines</a></span><span class="op">(</span></span>
 <span>    col <span class="op">=</span> <span class="st">"habitat_type"</span>,</span>
 <span>    col.scale <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_scale_categorical.html" class="external-link">tm_scale_categorical</a></span><span class="op">(</span></span>
-<span>      levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Spawning"</span>, <span class="st">"Rearing"</span><span class="op">)</span>,</span>
-<span>      values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#129bdb"</span>, <span class="st">"#ff9f85"</span><span class="op">)</span></span>
+<span>      levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Spawning"</span>, <span class="st">"Rearing"</span>, <span class="st">"Lake rearing"</span><span class="op">)</span>,</span>
+<span>      values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#129bdb"</span>, <span class="st">"#ff9f85"</span>, <span class="st">"#41AB5D"</span><span class="op">)</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>    col.legend <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_legend.html" class="external-link">tm_legend</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Modelled Coho Habitat"</span><span class="op">)</span>,</span>
 <span>    lwd <span class="op">=</span> <span class="fl">1.2</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Points</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">crossings</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="va">m</span> <span class="op">+</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">crossings</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_symbols.html" class="external-link">tm_symbols</a></span><span class="op">(</span>shape <span class="op">=</span> <span class="fl">4</span>, fill <span class="op">=</span> <span class="st">"grey30"</span>, col <span class="op">=</span> <span class="st">"grey30"</span>, size <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">falls</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="va">m</span> <span class="op">+</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">falls</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_symbols.html" class="external-link">tm_symbols</a></span><span class="op">(</span>shape <span class="op">=</span> <span class="fl">15</span>, fill <span class="op">=</span> <span class="st">"black"</span>, size <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
@@ -319,7 +273,7 @@ clipped to the subbasin.</p>
 <span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_add_legend.html" class="external-link">tm_add_legend</a></span><span class="op">(</span></span>
 <span>  type <span class="op">=</span> <span class="st">"lines"</span>,</span>
 <span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Stream"</span>, <span class="st">"Highway"</span>, <span class="st">"Road"</span>, <span class="st">"Forest Service Road"</span>, <span class="st">"Railway"</span><span class="op">)</span>,</span>
-<span>  fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#a9e0ff"</span>, <span class="st">"#ffc485"</span>, <span class="st">"#484848"</span>, <span class="st">"#787878"</span>, <span class="st">"black"</span><span class="op">)</span>,</span>
+<span>  col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#a9e0ff"</span>, <span class="st">"#ffc485"</span>, <span class="st">"#484848"</span>, <span class="st">"#787878"</span>, <span class="st">"black"</span><span class="op">)</span>,</span>
 <span>  lwd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1.3</span>, <span class="fl">0.5</span>, <span class="fl">0.3</span>, <span class="fl">0.8</span><span class="op">)</span>,</span>
 <span>  lty <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"solid"</span>, <span class="st">"solid"</span>, <span class="st">"solid"</span>, <span class="st">"solid"</span>, <span class="st">"twodash"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
@@ -330,10 +284,10 @@ clipped to the subbasin.</p>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_add_legend.html" class="external-link">tm_add_legend</a></span><span class="op">(</span></span>
 <span>  type <span class="op">=</span> <span class="st">"symbols"</span>,</span>
-<span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Falls"</span>, <span class="st">"CO Observation"</span><span class="op">)</span>,</span>
-<span>  shape <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fl">17</span><span class="op">)</span>,</span>
-<span>  fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"black"</span>, <span class="st">"#db1e2a"</span><span class="op">)</span>,</span>
-<span>  size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.5</span><span class="op">)</span></span>
+<span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Barrier falls"</span>, <span class="st">"Crossing"</span>, <span class="st">"CO Observation"</span><span class="op">)</span>,</span>
+<span>  shape <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fl">4</span>, <span class="fl">17</span><span class="op">)</span>,</span>
+<span>  fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"black"</span>, <span class="st">"grey30"</span>, <span class="st">"#db1e2a"</span><span class="op">)</span>,</span>
+<span>  size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.25</span>, <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Layout: tight margins, elements close to frame edges</span></span>
@@ -359,18 +313,32 @@ clipped to the subbasin.</p>
 <span><span class="co"># Print with keymap inset — tight to bottom-right corner</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">keymap</span>, vp <span class="op">=</span> <span class="fu">grid</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/grid/viewport.html" class="external-link">viewport</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">0.86</span>, y <span class="op">=</span> <span class="fl">0.12</span>, width <span class="op">=</span> <span class="fl">0.25</span>, height <span class="op">=</span> <span class="fl">0.22</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="float">
-<img src="figure/plot-subbasin-1.png" alt="Byman-Ailport subbasin of the Neexdzii Kwa showing coho spawning (blue) and rearing (salmon) habitat from bcfishpass. Falls and coho observations from FISS. Highways (yellow), roads (dark grey), forest service roads (light grey), and railway (dashed) clipped to the subbasin. Inset shows the Bulkley and Morice watershed groups within British Columbia."><div class="figcaption">Byman-Ailport subbasin of the Neexdzii Kwa
-showing coho spawning (blue) and rearing (salmon) habitat from
-bcfishpass. Falls and coho observations from FISS. Highways (yellow),
-roads (dark grey), forest service roads (light grey), and railway
-(dashed) clipped to the subbasin. Inset shows the Bulkley and Morice
-watershed groups within British Columbia.</div>
+<div class="figure">
+<img src="subbasin-query_files/figure-html/plot-subbasin-1.png" class="r-plt" alt="Byman-Ailport subbasin of the Neexdzii Kwa showing coho spawning (blue), rearing (salmon) and lake rearing (green) habitat classified by fresh. Black squares: barrier falls; grey crosses: road and stream crossings, both from the tables bundled with fresh. Red triangles: coho observations. Highways (yellow), roads (dark grey), forest service roads (light grey), and railway (dashed) clipped to the subbasin. Inset shows the Bulkley and Morice watershed groups within British Columbia." width="816"><p class="caption">
+Byman-Ailport subbasin of the Neexdzii Kwa showing coho spawning (blue),
+rearing (salmon) and lake rearing (green) habitat classified by fresh.
+Black squares: barrier falls; grey crosses: road and stream crossings,
+both from the tables bundled with fresh. Red triangles: coho
+observations. Highways (yellow), roads (dark grey), forest service roads
+(light grey), and railway (dashed) clipped to the subbasin. Inset shows
+the Bulkley and Morice watershed groups within British Columbia.
+</p>
 </div>
 <div class="section level2 unnumbered">
 <h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-geobc2011FreshwaterAtlasAssessment" class="csl-entry">
+GeoBC. 2011a. <em>Freshwater Atlas Assessment Watersheds</em>. BC Data
+Catalogue. <a href="https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-assessment-watersheds" class="external-link">https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-assessment-watersheds</a>.
+</div>
+<div id="ref-geobc2011FreshwaterAtlasGroups" class="csl-entry">
+GeoBC. 2011b. <em>Freshwater Atlas Watershed Groups</em>. BC Data
+Catalogue. <a href="https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-watershed-groups" class="external-link">https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-watershed-groups</a>.
+</div>
+<div id="ref-geobc2022FreshwaterAtlas" class="csl-entry">
+GeoBC. 2022. <em>Freshwater Atlas Watersheds</em>. BC Data Catalogue. <a href="https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-watersheds" class="external-link">https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-watersheds</a>.
+</div>
 <div id="ref-geobc2025RailwayTrack" class="csl-entry">
 GeoBC. 2025. <em>Railway Track Line</em>. BC Data Catalogue. <a href="https://catalogue.data.gov.bc.ca/dataset/railway-track-line" class="external-link">https://catalogue.data.gov.bc.ca/dataset/railway-track-line</a>.
 </div>

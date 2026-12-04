@@ -73,65 +73,94 @@
     
 <p><code>fresh</code> <span class="citation">(Irvine 2026a)</span> wraps
 the network functions of <a href="https://github.com/smnorris/fwapg" class="external-link">fwapg</a> <span class="citation">(Norris 2024b)</span> in composable R functions for
-upstream/downstream network queries, habitat model filtering, and
-waterbody traversal. <code><a href="../reference/frs_network.html">frs_network()</a></code> and the upstream and
-downstream queries take the table to read as an argument, so the same
-calls work across BC Freshwater Atlas (FWA) base tables <span class="citation">(Ministry of Forests, Lands, Natural Resource
-Operations and Rural Development 2021b, 2021a, 2021c)</span> and the
-model views that <a href="https://github.com/smnorris/bcfishpass" class="external-link">bcfishpass</a> <span class="citation">(Norris 2024a)</span> publishes, which this vignette
-queries.</p>
+upstream/downstream network queries, habitat classification, and
+waterbody traversal. <code><a href="../reference/frs_network.html">frs_network()</a></code> takes the tables to read
+as an argument, so one call pulls streams, lakes and wetlands from the
+BC Freshwater Atlas (FWA) <span class="citation">(Ministry of Forests,
+Lands, Natural Resource Operations and Rural Development 2021b, 2021a,
+2021c)</span> along with any point table placed on the same network.</p>
 <p>Here we work in the Neexdzii Kwa (Upper Bulkley River) watershed in
-the traditional territory of the Wet’suwet’en — querying upstream of the
-Neexdzii Kwa / Wedzin Kwa confluence to pull the full stream network,
-then zooming in to order 4+ coho rearing/spawning habitat from
-bcfishpass. Results come back as sf objects <span class="citation">(Pebesma 2018)</span>, and the map below takes its
-styles from gq’s layer registry <span class="citation">(Irvine
-2026b)</span>.</p>
+the traditional territory of the Wet’suwet’en: everything upstream of
+the Neexdzii Kwa / Wedzin Kwa confluence, with coho salmon habitat
+classified on it by <code><a href="../reference/frs_habitat.html">frs_habitat()</a></code>. The watershed polygon
+comes from <code><a href="../reference/frs_watershed_at_measure.html">frs_watershed_at_measure()</a></code>, which fwapg builds
+from the FWA watersheds, assessment watersheds and watershed groups
+<span class="citation">(GeoBC 2022, 2011a, 2011b)</span>. Results come
+back as sf objects <span class="citation">(Pebesma 2018)</span>, and the
+map below takes its lake and wetland styles from gq’s layer registry
+<span class="citation">(Irvine 2026b)</span>.</p>
+<div class="section level2">
+<h2 id="query-and-classify">Query and classify<a class="anchor" aria-label="anchor" href="#query-and-classify"></a>
+</h2>
+<p>The data were pulled and classified by
+<code>data-raw/vignette_fwa_network_query.R</code> against a database
+built by fwapg. The query is one <code><a href="../reference/frs_network.html">frs_network()</a></code> call, which
+also reads the bundled falls placed on the network:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/NewGraphEnvironment/fresh" class="external-link">fresh</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-spatial.github.io/sf/" class="external-link">sf</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; Linking to GEOS 3.13.0, GDAL 3.8.5, PROJ 9.5.1; sf_use_s2() is TRUE</span></span>
-<span></span>
-<span><span class="va">conn</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_db_conn.html">frs_db_conn</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">blk</span> <span class="op">&lt;-</span> <span class="fl">360873822</span></span>
+<code class="sourceCode R"><span><span class="va">blk</span> <span class="op">&lt;-</span> <span class="fl">360873822</span></span>
 <span><span class="va">drm</span> <span class="op">&lt;-</span> <span class="fl">166030.4</span></span>
 <span></span>
-<span><span class="co"># Watershed AOI via frs_watershed_at_measure()</span></span>
 <span><span class="va">aoi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_watershed_at_measure.html">frs_watershed_at_measure</a></span><span class="op">(</span><span class="va">conn</span>, <span class="va">blk</span>, <span class="va">drm</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Full upstream network: streams, coho habitat, lakes, wetlands — one call</span></span>
 <span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_network.html">frs_network</a></span><span class="op">(</span><span class="va">conn</span>, <span class="va">blk</span>, <span class="va">drm</span>, tables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  streams <span class="op">=</span> <span class="st">"whse_basemapping.fwa_stream_networks_sp"</span>,</span>
-<span>  co <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="st">"bcfishpass.streams_co_vw"</span>,</span>
-<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"segmented_stream_id"</span>, <span class="st">"blue_line_key"</span>, <span class="st">"waterbody_key"</span>,</span>
-<span>             <span class="st">"gnis_name"</span>, <span class="st">"stream_order"</span>, <span class="st">"channel_width"</span>, <span class="st">"mapping_code"</span>,</span>
-<span>             <span class="st">"rearing"</span>, <span class="st">"spawning"</span>, <span class="st">"access"</span>, <span class="st">"geom"</span><span class="op">)</span>,</span>
-<span>    wscode_col <span class="op">=</span> <span class="st">"wscode"</span>,</span>
-<span>    localcode_col <span class="op">=</span> <span class="st">"localcode"</span>,</span>
-<span>    extra_where <span class="op">=</span> <span class="st">"(s.rearing &gt; 0 OR s.spawning &gt; 0)"</span></span>
-<span>  <span class="op">)</span>,</span>
 <span>  lakes <span class="op">=</span> <span class="st">"whse_basemapping.fwa_lakes_poly"</span>,</span>
-<span>  wetlands <span class="op">=</span> <span class="st">"whse_basemapping.fwa_wetlands_poly"</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">streams_all</span> <span class="op">&lt;-</span> <span class="va">result</span><span class="op">$</span><span class="va">streams</span></span>
-<span><span class="va">co_habitat</span> <span class="op">&lt;-</span> <span class="va">result</span><span class="op">$</span><span class="va">co</span></span>
-<span><span class="va">lakes</span> <span class="op">&lt;-</span> <span class="va">result</span><span class="op">$</span><span class="va">lakes</span></span>
-<span><span class="va">wetlands</span> <span class="op">&lt;-</span> <span class="va">result</span><span class="op">$</span><span class="va">wetlands</span></span></code></pre></div>
-<p>8876 stream segments in the full network narrow to 2133 coho habitat
-segments with rearing or spawning (orders 1, 2, 3, 4, 5, 6). 363 lakes
-and 1293 wetlands upstream.</p>
+<span>  wetlands <span class="op">=</span> <span class="st">"whse_basemapping.fwa_wetlands_poly"</span>,</span>
+<span>  falls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>table <span class="op">=</span> <span class="st">"working.vignette_falls"</span>,</span>
+<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"falls_name"</span>, <span class="st">"height_m"</span>, <span class="st">"barrier_ind"</span>, <span class="st">"blue_line_key"</span>,</span>
+<span>             <span class="st">"downstream_route_measure"</span>, <span class="st">"watershed_group_code"</span>, <span class="st">"geom"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Coho habitat is classified on the same segments with fresh’s bundled
+habitat rules. Waterfalls that block fish passage stop access: they come
+from the falls table bundled with fresh
+(<code>inst/extdata/falls.csv</code>, taken from bcfishpass <span class="citation">(Norris 2024a)</span>) and are labelled
+<code>blocked</code>, the label <code><a href="../reference/frs_habitat.html">frs_habitat()</a></code> blocks on.
+Road and stream crossings are not barriers here, so the habitat shown is
+the potential behind falls and steep gradients.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/frs_habitat.html">frs_habitat</a></span><span class="op">(</span><span class="va">conn</span>,</span>
+<span>  aoi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"linear_feature_id IN (%s)"</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">streams</span><span class="op">$</span><span class="va">linear_feature_id</span>, collapse <span class="op">=</span> <span class="st">", "</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  species <span class="op">=</span> <span class="st">"CO"</span>, label <span class="op">=</span> <span class="st">"neexdzii"</span>,</span>
+<span>  break_sources <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>table <span class="op">=</span> <span class="st">"working.falls"</span>, where <span class="op">=</span> <span class="st">"barrier_ind = TRUE"</span>,</span>
+<span>         label <span class="op">=</span> <span class="st">"blocked"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="results">Results<a class="anchor" aria-label="anchor" href="#results"></a>
+</h2>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/NewGraphEnvironment/fresh" class="external-link">fresh</a></span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  <span style="font-style: italic;">'Before, my competitiveness and my desire to reach a position enslaved me. I didn't value everything I received from the fruits of my labor because I gave importance and I revered power and material things.'</span> <span style="color: #555555;">- Farruko</span></span></span>
+<span><span class="co">#&gt;   <span style="color: #0000BB;">source</span></span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-spatial.github.io/sf/" class="external-link">sf</a></span><span class="op">)</span></span>
+<span><span class="co">#&gt; Linking to GEOS 3.12.1, GDAL 3.8.4, PROJ 9.4.0; sf_use_s2() is TRUE</span></span>
+<span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"fwa_network_query.rds"</span>,</span>
+<span>  package <span class="op">=</span> <span class="st">"fresh"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">aoi</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">aoi</span></span>
+<span><span class="va">streams</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">streams</span></span>
+<span><span class="va">habitat</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">habitat</span></span>
+<span><span class="va">lakes</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">lakes</span></span>
+<span><span class="va">wetlands</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">wetlands</span></span>
+<span><span class="va">falls</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">falls</span></span>
+<span></span>
+<span><span class="va">n_type</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">habitat</span><span class="op">$</span><span class="va">habitat_type</span>,</span>
+<span>  levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Spawning"</span>, <span class="st">"Rearing"</span>, <span class="st">"Lake rearing"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>The 8876 stream segments upstream of the confluence hold 2022 km of
+stream accessible to coho. <code><a href="../reference/frs_habitat.html">frs_habitat()</a></code> splits them at
+gradient and access breaks into 14896 pieces, of which 1184 are spawning
+habitat, a further 1022 rearing and 289 lake rearing, in stream orders
+1, 2, 3, 4, 5, 6. 363 lakes, 1293 wetlands and 21 barrier falls lie
+upstream.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reg</span> <span class="op">&lt;-</span> <span class="fu">gq</span><span class="fu">::</span><span class="fu"><a href="https://newgraphenvironment.github.io/gq/reference/gq_reg_main.html" class="external-link">gq_reg_main</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">cls</span> <span class="op">&lt;-</span> <span class="fu">gq</span><span class="fu">::</span><span class="fu"><a href="https://newgraphenvironment.github.io/gq/reference/gq_tmap_classes.html" class="external-link">gq_tmap_classes</a></span><span class="op">(</span><span class="va">reg</span><span class="op">$</span><span class="va">layers</span><span class="op">$</span><span class="va">streams_salmon</span><span class="op">)</span></span>
 <span><span class="va">lake_style</span> <span class="op">&lt;-</span> <span class="fu">gq</span><span class="fu">::</span><span class="fu"><a href="https://newgraphenvironment.github.io/gq/reference/gq_tmap_style.html" class="external-link">gq_tmap_style</a></span><span class="op">(</span><span class="va">reg</span><span class="op">$</span><span class="va">layers</span><span class="op">$</span><span class="va">lake</span><span class="op">)</span></span>
 <span><span class="va">wetland_style</span> <span class="op">&lt;-</span> <span class="fu">gq</span><span class="fu">::</span><span class="fu"><a href="https://newgraphenvironment.github.io/gq/reference/gq_tmap_style.html" class="external-link">gq_tmap_style</a></span><span class="op">(</span><span class="va">reg</span><span class="op">$</span><span class="va">layers</span><span class="op">$</span><span class="va">wetland</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">co_habitat</span><span class="op">$</span><span class="va">col</span> <span class="op">&lt;-</span> <span class="va">cls</span><span class="op">$</span><span class="va">values</span><span class="op">[</span><span class="va">co_habitat</span><span class="op">$</span><span class="va">mapping_code</span><span class="op">]</span></span>
-<span><span class="va">co_habitat</span><span class="op">$</span><span class="va">col</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">co_habitat</span><span class="op">$</span><span class="va">col</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"#999999"</span></span>
-<span><span class="va">co_habitat</span><span class="op">$</span><span class="va">lwd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">co_habitat</span><span class="op">$</span><span class="va">spawning</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="fl">1.7</span>, <span class="fl">1.0</span><span class="op">)</span></span>
+<span><span class="va">cols_habitat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Spawning <span class="op">=</span> <span class="st">"#129bdb"</span>, Rearing <span class="op">=</span> <span class="st">"#ff9f85"</span>,</span>
+<span>  <span class="st">"Lake rearing"</span> <span class="op">=</span> <span class="st">"#41AB5D"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_geometry</a></span><span class="op">(</span><span class="va">aoi</span><span class="op">)</span>, col <span class="op">=</span> <span class="cn">NA</span>, border <span class="op">=</span> <span class="st">"grey40"</span>, lwd <span class="op">=</span> <span class="fl">1.5</span>, main <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">wetlands</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
@@ -142,32 +171,57 @@ and 1293 wetlands upstream.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_geometry</a></span><span class="op">(</span><span class="va">lakes</span><span class="op">)</span>, col <span class="op">=</span> <span class="va">lake_style</span><span class="op">$</span><span class="va">fill</span>,</span>
 <span>       border <span class="op">=</span> <span class="va">lake_style</span><span class="op">$</span><span class="va">col</span>, add <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_geometry</a></span><span class="op">(</span><span class="va">streams_all</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"#a9e0ff"</span>, lwd <span class="op">=</span> <span class="fl">0.3</span>, add <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_geometry</a></span><span class="op">(</span><span class="va">co_habitat</span><span class="op">)</span>, col <span class="op">=</span> <span class="va">co_habitat</span><span class="op">$</span><span class="va">col</span>,</span>
-<span>     lwd <span class="op">=</span> <span class="va">co_habitat</span><span class="op">$</span><span class="va">lwd</span>, add <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_geometry</a></span><span class="op">(</span><span class="va">streams</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"#a9e0ff"</span>, lwd <span class="op">=</span> <span class="fl">0.3</span>, add <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">h</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Lake rearing"</span>, <span class="st">"Rearing"</span>, <span class="st">"Spawning"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">sub</span> <span class="op">&lt;-</span> <span class="va">habitat</span><span class="op">[</span><span class="va">habitat</span><span class="op">$</span><span class="va">habitat_type</span> <span class="op">==</span> <span class="va">h</span>, <span class="op">]</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sub</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_geometry</a></span><span class="op">(</span><span class="va">sub</span><span class="op">)</span>, col <span class="op">=</span> <span class="va">cols_habitat</span><span class="op">[[</span><span class="va">h</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>         lwd <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">h</span> <span class="op">==</span> <span class="st">"Spawning"</span><span class="op">)</span> <span class="fl">1.7</span> <span class="kw">else</span> <span class="fl">1.0</span>, add <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">falls</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_geometry</a></span><span class="op">(</span><span class="va">falls</span><span class="op">)</span>, pch <span class="op">=</span> <span class="fl">15</span>, col <span class="op">=</span> <span class="st">"black"</span>, cex <span class="op">=</span> <span class="fl">0.8</span>, add <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">present</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">cls</span><span class="op">$</span><span class="va">values</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">co_habitat</span><span class="op">$</span><span class="va">mapping_code</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span></span>
 <span>  <span class="st">"topright"</span>,</span>
-<span>  legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Watershed AOI"</span>, <span class="st">"Stream"</span>, <span class="va">cls</span><span class="op">$</span><span class="va">labels</span><span class="op">[</span><span class="va">present</span><span class="op">]</span>, <span class="st">"Lake"</span>, <span class="st">"Wetland"</span><span class="op">)</span>,</span>
-<span>  col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"grey40"</span>, <span class="st">"#a9e0ff"</span>, <span class="va">cls</span><span class="op">$</span><span class="va">values</span><span class="op">[</span><span class="va">present</span><span class="op">]</span>, <span class="va">lake_style</span><span class="op">$</span><span class="va">col</span>, <span class="va">wetland_style</span><span class="op">$</span><span class="va">fill</span><span class="op">)</span>,</span>
-<span>  pch <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="cn">NA</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">present</span><span class="op">)</span><span class="op">)</span>, <span class="fl">15</span>, <span class="fl">15</span><span class="op">)</span>,</span>
-<span>  lwd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.5</span>, <span class="fl">0.8</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">present</span><span class="op">)</span><span class="op">)</span>, <span class="cn">NA</span>, <span class="cn">NA</span><span class="op">)</span>,</span>
-<span>  pt.cex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="cn">NA</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">present</span><span class="op">)</span><span class="op">)</span>, <span class="fl">1.5</span>, <span class="fl">1.5</span><span class="op">)</span>,</span>
+<span>  legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Watershed AOI"</span>, <span class="st">"Stream"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">cols_habitat</span><span class="op">)</span>, <span class="st">"Barrier falls"</span>,</span>
+<span>             <span class="st">"Lake"</span>, <span class="st">"Wetland"</span><span class="op">)</span>,</span>
+<span>  col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"grey40"</span>, <span class="st">"#a9e0ff"</span>, <span class="va">cols_habitat</span>, <span class="st">"black"</span>, <span class="va">lake_style</span><span class="op">$</span><span class="va">col</span>,</span>
+<span>          <span class="va">wetland_style</span><span class="op">$</span><span class="va">fill</span><span class="op">)</span>,</span>
+<span>  pch <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="fl">15</span>, <span class="fl">15</span>, <span class="fl">15</span><span class="op">)</span>,</span>
+<span>  lwd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.5</span>, <span class="fl">0.8</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span><span class="op">)</span>,</span>
+<span>  pt.cex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="fl">1</span>, <span class="fl">1.5</span>, <span class="fl">1.5</span><span class="op">)</span>,</span>
 <span>  cex <span class="op">=</span> <span class="fl">0.7</span>, bg <span class="op">=</span> <span class="st">"white"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div class="float">
-<img src="figure/plot-network-1.png" alt="Upstream network from the Neexdzii Kwa / Wedzin Kwa confluence. Light blue: all FWA streams. Coloured overlay: coho rearing and spawning habitat (order 4+) from bcfishpass, styled with the gq registry."><div class="figcaption">Upstream network from the Neexdzii Kwa / Wedzin
-Kwa confluence. Light blue: all FWA streams. Coloured overlay: coho
-rearing and spawning habitat (order 4+) from bcfishpass, styled with the
-gq registry.</div>
+<div class="figure">
+<img src="fwa-network-query_files/figure-html/plot-network-1.png" class="r-plt" alt="Upstream network from the Neexdzii Kwa / Wedzin Kwa confluence. Light blue: all FWA streams. Coho habitat classified by fresh: spawning (blue), rearing (salmon) and lake rearing (green). Black squares: barrier falls from the falls table bundled with fresh. Lakes and wetlands styled with the gq registry." width="768"><p class="caption">
+Upstream network from the Neexdzii Kwa / Wedzin Kwa confluence. Light
+blue: all FWA streams. Coho habitat classified by fresh: spawning
+(blue), rearing (salmon) and lake rearing (green). Black squares:
+barrier falls from the falls table bundled with fresh. Lakes and
+wetlands styled with the gq registry.
+</p>
 </div>
-<p>See the <a href="https://newgraphenvironment.github.io/fresh/reference/">function
+<p>bcfishpass models coho habitat for the same streams, and it is the
+reference fresh’s classification is compared against. See the <a href="https://newgraphenvironment.github.io/fresh/reference/">function
 reference</a> for the full API.</p>
+</div>
 <div class="section level2 unnumbered">
 <h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-geobc2011FreshwaterAtlasAssessment" class="csl-entry">
+GeoBC. 2011a. <em>Freshwater Atlas Assessment Watersheds</em>. BC Data
+Catalogue. <a href="https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-assessment-watersheds" class="external-link">https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-assessment-watersheds</a>.
+</div>
+<div id="ref-geobc2011FreshwaterAtlasGroups" class="csl-entry">
+GeoBC. 2011b. <em>Freshwater Atlas Watershed Groups</em>. BC Data
+Catalogue. <a href="https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-watershed-groups" class="external-link">https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-watershed-groups</a>.
+</div>
+<div id="ref-geobc2022FreshwaterAtlas" class="csl-entry">
+GeoBC. 2022. <em>Freshwater Atlas Watersheds</em>. BC Data Catalogue. <a href="https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-watersheds" class="external-link">https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-watersheds</a>.
+</div>
 <div id="ref-fresh" class="csl-entry">
 Irvine, Allan. 2026a. <em>Fresh: Freshwater Referenced Spatial
 Hydrology</em>. New Graph Environment Ltd. <a href="https://doi.org/10.5281/zenodo.23524744" class="external-link">https://doi.org/10.5281/zenodo.23524744</a>.
@@ -204,7 +258,8 @@ Standardized Support for Spatial Vector Data</span>.”</span>
 </div>
 </div>
 </div>
-  </main>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside>
 </div>
 
 
