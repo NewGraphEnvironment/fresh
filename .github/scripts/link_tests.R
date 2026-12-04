@@ -2,8 +2,8 @@
 # (fresh#328). Called by .github/workflows/link-tests.yaml.
 #
 #   Rscript link_tests.R run <link_dir> <lib> <fresh_dir> <out.csv> [filter]
-#   Rscript link_tests.R compare <base.csv> <pr.csv> [<base_link> <base_lib>
-#     <base_fresh> <pr_link> <pr_lib> <pr_fresh>]
+#   Rscript link_tests.R compare <base.csv> <pr.csv> [<pr_link> <pr_lib>
+#     <pr_fresh>]
 #
 # `run` loads fresh from <lib> (asserted before and after the tests), runs
 # link's suite from <link_dir>, and writes one row per test to <out.csv> and
@@ -16,9 +16,9 @@
 # not run, when a run loaded fresh from the wrong library or left link's
 # checkout dirty, or when link's list of fresh internals differs from the
 # PR's tests/testthat/link_internals.R and the base's result was not the same
-# difference. Given the six directories, it first re-runs
-# the files holding regressions against both, and fails only on those that
-# hold. Tests failing against both, and tests that skipped or ran fewer
+# difference. Given the PR's three directories, it first re-runs the files
+# holding regressions against the PR, and drops a regression only when its
+# test then passes. Tests failing against both, and tests that skipped or ran fewer
 # expectations against the PR, are listed and do not fail.
 
 args <- commandArgs(trailingOnly = TRUE)
@@ -250,21 +250,21 @@ compare_runs <- function(base_csv, pr_csv, dirs = NULL) {
     show("Fewer expectations against the PR (reported)", fewer)
 
     reg <- regressions(b, p)
-    if (length(reg$file) > 0L && length(dirs) == 6L) {
+    if (length(reg$file) > 0L && length(dirs) == 3L) {
       show("Regressions before the re-run", c(reg$failing, reg$missing))
-      cat("\nRe-running", length(unique(reg$file)), "file(s) against both\n")
-      b2 <- rerun(dirs[1:3], reg$file, paste0(base_csv, ".rerun.csv"))
-      p2 <- rerun(dirs[4:6], reg$file, paste0(pr_csv, ".rerun.csv"))
-      if (identical(b2$meta$ran, "yes") && identical(p2$meta$ran, "yes")) {
-        reg2 <- regressions(b2$tests, p2$tests)
-        held <- c(intersect(reg$failing, c(reg2$failing, reg2$missing)),
-                  intersect(reg$missing, c(reg2$failing, reg2$missing)))
+      cat("\nRe-running", length(unique(reg$file)), "file(s) against the PR\n")
+      p2 <- rerun(dirs, reg$file, paste0(pr_csv, ".rerun.csv"))
+      if (identical(p2$meta$ran, "yes")) {
+        # Flaky only when the PR side passes on its own the second time.
+        k2 <- key_of(p2$tests)
+        held <- union(intersect(c(reg$failing, reg$missing), k2[failing(p2$tests)]),
+                      setdiff(c(reg$failing, reg$missing), k2))
         flaky <- setdiff(c(reg$failing, reg$missing), held)
-        show("Did not hold in the re-run (flaky; reported)", flaky)
+        show("Passed against the PR in the re-run (flaky; reported)", flaky)
         reg$failing <- intersect(reg$failing, held)
         reg$missing <- intersect(reg$missing, held)
       } else {
-        cat("The re-run did not produce results on both sides: keeping the first result.\n")
+        cat("The re-run produced no results: keeping the first result.\n")
       }
     }
     show("REGRESSED: passes against the base, fails against the PR", reg$failing)
@@ -291,10 +291,10 @@ if (args[1] == "run") {
                     filter = if (length(args) == 6L) args[6]),
            error = function(e) message("run stopped: ", conditionMessage(e)))
 } else if (args[1] == "compare") {
-  if (!length(args) %in% c(3L, 9L)) {
-    stop("compare <base.csv> <pr.csv> [six directories]", call. = FALSE)
+  if (!length(args) %in% c(3L, 6L)) {
+    stop("compare <base.csv> <pr.csv> [<pr_link> <pr_lib> <pr_fresh>]", call. = FALSE)
   }
-  compare_runs(args[2], args[3], dirs = if (length(args) == 9L) args[4:9])
+  compare_runs(args[2], args[3], dirs = if (length(args) == 6L) args[4:6])
 } else {
   stop("unknown mode: ", args[1], call. = FALSE)
 }

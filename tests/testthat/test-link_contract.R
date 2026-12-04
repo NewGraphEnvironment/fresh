@@ -66,7 +66,9 @@ test_that(".frs_run_connectivity forwards every argument to frs_habitat_connect"
   # link: lnk_pipeline_connect() ignores the return value, so only the
   # forwarding is pinned. The first six go by position, so the callee's first
   # six formals are pinned too: the mock below takes `...` and cannot see them.
-  expect_identical(names(formals(frs_habitat_connect))[1:6],
+  # Read before mocking: inside local_mocked_bindings() the name is the mock.
+  real <- names(formals(frs_habitat_connect))
+  expect_identical(real[1:6],
                    c("conn", "table", "habitat", "species", "params",
                      "params_fresh"))
   seen <- NULL
@@ -82,4 +84,8 @@ test_that(".frs_run_connectivity forwards every argument to frs_habitat_connect"
                    list("conn", "s.streams", "s.streams_habitat", "CO",
                         list(p = 1), list(f = 2)))
   expect_identical(seen$verbose, FALSE)
+  # Every name the mock took must be one the real callee accepts.
+  passed <- setdiff(names(seen), "")
+  expect_identical(passed, "verbose")
+  expect_true(all(passed %in% real))
 })

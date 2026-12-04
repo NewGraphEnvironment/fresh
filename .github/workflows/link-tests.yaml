@@ -9,8 +9,9 @@
 # link's default branch is checked out twice, and each fresh is installed into
 # its own library; .github/scripts/link_tests.R runs link's suite once per
 # fresh and fails the job on a test that passes against the base and fails or
-# is gone against the PR, or when link's list of fresh internals differs from
-# tests/testthat/link_internals.R. A runner has no database, so this covers
+# is gone against the PR (and still does when its file runs again), or when
+# this PR makes link's list of fresh internals and
+# tests/testthat/link_internals.R differ. A runner has no database, so this covers
 # link's tests that need none: a change on a database path still gets the run
 # by hand that CLAUDE.md describes.
 #
@@ -132,5 +133,4 @@ jobs:
         if: ${{ !cancelled() }}
         run: >
           Rscript fresh-pr/.github/scripts/link_tests.R compare base.csv pr.csv
-          link-base "$RUNNER_TEMP/lib-base" fresh-base
           link-pr "$RUNNER_TEMP/lib-pr" fresh-pr

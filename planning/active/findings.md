@@ -121,8 +121,17 @@ Five findings, all fixed (`review-round1.md`):
 
 Fixtures re-run with three new cases (base did not run and the PR fails a test: 1; base did not run and the PR is clean: 0; the same internals difference on both sides: 0): all 16 as expected.
 
+## Code-check round 2, 2026-12-04
+
+Three findings, two inside round-1 fixes (`review-round2.md`), all fixed:
+
+1. (inside fix 1) `verbose` reaches `frs_habitat_connect()` by name through the `...` mock, so renaming the callee's `verbose` passed. The test now checks every name the mock took against the real callee's formals. **My first version of that check read `formals(frs_habitat_connect)` inside `local_mocked_bindings()`, where the name is the mock, so it failed unmutated, and a "red" mutation run against it proved nothing.** The real formals are now read before mocking; unmutated it is green (FAIL 0, PASS 35), and both callee mutations (rename `verbose`; move `known` before `params_fresh`) and all ten from the first table fail at least one test.
+2. (inside fix 3) The workflow's header still described the pre-fix internals rule. Rewritten.
+3. The re-run compared both sides again, so a test that failed against the base when its file ran alone was dropped as flaky although the PR reproduced the failure. The re-run now runs against the PR only, and a regression is dropped only when its test passes there. `compare` takes the PR's three directories instead of six. Checked with a stand-in package (one test always passing, one failing under an env var): the failing one held and failed the job (exit 1), the other was listed as flaky; with both passing in the re-run, exit 0.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| An assertion on `formals(frs_habitat_connect)` inside `local_mocked_bindings()` read the mock and failed unmutated | Read the real formals before mocking; check the unmutated baseline is green before any mutation run |
 | link's tests reached the local fwapg despite `PGPORT=1` (hard-coded `localhost:5432`) | `PGSSLMODE=require`, which the SSL-less container refuses |
