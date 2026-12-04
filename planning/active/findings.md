@@ -143,14 +143,14 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 **Why here:** #352, #349 and #351 were found in #323's review and reach code link calls, so one before/after of link's suite and #323's committed SQL baseline (`tests/testthat/fixtures/sql_baseline_323.rds`) cover them together. #330, from #319's review, shares `R/frs_habitat.R`, and `tests/testthat/test-frs_habitat.R` is its oracle.
 
-**Touches:** `R/frs_habitat.R`, `R/frs_params.R`, `R/frs_habitat_overlay.R`, `R/frs_habitat_classify.R`, `R/frs_cluster.R`, `R/utils.R`, `man/frs_habitat_overlay.Rd`, `man/frs_habitat_species.Rd`, `man/frs_habitat_connect.Rd`, `NEWS.md`, `CLAUDE.md`, `tests/testthat/test-frs_habitat_connect.R`, `tests/testthat/test-frs_params.R`, `tests/testthat/test-frs_habitat_overlay.R`, `tests/testthat/test-frs_habitat.R`, `tests/testthat/fixtures/sql_baseline_323.rds`, `tests/testthat/helper-sql_baseline_323.R`
+**Touches:** `R/frs_habitat.R`, `R/frs_params.R`, `R/frs_habitat_overlay.R`, `R/frs_habitat_classify.R`, `R/frs_cluster.R`, `R/utils.R`, `man/frs_habitat_overlay.Rd`, `man/frs_habitat_species.Rd`, `man/frs_habitat_connect.Rd`, `man/frs_cluster.Rd`, `man/frs_habitat_partition.Rd`, `NEWS.md`, `CLAUDE.md`, `tests/testthat/test-frs_habitat_connect.R`, `tests/testthat/test-frs_params.R`, `tests/testthat/test-frs_habitat_overlay.R`, `tests/testthat/test-frs_habitat.R`, `tests/testthat/fixtures/sql_baseline_323.rds`, `tests/testthat/helper-sql_baseline_323.R`
 
 **To decide at the gate:**
 
 - #352: one `requires_connected` target per species, with the loader refusing a second; or a check per rule over the segments that rule classified.
 - #351: correct the two sentences; or widen the test, which changes which rows count.
 - #330: read reservoirs too, which also makes `CLAUDE.md`'s sentence on #330 false; or say the wide path is frozen.
-- #349: treat `""` as missing at the two direction reads; or read the CSV with `na.strings` at every read site in `R/`. The habitat vignette's own read of the file is move 11's (#356), under either option.
+- #349: treat `""` as missing at the two direction reads; or read the CSV with `na.strings` at every read site in `R/`, roxygen examples included (`R/frs_cluster.R` and `R/frs_habitat.R` read it in examples). The habitat vignette and its data script read the file for `access_gradient_max` alone, so neither read needs changing.
 
 In flight elsewhere: link is opting its overlay call into fresh's range rules (search `repo:NewGraphEnvironment/link is:open range_mode`), and a wider #351 test would change rows under it. Waits on move 5 (`R/utils.R`, `R/frs_habitat_classify.R`, `R/frs_habitat_overlay.R`) and on move 9, whose workflow is the link check. Moves 8 (#325) and 12 (#357) wait on this one, since all three edit `CLAUDE.md`.
 
@@ -175,7 +175,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 ## Batch 12: Vignettes on fresh's own outputs
 
-**Why here:** One regeneration of the vignette data and one re-knit of every vignette verify all five, and #345's choice decides what #340's headers say. A re-knit that runs fresh's classification shows output from before moves 5, 8 and 10, which is accepted. This batch also reads `parameters_fresh.csv` with `na.strings = c("", "NA")` where the habitat vignette and its data script read it (`vignettes/habitat-pipeline.Rmd:74`, `data-raw/vignette_habitat_pipeline.R:54`), so a blank `cluster_direction` (#349, move 10's #355) reads as missing whichever of #349's options move 10 takes.
+**Why here:** One regeneration of the vignette data and one re-knit of every vignette verify all five, and #345's choice decides what #340's headers say. A re-knit that runs fresh's classification shows output from before moves 5, 8 and 10, which is accepted.
 
 **Touches:** `vignettes/`, `data-raw/example_byman_ailport.R`, `data-raw/vignette_habitat_pipeline.R`, `data-raw/bcfishpass_crossings.R`, `data-raw/bcfishpass_falls.R`, `inst/extdata/byman_ailport.rds`, `inst/extdata/byman_ailport_aoi.gpkg`, `inst/extdata/byman_ailport_subbasins.rds`, `inst/extdata/byman_ailport_subbasins_no_aoi.rds`, `inst/extdata/byman_ailport_habitat.rds`, `inst/extdata/subbasin_data.rds`, `R/frs_channel_width.R`, `man/frs_channel_width.Rd`, `R/frs_db_conn.R`, `man/frs_db_conn.Rd`, `.Rbuildignore`
 
@@ -208,7 +208,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 ## Batch 13: Local database build checks
 
-**Why here:** One scratch fwapg built from `docker/` with `--bcfishobs` verifies the loader and runs the gate under `FRESH_FWAPG_CURRENT=true`. The scratch build sets its own `FRESH_DB_DATA`, `FRESH_DB_PORT` and container names, so it never touches an existing local database.
+**Why here:** One scratch fwapg built from `docker/` with `--bcfishobs` verifies the loader and runs the gate under `FRESH_FWAPG_CURRENT=true`. The scratch build is a second instance as `docker/README.md` ("A second instance") sets one up: its own compose project (`COMPOSE_PROJECT_NAME`), files, container names, `FRESH_DB_PORT` and `FRESH_DB_DATA`. Without its own project, compose would recreate the existing database's container from the changed values.
 
 **Touches:** `docker/load.sh`, `docker/README.md`, `tests/testthat/test-frs_fwapg_gate.R`, `tests/testthat/helper-db.R`, `tests/testthat/test-frs_migration_trial.R`, a new `data-raw/logs/bcfishobs_load_334/`, `CLAUDE.md`
 
