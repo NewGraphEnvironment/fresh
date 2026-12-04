@@ -300,6 +300,8 @@ tryCatch({
       rearing_km = "ROUND(SUM(CASE WHEN f.co_rearing IS TRUE THEN ST_Length(f.geom) ELSE 0 END)::numeric / 1000, 1)",
       lake_rearing_km = "ROUND(SUM(CASE WHEN f.co_lake_rearing IS TRUE THEN ST_Length(f.geom) ELSE 0 END)::numeric / 1000, 1)"),
     direction = "upstream")
+  agg <- agg[order(agg$id, method = "radix"), ]
+  rownames(agg) <- NULL
 
   # ==========================================================================
   # Step 6: Spawning scenario comparison

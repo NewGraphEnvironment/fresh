@@ -56,9 +56,12 @@ vignette_points_load <- function(conn, wsg) {
                   gnis_stream_name = "character", stream_order = "integer"))
   )
 
+  # Tables are recorded as they are created, so a failure partway drops
+  # them: a working.falls left behind would read as someone else's table on
+  # the next run and never be reloaded
   created <- character(0)
   wsg_sql <- paste0("'", wsg, "'", collapse = ", ")
-  for (nm in names(specs)) {
+  tryCatch(for (nm in names(specs)) {
     s <- specs[[nm]]
     tbl <- paste0("working.", nm)
     absent <- is.na(DBI::dbGetQuery(conn, sprintf(
@@ -108,7 +111,10 @@ vignette_points_load <- function(conn, wsg) {
     DBI::dbExecute(conn, sprintf(
       "CREATE INDEX ON %s USING btree (blue_line_key)", located))
     DBI::dbExecute(conn, sprintf("ANALYZE %s", located))
-  }
+  }, error = function(e) {
+    vignette_points_drop(conn, created)
+    stop(e)
+  })
   created
 }
 

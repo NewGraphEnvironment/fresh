@@ -75,14 +75,18 @@ result <- frs_network(conn, blk, drm_byman, upstream_measure = drm_ailport,
     wetlands = "whse_basemapping.fwa_wetlands_poly",
     crossings = "working.vignette_crossings",
     fish_obs = "bcfishobs.fiss_fish_obsrvtn_events_vw",
-    falls = "working.vignette_falls"
+    falls = list(table = "working.vignette_falls",
+      cols = c("falls_name", "height_m", "barrier_ind", "blue_line_key",
+               "downstream_route_measure", "watershed_group_code", "geom"))
   )
 )
 ```
 
 where `working.vignette_crossings` and `working.vignette_falls` are the
 bundled crossings and falls with the watershed codes of the segment each
-lies on, which `frs_network()` traverses by.
+lies on, which `frs_network()` traverses by. The falls columns are named
+because `frs_network()`'s preset for a falls table expects bcfishpass's
+`falls_id`, which the bundled table does not carry.
 
 ```{r data}
 library(fresh)

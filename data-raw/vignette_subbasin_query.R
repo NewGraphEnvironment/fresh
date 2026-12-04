@@ -144,7 +144,8 @@ tryCatch({
 
   # Keymap data: BC outline + Bulkley/Morice watershed groups
   bc <- frs_db_query(conn,
-    "SELECT ST_Simplify(geom, 5000) as geom FROM whse_basemapping.fwa_bcboundary"
+    "SELECT ST_Simplify(geom, 5000) as geom FROM whse_basemapping.fwa_bcboundary
+     ORDER BY bcboundary_id"
   )
   wsg <- frs_db_query(conn,
     "SELECT watershed_group_code, geom
@@ -163,6 +164,11 @@ fsr <- st_collection_extract(st_intersection(fsr, aoi), "LINESTRING")
 if (nrow(railway) > 0) {
   railway <- st_collection_extract(st_intersection(railway, aoi), "LINESTRING")
 }
+
+# Feature queries return rows in no fixed order
+roads <- vignette_rows_sort(roads)
+fsr <- vignette_rows_sort(fsr)
+railway <- vignette_rows_sort(railway)
 
 # Split highways from other roads for distinct styling
 highways <- roads[roads$transport_line_type_code %in% c("RF", "RH1", "RH2"), ]
