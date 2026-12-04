@@ -41,6 +41,13 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 - `git grep 63333`: `R/frs_db_conn.R:89`, both `bcfishpass_*.R` scripts (header and `port = 63333` in code), two `data-raw` headers, and `tests/testthat/test-frs_db_conn.R:30` (a fixture value, kept).
 - `references.bib` has FWA streams, lakes, wetlands, the road, FSR and railway layers, and fish observations; no watershed, basin, assessment-watershed, watershed-group or BC-boundary entry.
 
+## Resume, 2026-12-04
+
+- Gate answers read from #356's body (OWNER): 1 (a), 2 (a), 3 (a). Members check: all five `FREE`.
+- **CSV md5s before the build:** `falls.csv` `b0daba7858bfe6100e4264f4472d34fc`, `crossings.csv` `aad059b4cc153136ae992b30051967ab`.
+- **Where the layers are** (`to_regclass` and row counts, 2026-12-04): the local docker fwapg (`localhost:5432/fwapg`) has the FWA tables, channel width, fwapg functions and an empty `working` schema, but **no** `working.falls` / `working.crossings`, none of the three road layers, and an **empty** `bcfishobs.fiss_fish_obsrvtn_events_vw` (0 rows; docker's `--bcfishobs` stage was never run here). A second fwapg on the tailnet is the same (railway only, 0 observations). The tunnelled bcfishpass database holds all three road layers and 2,584 BULK observations. So decision 2(a)'s "a database that holds them" is a second connection, `LAYERS_PG*`, which also supplies fish observations.
+- **Timing (1(a)'s gate):** `frs_habitat()` CO with labelled falls on the whole Neexdzii Kwa above the Wedzin Kwa confluence: 8,876 FWA segments, 14,896 after breaks, **21.5 s** (well under the 30-minute bar). Load step: 37 BULK falls and 5,568 BULK crossings, every row placed on a segment, 4.6 s.
+
 ## Errors Encountered
 
 | Error | Resolution |

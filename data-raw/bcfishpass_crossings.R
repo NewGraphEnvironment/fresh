@@ -1,23 +1,18 @@
-# Fetch crossings from bcfishpass (remote DB via SSH tunnel)
+# Fetch crossings from bcfishpass
 #
 # Source: bcfishpass.crossings — unified view combining PSCIS assessments,
 #   modelled stream crossings, CABD dams, and misc barriers.
 # Canonical repo: https://github.com/smnorris/bcfishpass
 #
-# Requires SSH tunnel on port 63333:
-#   ssh -L 63333:localhost:5432 <remote>
+# Needs a connection with the bcfishpass schema. frs_db_conn() reads the
+# standard PG* env vars: point them at a database that has it, or pass
+# args explicitly.
 #
 # Crossings data updates when bcfishpass model is re-run. Re-run this script
 # to sync. PSCIS source data comes from BC Data Catalogue; modelled crossings
 # are computed by bcfishpass from road/stream intersections.
 
-conn <- DBI::dbConnect(
-  RPostgres::Postgres(),
-  host = "localhost",
-  port = 63333,
-  dbname = "bcfishpass",
-  user = "newgraph"
-)
+conn <- fresh::frs_db_conn()
 
 crossings <- DBI::dbGetQuery(conn,
   "SELECT aggregated_crossings_id,

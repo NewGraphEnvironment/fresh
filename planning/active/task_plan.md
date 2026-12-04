@@ -32,9 +32,11 @@ Parked by `/planning-init 356 park review`, dispatched by the coordinator (2026-
 - **Version:** NEWS.md has no development heading (it opens at `# fresh 0.60.0`), so the build adds `# fresh (development version)` with one bullet. `Bump: patch` goes in the PR body.
 - **The split, if it comes.** If 1(a) and 3(a) together exceed one reviewable PR (more than about 1,500 changed lines outside `inst/extdata/` binaries, or more than 25 files), this PR carries #345's data and prose under 3(b) (the `.Rbuildignore` line and the tarball check, so #342 still closes). The conversion is then filed as its own issue naming move 11, placed nowhere in `planning/backlog.md`.
 
-## Open decisions
+### Answered at the plan gate, 2026-12-04 (#356's body, OWNER)
 
-1. **#345: which habitat the vignettes show.**
+Answers: **1 (a)**, `frs_habitat()` run in the data-raw script, the vignette knits from its `.rds`; **2 (a)**, read the road layers from a database that holds them; **3 (a)**, the data-raw pattern. The options as they were put:
+
+1. **#345: which habitat the vignettes show.** *Answered: (a).*
    - (a) *Recommended:* run fresh's classification (`frs_habitat()`, CO) on each vignette's area, with the falls in the bundled `falls.csv` as barriers. This rebuilds from a `docker/` database (plus decision 2) and shows fresh on its own. Three visible changes come with it:
      - **Crossings stay aggregation points, not barriers.** Habitat is intrinsic potential behind falls and gradient barriers. This departs from #345's wording ("`falls.csv` and `crossings.csv` as break sources"), as the vignettes' own crossings have never blocked.
      - **The maps lose the named non-barrier falls.** `falls.csv` holds only `barrier_ind = TRUE`, so the subbasin's four `FALSE` falls (Tacheck, Redtop, Findlay, Lower Findlay; 8 falls shown now) drop off.
@@ -42,27 +44,27 @@ Parked by `/planning-init 356 park review`, dispatched by the coordinator (2026-
    - (a′) The same, except `subbasin-query` maps the habitat-pipeline bundle's classified layer (same Byman-Ailport ground). Readers then see one CO answer for that subbasin, not two built under different rules (`frs_habitat()`'s rules versus the walkthrough's CSV ranges). Under (a), habitat-pipeline says its walkthrough numbers can differ from `frs_habitat()`'s.
    - (b) Read fresh's persisted outputs (`fresh.streams_habitat_co`, `fresh.streams_access`, `fresh.crossings_vw_bcfp`, the barrier tables). This shows production output, but a rebuild needs a database link has populated, which the local fwapg here is and a new `docker/` build is not.
    - Either way, bcfishpass stays the parity reference (#323) and no vignette reads a `bcfishpass.*` table.
-2. **The road layers `subbasin-query` maps are not in a `docker/` database.** Probed 2026-12-03: `whse_basemapping.transport_line`, `whse_forest_tenure.ften_road_section_lines_svw` and `whse_basemapping.gba_railway_tracks_sp` are all absent from the local fwapg. On the BC WFS, the FSR layer has `road_section_name`, `life_cycle_status_code` and `file_type_description`, and the railway layer has `track_name`, but `bcdc_describe_feature("WHSE_BASEMAPPING.TRANSPORT_LINE")` errors: the road layer with `transport_line_type_code` is not served there.
+2. **The road layers `subbasin-query` maps are not in a `docker/` database.** *Answered: (a).* Probed 2026-12-03: `whse_basemapping.transport_line`, `whse_forest_tenure.ften_road_section_lines_svw` and `whse_basemapping.gba_railway_tracks_sp` are all absent from the local fwapg. On the BC WFS, the FSR layer has `road_section_name`, `life_cycle_status_code` and `file_type_description`, and the railway layer has `track_name`, but `bcdc_describe_feature("WHSE_BASEMAPPING.TRANSPORT_LINE")` errors: the road layer with `transport_line_type_code` is not served there.
    - (a) *Recommended:* keep reading all three from a database that holds them. The script header names the three layers as needing one beyond `docker/`.
    - (b) FSR and railway from bcdata, and roads from the Digital Road Atlas catalogue record, with a new road-class mapping for the highway/road split (unverified whether that record is on the WFS with a usable class column).
    - (c) Drop roads, FSR and railway from the map.
-3. **#342: the `.Rmd.orig` sources.**
+3. **#342: the `.Rmd.orig` sources.** *Answered: (a).*
    - (a) *Recommended:* convert `fwa-network-query` and `subbasin-query` to the data-raw pattern `habitat-pipeline` uses: `data-raw/vignette_<name>.R` writes an `.rds`, and the vignette knits live from it. The `.Rmd.orig` files and `subbasin-query`'s in-vignette `saveRDS()` go away, `r-packages.md`'s Vignettes rule is met, and #345's "each vignette's `data-raw/` script" is literally true. Costs: two new scripts and a new `inst/extdata/fwa_network_query.rds` (sized first, geometry simplified if it is several MB); CLAUDE.md rewritten at lines 91, 110 and 415-422; `vignettes/figure/` and its `.Rbuildignore` line deleted; and live knits of both vignettes, which need gq and tmap at check and pkgdown time.
    - (b) Keep the pre-knit pattern and add `^vignettes/.*\.Rmd\.orig$` to `.Rbuildignore`. #345's second done-when is then met through the `.Rmd.orig` data chunks, and that reading is recorded on #345 before it closes.
    - (c) Ship them as they are, and record why on #342 (#345 as in (b)).
 
 ## Phase 1: Batch 12, vignettes on fresh's own outputs
 
-- [ ] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 356 356-backlog-move-11-vignettes-on-fresh-s-own --batch 12` (`T` from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing: write the line under `## Open decisions` and stop.
-- [ ] Read the owner's answers in #356's last `### Answered at the plan gate` subsection, move each from `## Open decisions` into "Decided at the gate", then ask what is still open before the step that needs it
-- [ ] Record `md5` of `inst/extdata/falls.csv` and `inst/extdata/crossings.csv` in `findings.md`
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 356 356-backlog-move-11-vignettes-on-fresh-s-own --batch 12` (`T` from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing: write the line under `## Open decisions` and stop.
+- [x] Read the owner's answers in #356's last `### Answered at the plan gate` subsection, move each from `## Open decisions` into "Decided at the gate", then ask what is still open before the step that needs it
+- [x] Record `md5` of `inst/extdata/falls.csv` and `inst/extdata/crossings.csv` in `findings.md`
 
 ### 1a. #340: connection headers and code (no database needed)
 
-- [ ] `data-raw/bcfishpass_crossings.R`, `data-raw/bcfishpass_falls.R`: header in `pipeline_wsg.R`'s form, `fresh::frs_db_conn()` in place of the hardcoded `DBI::dbConnect()`, then `parse()` both
+- [x] `data-raw/bcfishpass_crossings.R`, `data-raw/bcfishpass_falls.R`: header in `pipeline_wsg.R`'s form, `fresh::frs_db_conn()` in place of the hardcoded `DBI::dbConnect()`, then `parse()` both
 - [ ] `data-raw/example_byman_ailport.R`, `data-raw/vignette_habitat_pipeline.R`: header says which database the chosen options need (`docker/` fwapg; `--bcfishobs` where fish observations are read; decision 2's layers where read), with no host, port or tunnel
 - [ ] The vignette source comments `# Needs the bcfishpass schema (shared tunnel DB)` (`vignettes/fwa-network-query.Rmd.orig:43`, `vignettes/subbasin-query.Rmd.orig:59`, knitted `vignettes/subbasin-query.Rmd:49`): restated, or gone with the conversion (decision 3)
-- [ ] `R/frs_db_conn.R:89` example without the fixed port; `devtools::document()` → `man/frs_db_conn.Rd`
+- [x] `R/frs_db_conn.R:89` example without the fixed port; `devtools::document()` → `man/frs_db_conn.Rd`
 - [ ] Done when, after `git add` of any new file: `git grep -n -i -e tunnel -e 'PGPORT=' -- 'data-raw/*.R' vignettes/` lists nothing but `FRESH_PGPORT` examples (#340's grep), and `git grep -n 63333 -- 'data-raw/*.R' vignettes/ R/` is empty (`tests/testthat/test-frs_db_conn.R:30`'s `PG_PORT_SHARE = "63333"` is a value under test and stays)
 
 ### 1b. #341: sentences that outrun the code
@@ -77,7 +79,7 @@ Parked by `/planning-init 356 park review`, dispatched by the coordinator (2026-
 The database is the local `docker/` fwapg. Each script calls `frs_db_conn()`, which reads `PG*` only, so set all five with `Sys.setenv()` inside R (a user `~/.Renviron` may point elsewhere). Each script uses `devtools::load_all()`.
 
 - [ ] The falls/crossings load step (mechanism above), shared by the scripts that need it, with a check that each loaded row found a segment
-- [ ] If 1(a): time `frs_habitat()` (CO, labelled falls) on the `fwa-network-query` area first, and record the time and the row count. Over 30 minutes goes to the owner with the number
+- [x] If 1(a): time `frs_habitat()` (CO, labelled falls) on the `fwa-network-query` area first, and record the time and the row count. Over 30 minutes goes to the owner with the number
 - [ ] `data-raw/vignette_habitat_pipeline.R`: falls from `working.falls`, labelled `blocked`; crossings from `working.crossings` as aggregation points and the plotted layer; map falls from the same rows; lake step as in 1b
 - [ ] `subbasin-query`: habitat per decision 1, crossings and falls from `working.crossings` / `working.falls` (as `frs_network()` tables, via the codes the load step adds), roads per decision 2. Under 3(a) this is a new `data-raw/vignette_subbasin_query.R` writing `inst/extdata/subbasin_data.rds`; otherwise it is the `.Rmd.orig` data chunk
 - [ ] `fwa-network-query`: habitat per decision 1, mapped as spawning and rearing in `subbasin-query`'s colours (fresh's output has no `mapping_code`). Under 3(a), a new `data-raw/vignette_fwa_network_query.R` writes `inst/extdata/fwa_network_query.rds` (size it before committing)
