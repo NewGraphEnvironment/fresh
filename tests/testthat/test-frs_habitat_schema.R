@@ -109,3 +109,42 @@ test_that("with the option unset, frs_habitat() writes to working", {
   n <- DBI::dbGetQuery(conn, sql)$n
   expect_identical(n, 1L)
 })
+
+test_that("two workers write two groups into one shared habitat table", {
+  # fresh#322: two jobs writing one shared habitat table, each ensuring its
+  # unique key. Runs the INSTALLED fresh, as the test above does; see there
+  # for the install-and-run recipe.
+  skip_if_not(.frs_db_available(), "DB not available")
+  skip_if_not_installed("mirai")
+  mirai::daemons(1)
+  has_branch <- tryCatch({
+    m <- mirai::mirai(exists(".frs_unique_key_ensure", asNamespace("fresh")))
+    isTRUE(m[])
+  }, error = function(e) FALSE)
+  mirai::daemons(0)
+  skip_if_not(has_branch, "a mirai daemon loads an installed fresh without #322")
+
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  schema <- local_frs_test_schema()
+  shul <- "100.190442.999098.995997.088471.347746"
+  aoi <- sprintf("(%s OR wscode_ltree <@ '%s'::ltree)", richfield_aoi, shul)
+  groups <- DBI::dbGetQuery(conn, paste(
+    "SELECT DISTINCT watershed_group_code AS w",
+    "FROM whse_basemapping.fwa_stream_networks_sp WHERE", aoi))$w
+  skip_if_not(length(groups) == 2L, "the two subtrees are not two groups here")
+  hab <- paste0(schema, ".hab_shared")
+
+  res <- frs_habitat(conn, wsg = groups, aoi = aoi, species = "CO",
+                     to_streams = NULL, to_habitat = hab, workers = 2,
+                     password = Sys.getenv("PGPASSWORD"), verbose = FALSE)
+  expect_gt(sum(res$n_segments), 0L)
+  got <- DBI::dbGetQuery(conn, sprintf(
+    "SELECT count(DISTINCT watershed_group_code)::int AS g FROM %s", hab))$g
+  expect_identical(got, 2L)
+  # The unique key fresh#322 adds is in place on the shared table.
+  key <- DBI::dbGetQuery(conn, sprintf(
+    "SELECT count(*)::int AS n FROM pg_index i
+      WHERE i.indrelid = to_regclass('%s') AND i.indisunique", hab))$n
+  expect_identical(key, 1L)
+})

@@ -195,30 +195,32 @@ needed; a live test uses `frs_test_tbl()` names. A catalog lookup on a temp tabl
 filters on `pg_my_temp_schema()`. The plan review split the list: the first set
 fails before Phase 2, the second must pass before it and after it.
 
-- [ ] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 322 322-backlog-move-5-id-segment-identity-at-as --batch 2` (as Phase 0).
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 322 322-backlog-move-5-id-segment-identity-at-as --batch 2` (as Phase 0).
 
 Red before Phase 2:
 
-- [ ] `.frs_unique_key_cols()` returns the table above for each of the three tables, in both shapes, from column lists alone (no database, so it runs on CI).
-- [ ] A habitat target, a `near_river` table and a persisted streams table each carry a **unique** index on exactly the chosen columns after their first write, in both shapes. The lookup tests `indisunique`: in the shape with no `linear_feature_id`, the existing plain `near_river` index has the same columns.
-- [ ] A second `overwrite = FALSE` append of the same ground raises, and the table holds what it held before. The fixture's **first** write is also `overwrite = FALSE`, so a creator placed under `if (overwrite)` fails it.
-- [ ] A target that already holds duplicate keys is refused before anything is deleted; the message names the table, the duplicate count and the query that lists them; the row count is unchanged. Once on a plain connection and once inside a caller's `dbBegin()`, where the refusal must arrive as itself and not as "current transaction is aborted".
-- [ ] A legacy target whose `linear_feature_id` was just added, so its old rows hold NULL, is **not** refused for duplicates among those rows: the NULL-key guard's own message is what the caller sees, and the staged whole-group backfill still completes.
-- [ ] A target written before this release, with no unique index and no duplicates, gains the index on its next write and keeps its rows.
-- [ ] Two tables whose names share their first 63 bytes both end up with the index.
-- [ ] Two connections in one process ensuring the key on one table at once: both return, and the table has one unique index on the key.
-- [ ] A target that already carries another unique key (a primary key on the pair, as link's persist tables have) is left with that key alone: no index is added (open decision 3, (a)).
-- [ ] A repeated species code writes each row once.
-- [ ] A `to_streams` that holds duplicate keys is refused before the job classifies: the shared habitat table is unchanged after the refused `frs_habitat()` call.
+- [x] `.frs_unique_key_cols()` returns the table above for each of the three tables, in both shapes, from column lists alone (no database, so it runs on CI).
+- [x] A habitat target, a `near_river` table and a persisted streams table each carry a **unique** index on exactly the chosen columns after their first write, in both shapes. The lookup tests `indisunique`: in the shape with no `linear_feature_id`, the existing plain `near_river` index has the same columns.
+- [x] A second `overwrite = FALSE` append of the same ground raises, and the table holds what it held before. The fixture's **first** write is also `overwrite = FALSE`, so a creator placed under `if (overwrite)` fails it.
+- [x] A target that already holds duplicate keys is refused before anything is deleted; the message names the table, the duplicate count and the query that lists them; the row count is unchanged. Once on a plain connection and once inside a caller's `dbBegin()`, where the refusal must arrive as itself and not as "current transaction is aborted".
+- [x] A legacy target whose `linear_feature_id` was just added, so its old rows hold NULL, is **not** refused for duplicates among those rows: the NULL-key guard's own message is what the caller sees, and the staged whole-group backfill still completes.
+- [x] A target written before this release, with no unique index and no duplicates, gains the index on its next write and keeps its rows.
+- [x] Two tables whose names share their first 63 bytes both end up with the index.
+- [x] Two connections in one process ensuring the key on one table: the second finds the first's index and issues no DDL; and the lost race (its `CREATE` raising after the other connection built the index) reads `pg_index` again and accepts. Simultaneous statements from one R process are not possible over RPostgres, so the race is driven by a mock that lets the other connection win; the two-worker test is the real concurrent case.
+- [x] A target that already carries another unique key (a primary key on the pair, as link's persist tables have) is left with that key alone: no index is added (open decision 3, (a)).
+- [x] A repeated species code writes each row once.
+- [x] A `to_streams` that holds duplicate keys is refused before the job classifies: the shared habitat table is unchanged after the refused `frs_habitat()` call.
+
+- [x] A target that has not gained `linear_feature_id` yet is not keyed on the pair (added: the sweep found no test reaching that branch).
 
 Green before and after:
 
-- [ ] Valid data is admitted: two jobs' rows in one watershed group, where one job's derived `id_segment` equals the other's base `linear_feature_id`, both persist. This is the test #218's pair would fail.
-- [ ] Leftover rows are admitted: a one-species custom-AOI run over ground that holds another species' rows from an earlier run passes, and the other species' rows are untouched.
-- [ ] `overwrite = TRUE` over the same ground twice passes with the index in place, on the whole-group key and on the parent key.
-- [ ] The mocked classify tests in `tests/testthat/test-frs_habitat_classify.R` still pass: the creator returns early for a connection that is not a `DBIConnection`.
-- [ ] `tests/testthat/test-habitat_partition_293.R`'s enumeration tests pass unchanged (this branch adds no join), and `tests/testthat/test-sql_baseline_323.R` still shows overlay, cluster and connectivity sending the SQL they sent.
-- [ ] A two-worker smoke test beside the one in `tests/testthat/test-frs_habitat_schema.R`: two watershed groups, one shared `to_habitat`, inside `local_frs_test_schema()`. It runs the installed package, so it probes a daemon and skips without the branch's code.
+- [x] Valid data is admitted: two jobs' rows in one watershed group, where one job's derived `id_segment` equals the other's base `linear_feature_id`, both persist. This is the test #218's pair would fail.
+- [x] Leftover rows are admitted: a one-species custom-AOI run over ground that holds another species' rows from an earlier run passes, and the other species' rows are untouched.
+- [x] `overwrite = TRUE` over the same ground twice passes with the index in place, on the whole-group key and on the parent key.
+- [x] The mocked classify tests in `tests/testthat/test-frs_habitat_classify.R` still pass: the creator returns early for a connection that is not a `DBIConnection`.
+- [x] `tests/testthat/test-habitat_partition_293.R`'s enumeration tests pass unchanged (this branch adds no join), and `tests/testthat/test-sql_baseline_323.R` still shows overlay, cluster and connectivity sending the SQL they sent.
+- [x] A two-worker smoke test beside the one in `tests/testthat/test-frs_habitat_schema.R` (in that file: the sweep refuses a baseline that skips): two watershed groups, one shared `to_habitat`, inside `local_frs_test_schema()`. It runs the installed package, so it probes a daemon and skips without the branch's code.
 
 ## Phase 2: Enforce the key
 
