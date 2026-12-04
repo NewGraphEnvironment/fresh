@@ -104,10 +104,10 @@ precipitation is not treated as 0.
 \code{wscode_ltree} / \code{localcode_ltree} pair, from the largest upstream area
 over the watershed polygons \code{fwa_streams_watersheds_lut} assigns to that
 pair's segments, taken per watershed group. Joining that maximum as the
-area column (the last example) gives fwapg's formula its own input, and
-fresh's width then equals that formula's on every row. Against the widths
-fwapg stores for the Bulkley group, 3,445 of the 11,334 \code{MODELLED} rows
-with inputs match exactly and 10,649 lie within 5\%.
+area column (the last example) gives fwapg's formula its own input: on
+the Bulkley group's 11,334 \code{MODELLED} rows with inputs, fresh's width
+equals that formula's on all of them. Against the widths fwapg stores
+there, 3,445 match exactly and 10,649 lie within 5\%.
 }
 \examples{
 \dontrun{
