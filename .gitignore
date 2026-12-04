@@ -15,7 +15,7 @@ data/rag/
 tests/testthat/_problems/
 tests/testthat/testthat-problems.rds
 
-# knitr scratch at the repo root; the tracked copies live in vignettes/figure/
+# knitr scratch at the repo root
 figure/
 
 # Audit detail that names every schema on the instance it ran against; the

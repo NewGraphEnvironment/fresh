@@ -8,7 +8,6 @@
 ^dev$
 ^planning$
 ^\.claude$
-^vignettes/figure$
 ^.*\.Rproj$
 ^\.Rproj\.user$
 ^data/rag$

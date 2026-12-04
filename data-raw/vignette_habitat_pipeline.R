@@ -4,23 +4,37 @@
 # subbasin. Saves results to inst/extdata/byman_ailport_habitat.rds for
 # the vignette to consume — no DB connection needed at render time.
 #
-# Run interactively with a live DB connection:
+# Usage:
 #   Rscript data-raw/vignette_habitat_pipeline.R
 #
 # The vignette loads this .rds and produces all plots and tables from it.
-# Bookdown controls the full knit, so figure numbering and cross-references
-# work.
 #
-# Needs a connection with the bcfishpass schema (the shared tunnel DB).
-# frs_db_conn() reads standard PG* env vars; point them at the tunnel,
-# e.g. PGPORT=63333 PGDATABASE=bcfishpass, or pass args explicitly.
+# Needs a database built by fwapg, such as the one docker/ builds: the FWA
+# tables, the channel width table, fwapg's functions, and a working schema
+# the user can create tables in. frs_db_conn() reads the standard PG* env
+# vars: point them at that database, or pass args explicitly. Falls and
+# crossings come from the bundled inst/extdata/falls.csv and crossings.csv,
+# loaded by data-raw/vignette_shared.R.
+#
+# The bundle is rewritten only when its content changed.
 
 devtools::load_all()
 library(sf)
 
 sf_use_s2(FALSE)
+source("data-raw/vignette_shared.R")
+
+path_out <- "inst/extdata/byman_ailport_habitat.rds"
+tbls_scratch <- c("working.byman_habitat", "working.breaks_access",
+                  "working.breaks_habitat", "working.byman_crossings")
 
 conn <- frs_db_conn()
+created <- character(0)
+tryCatch({
+for (tbl in tbls_scratch) {
+  DBI::dbExecute(conn, sprintf("DROP TABLE IF EXISTS %s", tbl))
+}
+created <- vignette_points_load(conn, "BULK")
 
 # ==========================================================================
 # Study area
@@ -67,6 +81,16 @@ access_gradient_max <- co_fresh$access_gradient_max
 # Spawn channel width range from bcfishpass (2m to 9999m)
 spawn_cw <- params_co$ranges$spawn$channel_width
 
+# Lake rearing area floor from the habitat rules (the L rule of coho's rear
+# rules): the rule frs_habitat() applies, lakes and reservoirs of at least
+# this many hectares
+rule_lake <- Filter(function(r) identical(r$waterbody_type, "L"),
+                    params_co$rules$rear)
+stopifnot(length(rule_lake) == 1)
+lake_ha_min <- rule_lake[[1]]$lake_ha_min
+stopifnot(is.numeric(lake_ha_min), length(lake_ha_min) == 1,
+          is.finite(lake_ha_min))
+
 # ==========================================================================
 # Watershed polygon
 # ==========================================================================
@@ -107,9 +131,11 @@ before <- frs_db_query(conn,
 # 1. Gradient barriers — 100m segments where gradient >= 15%, sampled
 #    over 100m intervals using fwa_slopealonginterval().
 #
-# 2. Barrier falls — from bcfishpass falls table where barrier_ind = TRUE,
-#    located on the streams in the working table (scoped to its
-#    blue_line_keys).
+# 2. Barrier falls — the bundled falls.csv (from bcfishpass) loaded to
+#    working.falls, where barrier_ind = TRUE, located on the streams in the
+#    working table (scoped to its blue_line_keys). The label "blocked" is
+#    what frs_habitat() blocks on; frs_classify(breaks =) below blocks at
+#    every break whatever its label.
 #
 # frs_habitat_access() writes both to one breaks table and adds the
 # watershed codes frs_classify() needs.
@@ -120,7 +146,8 @@ frs_habitat_access(conn, "working.byman_habitat",
   threshold = access_gradient_max,
   to = "working.breaks_access",
   break_sources = list(
-    list(table = "bcfishpass.falls_vw", where = "barrier_ind = TRUE")))
+    list(table = "working.falls", where = "barrier_ind = TRUE",
+         label = "blocked")))
 
 # Split stream geometry at all access barrier locations
 frs_break_apply(conn, "working.byman_habitat",
@@ -159,8 +186,21 @@ conn |>
 # Classify habitat within accessible reaches only.
 # Baseline spawning uses gradient 0-5.49% (bcfishpass default, no minimum).
 # Rearing uses the same gradient range with wider channel width.
-# Lake rearing applies channel width on lake-connected segments —
-# recovering habitat that bcfishpass scores as rearing = 0 (bcfishpass#408).
+# Lake rearing is frs_habitat()'s rule: segments in a lake or reservoir of at
+# least lake_ha_min hectares, with no width or gradient test. A
+# waterbody_key can span several polygons, and fwa_lakes_poly repeats some
+# keys, so each key takes its largest polygon's area.
+message("Joining lake and reservoir area...")
+frs_col_join(conn, "working.byman_habitat",
+  from = "(SELECT waterbody_key, max(area_ha) AS lake_ha
+           FROM (SELECT waterbody_key, area_ha
+                 FROM whse_basemapping.fwa_lakes_poly
+                 UNION ALL
+                 SELECT waterbody_key, area_ha
+                 FROM whse_basemapping.fwa_manmade_waterbodies_poly) u
+           GROUP BY waterbody_key)",
+  cols = "lake_ha", by = "waterbody_key")
+
 message("Classifying habitat...")
 conn |>
   frs_classify("working.byman_habitat", label = "co_spawning",
@@ -171,8 +211,8 @@ conn |>
     ranges = params_co$ranges$rear[c("gradient", "channel_width")],
     where = "accessible IS TRUE") |>
   frs_classify("working.byman_habitat", label = "co_lake_rearing",
-    ranges = list(channel_width = params_co$ranges$rear$channel_width),
-    where = "accessible IS TRUE AND waterbody_key IN (SELECT waterbody_key FROM whse_basemapping.fwa_lakes_poly)")
+    ranges = list(lake_ha = c(lake_ha_min, 1e9)),
+    where = "accessible IS TRUE")
 
 # Collapse boolean labels into a single mapping code column.
 # Priority order: spawning > rearing > lake rearing > accessible > inaccessible.
@@ -186,7 +226,7 @@ conn |>
 # Read the fully classified network
 classified <- frs_db_query(conn,
   "SELECT linear_feature_id, blue_line_key, edge_type, gradient,
-          channel_width, waterbody_key, accessible, co_spawning,
+          channel_width, waterbody_key, lake_ha, accessible, co_spawning,
           co_rearing, co_lake_rearing, habitat_type, geom
    FROM working.byman_habitat")
 
@@ -227,7 +267,7 @@ DBI::dbExecute(conn, "DROP TABLE IF EXISTS working.byman_crossings")
 DBI::dbExecute(conn, sprintf(
   "CREATE TABLE working.byman_crossings AS
    SELECT aggregated_crossings_id AS id, blue_line_key, downstream_route_measure
-   FROM bcfishpass.crossings
+   FROM working.crossings
    WHERE blue_line_key = %s
      AND downstream_route_measure >= %s AND downstream_route_measure <= %s
    UNION ALL
@@ -235,11 +275,13 @@ DBI::dbExecute(conn, sprintf(
   blk, drm_byman, drm_ailport, blk, drm_byman))
 
 crossings <- frs_db_query(conn,
-  "SELECT aggregated_crossings_id, blue_line_key,
+  sprintf("SELECT aggregated_crossings_id, blue_line_key,
           downstream_route_measure, barrier_status, geom
-   FROM bcfishpass.crossings
-   WHERE blue_line_key = 360873822
-     AND downstream_route_measure >= 208877 AND downstream_route_measure <= 233564")
+   FROM working.vignette_crossings
+   WHERE blue_line_key = %s
+     AND downstream_route_measure >= %s AND downstream_route_measure <= %s
+   ORDER BY downstream_route_measure, aggregated_crossings_id",
+   blk, drm_byman, drm_ailport))
 
 agg <- frs_aggregate(conn,
   points = "working.byman_crossings",
@@ -282,29 +324,34 @@ scenarios <- frs_db_query(conn,
 # ==========================================================================
 # Falls for mapping
 # ==========================================================================
-falls <- frs_network(conn, blk, drm_byman, upstream_measure = drm_ailport,
-  tables = list(falls = "bcfishpass.falls_vw"))
+# The barrier falls, from the rows the access step read
+falls <- vignette_rows_sort(frs_network(conn, blk, drm_byman,
+  upstream_measure = drm_ailport, tables = list(falls = vignette_falls_table())))
 
 # ==========================================================================
 # Clean up working tables
 # ==========================================================================
-for (tbl in c("working.byman_habitat", "working.breaks_access",
-               "working.breaks_habitat", "working.byman_crossings")) {
-  DBI::dbExecute(conn, sprintf("DROP TABLE IF EXISTS %s", tbl))
+}, finally = {
+  for (tbl in tbls_scratch) {
+    DBI::dbExecute(conn, sprintf("DROP TABLE IF EXISTS %s", tbl))
+  }
+  vignette_points_drop(conn, created)
+  DBI::dbDisconnect(conn)
+})
+
+# ==========================================================================
+# Save, only if the content changed
+# ==========================================================================
+d <- list(before = before, classified = classified,
+          breaks_access_sf = breaks_access_sf,
+          waterbodies = waterbodies, all_wb = all_wb, falls = falls,
+          crossings = crossings, agg = agg, scenarios = scenarios, aoi = aoi)
+if (file.exists(path_out) && identical(readRDS(path_out), d)) {
+  message(path_out, " unchanged")
+} else {
+  saveRDS(d, path_out)
+  message("Saved ", path_out)
 }
-DBI::dbDisconnect(conn)
-
-# ==========================================================================
-# Save
-# ==========================================================================
-saveRDS(
-  list(before = before, classified = classified,
-       breaks_access_sf = breaks_access_sf,
-       waterbodies = waterbodies, all_wb = all_wb, falls = falls,
-       crossings = crossings, agg = agg, scenarios = scenarios, aoi = aoi),
-  "inst/extdata/byman_ailport_habitat.rds")
-
-message("Saved inst/extdata/byman_ailport_habitat.rds")
 message("  Before: ", nrow(before), " segments")
 message("  Classified: ", nrow(classified), " segments")
 message("  Crossings: ", nrow(crossings))

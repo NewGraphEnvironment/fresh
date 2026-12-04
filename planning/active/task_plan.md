@@ -62,46 +62,46 @@ Answers: **1 (a)**, `frs_habitat()` run in the data-raw script, the vignette kni
 ### 1a. #340: connection headers and code (no database needed)
 
 - [x] `data-raw/bcfishpass_crossings.R`, `data-raw/bcfishpass_falls.R`: header in `pipeline_wsg.R`'s form, `fresh::frs_db_conn()` in place of the hardcoded `DBI::dbConnect()`, then `parse()` both
-- [ ] `data-raw/example_byman_ailport.R`, `data-raw/vignette_habitat_pipeline.R`: header says which database the chosen options need (`docker/` fwapg; `--bcfishobs` where fish observations are read; decision 2's layers where read), with no host, port or tunnel
-- [ ] The vignette source comments `# Needs the bcfishpass schema (shared tunnel DB)` (`vignettes/fwa-network-query.Rmd.orig:43`, `vignettes/subbasin-query.Rmd.orig:59`, knitted `vignettes/subbasin-query.Rmd:49`): restated, or gone with the conversion (decision 3)
+- [x] `data-raw/example_byman_ailport.R`, `data-raw/vignette_habitat_pipeline.R`: header says which database the chosen options need (`docker/` fwapg; `--bcfishobs` where fish observations are read; decision 2's layers where read), with no host, port or tunnel
+- [x] The vignette source comments `# Needs the bcfishpass schema (shared tunnel DB)` (`vignettes/fwa-network-query.Rmd.orig:43`, `vignettes/subbasin-query.Rmd.orig:59`, knitted `vignettes/subbasin-query.Rmd:49`): restated, or gone with the conversion (decision 3)
 - [x] `R/frs_db_conn.R:89` example without the fixed port; `devtools::document()` → `man/frs_db_conn.Rd`
-- [ ] Done when, after `git add` of any new file: `git grep -n -i -e tunnel -e 'PGPORT=' -- 'data-raw/*.R' vignettes/` lists nothing but `FRESH_PGPORT` examples (#340's grep), and `git grep -n 63333 -- 'data-raw/*.R' vignettes/ R/` is empty (`tests/testthat/test-frs_db_conn.R:30`'s `PG_PORT_SHARE = "63333"` is a value under test and stays)
+- [x] Done when, after `git add` of any new file: `git grep -n -i -e tunnel -e 'PGPORT=' -- 'data-raw/*.R' vignettes/` lists nothing but `FRESH_PGPORT` examples (#340's grep), and `git grep -n 63333 -- 'data-raw/*.R' vignettes/ R/` is empty (`tests/testthat/test-frs_db_conn.R:30`'s `PG_PORT_SHARE = "63333"` is a value under test and stays)
 
 ### 1b. #341: sentences that outrun the code
 
 - [x] `R/frs_channel_width.R` "Matching fwapg" paragraph (lines 74-80): fwapg takes the max upstream area over the polygons `fwa_streams_watersheds_lut` assigns to a code pair's segments, per watershed group, and joining that group maximum reproduces it (Bulkley: 3,445 exact, 10,649 of 11,334 within 5%, the `group_*` rows of `data-raw/logs/channel_width_317/summary.csv`). No per-segment figure and no contrast. `devtools::document()` → `man/frs_channel_width.Rd`
-- [ ] `data-raw/vignette_habitat_pipeline.R`: lake step to the area rule (mechanism above); comments at lines 159-163 restated
-- [ ] `vignettes/habitat-pipeline.Rmd`: the habitat-classification paragraph (lines 178-181), the shown lake `frs_classify()` call (lines 196-198), and the whole "Lake rearing" subsection (lines 270-287) rewritten to the area rule. The hardcoded "bcfishpass 0 km" row and its caption are dropped unless bcfishpass's CO lake rearing on this subbasin is measured and its source named. Under 1(a), add a sentence that the walkthrough's numbers can differ from `frs_habitat()`'s
-- [ ] Done when: `git grep -n "Lake rearing uses channel width" -- vignettes/` is empty; `git grep -n -i -e "channel width threshold" -e "recover" -- vignettes/habitat-pipeline.Rmd` returns no line about lakes; `grep -n -i -e "per-segment" -e "per segment" -e midpoint man/frs_channel_width.Rd` is empty; and the Rd names `fwa_streams_watersheds_lut` and the per-watershed-group maximum
+- [x] `data-raw/vignette_habitat_pipeline.R`: lake step to the area rule (mechanism above); comments at lines 159-163 restated
+- [x] `vignettes/habitat-pipeline.Rmd`: the habitat-classification paragraph (lines 178-181), the shown lake `frs_classify()` call (lines 196-198), and the whole "Lake rearing" subsection (lines 270-287) rewritten to the area rule. The hardcoded "bcfishpass 0 km" row and its caption are dropped unless bcfishpass's CO lake rearing on this subbasin is measured and its source named. Under 1(a), add a sentence that the walkthrough's numbers can differ from `frs_habitat()`'s
+- [x] Done when: `git grep -n "Lake rearing uses channel width" -- vignettes/` is empty; `git grep -n -i -e "channel width threshold" -e "recover" -- vignettes/habitat-pipeline.Rmd` returns no line about lakes; `grep -n -i -e "per-segment" -e "per segment" -e midpoint man/frs_channel_width.Rd` is empty; and the Rd names `fwa_streams_watersheds_lut` and the per-watershed-group maximum
 
 ### 1c. #345 (+ #342 if 3(a)): data scripts on fresh's own outputs
 
 The database is the local `docker/` fwapg. Each script calls `frs_db_conn()`, which reads `PG*` only, so set all five with `Sys.setenv()` inside R (a user `~/.Renviron` may point elsewhere). Each script uses `devtools::load_all()`.
 
-- [ ] The falls/crossings load step (mechanism above), shared by the scripts that need it, with a check that each loaded row found a segment
+- [x] The falls/crossings load step (mechanism above), shared by the scripts that need it, with a check that each loaded row found a segment
 - [x] If 1(a): time `frs_habitat()` (CO, labelled falls) on the `fwa-network-query` area first, and record the time and the row count. Over 30 minutes goes to the owner with the number
-- [ ] `data-raw/vignette_habitat_pipeline.R`: falls from `working.falls`, labelled `blocked`; crossings from `working.crossings` as aggregation points and the plotted layer; map falls from the same rows; lake step as in 1b
-- [ ] `subbasin-query`: habitat per decision 1, crossings and falls from `working.crossings` / `working.falls` (as `frs_network()` tables, via the codes the load step adds), roads per decision 2. Under 3(a) this is a new `data-raw/vignette_subbasin_query.R` writing `inst/extdata/subbasin_data.rds`; otherwise it is the `.Rmd.orig` data chunk
-- [ ] `fwa-network-query`: habitat per decision 1, mapped as spawning and rearing in `subbasin-query`'s colours (fresh's output has no `mapping_code`). Under 3(a), a new `data-raw/vignette_fwa_network_query.R` writes `inst/extdata/fwa_network_query.rds` (size it before committing)
-- [ ] `data-raw/example_byman_ailport.R`: drop the `bcfishpass.streams_co_vw` read and the `co`, `roads`, `highways`, `fsr` and `railway` elements; keep `streams`, `aoi` and `lakes`; compare-before-write for every output
-- [ ] If 1(a): compare CO accessible, spawning and rearing km on Byman-Ailport with the local `fresh.streams_habitat_co` (link-populated) as a sanity check, and record the result in `findings.md` (not shipped)
-- [ ] Run every changed script; record which bundles changed and how in `findings.md`
-- [ ] Done when, after `git add`: `git grep -n -E 'bcfishpass\.(streams_|crossings|falls)' -- vignettes/ 'data-raw/example_byman_ailport.R' 'data-raw/vignette_*.R'` is empty. Prose names bcfishpass's crossings and falls in words, not by table
+- [x] `data-raw/vignette_habitat_pipeline.R`: falls from `working.falls`, labelled `blocked`; crossings from `working.crossings` as aggregation points and the plotted layer; map falls from the same rows; lake step as in 1b
+- [x] `subbasin-query`: habitat per decision 1, crossings and falls from `working.crossings` / `working.falls` (as `frs_network()` tables, via the codes the load step adds), roads per decision 2. Under 3(a) this is a new `data-raw/vignette_subbasin_query.R` writing `inst/extdata/subbasin_data.rds`; otherwise it is the `.Rmd.orig` data chunk
+- [x] `fwa-network-query`: habitat per decision 1, mapped as spawning and rearing in `subbasin-query`'s colours (fresh's output has no `mapping_code`). Under 3(a), a new `data-raw/vignette_fwa_network_query.R` writes `inst/extdata/fwa_network_query.rds` (size it before committing)
+- [x] `data-raw/example_byman_ailport.R`: drop the `bcfishpass.streams_co_vw` read and the `co`, `roads`, `highways`, `fsr` and `railway` elements; keep `streams`, `aoi` and `lakes`; compare-before-write for every output
+- [x] If 1(a): compare CO accessible, spawning and rearing km on Byman-Ailport with the local `fresh.streams_habitat_co` (link-populated) as a sanity check, and record the result in `findings.md` (not shipped)
+- [x] Run every changed script; record which bundles changed and how in `findings.md`
+- [x] Done when, after `git add`: `git grep -n -E 'bcfishpass\.(streams_|crossings|falls)' -- vignettes/ 'data-raw/example_byman_ailport.R' 'data-raw/vignette_*.R'` is empty. Prose names bcfishpass's crossings and falls in words, not by table
 
 ### 1d. Vignettes: prose, captions, re-knit
 
-- [ ] `fwa-network-query` and `subbasin-query` prose and captions say habitat, crossings and falls come from fresh's classification and its bundled inputs, with bcfishpass named as the source of `falls.csv` / `crossings.csv` and as the parity reference. Drop or verify the "order 4+" claim (`fwa-network-query.Rmd.orig:35`, `:79`; the knitted orders are 1-6)
-- [ ] `habitat-pipeline` captions: `plot-access`'s "all known falls" (line 157) becomes the barrier falls; the `plot-habitat` legend matches; the shown `frs_habitat_access()` call names `working.falls` with `label = "blocked"` (lines 144-148), so the shown code is what the script runs
-- [ ] Under 3(a): both vignettes load their `.rds` like `habitat-pipeline`, `.Rmd.orig` deleted, setup comment names the script. CLAUDE.md lines 91, 110 and 415-422 rewritten; `vignettes/figure/` and `^vignettes/figure$` in `.Rbuildignore` deleted
-- [ ] Under 3(b): `^vignettes/.*\.Rmd\.orig$` in `.Rbuildignore`; re-knit both with `params$update_gis = TRUE` and copy figures (restore `plot-subbasin-1.png`)
-- [ ] A `stopifnot()` for every number the prose quotes, in the chunk that computes it
+- [x] `fwa-network-query` and `subbasin-query` prose and captions say habitat, crossings and falls come from fresh's classification and its bundled inputs, with bcfishpass named as the source of `falls.csv` / `crossings.csv` and as the parity reference. Drop or verify the "order 4+" claim (`fwa-network-query.Rmd.orig:35`, `:79`; the knitted orders are 1-6)
+- [x] `habitat-pipeline` captions: `plot-access`'s "all known falls" (line 157) becomes the barrier falls; the `plot-habitat` legend matches; the shown `frs_habitat_access()` call names `working.falls` with `label = "blocked"` (lines 144-148), so the shown code is what the script runs
+- [x] Under 3(a): both vignettes load their `.rds` like `habitat-pipeline`, `.Rmd.orig` deleted, setup comment names the script. CLAUDE.md lines 91, 110 and 415-422 rewritten; `vignettes/figure/` and `^vignettes/figure$` in `.Rbuildignore` deleted
+- [x] ~~Under 3(b)~~: not taken (3(a) chosen)
+- [x] A `stopifnot()` for every number the prose quotes, in the chunk that computes it
 - [ ] `R CMD INSTALL` the branch, then `pkgdown::build_articles()`; read each figure against the cartography self-review
 
 ### 1e. #346: cite the watershed layers
 
-- [ ] `vignettes/references.bib`: Freshwater Atlas Watersheds (`fwa_watersheds_poly`), the basins layer (`fwa_basins_poly`, by its catalogue record), Assessment Watersheds and Watershed Groups, plus the BC boundary if a keymap keeps it. Look each up in Zotero first; for an entry written from the catalogue page, fetch the URL, read its title, and update the bib's "from Zotero" header to say so
-- [ ] All three vignettes call `frs_watershed_at_measure()`, so each cites its three layers. `subbasin-query` also cites watershed groups
-- [ ] Done when: each layer named in a vignette's or its data script's code, plus `frs_watershed_at_measure()`'s three, has a cited entry in that vignette. fwapg-derived tables are covered by the fwapg citation. Listed table by table in `findings.md`
+- [x] `vignettes/references.bib`: Freshwater Atlas Watersheds (`fwa_watersheds_poly`), the basins layer (`fwa_basins_poly`, by its catalogue record), Assessment Watersheds and Watershed Groups, plus the BC boundary if a keymap keeps it. Look each up in Zotero first; for an entry written from the catalogue page, fetch the URL, read its title, and update the bib's "from Zotero" header to say so
+- [x] All three vignettes call `frs_watershed_at_measure()`, so each cites its three layers. `subbasin-query` also cites watershed groups
+- [x] Done when: each layer named in a vignette's or its data script's code, plus `frs_watershed_at_measure()`'s three, has a cited entry in that vignette. fwapg-derived tables are covered by the fwapg citation. Listed table by table in `findings.md`
 
 ### 1f. #342: the decision
 

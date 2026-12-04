@@ -8,77 +8,104 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 8,
+  fig.height = 6
+)
+```
 
 `fresh` [@fresh] wraps the network functions of
 [fwapg](https://github.com/smnorris/fwapg) [@norris2024smnorrisfwapg] in
-composable R functions for upstream/downstream network queries, habitat model
-filtering, and waterbody traversal. `frs_network()` and the upstream and
-downstream queries take the table to read as an argument, so the same calls
-work across BC Freshwater Atlas (FWA) base tables
+composable R functions for upstream/downstream network queries, habitat
+classification, and waterbody traversal. `frs_network()` takes the tables to
+read as an argument, so one call pulls streams, lakes and wetlands from the
+BC Freshwater Atlas (FWA)
 [@flnrord2021FreshwaterAtlasa; @flnrord2021FreshwaterAtlas; @flnrord2021FreshwaterAtlasc]
-and the model views that
-[bcfishpass](https://github.com/smnorris/bcfishpass)
-[@norris2024smnorrisbcfishpass] publishes, which this vignette queries.
+along with any point table placed on the same network.
 
 Here we work in the Neexdzii Kwa (Upper Bulkley River) watershed in the
-traditional territory of the Wet'suwet'en — querying upstream of the
-Neexdzii Kwa / Wedzin Kwa confluence to pull the full stream network, then
-zooming in to order 4+ coho rearing/spawning habitat from bcfishpass.
+traditional territory of the Wet'suwet'en: everything upstream of the
+Neexdzii Kwa / Wedzin Kwa confluence, with coho salmon habitat classified on
+it by `frs_habitat()`. The watershed polygon comes from
+`frs_watershed_at_measure()`, which fwapg builds from the FWA watersheds,
+assessment watersheds and watershed groups
+[@geobc2022FreshwaterAtlas; @geobc2011FreshwaterAtlasAssessment; @geobc2011FreshwaterAtlasGroups].
 Results come back as sf objects [@pebesma2018sf], and the map below takes
-its styles from gq's layer registry [@gq].
+its lake and wetland styles from gq's layer registry [@gq].
 
+## Query and classify
 
-``` r
-library(fresh)
-library(sf)
-#> Linking to GEOS 3.13.0, GDAL 3.8.5, PROJ 9.5.1; sf_use_s2() is TRUE
+The data were pulled and classified by
+`data-raw/vignette_fwa_network_query.R` against a database built by fwapg.
+The query is one `frs_network()` call:
 
-conn <- frs_db_conn()
-
+```r
 blk <- 360873822
 drm <- 166030.4
 
-# Watershed AOI via frs_watershed_at_measure()
 aoi <- frs_watershed_at_measure(conn, blk, drm)
 
-# Full upstream network: streams, coho habitat, lakes, wetlands — one call
 result <- frs_network(conn, blk, drm, tables = list(
   streams = "whse_basemapping.fwa_stream_networks_sp",
-  co = list(
-    table = "bcfishpass.streams_co_vw",
-    cols = c("segmented_stream_id", "blue_line_key", "waterbody_key",
-             "gnis_name", "stream_order", "channel_width", "mapping_code",
-             "rearing", "spawning", "access", "geom"),
-    wscode_col = "wscode",
-    localcode_col = "localcode",
-    extra_where = "(s.rearing > 0 OR s.spawning > 0)"
-  ),
   lakes = "whse_basemapping.fwa_lakes_poly",
   wetlands = "whse_basemapping.fwa_wetlands_poly"
 ))
-
-streams_all <- result$streams
-co_habitat <- result$co
-lakes <- result$lakes
-wetlands <- result$wetlands
 ```
 
-8876 stream segments in the full network narrow to
-2133 coho habitat segments with rearing or spawning (orders
-1, 2, 3, 4, 5, 6).
-363 lakes and 1293 wetlands upstream.
+Coho habitat is classified on the same segments with fresh's bundled
+habitat rules. Waterfalls that block fish passage stop access: they come
+from the falls table bundled with fresh (`inst/extdata/falls.csv`, taken
+from bcfishpass [@norris2024smnorrisbcfishpass]) and are labelled
+`blocked`, the label `frs_habitat()` blocks on. Road and stream crossings
+are not barriers here, so the habitat shown is the potential behind falls
+and steep gradients.
 
+```r
+frs_habitat(conn,
+  aoi = sprintf("linear_feature_id IN (%s)",
+    paste(result$streams$linear_feature_id, collapse = ", ")),
+  species = "CO", label = "neexdzii",
+  break_sources = list(
+    list(table = "working.falls", where = "barrier_ind = TRUE",
+         label = "blocked")))
+```
 
-``` r
+## Results
+
+```{r data}
+library(fresh)
+library(sf)
+
+# data from data-raw/vignette_fwa_network_query.R
+d <- readRDS(system.file("extdata", "fwa_network_query.rds",
+  package = "fresh"))
+aoi <- d$aoi; streams <- d$streams; habitat <- d$habitat
+lakes <- d$lakes; wetlands <- d$wetlands; falls <- d$falls
+
+n_type <- table(factor(habitat$habitat_type,
+  levels = c("Spawning", "Rearing", "Lake rearing")))
+```
+
+The `r nrow(streams)` stream segments upstream of the confluence hold
+`r round(d$summary$accessible_km)` km of stream accessible to coho.
+`frs_habitat()` splits them at gradient and access breaks into
+`r d$summary$segments_classified` pieces, of which `r n_type[["Spawning"]]`
+are spawning habitat, a further `r n_type[["Rearing"]]` rearing and
+`r n_type[["Lake rearing"]]` lake rearing, in stream orders
+`r paste(sort(unique(habitat$stream_order)), collapse = ", ")`.
+`r nrow(lakes)` lakes, `r nrow(wetlands)` wetlands and `r nrow(falls)`
+barrier falls lie upstream.
+
+```{r plot-network, fig.cap = "Upstream network from the Neexdzii Kwa / Wedzin Kwa confluence. Light blue: all FWA streams. Coho habitat classified by fresh: spawning (blue), rearing (salmon) and lake rearing (green). Black squares: barrier falls from the falls table bundled with fresh. Lakes and wetlands styled with the gq registry."}
 reg <- gq::gq_reg_main()
-cls <- gq::gq_tmap_classes(reg$layers$streams_salmon)
 lake_style <- gq::gq_tmap_style(reg$layers$lake)
 wetland_style <- gq::gq_tmap_style(reg$layers$wetland)
 
-co_habitat$col <- cls$values[co_habitat$mapping_code]
-co_habitat$col[is.na(co_habitat$col)] <- "#999999"
-co_habitat$lwd <- ifelse(co_habitat$spawning > 0, 1.7, 1.0)
+cols_habitat <- c(Spawning = "#129bdb", Rearing = "#ff9f85",
+  "Lake rearing" = "#41AB5D")
 
 plot(st_geometry(aoi), col = NA, border = "grey40", lwd = 1.5, main = "")
 if (nrow(wetlands) > 0) {
@@ -89,24 +116,34 @@ if (nrow(lakes) > 0) {
   plot(st_geometry(lakes), col = lake_style$fill,
        border = lake_style$col, add = TRUE)
 }
-plot(st_geometry(streams_all), col = "#a9e0ff", lwd = 0.3, add = TRUE)
-plot(st_geometry(co_habitat), col = co_habitat$col,
-     lwd = co_habitat$lwd, add = TRUE)
+plot(st_geometry(streams), col = "#a9e0ff", lwd = 0.3, add = TRUE)
+for (h in c("Lake rearing", "Rearing", "Spawning")) {
+  sub <- habitat[habitat$habitat_type == h, ]
+  if (nrow(sub) > 0) {
+    plot(st_geometry(sub), col = cols_habitat[[h]],
+         lwd = if (h == "Spawning") 1.7 else 1.0, add = TRUE)
+  }
+}
+if (nrow(falls) > 0) {
+  plot(st_geometry(falls), pch = 15, col = "black", cex = 0.8, add = TRUE)
+}
 
-present <- names(cls$values) %in% unique(co_habitat$mapping_code)
 legend(
   "topright",
-  legend = c("Watershed AOI", "Stream", cls$labels[present], "Lake", "Wetland"),
-  col = c("grey40", "#a9e0ff", cls$values[present], lake_style$col, wetland_style$fill),
-  pch = c(NA, NA, rep(NA, sum(present)), 15, 15),
-  lwd = c(1.5, 0.8, rep(2, sum(present)), NA, NA),
-  pt.cex = c(NA, NA, rep(NA, sum(present)), 1.5, 1.5),
+  legend = c("Watershed AOI", "Stream", names(cols_habitat), "Barrier falls",
+             "Lake", "Wetland"),
+  col = c("grey40", "#a9e0ff", cols_habitat, "black", lake_style$col,
+          wetland_style$fill),
+  pch = c(NA, NA, NA, NA, NA, 15, 15, 15),
+  lwd = c(1.5, 0.8, 2, 2, 2, NA, NA, NA),
+  pt.cex = c(NA, NA, NA, NA, NA, 1, 1.5, 1.5),
   cex = 0.7, bg = "white"
 )
 ```
 
-![Upstream network from the Neexdzii Kwa / Wedzin Kwa confluence. Light blue: all FWA streams. Coloured overlay: coho rearing and spawning habitat (order 4+) from bcfishpass, styled with the gq registry.](figure/plot-network-1.png)
-
-See the [function reference](https://newgraphenvironment.github.io/fresh/reference/) for the full API.
+bcfishpass models coho habitat for the same streams, and it is the
+reference fresh's classification is compared against. See the
+[function reference](https://newgraphenvironment.github.io/fresh/reference/)
+for the full API.
 
 ## References

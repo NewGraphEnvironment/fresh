@@ -48,7 +48,22 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 - **Where the layers are** (`to_regclass` and row counts, 2026-12-04): the local docker fwapg (`localhost:5432/fwapg`) has the FWA tables, channel width, fwapg functions and an empty `working` schema, but **no** `working.falls` / `working.crossings`, none of the three road layers, and an **empty** `bcfishobs.fiss_fish_obsrvtn_events_vw` (0 rows; docker's `--bcfishobs` stage was never run here). A second fwapg on the tailnet is the same (railway only, 0 observations). The tunnelled bcfishpass database holds all three road layers and 2,584 BULK observations. So decision 2(a)'s "a database that holds them" is a second connection, `LAYERS_PG*`, which also supplies fish observations.
 - **Timing (1(a)'s gate):** `frs_habitat()` CO with labelled falls on the whole Neexdzii Kwa above the Wedzin Kwa confluence: 8,876 FWA segments, 14,896 after breaks, **21.5 s** (well under the 30-minute bar). Load step: 37 BULK falls and 5,568 BULK crossings, every row placed on a segment, 4.6 s.
 
+## Build, 2026-12-04
+
+- **Sanity check (not shipped):** `frs_habitat()` CO on Byman-Ailport vs link's persisted `fresh.streams_habitat_co` joined to `fresh.streams` on `(id_segment, watershed_group_code)`, same `linear_feature_id`s, local fwapg: accessible 478.4 vs 476.0 km, spawning 119.1 vs 123.1, rearing 169.8 vs 164.8, lake rearing 37.4 vs 0. The first three agree within 3%; link's lake rearing is 0 under the rules link builds, not fresh's bundled YAML.
+- **Walkthrough (`byman_ailport_habitat.rds`):** total 964.7 km, accessible 499.0, spawning 139.9, rearing 173.8 unchanged; lake rearing 13.3 -> 37.4 km under the area rule (lakes and reservoirs >= 2 ha). Falls mapped 8 -> 4: the four non-barrier named falls (Tacheck, Redtop, Findlay, Lower Findlay) are not in `falls.csv`. Crossings 5, same ids.
+- **`subbasin_data.rds`:** `co` (bcfishpass view, 1,286 rows) replaced by `habitat` (fresh, 3,262 pieces, 537 classed); crossings now present (341; the old bundle had none); falls 8 -> 4 barrier falls; fish observations 161 -> 102 (bcfishobs on the database read now); roads 152 -> 146 (that database's road layer moved). 2.46 -> 1.76 MB.
+- **`fwa_network_query.rds`** (new): 8,876 segments, 2,495 habitat pieces, 363 lakes, 1,293 wetlands, 21 barrier falls; geometry 2D and simplified to 5 m: 2.01 -> 1.21 MB.
+- **`byman_ailport.rds`:** `co`, `roads`, `highways`, `fsr`, `railway` dropped; `streams` now ordered by `linear_feature_id`, `channel_width` numeric (was character before #239's type fix), geometry XY (`frs_db_query()` drops Z/M by default). `aoi`, `lakes`, the AOI gpkg and both subbasin bundles differ by geometry at the 1e-4 to 1e-8 relative level: they are now built from the docker fwapg, not the database the old bundle came from.
+- **Determinism:** `frs_network()` returns feature tables (crossings, fish observations) in no fixed order, so the scripts sort them (`vignette_rows_sort()`); every script reruns "unchanged".
+- **#346, layers each vignette reads, and their citation:** streams, lakes, wetlands (`flnrord2021*`), watersheds (`geobc2022FreshwaterAtlas`, Zotero), assessment watersheds and watershed groups (`geobc2011*`, from the catalogue records), all three vignettes, since `frs_watershed_at_measure()` reads them; manmade waterbodies (`geobc2011FreshwaterAtlasManmade`) in habitat-pipeline's lake step; roads, FSR, railway, fish observations in subbasin-query (existing entries); falls and crossings via bcfishpass. `fwa_basins_poly`, `fwa_bcboundary`, `fwa_waterbodies` and the channel width table are tables fwapg builds (`fwapg/docs/02_tables_views.md`), covered by the fwapg citation: the plan's "basins by its catalogue record" was wrong.
+- `frs_network()`'s column preset for a table named like `falls` lists bcfishpass's `falls_id`, which `falls.csv` lacks; the scripts name columns (`vignette_falls_table()`) rather than change `R/`.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| `column s.falls_id does not exist` from `frs_network()` on the located falls | Named columns in the table spec |
+| Second run rewrote `subbasin_data.rds` | Sorted crossings and fish observations on all attributes |
+| GeoPackage compare always differed | Write the new content to a temp file and compare the two read-backs |
+| tmap `missing value where TRUE/FALSE needed` in a symbol legend | A fill colour for the crossing key instead of `NA` |
