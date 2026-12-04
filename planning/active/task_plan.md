@@ -23,36 +23,34 @@ No plan gate in this pane: a coordinator-dispatched `park review` (2026-12-03), 
 - **Each run gets its own link checkout and its own `R_USER_CACHE_DIR`** (review): link's suite under `devtools::test()` runs `data-raw/` tests that spawn processes in the source tree and read its `git status`, and link caches under `tools::R_user_dir()`. After each run the script asserts `git -C <link> status --porcelain` is empty. All checkouts get explicit sibling `path:` values; link's must keep `refs/remotes/origin/main` (its `test-lnk_vocabulary.R` reads it).
 - **Each fresh is installed into its own library** (`R CMD INSTALL --library=<lib>`). After `setup-r-dependencies`, `remove.packages("fresh")` takes out the `v0.58.0` link's `Remotes:` pulled in, as #328's "except fresh" says, so loading the wrong library is an error rather than a silent old fresh (review). Each run asserts `find.package("fresh")` before the tests and `getNamespaceInfo("fresh", "path")` after them both resolve into its library, and prints the sha of the fresh checkout it installed (review: base and PR usually share a version, so the version proves nothing).
 - **Dependency setup copies the shared workflows repo's runner** (review): `ubuntu-24.04`, `use-public-rspm: true` (binaries, so sf and duckdb do not compile), `GITHUB_PAT: ${{ github.token }}` (read-only on a fork PR) and `extra-packages: any::devtools, any::testthat, deps::../fresh-pr, deps::../fresh-base`, so neither fresh's own dependencies are missing and pak resolves no second ref for fresh.
-- **No escape hatch for a deliberate coordinated break** (review raised it). The check is not a required status check, so a fresh PR that changes an internal on purpose, with link's matching PR waiting, merges red, and its body names link's PR. If the owner makes the check required (open decision 1), a label that turns the failure into a report comes with that change.
+- **No escape hatch for a deliberate coordinated break** (review raised it). The check is not a required status check, so a fresh PR that changes an internal on purpose, with link's matching PR waiting, merges red, and its body names link's PR. If the owner later makes the check required (gate answer 1 was not yet), a label that turns the failure into a report comes with that change.
 - **`pull_request`, not `pull_request_target`**, with `permissions: read-all`: no secret is needed, and fork code never runs with a write token.
 - **No NEWS bullet and no version bump**: nothing installed changes. The `sync-link-rules` workflow shipped the same way.
-- **Members**: #329 and #328 both read FREE on 2026-12-03.
-
-## Open decisions
-
-1. **Should `link-tests` become a required status check on `main`?** Without it, a red run warns but blocks no merge. With it, every PR (planning-only ones included) waits on two runs of link's suite, about 10 minutes each, and a deliberate coordinated break needs the label hatch above. The build ships it as an ordinary check either way; making it required is a repository setting, done after the merge. Recommended: not yet. Watch a few weeks of runs for flakiness first.
-2. **Should `CLAUDE.md` say what the check does not cover?** The issue says `CLAUDE.md` needs no edit. But the workflow runs only link's tests that need no database: the hand check for #318 ran 1,492 tests against a local fwapg, and the runner has none. `CLAUDE.md` says "#328 automates the suite run", and `planning/backlog.md` has later moves treat move 9's workflow as the link check. So a fresh change on a database path could be taken as covered when it is not. Recommended: add one sentence to the link paragraph: the workflow covers link's tests that need no database, and a change on a database path still gets the hand run. This touches `CLAUDE.md`, beyond the issue's Touches line.
+- **Members**: #329 and #328 both read FREE on 2026-12-03, and again at the resume on 2026-12-04.
+- **Answered at the plan gate, 2026-12-04 (owner, in #354's body):**
+  1. `link-tests` as a required status check: **not yet**; it ships as an ordinary check. So no label hatch is added.
+  2. `CLAUDE.md` says what the check does not cover: **yes**. One sentence in the link paragraph: the workflow runs link's tests that need no database, and a change on a database path still gets the hand run.
 
 ## Phase 1: Batch 10, link guard (#329, #328)
 
-- [ ] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 354 354-backlog-move-9-link-guard --batch 10` (`T` from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
-- [ ] Read the owner's answers first: the issue body's last `### Answered at the plan gate` subsection, if any. Record each under "Decided at the gate", take it out of `## Open decisions` (the last one out takes the heading with it), and fold any change into the checkboxes below before building.
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 354 354-backlog-move-9-link-guard --batch 10` (`T` from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
+- [x] Read the owner's answers first: the issue body's last `### Answered at the plan gate` subsection, if any. Record each under "Decided at the gate", take it out of `## Open decisions` (the last one out takes the heading with it), and fold any change into the checkboxes below before building.
 
 ### #329: the contract test
 
-- [ ] Write `tests/testthat/link_internals.R`: `frs_link_internals <- list(...)`, the four internals and their formals in order, each with a comment naming its link call site and how link passes the arguments:
+- [x] Write `tests/testthat/link_internals.R`: `frs_link_internals <- list(...)`, the four internals and their formals in order, each with a comment naming its link call site and how link passes the arguments:
   - `.frs_run_connectivity(conn, table, habitat, species, params, params_fresh, verbose)`: `lnk_pipeline_connect()`, `conn` positionally, the rest by name (review);
   - `.frs_habitat_models(wsg_codes, params_method)`: `.lnk_wsg_model()` in link's `R/lnk_config.R`, positionally;
   - `.frs_near_river_specs(params, species, models)`: `.lnk_near_river_pairs()` in link's `R/lnk_discharge.R`, positionally;
   - `.frs_sql_num(x)`: `.lnk_near_river_pair_sets()` in link's `R/lnk_persist_write.R`, positionally, through `vapply()`.
   A header says editing this list means link needs a matching change to its own list of internals, and the link-tests workflow will show it.
-- [ ] Write `tests/testthat/test-link_contract.R`. It sources `link_internals.R` (`test_path()`). It asserts the list holds exactly these four names, and that `names(formals(<fn>))` is identical to each entry.
-- [ ] Pin the return shapes a test can show without a database, each assertion labelled with its link call site:
+- [x] Write `tests/testthat/test-link_contract.R`. It sources `link_internals.R` (`test_path()`). It asserts the list holds exactly these four names, and that `names(formals(<fn>))` is identical to each entry.
+- [x] Pin the return shapes a test can show without a database, each assertion labelled with its link call site:
   - `.frs_habitat_models()`: a character vector the length of its input, values in `cw` / `mad`, zero-length included. link unnames it, so names are not pinned (review).
   - `.frs_near_river_specs()`: called with `models = c("cw", "mad")` as link's persist path does (review). It returns a data frame with character `measure` and numeric `threshold` and `distance_max`, typed at zero rows too.
   - `.frs_sql_num()`: one string out for a scalar in; `Inf` and `-Inf` give the infinity literals. The literal is scalar only (`.frs_sql_num(c(1, Inf))` gives `"Inf"`, measured), and link calls it on scalars, so no vector assertion (review).
   - `.frs_run_connectivity()`: forwards each argument, `verbose` included, to `frs_habitat_connect()`, shown with `local_mocked_bindings()`. link ignores the return value, so only the forwarding is pinned (review).
-- [ ] Mutation proof, in a scratch worktree. Each of these turns at least one assertion red:
+- [x] Mutation proof, in a scratch worktree. Each of these turns at least one assertion red:
   - rename one formal of each internal;
   - reorder `.frs_habitat_models()`'s two formals;
   - add a trailing optional formal to `.frs_sql_num()`;
@@ -107,11 +105,12 @@ No plan gate in this pane: a coordinator-dispatched `park review` (2026-12-03), 
   Print link's sha.
 - [ ] `lintr::lint(".github/scripts/link_tests.R")` clean: `lint_package()` does not reach `.github/` (review). Then `/code-check`, commit.
 - [ ] CI proof, after the push. This PR's own link-tests run is green, with both runs' totals and fresh shas in its log; that proves the plumbing. A throwaway draft PR off this branch renames `.frs_sql_num()`'s formal. It must go red, naming link's `test-lnk_preflight_fresh.R` tests and the internals-list check, which also proves the PR side loaded the PR's fresh. Close it and delete its branch. Record both run ids in `findings.md`.
+- [ ] Add the sentence to `CLAUDE.md`'s link paragraph (gate answer 2).
 - [ ] File #329's second part (export the four internals, or give link exported equivalents) as its own issue naming move 9, placed nowhere in `planning/backlog.md`. Edit #329's body to point at it.
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] Report open decision 1's answer: if the owner said yes, set `link-tests` as a required status check on `main` (a repository setting, done once the workflow is on `main`) and add the label hatch it needs. Otherwise report that it stays an ordinary check.
+- [ ] Report that `link-tests` stays an ordinary check (gate answer 1: not yet).
 
 ## Validation
 
@@ -126,4 +125,4 @@ How each change is proved:
 - The contract test: the mutation table, each mutation red.
 - The comparison: the fixture table and the per-arm mutation, each arm load-bearing.
 - The workflow: one green run on this PR and one red run on a throwaway PR that breaks an internal link pins, both run ids recorded.
-- link unaffected: this branch changes no file link reaches (`tests/`, `.github/`, `planning/`, and `CLAUDE.md` if open decision 2 says so), checked with `git diff --stat origin/main...HEAD` before the PR.
+- link unaffected: this branch changes no file link reaches (`tests/`, `.github/`, `planning/`, `CLAUDE.md`), checked with `git diff --stat origin/main...HEAD` before the PR.

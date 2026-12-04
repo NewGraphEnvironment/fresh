@@ -43,6 +43,28 @@ link's list of internals, read 2026-12-03, names the same four as #329: `.frs_ru
 - `.Rbuildignore` already holds `^\.github$`, so a script under `.github/scripts/` does not ship.
 - The `sync-link-rules` workflow shipped with no NEWS bullet: CI-only changes here carry none.
 
+## Resume, 2026-12-04
+
+- link `origin/main` moved to `b424bbdf` since the plan; its `.lnk_fresh_required_internal_formals()` still lists the same four internals with the same formals, and the four call sites are unchanged (`lnk_pipeline_connect()`, `.lnk_wsg_model()`, `.lnk_near_river_pairs()`, `.lnk_near_river_pair_sets()`).
+- Members check (`members_check.sh --batch 10`): `FREE #329`, `FREE #328`.
+
+## Contract test mutation proof (#329), 2026-12-04
+
+Scratch worktree of the branch, each mutation applied alone to `R/`, `test-link_contract.R` run under `load_all()` in a fresh `callr` process, then reverted. Unmutated: FAIL 0, PASS 32. Count is tests with `failed > 0 | error`.
+
+| mutation | failing tests |
+|---|---|
+| rename `.frs_run_connectivity()`'s `params_fresh` | 2 |
+| rename `.frs_habitat_models()`'s `params_method` | 1 |
+| rename `.frs_near_river_specs()`'s `models` | 1 |
+| rename `.frs_sql_num()`'s `x` | 1 |
+| reorder `.frs_habitat_models()`'s two formals | 2 |
+| add a trailing optional formal to `.frs_sql_num()` | 1 |
+| drop `verbose = verbose` from `.frs_run_connectivity()` | 1 |
+| return numeric from `.frs_habitat_models()` | 1 |
+| drop `distance_max` from `.frs_near_river_specs()` | 1 |
+| return the bare `sprintf()` for `Inf` from `.frs_sql_num()` | 1 |
+
 ## Errors Encountered
 
 | Error | Resolution |
