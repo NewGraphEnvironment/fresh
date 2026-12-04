@@ -1,6 +1,6 @@
 # Changelog
 
-## fresh (development version)
+## fresh 0.60.0
 
 - The three tables fresh writes now carry a unique key, built on the
   first write to a table that has no unique index or primary key of its

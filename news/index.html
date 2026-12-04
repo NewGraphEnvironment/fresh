@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fresh</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.59.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.60.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,11 +34,11 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/NewGraphEnvironment/fresh/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/NewGraphEnvironment/fresh/blob/v0.60.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="fresh-development-version">fresh (development version)<a class="anchor" aria-label="anchor" href="#fresh-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.60.0" id="fresh-0600">fresh 0.60.0<a class="anchor" aria-label="anchor" href="#fresh-0600"></a></h2>
 <ul><li>The three tables fresh writes now carry a unique key, built on the first write to a table that has no unique index or primary key of its own: <code><a href="../reference/frs_habitat.html">frs_habitat()</a></code>’s <code>to_streams</code> on <code>(linear_feature_id, id_segment)</code>, the long-format habitat table of <code><a href="../reference/frs_habitat_classify.html">frs_habitat_classify()</a></code> and <code><a href="../reference/frs_habitat.html">frs_habitat()</a></code> on that plus <code>species_code</code>, and <code>&lt;to&gt;_near_river</code> on that plus <code>measure</code>, <code>threshold</code> and <code>distance_max</code>; on a network with no <code>linear_feature_id</code>, <code>(id_segment, watershed_group_code)</code> takes the place of the first two. <code>overwrite = FALSE</code> over ground the table already holds now raises a duplicate-key error and writes nothing, where it wrote every row a second time (rows with NULL in a key column are not constrained; one way they are written is <a href="https://github.com/NewGraphEnvironment/fresh/issues/353" class="external-link">#353</a>). A table that already holds duplicate keys is refused, with the query that lists them, before anything is deleted, and <code><a href="../reference/frs_habitat.html">frs_habitat()</a></code> checks an existing <code>to_streams</code> before it classifies. A table that already carries a unique key, such as link’s persist tables, keeps it and gains nothing. <code><a href="../reference/frs_habitat_classify.html">frs_habitat_classify()</a></code> classifies a species given twice once (<a href="https://github.com/NewGraphEnvironment/fresh/issues/218" class="external-link">#218</a>, <a href="https://github.com/NewGraphEnvironment/fresh/issues/322" class="external-link">#322</a>).</li>
 </ul></div>
     <div class="section level2">
