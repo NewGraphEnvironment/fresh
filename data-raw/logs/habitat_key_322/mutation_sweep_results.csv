@@ -10,3 +10,4 @@
 "322 persist streams ensures key","R/utils.R",2046,".frs_persist_streams",".frs_unique_key_ensure(conn, to)","delete",1,1,0,TRUE,"each table fresh writes carries its unique key after the first write"
 "322 key column absent: no DDL","R/utils.R",1590,".frs_unique_key_ensure","if (!all(key %in% cols_to)) return(invisible(key))","substitute",1,1,0,TRUE,"a target that has not gained the parent column yet is not keyed on the pair"
 "322 index name carries table hash","R/utils.R",1616,".frs_unique_key_ensure","idx <- paste0(substr(q$rel, 1, 40), ""_uk_"", substr(q$h, 1, 12))","substitute",1,1,0,TRUE,"two tables whose names truncate alike each get the key"
+"322 index name carries table oid","R/utils.R",1619,".frs_unique_key_ensure","md5(c.oid::text || '.' || n.nspname || '.' || c.relname) AS h","substitute",1,1,0,TRUE,"a table recreated under a renamed table's name gets its own key"

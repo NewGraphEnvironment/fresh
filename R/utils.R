@@ -1566,10 +1566,13 @@
 #'    refusal arrives as itself. Rows with a NULL key column are left out:
 #'    they are the staged backfill [.frs_null_key_guard()] describes, and the
 #'    index would not constrain them either.
-#' 5. Create the index, under a name that carries a hash of the table's
-#'    qualified name so two long names truncated alike cannot collide. If the
-#'    create raises -- another connection built it first -- read `pg_index`
-#'    again and accept the index that is there; otherwise re-raise.
+#' 5. Create the index, under a name that carries a hash of the table's oid
+#'    and qualified name, so two long names truncated alike cannot collide,
+#'    and neither can a table recreated under the name of one renamed away
+#'    (an index keeps its name through a rename). No `IF NOT EXISTS`: a clash
+#'    then raises rather than skipping silently. If the create raises --
+#'    another connection built it first -- read `pg_index` again and accept
+#'    the index that is there; otherwise re-raise.
 #'
 #' @param conn A [DBI::DBIConnection-class] object.
 #' @param to Character. Schema-qualified table.
@@ -1612,13 +1615,14 @@
   }
 
   q <- DBI::dbGetQuery(conn, sprintf(
-    "SELECT n.nspname AS sch, c.relname AS rel, md5(n.nspname || '.' || c.relname) AS h
+    "SELECT n.nspname AS sch, c.relname AS rel,
+       md5(c.oid::text || '.' || n.nspname || '.' || c.relname) AS h
      FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
      WHERE c.oid = to_regclass(%s)", .frs_quote_string(to)))
   idx <- paste0(substr(q$rel, 1, 40), "_uk_", substr(q$h, 1, 12))
   tryCatch(
     .frs_db_execute(conn, sprintf(
-      "CREATE UNIQUE INDEX IF NOT EXISTS %s ON %s (%s)",
+      "CREATE UNIQUE INDEX %s ON %s (%s)",
       DBI::dbQuoteIdentifier(conn, idx), to, key_sql)),
     error = function(e) {
       found <- tryCatch(.frs_unique_indexes(conn, to),

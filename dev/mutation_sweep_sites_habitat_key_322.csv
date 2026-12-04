@@ -10,3 +10,4 @@
 "322 index name carries table hash","R/utils.R","  idx <- paste0(substr(q$rel, 1, 40), ""_uk_"", substr(q$h, 1, 12))","1","substitute","  idx <- paste0(substr(q$rel, 1, 40), ""_uk"")",".frs_unique_key_ensure"
 "322 lost race reads again","R/utils.R","      if (length(found) == 0) stop(e)","1","substitute","      stop(e)",".frs_unique_key_ensure"
 "322 species deduplicated","R/frs_habitat_classify.R","  species <- unique(species)","1","delete","","frs_habitat_classify"
+"322 index name carries table oid","R/utils.R","       md5(c.oid::text || '.' || n.nspname || '.' || c.relname) AS h","1","substitute","       md5(n.nspname || '.' || c.relname) AS h",".frs_unique_key_ensure"

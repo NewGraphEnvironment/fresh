@@ -214,6 +214,27 @@ test_that("two tables whose names truncate alike each get the key", {
   }
 })
 
+test_that("a table recreated under a renamed table's name gets its own key", {
+  skip_if_no_conn()
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  mk <- function() {
+    DBI::dbExecute(conn, "CREATE TABLE pg_temp.k322_ren (id_segment integer,
+      linear_feature_id bigint, watershed_group_code character varying(4))")
+  }
+  for (t in c("pg_temp.k322_ren", "pg_temp.k322_ren_bak")) {
+    DBI::dbExecute(conn, sprintf("DROP TABLE IF EXISTS %s", t))
+  }
+  mk()
+  .frs_unique_key_ensure(conn, "pg_temp.k322_ren")
+  # The index keeps its name through the rename.
+  DBI::dbExecute(conn, "ALTER TABLE pg_temp.k322_ren RENAME TO k322_ren_bak")
+  mk()
+  .frs_unique_key_ensure(conn, "pg_temp.k322_ren")
+  expect_true(k322_has_key(conn, "pg_temp.k322_ren",
+                           c("linear_feature_id", "id_segment")))
+})
+
 test_that("two connections ensuring one table's key leave one unique index", {
   skip_if_no_conn()
   a <- frs_db_conn()
