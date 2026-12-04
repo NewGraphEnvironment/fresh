@@ -119,7 +119,7 @@ No plan gate in this pane: a coordinator-dispatched `park review` (2026-12-03), 
 - [x] `lintr::lint_package()` adds no lint, compared per file and line against `main`, and `.github/scripts/link_tests.R` lints clean
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
