@@ -1,0 +1,2 @@
+"label","file","line","fn","text","action","occurrence","red","skipped","caught","caught_by"
+"322 non-DBI connection returns","R/utils.R",1583,".frs_unique_key_ensure","if (!inherits(conn, ""DBIConnection"")) return(invisible(NULL))","substitute",3,1,0,TRUE,"the per-species progress line counts only this job's groups"

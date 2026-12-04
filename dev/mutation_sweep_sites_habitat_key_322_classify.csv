@@ -1,0 +1,2 @@
+"label","file","pattern","occurrence","action","replacement","within"
+"322 non-DBI connection returns","R/utils.R","  if (!inherits(conn, ""DBIConnection"")) return(invisible(NULL))","3","substitute","  if (FALSE) return(invisible(NULL))",".frs_unique_key_ensure"

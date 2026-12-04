@@ -66,7 +66,7 @@ Uses \code{fwa_upstream()} or \code{fwa_downstream()} for network-aware
 traversal via ltree codes.
 
 The output is keyed on \code{id_segment} and \code{watershed_group_code}, one row
-per segment of \code{segments}: \code{id_segment} is unique only within a
+per segment of \code{segments}: \code{id_segment} is at most unique within a
 watershed group, so a table holding several groups (a persisted
 \code{fresh.streams}) repeats values across them, and a join back on
 \code{id_segment} alone would cross them (fresh#218, fresh#277). Join on both.
@@ -83,7 +83,7 @@ frs_feature_index(conn,
   to = "working.crossings_dnstr")
 
 # Query: segments with confirmed barriers downstream. Join on both key
-# columns: `id_segment` is unique only within a watershed group, and
+# columns: `id_segment` is at most unique within a watershed group, and
 # `fresh.streams` holds many (fresh#218).
 DBI::dbGetQuery(conn, "
   SELECT s.id_segment, s.watershed_group_code, i.features_dnstr

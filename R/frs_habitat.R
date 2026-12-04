@@ -70,14 +70,21 @@
 #'   carrying it while the working table does not, or the reverse, is an error
 #'   rather than a fallback. And a table written by a release before 0.53.0 may
 #'   be missing rows: a custom-AOI run then keyed its delete on `id_segment`
-#'   alone, which is unique only within a watershed group, so it could remove
+#'   alone, which is at most unique within a watershed group, so it could remove
 #'   rows no run put back. Re-running an affected group with `wsg` and no `aoi`
 #'   repairs it, the whole-group overwrite being self-healing — but a table
 #'   that must also gain `linear_feature_id` is repaired one group at a time,
 #'   and a custom-AOI run refuses a target still holding NULL-keyed rows from
 #'   the groups not yet re-run.
+#'
+#'   The table gets a unique index on `(linear_feature_id, id_segment)`, or
+#'   `(id_segment, watershed_group_code)` without `linear_feature_id`, unless
+#'   it already carries a unique index or primary key of its own. An existing
+#'   table holding duplicate keys is refused before the run classifies, so the
+#'   shared habitat tables are not rewritten first.
 #' @param to_habitat Character or `NULL`. Schema-qualified table for
 #'   habitat classifications. Long format: one row per segment x species.
+#'   Carries a unique key as [frs_habitat_classify()]'s `to` does.
 #' @param break_sources List of additional break source specs (falls,
 #'   crossings, etc.), or `NULL`. Gradient access barriers are generated
 #'   automatically from species parameters.
@@ -543,6 +550,15 @@ frs_habitat <- function(conn, wsg = NULL,
     n_seg <- DBI::dbGetQuery(w_conn,
       sprintf("SELECT count(*)::int AS n FROM %s", streams_tbl))$n
 
+    # A to_streams that already exists is held to its unique key before
+    # classify rewrites the shared habitat tables, so a refusal comes first
+    # (fresh#322). Keyed from the working table's columns, so a target that
+    # has not yet gained linear_feature_id is not keyed on the pair.
+    if (!is.null(to_streams)) {
+      .frs_unique_key_ensure(w_conn, to_streams,
+                             cols = .frs_cols_of(w_conn, streams_tbl))
+    }
+
     # 4. Classify habitat
     habitat_tbl <- if (!is.null(to_habitat)) {
       to_habitat
@@ -694,6 +710,13 @@ frs_habitat <- function(conn, wsg = NULL,
 
       habitat_tbl <- if (!is.null(to_habitat)) to_habitat else
         paste0(streams_tbl, "_habitat")
+
+      # As in the sequential body: an existing to_streams is held to its
+      # unique key before classify writes (fresh#322).
+      if (!is.null(to_streams)) {
+        .frs_unique_key_ensure(w_conn, to_streams,
+                               cols = .frs_cols_of(w_conn, streams_tbl))
+      }
 
       frs_habitat_classify(w_conn, table = streams_tbl, to = habitat_tbl,
         species = species, params = params, params_fresh = params_fresh,

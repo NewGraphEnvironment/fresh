@@ -24,13 +24,15 @@ frs_habitat_classify(
 \item{conn}{A \link[DBI:DBIConnection-class]{DBI::DBIConnection} object (from \code{\link[=frs_db_conn]{frs_db_conn()}}).}
 
 \item{table}{Character. Schema-qualified segmented streams table
-(from \code{\link[=frs_network_segment]{frs_network_segment()}}).}
+(from \code{\link[=frs_network_segment]{frs_network_segment()}}). \code{id_segment} must be unique within it:
+the habitat rows are keyed on it, and a repeated id would write two rows
+with one key.}
 
 \item{to}{Character. Schema-qualified output table for habitat
 classifications (e.g. \code{"fresh.streams_habitat"}).}
 
 \item{species}{Character vector. Species codes to classify
-(e.g. \code{c("CO", "BT")}).}
+(e.g. \code{c("CO", "BT")}). A code given twice is classified once.}
 
 \item{params}{Named list from \code{\link[=frs_params]{frs_params()}}. Default reads from
 bundled CSV.}
@@ -100,7 +102,18 @@ backfills them one group at a time. And a species' rows that no later
 custom-AOI run classifies are not removed by one, so they keep an
 \code{id_segment} from the numbering of the run that wrote them: within a
 parent segment they are ambiguous until a whole-group run (\code{wsg_code}
-set) of their group replaces every species' rows.}
+set) of their group replaces every species' rows.
+
+\code{to} and \verb{<to>_near_river} carry a unique index on
+\verb{(linear_feature_id, id_segment)} plus \code{species_code} (or, on
+\verb{<to>_near_river}, \code{measure}, \code{threshold} and \code{distance_max}), or on
+\verb{(id_segment, watershed_group_code)} plus the same columns where \code{table}
+has no \code{linear_feature_id}, built on the first write to a table that has
+no unique index of its own. So \code{overwrite = FALSE} over ground the table
+already holds raises a duplicate-key error and writes nothing (a row
+with NULL in a key column is not constrained), and a
+table that already holds duplicate keys is refused, with the query that
+lists them, before anything is deleted.}
 
 \item{verbose}{Logical. Print progress. Default \code{TRUE}.}
 }
@@ -178,7 +191,7 @@ frs_habitat_classify(conn,
   species = "CO",
   wsg_code = "BULK")
 
-# Join geometry back for mapping. `id_segment` is unique only WITHIN a
+# Join geometry back for mapping. `id_segment` is at most unique WITHIN a
 # watershed group, and on a shared table one group can hold rows from more
 # than one job, so the key is (id_segment, watershed_group_code,
 # linear_feature_id) — the parent segment is what separates two jobs' rows

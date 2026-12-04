@@ -55,8 +55,9 @@ Default \code{TRUE}.}
 \description{
 Build a segmented stream network by extracting base streams, enriching
 with channel width and mean annual discharge, and splitting at break
-points from any number of sources. Assigns a unique \code{id_segment} to each
-sub-segment.
+points from any number of sources. Assigns each sub-segment an
+\code{id_segment} unique within \code{to}: a segment never split keeps its
+\code{linear_feature_id}, and one made by breaking takes \code{max(id_segment) + row_number()}, so the value is not unique across tables or runs.
 }
 \details{
 Enrichment adds \code{channel_width} / \code{channel_width_source} (from
@@ -119,8 +120,9 @@ frs_network_segment(conn, aoi = "BULK",
 
 # 3. Classify habitat — see frs_habitat_classify() for details.
 #    Writes to fresh.streams_habitat (long format, no geometry).
-#    (id_segment, watershed_group_code) links back to fresh.streams for
-#    mapping — id_segment is unique only within a group (fresh#218).
+#    (linear_feature_id, id_segment, watershed_group_code) links back to
+#    fresh.streams for mapping — id_segment is at most unique within a
+#    group (fresh#218, fresh#322).
 frs_habitat_classify(conn,
   table = "fresh.streams",
   to = "fresh.streams_habitat",

@@ -1,29 +1,42 @@
 # What `id_segment` is, and why the persisted table disagrees with the code
 
-**Verified:** 2026-11-22 for the barriers and NULL-group sections, 2026-11-02 for the rest ·
+**Verified:** 2026-12-04 for the assignment sites, the per-group numbering, the
+unique key and leftover rows; 2026-11-22 for the barriers and NULL-group sections;
+2026-11-02 for the rest ·
 **Issues:** #282 (found here, and settled the delete key), #293 (widened the
 sibling tables to the same key), #294 (barriers keyed the same way), #308 (a
-NULL group refused), #277 (direct overlay held to the keys), #295, #218, #231,
-#242 · **Produced by:** reading
-`R/utils.R` and `R/frs_break.R`, four aggregates over `fresh.streams`, and the
-Phase 0 measurements in `planning/archive/2026-11-issue-282-persist-delete-key/`,
-all on the database `frs_db_conn()` reaches, with
-`SET statement_timeout = 240000`, plus `data-raw/habitat_audit_293.R` for the
-sibling tables' shapes and `data-raw/barrier_span_294.R` for persisted barriers
+NULL group refused), #277 (direct overlay held to the keys), #322 (the unique
+key, and the third assignment site), #300 (leftover rows, measured), #353, #295,
+#218, #231, #242 · **Produced by:** reading `R/utils.R`, `R/frs_break.R` and
+link's `R/lnk_pipeline_prepare.R`, `R/lnk_pipeline_break.R` and
+`R/lnk_persist_init.R` (link `main`, 2026-12-03), four aggregates over
+`fresh.streams`, and the Phase 0 measurements in
+`planning/archive/2026-11-issue-282-persist-delete-key/`, all on the database
+`frs_db_conn()` reaches, with `SET statement_timeout = 240000`, plus
+`data-raw/habitat_audit_293.R` for the sibling tables' shapes,
+`data-raw/barrier_span_294.R` for persisted barriers, and
+`data-raw/habitat_key_audit_322.R` and `data-raw/habitat_leftover_repro_322.R`
+(logs `data-raw/logs/habitat_key_322/`) for the key, the numbering and the
+leftovers
 
 ## The short version
 
-`id_segment` is assigned in exactly two places, and they give it two different
-meanings:
+`id_segment` is assigned in three places, two in fresh and one in link, and
+they give it different meanings:
 
 | site | applies to | value |
 |---|---|---|
-| `.frs_add_id_segment()`, `R/utils.R:571-577` | every row with a NULL `id_segment` | `linear_feature_id` — the FWA primary key, globally unique |
-| `frs_break_apply()`, `R/frs_break.R:697-701` | only rows **created by breaking** | `(SELECT max(id_segment) FROM <table>) + row_number()` |
+| `.frs_add_id_segment()`, `R/utils.R` | every row with a NULL `id_segment` | `linear_feature_id` — the FWA primary key, globally unique |
+| `frs_break_apply()`, `R/frs_break.R` | only rows **created by breaking** | `(SELECT max(id_segment) FROM <table>) + row_number()` |
+| link, when it prepares a watershed group and after every `frs_break_apply()` round (`.lnk_pipeline_break_reassign_id()`) | every row of its working `<schema>.streams` | `row_number() OVER (ORDER BY blue_line_key, downstream_route_measure)`: 1..n within the table, with a unique index on `id_segment` |
 
-So under current code a segment that is never split keeps a globally unique id,
-and only sub-segments get a derived one. `git log -L 571,578:R/utils.R` shows the
-first has not changed since it was introduced (`0995567`, #84).
+So in a table fresh builds, a segment that is never split keeps a globally
+unique id and only sub-segments get a derived one; `.frs_add_id_segment()` has
+not changed since it was introduced (`0995567`, #84). In a table link builds,
+every id is an ordinal within the group. The value `frs_break_apply()` inserts
+into link's table lives only until link renumbers, but it must be a unique
+integer while it lives, because link's unique index is in place during the
+insert.
 
 **The widely repeated claim that "each working table numbers its segments
 independently", or "numbering restarts per job", describes neither site.** It is
@@ -66,9 +79,16 @@ SELECT count(*) FROM (SELECT id_segment, watershed_group_code FROM fresh.streams
 group. That is what #218 measured (187 Naver Creek segments matching 22 groups),
 and it is why joining on `id_segment` alone multiplies rows.
 
-Current code cannot produce a per-group 1..n sequence, so `fresh.streams` was
-written by an earlier pipeline — the `frs_habitat_partition` /
-`frs_habitat_species` era, since removed.
+fresh's code cannot produce a per-group 1..n sequence; **link's current
+pipeline does**, and writes `fresh.streams` (this note said until #322 that an
+earlier fresh pipeline had, since removed). link creates its persist tables,
+`fresh.streams` among them, with `PRIMARY KEY (id_segment,
+watershed_group_code)` (`R/lnk_persist_init.R`). Measured 2026-12-04 on two
+databases (`data-raw/logs/habitat_key_322/*_order.csv`): in all 180 non-empty
+link-persisted `streams` tables, `fresh.streams` (99 groups, 3,815,147 rows)
+among them, `id_segment` equals `row_number() OVER (PARTITION BY
+watershed_group_code ORDER BY blue_line_key, downstream_route_measure)` on every
+row, every group starting at 1.
 
 ## Why the distinction matters
 
@@ -156,8 +176,67 @@ classifies are not removed by one, because a custom-AOI delete is scoped to the
 species it writes. Those rows keep an `id_segment` from the numbering of the run
 that wrote them, so within a parent segment they are ambiguous until a
 whole-group run (`wsg_code` set) of their group replaces every species' rows. Adding the parent narrowed this from "wrong parent" to "ambiguous inside
-one parent"; closing it is the `id_segment`-at-assignment work, the sibling of
-#218, tracked in #300.
+one parent"; #300 tracks closing it.
+
+Measured 2026-12-04 (`data-raw/habitat_leftover_repro_322.R`): two
+`frs_habitat()` runs over the Richfield Creek subtree into one shared habitat
+table, first coho and bull trout, then coho alone. The runs cut the subtree into
+864 and 464 segments, because the gradient classes come from the species. Of the
+864 bull trout rows left from the first run, 673 name no segment of the second
+run, **67 name a segment that starts where theirs did and ends elsewhere**, and
+124 match both measures. Those 67 are read as habitat on a different stretch by
+anything keyed on the id or on the start: `frs_cluster(species = NULL)` and
+`frs_habitat_overlay()` both discover a species from such rows and act on the
+ones that join a current segment.
+
+**No number fixes it.** A run for a different species list cuts the same parent
+at different measures, so any ordinal, within the table or within the parent,
+names a different stretch, and changing either assignment site would not help
+(#322 kept both). Nor does the start measure alone: `frs_break_apply()` shortens
+the original row and keeps its id and its start, so a parent's first row starts
+at the same measure in two runs that cut it differently. What identifies a
+sub-segment across runs is its extent, `(linear_feature_id,
+downstream_route_measure, upstream_route_measure)`, which the streams table holds
+and the habitat and `near_river` rows do not yet. Carrying both measures on those
+rows, and matching on them, is the second pull request of #322's move.
+
+A shared instance holds few such rows: 0 leftover rows in 236 habitat and
+`near_river` tables paired by name with their streams table on three databases
+(`data-raw/logs/habitat_key_322/*_pairs_summary.csv`), since link drops its
+working habitat table on every run.
+
+## The unique key fresh enforces (#322)
+
+Since #322, the three tables fresh writes carry a unique index, built on the
+first write to a table that has no unique index or primary key of its own:
+
+| table | carries `linear_feature_id` | a network without it |
+|---|---|---|
+| `to_streams` | `(linear_feature_id, id_segment)` | `(id_segment, watershed_group_code)` |
+| habitat, long format | `(linear_feature_id, id_segment, species_code)` | `(id_segment, watershed_group_code, species_code)` |
+| `<to>_near_river` | `(linear_feature_id, id_segment, measure, threshold, distance_max)` | `(id_segment, watershed_group_code, measure, threshold, distance_max)` |
+
+It rests on one property of the writers: **within one parent segment and one
+value of the table's extra key columns, every row comes from one job**, because
+a custom-AOI overwrite deletes by `linear_feature_id` scoped to exactly those
+columns (the species, or the `near_river` pairs, it writes) and a whole-group
+overwrite deletes the group. Two jobs' rows do share parents under different
+species (the reproduction above), which is why `species_code` is in the key. That holds
+only while `id_segment` is unique within the working table and no species is
+classified twice; `frs_habitat_classify()` now deduplicates `species`.
+
+#218's pair, `(id_segment, watershed_group_code)` plus `species_code`, is not
+that key where the parent exists: a whole-group run followed by a custom-AOI run
+in the same group leaves two jobs' rows in one group, and one job's derived id
+can equal the other's base `linear_feature_id` (the 81 of 275 above), so valid
+data violates it. On the 432 tables audited on three databases on 2026-12-04, no
+table held a duplicate under either key, and none held a NULL in a key column.
+
+A table its owner already keyed keeps that key alone: link's persist tables carry
+their primary key, and fresh builds no index on a table link maintains. A table
+that already holds duplicate keys is refused on every write, with the query that
+lists them. A row with a NULL in a key column is not constrained (#353 records one
+way fresh writes such rows).
 
 ## Two things that make a persisted streams table unforgiving
 
