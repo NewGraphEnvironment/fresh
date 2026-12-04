@@ -63,10 +63,10 @@ No plan gate in this pane: a coordinator-dispatched `park review` (2026-12-03), 
 
 ### #328: link's suite against every pull request
 
-- [ ] Write `.github/scripts/link_tests.R` with two modes:
+- [x] Write `.github/scripts/link_tests.R` with two modes:
   - `run <link_dir> <lib> <fresh_dir> <out.csv>`: asserts `find.package("fresh")` is in `<lib>`, prints `<fresh_dir>`'s sha and fresh's version and path, runs `devtools::test(<link_dir>, reporter = "check", stop_on_failure = FALSE)`, takes `as.data.frame()` of its return value, and writes one row per test (file, test, occurrence, nb, failed, error, skipped), with an `NA` test name written as `<file-level>`. It then asserts that `getNamespaceInfo("fresh", "path")` is in `<lib>` and that `git -C <link_dir> status --porcelain` is empty. It sources `tests/testthat/link_internals.R` and compares it with `link:::.lnk_fresh_required_internal_formals()`, writing any difference to the CSV's sidecar. On an R error before results, it writes a "did not run" marker. It exits 0 whenever it has written results or the marker, so `compare` always runs (review). The non-silent reporter shows where a hang sits (review); `test_files_serial()` adds its own ListReporter, so the results still come back.
   - `compare <base.csv> <pr.csv>`: prints both totals. It lists failures against both, and pass-to-skip and fewer-expectation tests, as reports. It lists regressions under the rule above. It exits 1 on any condition the rule names, a missing CSV counting as "did not run". Before exiting 1 on regressions, it re-runs the files holding them once against both libraries (through `run` with `filter =`), and fails only on regressions that hold.
-- [ ] Prove `compare` on fixture CSVs (in a scratch directory, not committed). Expected exit for each case:
+- [x] Prove `compare` on fixture CSVs (in a scratch directory, not committed). Expected exit for each case:
 
   | case | exit |
   |---|---|
@@ -82,11 +82,11 @@ No plan gate in this pane: a coordinator-dispatched `park review` (2026-12-03), 
   | the lists of internals differ | 1 |
 
   Then mutate each arm away and show one case goes green. Record in `findings.md`.
-- [ ] Local dry run of the script, with `CI=true` and no database reachable (so the counts match CI's; the local fwapg would otherwise run link's database tests, review):
+- [x] Local dry run of the script, with `CI=true` and no database reachable (so the counts match CI's; the local fwapg would otherwise run link's database tests, review):
   - link's suite against fresh `main` in two libraries: zero regressions. Its count sits near link's suite size: about 1,706 `test_that()` calls in link's tests; #328 counted 1,492 at an older link.
   - against a scratch fresh with `.frs_sql_num()`'s formal renamed: link's preflight tests regress, and the comparison names them.
   Time each run with `date -u`. The timings set `timeout-minutes` in the next step (review: dry run before the YAML).
-- [ ] Write `.github/workflows/link-tests.yaml`. Settings:
+- [x] Write `.github/workflows/link-tests.yaml`. Settings:
   - a header marking it as this repo's own, and why;
   - triggers `on: pull_request` and `workflow_dispatch`;
   - `permissions: read-all`;
@@ -105,7 +105,7 @@ No plan gate in this pane: a coordinator-dispatched `park review` (2026-12-03), 
   Print link's sha.
 - [ ] `lintr::lint(".github/scripts/link_tests.R")` clean: `lint_package()` does not reach `.github/` (review). Then `/code-check`, commit.
 - [ ] CI proof, after the push. This PR's own link-tests run is green, with both runs' totals and fresh shas in its log; that proves the plumbing. A throwaway draft PR off this branch renames `.frs_sql_num()`'s formal. It must go red, naming link's `test-lnk_preflight_fresh.R` tests and the internals-list check, which also proves the PR side loaded the PR's fresh. Close it and delete its branch. Record both run ids in `findings.md`.
-- [ ] Add the sentence to `CLAUDE.md`'s link paragraph (gate answer 2).
+- [x] Add the sentence to `CLAUDE.md`'s link paragraph (gate answer 2).
 - [ ] File #329's second part (export the four internals, or give link exported equivalents) as its own issue naming move 9, placed nowhere in `planning/backlog.md`. Edit #329's body to point at it.
 
 ## Owed at the end (reported, done after merge)

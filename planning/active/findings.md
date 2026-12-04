@@ -65,7 +65,52 @@ Scratch worktree of the branch, each mutation applied alone to `R/`, `test-link_
 | drop `distance_max` from `.frs_near_river_specs()` | 1 |
 | return the bare `sprintf()` for `Inf` from `.frs_sql_num()` | 1 |
 
+## `compare` fixture proof (#328), 2026-12-04
+
+Fixture CSVs and meta files in a scratch directory (not committed), `link_tests.R compare base pr` per case, exit status read:
+
+| case | expected | exit |
+|---|---|---|
+| identical runs | 0 | 0 |
+| passes against the base, fails against the PR | 1 | 1 |
+| error-only failure (`failed = 0`, `error = TRUE`) | 1 | 1 |
+| fails against both | 0, listed | 0 |
+| present against the base, absent against the PR | 1 | 1 |
+| a `<file-level>` error row only against the PR | 1 | 1 |
+| runs against the base, skips against the PR | 0, listed | 0 |
+| the PR run did not run (no meta file) | 1 | 1 |
+| the PR run has a meta file but no CSV | 1 | 1 |
+| neither run ran | 1 | 1 |
+| the lists of internals differ | 1 | 1 |
+| the PR run loaded fresh from the wrong library | 1 | 1 |
+| the PR run left link's checkout dirty | 1 | 1 |
+
+Building the `<file-level>` fixture found a gap in the first draft: regressions were `intersect(passing against the base, failing against the PR)`, so a failure with no base row (a file-level error) passed. They are now every PR failure not failing against the base.
+
+Each arm mutated away in a copy of the script, fixtures re-run:
+
+| arm removed | cases that went wrong |
+|---|---|
+| `failing()` ignores `error` | error-only, `<file-level>` |
+| no newly-failing arm | passes-then-fails, error-only, `<file-level>` |
+| newly-failing needs a base row (the first draft) | `<file-level>` |
+| no lost-test arm | present-then-absent |
+| no PR-did-not-run arm | did not run, no CSV |
+| no neither-ran arm | neither ran |
+| no internals arm | internals differ |
+
+## Local dry run (#328), 2026-12-04
+
+- link `b424bbdf`, cloned twice from GitHub (each has `refs/remotes/origin/main`); fresh `main` (`e3186ad7`) and this branch (`712d297c`) each installed into its own library; `CI=true`, `R_ENVIRON_USER=/dev/null`, `PGHOST=127.0.0.1 PGPORT=1`.
+- **First attempt reached the local fwapg.** link's `skip_if_no_db()` (`tests/testthat/setup.R`) tries a hard-coded `localhost:5432` with its own credentials before `lnk_db_conn()`, so `PG*` cannot turn it off. Stopped it and added `PGSSLMODE=require`: libpq reads it for a parameter the call leaves unset, and the local container has no SSL, so the connect fails as it would on a runner. Second attempt: no `NOTICE` lines in either log.
+- Both runs at once on this Mac: 605 s each. 1,724 tests per side, 0 failing, 275 skipped, 6,330 expectations passed. `fresh_lib_before` and `fresh_lib_after` TRUE on both, link's checkouts clean on both. Internals: PR `same`, base `fresh has no list` (main has no `link_internals.R` yet). `compare`: exit 0, "No regression".
+- One skip worth knowing: link's `test-pretest.R:576` skips with "no fresh checkout beside link", on both sides; it looks for a sibling directory named `fresh`.
+- `timeout-minutes: 60`: two ~10-minute runs in sequence on a slower runner, plus dependency setup and a possible re-run.
+- **Broken PR, same setup:** this branch with `.frs_sql_num(x)` renamed to `(value)` and its `link_internals.R` entry edited to match, reinstalled into the PR library. PR run 570 s. `compare` with the six directories: two regressions in link's `test-lnk_preflight_fresh.R` ("passes against the real required set", "each declared internal's formals equal the installed fresh's (#504)"); the re-run of that one file against both libraries (22 tests each, base green, PR 3 failing expectations) held both; the internals check reported `link only: .frs_sql_num(x); fresh only: .frs_sql_num(value)`. Exit 1.
+
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| link's tests reached the local fwapg despite `PGPORT=1` (hard-coded `localhost:5432`) | `PGSSLMODE=require`, which the SSL-less container refuses |

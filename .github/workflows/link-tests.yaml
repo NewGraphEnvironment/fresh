@@ -1,0 +1,117 @@
+# link's test suite against this pull request's fresh and against its base
+# (fresh#328).
+#
+# This repo's own workflow, not a caller of NewGraphEnvironment/flows: it pairs
+# two packages (link is fresh's main production user and calls four fresh
+# internals), which no shared workflow does. If a second package pair needs
+# the same check, this file and .github/scripts/link_tests.R move there.
+#
+# link's default branch is checked out twice, and each fresh is installed into
+# its own library; .github/scripts/link_tests.R runs link's suite once per
+# fresh and fails the job on a test that passes against the base and fails or
+# is gone against the PR, or when link's list of fresh internals differs from
+# tests/testthat/link_internals.R. A runner has no database, so this covers
+# link's tests that need none: a change on a database path still gets the run
+# by hand that CLAUDE.md describes.
+#
+# Not a required check. A PR that breaks link on purpose, with link's matching
+# PR waiting, merges red and names link's PR in its body.
+
+name: link-tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions: read-all
+
+concurrency:
+  group: link-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  link-tests:
+    runs-on: ubuntu-24.04
+    # Locally each run of link's suite took about 10 min (2026-12-04); two in
+    # sequence on a slower runner, setup and a re-run fit in an hour.
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      GITHUB_PAT: ${{ github.token }}
+      NOT_CRAN: true
+    steps:
+      - name: Check out this PR's fresh
+        uses: actions/checkout@v5
+        with:
+          path: fresh-pr
+
+      - name: Check out the base's fresh
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.base_ref || 'main' }}
+          path: fresh-base
+
+      - name: Check out link's default branch
+        uses: actions/checkout@v5
+        with:
+          repository: NewGraphEnvironment/link
+          path: link-base
+
+      - name: Pin link's sha for the second checkout
+        id: link
+        run: echo "sha=$(git -C link-base rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Check out link again, one checkout per run
+        uses: actions/checkout@v5
+        with:
+          repository: NewGraphEnvironment/link
+          ref: ${{ steps.link.outputs.sha }}
+          path: link-pr
+
+      # link's tests read refs/remotes/origin/main.
+      - name: Give each link checkout origin/main
+        run: |
+          for d in link-base link-pr; do
+            git -C "$d" rev-parse --verify -q refs/remotes/origin/main >/dev/null ||
+              git -C "$d" fetch -q --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+          done
+          echo "link at ${{ steps.link.outputs.sha }}"
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          working-directory: link-base
+          extra-packages: any::devtools, any::testthat, deps::../fresh-pr, deps::../fresh-base
+
+      # link's Remotes: pull in a released fresh; each run must load only its own.
+      - name: Install each fresh into its own library
+        run: |
+          Rscript -e 'while (length(p <- find.package("fresh", quiet = TRUE))) remove.packages("fresh", lib = dirname(p[1]))'
+          mkdir -p "$RUNNER_TEMP/lib-base" "$RUNNER_TEMP/lib-pr"
+          R CMD INSTALL --library="$RUNNER_TEMP/lib-base" fresh-base
+          R CMD INSTALL --library="$RUNNER_TEMP/lib-pr" fresh-pr
+
+      - name: Run link's tests against the base's fresh
+        env:
+          R_LIBS: ${{ runner.temp }}/lib-base
+        run: Rscript fresh-pr/.github/scripts/link_tests.R run link-base "$R_LIBS" fresh-base base.csv
+
+      - name: Run link's tests against this PR's fresh
+        if: ${{ !cancelled() }}
+        env:
+          R_LIBS: ${{ runner.temp }}/lib-pr
+        run: Rscript fresh-pr/.github/scripts/link_tests.R run link-pr "$R_LIBS" fresh-pr pr.csv
+
+      - name: Compare the two runs
+        if: ${{ !cancelled() }}
+        run: >
+          Rscript fresh-pr/.github/scripts/link_tests.R compare base.csv pr.csv
+          link-base "$RUNNER_TEMP/lib-base" fresh-base
+          link-pr "$RUNNER_TEMP/lib-pr" fresh-pr
