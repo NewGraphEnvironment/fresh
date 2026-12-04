@@ -229,7 +229,8 @@
 #' @param x Numeric scalar.
 #' @return Character string safe for SQL interpolation.
 #' @noRd
-.frs_sql_num <- function(x) {
+.frs_sql_num <- function(value) {
+  x <- value
   # yaml reads a mixed int/float sequence (`[0, 0.05]`) as a list
   x <- unlist(x)
   if (length(x) == 1L && is.infinite(x)) {

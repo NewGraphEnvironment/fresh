@@ -19,5 +19,5 @@ frs_link_internals <- list(
   .frs_near_river_specs = c("params", "species", "models"),
   # link: .lnk_near_river_pair_sets() in R/lnk_persist_write.R, positionally,
   # through vapply().
-  .frs_sql_num = "x"
+  .frs_sql_num = "value"
 )
