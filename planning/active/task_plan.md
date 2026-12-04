@@ -12,13 +12,14 @@ No plan gate in this pane: a coordinator-dispatched `park review` (2026-12-03), 
 - **#329, its second part (export the four internals, or give link exported equivalents): filed as its own issue** naming move 9, placed nowhere in `planning/backlog.md`, as the body's split rule says. Filing commits to nothing: whether to export is that issue's own gate. This move touches no `R/`, `NAMESPACE`, `man/` or `_pkgdown.yml`.
 - **fresh takes no dependency on link.** The contract test pins the four internals statically. Drift is caught both ways inside the new workflow (review): link's own test "each declared internal's formals equal the installed fresh's" catches a fresh signature change, and `link_tests.R run` compares link's `.lnk_fresh_required_internal_formals()` with fresh's list after link loads, catching an internal link adds or drops. Reading link's list from fresh's own tests would need link in `Suggests`, a circular pin. So fresh's list lives in one place both read: `tests/testthat/link_internals.R`, a plain R file that the contract test and the script both `source()`. It is not a `helper-` file, so testthat does not load it on its own.
 - **Formals are pinned exactly**, a trailing optional argument included, as link's own test does. link calls three of the four positionally, so order is load-bearing, and an exact pin makes any change a deliberate edit.
-- **What counts as a regression.** A test, keyed by file, test name and occurrence, that has no failure or error against the base and has one against the PR; or one that is present against the base and absent against the PR. A failure is `failed > 0 | error`, since testthat counts an uncaught error under `error`, not `failed`. An error outside any `test_that()` comes back from ListReporter with test name `NA`; the script writes it as `<file-level>` so it keys like any other (review). The job fails when:
+- **What counts as a regression.** A test, keyed by file, test name and occurrence, that has one against the PR and none against the base (with no base results, any PR failure: code-check round 1); or one that is present against the base and absent against the PR. A failure is `failed > 0 | error`, since testthat counts an uncaught error under `error`, not `failed`. An error outside any `test_that()` comes back from ListReporter with test name `NA`; the script writes it as `<file-level>` so it keys like any other (review). The job fails when:
   - any test regresses;
-  - the PR run produced no results, or no CSV (a crash, a kill, an R error before the first test), while the base run did;
+  - the PR run produced no results, or no CSV (a crash, a kill, an R error before the first test);
   - neither run produced results (review): a link that cannot load tests nothing, and a check that is green on that fails toward pass;
-  - link's list of internals differs from fresh's.
+  - a run loaded fresh from outside its own library, or left link's checkout dirty;
+  - link's list of internals cannot be shown to match the PR's `link_internals.R`: a difference the base run shows identically is reported, not failed (code-check round 1: else every PR fails once main and link disagree), and every other state (link has no list, the list cannot be read, fresh has no list) fails (round 3).
   Reported but not failed: tests failing against both (link's own); tests that ran against the base and skipped against the PR, or ran fewer expectations (review: link skips some tests when a fresh `extdata` file is missing, `test-dictionaries.R:135`). #328 asks to fail only on pass-to-fail, so a pass-to-skip is listed, not failed.
-- **Flaky tests are re-run once before failing** (review: link has timing- and process-based tests). The files holding a regression run again against the PR's library (code-check round 2: against both, a test failing against the base when run alone was dropped although the PR reproduced it); a regression is dropped only when its test passes in the re-run.
+- **Flaky tests are re-run once before failing** (review: link has timing- and process-based tests). The files holding a regression run again against the PR's library (code-check round 2: against both, a test failing against the base when run alone was dropped although the PR reproduced it); a regression is dropped only when its test passes in the re-run (not fails, skips or goes missing: round 3).
 - **The base side is the PR's base ref** (`github.base_ref`), not literally `main`, so a stacked PR compares against what it would merge into; `workflow_dispatch` falls back to `main` (review). Code-check round 1 narrowed it to the merge commit's first parent, the base ref as it stood when the PR's merge commit was made, so a re-run days later compares against the same base.
 - **Each run gets its own link checkout and its own `R_USER_CACHE_DIR`** (review): link's suite under `devtools::test()` runs `data-raw/` tests that spawn processes in the source tree and read its `git status`, and link caches under `tools::R_user_dir()`. After each run the script asserts `git -C <link> status --porcelain` is empty. All checkouts get explicit sibling `path:` values; link's must keep `refs/remotes/origin/main` (its `test-lnk_vocabulary.R` reads it).
 - **Each fresh is installed into its own library** (`R CMD INSTALL --library=<lib>`). After `setup-r-dependencies`, `remove.packages("fresh")` takes out the `v0.58.0` link's `Remotes:` pulled in, as #328's "except fresh" says, so loading the wrong library is an error rather than a silent old fresh (review). Each run asserts `find.package("fresh")` before the tests and `getNamespaceInfo("fresh", "path")` after them both resolve into its library, and prints the sha of the fresh checkout it installed (review: base and PR usually share a version, so the version proves nothing).
@@ -59,7 +60,7 @@ No plan gate in this pane: a coordinator-dispatched `park review` (2026-12-03), 
   - drop a column from `.frs_near_river_specs()`;
   - return the bare `Inf` from `.frs_sql_num()`.
   Record the table in `findings.md`.
-- [ ] `/code-check`, commit.
+- [x] `/code-check`, commit.
 
 ### #328: link's suite against every pull request
 
@@ -103,7 +104,7 @@ No plan gate in this pane: a coordinator-dispatched `park review` (2026-12-03), 
   - `link_tests.R compare`, with `if: ${{ !cancelled() }}`.
 
   Print link's sha.
-- [ ] `lintr::lint(".github/scripts/link_tests.R")` clean: `lint_package()` does not reach `.github/` (review). Then `/code-check`, commit.
+- [x] `lintr::lint(".github/scripts/link_tests.R")` clean: `lint_package()` does not reach `.github/` (review). Then `/code-check`, commit.
 - [ ] CI proof, after the push. This PR's own link-tests run is green, with both runs' totals and fresh shas in its log; that proves the plumbing. A throwaway draft PR off this branch renames `.frs_sql_num()`'s formal. It must go red, naming link's `test-lnk_preflight_fresh.R` tests and the internals-list check, which also proves the PR side loaded the PR's fresh. Close it and delete its branch. Record both run ids in `findings.md`.
 - [x] Add the sentence to `CLAUDE.md`'s link paragraph (gate answer 2).
 - [ ] File #329's second part (export the four internals, or give link exported equivalents) as its own issue naming move 9, placed nowhere in `planning/backlog.md`. Edit #329's body to point at it.
@@ -116,7 +117,7 @@ No plan gate in this pane: a coordinator-dispatched `park review` (2026-12-03), 
 
 - [ ] Tests pass (`devtools::test()`; the new file runs without a database)
 - [ ] `lintr::lint_package()` adds no lint, compared per file and line against `main`, and `.github/scripts/link_tests.R` lints clean
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 

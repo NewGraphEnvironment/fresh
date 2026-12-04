@@ -14,12 +14,13 @@
 # base, one against the PR; or present against the base, absent against the
 # PR; with no base results, any failure against the PR), when the PR run did
 # not run, when a run loaded fresh from the wrong library or left link's
-# checkout dirty, or when link's list of fresh internals differs from the
-# PR's tests/testthat/link_internals.R and the base's result was not the same
-# difference. Given the PR's three directories, it first re-runs the files
-# holding regressions against the PR, and drops a regression only when its
-# test then passes. Tests failing against both, and tests that skipped or ran fewer
-# expectations against the PR, are listed and do not fail.
+# checkout dirty, or when link's list of fresh internals cannot be shown to
+# match the PR's tests/testthat/link_internals.R (a difference the base run
+# shows identically is reported, not failed). Given the PR's three
+# directories, it first re-runs the files holding regressions against the PR,
+# and drops a regression only when its test then passes (not fails, skips or
+# goes missing). Tests failing against both, and tests that skipped or ran
+# fewer expectations against the PR, are listed and do not fail.
 
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) == 0L) stop("usage: link_tests.R run|compare ...", call. = FALSE)
@@ -121,7 +122,11 @@ run_link <- function(link_dir, lib, fresh_dir, out, filter = NULL) {
   link_fn <- tryCatch(get(".lnk_fresh_required_internal_formals",
                           envir = asNamespace("link")),
                       error = function(e) NULL)
-  link_list <- if (is.function(link_fn)) link_fn()
+  link_list <- if (is.function(link_fn)) {
+    tryCatch(link_fn(), error = function(e) {
+      structure(list(), msg = conditionMessage(e))
+    })
+  }
   own_file <- file.path(fresh_dir, "tests", "testthat", "link_internals.R")
   own_list <- if (file.exists(own_file)) {
     env <- new.env()
@@ -130,6 +135,8 @@ run_link <- function(link_dir, lib, fresh_dir, out, filter = NULL) {
   }
   meta$internals <- if (is.null(link_list)) {
     "link has no list"
+  } else if (!is.null(attr(link_list, "msg"))) {
+    paste("link's list could not be read:", attr(link_list, "msg"))
   } else if (is.null(own_list)) {
     "fresh has no list"
   } else {
@@ -226,10 +233,13 @@ compare_runs <- function(base_csv, pr_csv, dirs = NULL) {
   if (identical(pr$meta$ran, "yes")) {
     cat(sprintf("\nInternals, PR: %s\n", pr$meta$internals))
     cat(sprintf("Internals, base: %s\n", base$meta$internals))
-    # Fail on a difference this PR makes: once main and link disagree, a PR
-    # that leaves the internals alone reports the same difference as its base.
-    if (!identical(pr$meta$internals, "same") &&
-          !identical(pr$meta$internals, base$meta$internals)) {
+    # Fail on anything but "same", except a difference the base shows too:
+    # once main and link disagree, a PR that leaves the internals alone
+    # reports the same difference. Any other state (no list, unreadable)
+    # fails on both sides alike.
+    shared_diff <- startsWith(pr$meta$internals, "differ") &&
+      identical(pr$meta$internals, base$meta$internals)
+    if (!identical(pr$meta$internals, "same") && !shared_diff) {
       fail <- c(fail, paste("link's list of fresh internals and the PR's:",
                             pr$meta$internals))
     }
@@ -257,8 +267,9 @@ compare_runs <- function(base_csv, pr_csv, dirs = NULL) {
       if (identical(p2$meta$ran, "yes")) {
         # Flaky only when the PR side passes on its own the second time.
         k2 <- key_of(p2$tests)
-        held <- union(intersect(c(reg$failing, reg$missing), k2[failing(p2$tests)]),
-                      setdiff(c(reg$failing, reg$missing), k2))
+        # Not passing: failing, skipped or absent in the re-run.
+        passed2 <- k2[!failing(p2$tests) & !p2$tests$skipped]
+        held <- setdiff(c(reg$failing, reg$missing), passed2)
         flaky <- setdiff(c(reg$failing, reg$missing), held)
         show("Passed against the PR in the re-run (flaky; reported)", flaky)
         reg$failing <- intersect(reg$failing, held)

@@ -129,9 +129,41 @@ Three findings, two inside round-1 fixes (`review-round2.md`), all fixed:
 2. (inside fix 3) The workflow's header still described the pre-fix internals rule. Rewritten.
 3. The re-run compared both sides again, so a test that failed against the base when its file ran alone was dropped as flaky although the PR reproduced the failure. The re-run now runs against the PR only, and a regression is dropped only when its test passes there. `compare` takes the PR's three directories instead of six. Checked with a stand-in package (one test always passing, one failing under an env var): the failing one held and failed the job (exit 1), the other was listed as flaky; with both passing in the re-run, exit 0.
 
+## Code-check round 3 and the enumeration that ended the loop, 2026-12-04
+
+Round 3 (`review-round3.md`) named the mechanism: every check here compares two sides (base and PR, a run and its re-run, link's list and fresh's file, a mock and the real callee, prose and code) and assumes they differ only in the thing under test. Rounds 1 and 2 broke it by one side moving, by a stand-in taken for the real side, and by re-comparing a side that was not in question. Its one finding was inside the round-1 internals fix: the exemption for a difference shared with the base also exempted any state both sides shared, so a link that renamed its list function, or gave it a required argument, read the same on both sides and passed. Fixed: only a shared `differ` string is exempt, every other state fails, and an error from link's function is recorded as "could not be read". The table's one latent item, a test skipped in the re-run counting as passed, is fixed too.
+
+Fixtures, 20 cases now, all as expected; four new: link has no list on both (1), the list unreadable on both (1), the PR drops `link_internals.R` (1), `NA` on both (1). Mutating the `startsWith(..., "differ")` guard to `TRUE` turns three of them wrong. Stand-in package: a test that skips in the re-run is held and fails the job (exit 1).
+
+**Enumeration.** The set is every two-sided comparison and every statement of the failure rule in the diff, taken from the code (each comparison in `link_tests.R`, the workflow and `test-link_contract.R`) and from each file that states the rule. 20 places, each with what shows it sound:
+
+| # | place | evidence |
+|---|---|---|
+| 1 | fresh's path vs its library, before the tests | fixture "wrong library"; dry run TRUE both sides |
+| 2 | fresh's namespace path vs its library, after | same |
+| 3 | link's checkout vs clean | fixture "dirty"; dry run clean both sides; link ignores testthat's `_problems/` (round 2, 3) |
+| 4 | link's list vs the PR's `link_internals.R` | fixture "internals differ"; dry-run broken PR names `.frs_sql_num(x)` vs `(value)` |
+| 5 | internals, PR state vs base state | fixtures 16 to 20; guard mutation |
+| 6 | base failing keys vs PR failing keys | fixtures 2, 3, 6; arm mutations |
+| 7 | base keys vs PR keys (lost tests) | fixture 5; arm mutation |
+| 8 | which runs produced results | fixtures 8, 9, 10, 14, 15; arm mutations |
+| 9 | first PR run vs its re-run | stand-in package: fails, passes, skips |
+| 10 | reported-only lists (both failing, pass-to-skip, fewer expectations) | fixtures 4, 7 exit 0 |
+| 11 | test key (file, test, occurrence) built on both sides | one function, `key_of()`, on both; `<file-level>` fixture |
+| 12 | base fresh vs PR fresh selection | merge commit's first parent; shown by this PR's first CI run (below) |
+| 13 | link's sha in both checkouts, and their `origin/main` | one pinned sha, `update-ref` on both, a failure exits |
+| 14 | libraries: shared dependencies, one fresh each | `R_LIBS` is the only difference; check 1 and 2 |
+| 15 | cache directory per checkout | per checkout; warm only for the re-run, and link caches only on database paths (round 3) |
+| 16 | `link_internals.R` vs fresh's formals | 10 mutations, each red |
+| 17 | `link_internals.R`'s names vs the four | its own test |
+| 18 | the `...` mock vs `frs_habitat_connect()` | first six formals and every named argument against the real formals, read before mocking; 2 callee mutations red, baseline green |
+| 19 | return shapes vs what link's call sites read | mutations 8 to 10 |
+| 20 | the rule in prose: script header, workflow header, `CLAUDE.md`, `link_internals.R`'s comment, this plan's decisions | each re-read against the code after round 3 and rewritten where it lagged (both headers, the plan's failure list) |
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| The fixture harness passed the PR's internals string only for four-element cases, so the first run of the new internals cases read all wrong | `length(cs) >= 4`; a harness result that contradicts the code is checked against the harness first |
 | An assertion on `formals(frs_habitat_connect)` inside `local_mocked_bindings()` read the mock and failed unmutated | Read the real formals before mocking; check the unmutated baseline is green before any mutation run |
 | link's tests reached the local fwapg despite `PGPORT=1` (hard-coded `localhost:5432`) | `PGSSLMODE=require`, which the SSL-less container refuses |
