@@ -84,29 +84,29 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Phase 1: Write the pass and check it (`/backlog-sweep` steps 0, 5 and 6)
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`). Write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there; refuse when that section is missing or empty.
-- [ ] Step 5: the re-list against the frozen set, applying each `GO-CLOSED` / `GO-NEW` / `GO-MERGED` as that step says. Then apply `findings.md`'s `## Backlog edits` diff to `planning/backlog.md` (the new `**Verified:**` line, move 10's and move 14's rows, the lanes sentence, Order rows 11 and 16, batch 11's paragraph, the `### 16.` section), `#9001` standing for move 14's umbrella until step 7, and pass the coverage check with `SWEEP_ISSUE=369`.
-- [ ] Step 6: draft #355's edited body and move 14's body from `findings.md` to `$GD/umbrella_355.md` and `$GD/umbrella_move14.md` after the go stamp, set `UMBRELLAS=2`, then the scan over `planning/backlog.md` and both drafts.
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`). Write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there; refuse when that section is missing or empty.
+- [x] Step 5: the re-list against the frozen set, applying each `GO-CLOSED` / `GO-NEW` / `GO-MERGED` as that step says. Then apply `findings.md`'s `## Backlog edits` diff to `planning/backlog.md` (the new `**Verified:**` line, move 10's and move 14's rows, the lanes sentence, Order rows 11 and 16, batch 11's paragraph, the `### 16.` section), `#9001` standing for move 14's umbrella until step 7, and pass the coverage check with `SWEEP_ISSUE=369`.
+- [x] Step 6: draft #355's edited body and move 14's body from `findings.md` to `$GD/umbrella_355.md` and `$GD/umbrella_move14.md` after the go stamp, set `UMBRELLAS=2`, then the scan over `planning/backlog.md` and both drafts.
 
 ## Phase 2: The umbrellas (`/backlog-sweep` step 7)
 
-- [ ] File move 14's umbrella from the scanned draft (`gh issue create --body-file`), and edit #355's body to its scanned draft (`gh issue edit 355 --body-file`). Check `members_check.sh --list` on each: #365 under 16; #352, #349, #330, #362, #351 under 11 and #353 under 15.
-- [ ] Write the new umbrella's number into `planning/backlog.md` in place of `#9001` (move 14's row, Order row 16, batch 16's carry line), and prove it with `grep -c 9001 planning/backlog.md` printing 0.
-- [ ] Step 7's file checks: the tick check on a copy, `lanes` (expect the four `CLASH … 14` pairs above and no new pair), and the model read. Fix the file before step 8.
-- [ ] No closure to comment.
+- [x] File move 14's umbrella from the scanned draft (`gh issue create --body-file`), and edit #355's body to its scanned draft (`gh issue edit 355 --body-file`). Check `members_check.sh --list` on each: #365 under 16; #352, #349, #330, #362, #351 under 11 and #353 under 15.
+- [x] Write the new umbrella's number into `planning/backlog.md` in place of `#9001` (move 14's row, Order row 16, batch 16's carry line), and prove it with `grep -c 9001 planning/backlog.md` printing 0.
+- [x] Step 7's file checks: the tick check on a copy, `lanes` (expect the four `CLASH … 14` pairs above and no new pair), and the model read. Fix the file before step 8.
+- [x] No closure to comment.
 
 ## Phase 3: Commit, review, PR (`/backlog-sweep` step 8)
 
-- [ ] Step 8's `prwaits` / `unwait` block (no row waits on a PR today, so it should print nothing).
-- [ ] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 1 move, 1 batch, 0 closures").
+- [x] Step 8's `prwaits` / `unwait` block (no row waits on a PR today, so it should print nothing).
+- [x] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 1 move, 1 batch, 0 closures").
 - [ ] `/code-check branch` over `origin/main...HEAD`, after the last edit to `planning/backlog.md`; its fixes land as follow-up commits.
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #369` outside any code span (there are no agreed closures to add).
 
 ## Validation
 
-- [ ] Coverage check: all 30 frozen issues placed (#369 exempt)
-- [ ] Public scan clean over `planning/backlog.md`, `umbrella_355.md` and `umbrella_move14.md`
-- [ ] Every open move ticks cleanly on a copy
+- [x] Coverage check: all 30 frozen issues placed (#369 exempt)
+- [x] Public scan clean over `planning/backlog.md`, `umbrella_355.md` and `umbrella_move14.md`
+- [x] Every open move ticks cleanly on a copy
 - [ ] `/code-check` clean (once over the branch)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion

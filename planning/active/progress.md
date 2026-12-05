@@ -54,3 +54,11 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phases 1 and 2, 2026-12-05
+
+- Resumed from the park: nothing in the plan's files moved on `origin/main` since 777c0f7; the issue body holds no answers subsection and the plan no open decisions.
+- Phase 1: frozen set rewritten from `findings.md` (30); step 5's re-list found no `GO-CLOSED`, `GO-NEW` or `GO-MERGED`; the `## Backlog edits` diff applied cleanly and equals the planning pass's draft; coverage passes with `SWEEP_ISSUE=369`; both bodies drafted after the go stamp and the public scan is clean.
+- Phase 2: move 14's umbrella filed as #370; #355's body edited (only the changes the plan names); `members_check.sh --list` reads #365 under 16, and #352, #349, #330, #362, #351 under 11 and #353 under 15; `#9001` replaced by #370 (`grep -c 9001` prints 0); the tick check passes on a copy; `lanes` prints the four `CLASH … 14` pairs and nothing new; the model read is clean. No closures.
+- Phase 3: `prwaits` lists nothing.
+- Commits: the backlog pass commit below.
