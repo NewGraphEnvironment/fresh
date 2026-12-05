@@ -62,3 +62,7 @@ mandate; the merge stays with me.
 - Phase 2: move 14's umbrella filed as #370; #355's body edited (only the changes the plan names); `members_check.sh --list` reads #365 under 16, and #352, #349, #330, #362, #351 under 11 and #353 under 15; `#9001` replaced by #370 (`grep -c 9001` prints 0); the tick check passes on a copy; `lanes` prints the four `CLASH … 14` pairs and nothing new; the model read is clean. No closures.
 - Phase 3: `prwaits` lists nothing.
 - Commits: the backlog pass commit below.
+
+## Phase 3 review, 2026-12-05
+
+- `/code-check branch`: five rounds, ended clean at round 5 with no defect found inside a previous round's fix. Round 1: 2 findings (move 14's waits reason, batch 11's defect count; #370's body corrected too); round 2: 2; round 3: 3; round 4: 2; all in prose, each a summary claim not re-derived when its list changed. Commits 4f8db0d4, c91e78d0, 8f85008f, a52c0156; verdict in `review-verdict.md`.
