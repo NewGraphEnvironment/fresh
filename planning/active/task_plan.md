@@ -17,7 +17,7 @@ No plan gate in this pane: a coordinator dispatched this park, and the coordinat
 - **Batch 16's Touches names three planned `man/` files** (`man/frs_habitat_models.Rd`, `man/frs_near_river_specs.Rd`, `man/frs_sql_num.Rd`), the plan free to rename them to whatever the gate names the exports; `lanes` reads only backticked paths.
 - **Move 14's umbrella carries no label**, as move 9's carries none.
 - **Batch 16's exports are new functions beside the internals** (review finding 3): each internal keeps its name, formals and callers in `R/`, so no other `R/` file moves and the contract test passes unchanged. Renaming `.frs_sql_num()` alone would reach ten more `R/` files.
-- **The exports' formals are pinned in a test of their own, never in `frs_link_internals`** (finding 4): `.github/scripts/link_tests.R` compares that list entry by entry with link's, so an export added there would fail every PR's internals check.
+- **The exports' formals are pinned in a test of their own, never in `frs_link_internals`** (finding 4): `.github/scripts/link_tests.R` compares that list entry by entry with link's, so the PR that added an export there would fail the internals check.
 - **Move 14's build files two issues itself** (finding 6): link's side in link (drop each internal from its list at a `fresh (>=)` floor), and a fresh issue naming move 14 to retire the internals once that floor is released, placed nowhere in the file. Filing issues in our own repos is inside the build's mandate, so this is mechanism, not a gate.
 - **Batch 16 gains a Done when** (finding 7), in the file and the umbrella.
 - **Batch 11's Touches gains `R/frs_habitat_predicates.R`** (finding 5): #362's area join may reuse `build_wb_pred()`, nested in `frs_habitat_predicates()`. Its only new pair is with move 14, which already waits on move 10.
@@ -78,7 +78,7 @@ All 30 of the frozen set are placed:
 - 5 move umbrellas: #322, #325, #355, #357, #358.
 - This sweep's own issue: #369, on the `**Verified:**` line.
 
-None was closed or transferred, and none was left open in a ticked batch. Batch 2's Order row and move 5's row still count #218, which PR #360 closed; left for move 5's merge to tick, as the last pass left it.
+None was closed or transferred. #304 is also named in ticked batch 7, but open batch 14 is what places it. Batch 2's Order row and move 5's row still count #218, which PR #360 closed; left for move 5's merge to tick, as the last pass left it.
 
 public repo: the file and the umbrella bodies will be scanned before writing.
 
