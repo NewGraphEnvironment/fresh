@@ -21,7 +21,7 @@ No plan gate in this pane: a coordinator dispatched this park, and the coordinat
 - **Move 14's build files two issues itself** (finding 6): link's side in link (drop each internal from its list at a `fresh (>=)` floor), and a fresh issue naming move 14 to retire the internals once that floor is released, placed nowhere in the file. Filing issues in our own repos is inside the build's mandate, so this is mechanism, not a gate.
 - **Batch 16 gains a Done when** (finding 7), in the file and the umbrella.
 - **Batch 11's Touches gains `R/frs_habitat_predicates.R`** (finding 5): #362's area join may reuse `build_wb_pred()`, nested in `frs_habitat_predicates()`. Its only new pair is with move 14, which already waits on move 10.
-- **#355's body is edited, not refiled:** its opening line's reservoir clause, batch 11's **Why here**, its #330 gate bullet (now #330 and #362 together) and a #362 row in batch 11's members table. Its title is unchanged. Both bodies are public text, so step 6's scan reads them: they are drafted as `$GD/umbrella_355.md` and `$GD/umbrella_move14.md`, and `UMBRELLAS=2` counts them, though step 7 edits #355 rather than filing it.
+- **#355's body is edited, not refiled:** its opening line's reservoir clause, batch 11's **Why here** and **Touches** (`R/frs_habitat_predicates.R`), its #330 gate bullet (now #330 and #362 together) and a #362 row in batch 11's members table. Its title is unchanged. Both bodies are public text, so step 6's scan reads them: they are drafted as `$GD/umbrella_355.md` and `$GD/umbrella_move14.md`, and `UMBRELLAS=2` counts them, though step 7 edits #355 rather than filing it.
 - **The Plan review ran before this baseline**, and its corrections are folded in (`review-plan.md`).
 
 ## The report
@@ -38,7 +38,7 @@ One new move and one fold. Every other move is unchanged: move 13 still waits on
   - **The defect:** `frs_habitat_species()`'s `<sp>_lake_rearing` tests channel width on lake segments with no area floor, while `frs_habitat()`'s lake rearing is membership in a lake or reservoir of at least the L rule's `lake_ha_min` and nothing else. When move 11 moved the `habitat-pipeline` walkthrough to the rules, its coho lake rearing on the Byman-Ailport subbasin went from 13.3 km to 37.4 km, a gap #330's reservoirs and #362's rule make together.
   - **Why here:** the same call as #330 (lakes only, no reservoirs), so one change closes both and one new test covers both; no test calls `frs_habitat_species()` today.
   - **Gate (batch 11's #330 bullet, rewritten):** #330 and #362 together: the wide path reads its tables through `.frs_waterbody_tables("L")` and its floor through `.frs_rule_ha_min()` and drops the channel-width test, reusing `build_wb_pred()`'s area join or writing it inline (which also makes `CLAUDE.md`'s sentence on #330 false), or its roxygen says it is frozen at the old rule.
-  - **link:** no link code calls `frs_habitat_species()` (org code search), so neither option changes a link run. No link open issue or PR names lake rearing.
+  - **link:** no link code calls `frs_habitat_species()` (org code search), so neither option changes a link run. No link open issue or PR matches `lake_rearing`.
   - **Touches:** gains `R/frs_habitat_predicates.R`.
   - **headless:** `—`, since the batch has a gate.
 - **Move 14 (new umbrella), lane A, waits on moves 5, 8, 10 and 12, model `opus`:** batch 16, **an exported API for the internals link calls: #365**.
@@ -85,7 +85,7 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 ## Phase 1: Write the pass and check it (`/backlog-sweep` steps 0, 5 and 6)
 
 - [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`). Write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there; refuse when that section is missing or empty.
-- [x] Step 5: the re-list against the frozen set, applying each `GO-CLOSED` / `GO-NEW` / `GO-MERGED` as that step says. Then apply `findings.md`'s `## Backlog edits` diff to `planning/backlog.md` (the new `**Verified:**` line, move 10's and move 14's rows, the lanes sentence, Order rows 11 and 16, batch 11's paragraph, the `### 16.` section), `#9001` standing for move 14's umbrella until step 7, and pass the coverage check with `SWEEP_ISSUE=369`.
+- [x] Step 5: the re-list against the frozen set, applying each `GO-CLOSED` / `GO-NEW` / `GO-MERGED` as that step says. Then apply `findings.md`'s `## Backlog edits` diff to `planning/backlog.md` (the new `**Verified:**` line, move 10's and move 14's rows, the lanes sentence, Order rows 11 and 16, batch 11's Touches line and paragraph, the `### 16.` section), `#9001` standing for move 14's umbrella until step 7, and pass the coverage check with `SWEEP_ISSUE=369`.
 - [x] Step 6: draft #355's edited body and move 14's body from `findings.md` to `$GD/umbrella_355.md` and `$GD/umbrella_move14.md` after the go stamp, set `UMBRELLAS=2`, then the scan over `planning/backlog.md` and both drafts.
 
 ## Phase 2: The umbrellas (`/backlog-sweep` step 7)
