@@ -8,6 +8,8 @@
 
 **Verified:** 2026-12-05 against 30 open issues · **Produced by:** a read of every open issue this file did not place (`backlog_moves.sh unplaced`: #362, #365) and its comments, each premise checked against `origin/main` at 777c0f7 (v0.60.1); link's `getFromNamespace()` call sites and its required-internals list read at link's `origin/main`; the fwapg issues move 13 and the #265 single wait on, read for state (both still open); the open pull requests and claims read for state · the sweep's own issue, #369
 
+**Verified:** 2026-12-11 against 26 open issues · **Produced by:** `backlog_moves.sh unplaced` over the open list (none unplaced); the closing comments of the four issues closed on 2026-12-11 (#44, #105, #199, #246), each moved to Closed and transferred; no move, batch or lane changed
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for a blocker outside this file (the owner, another repo, a PR, a count).
 When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue, naming the move it was split from, and places it nowhere in this file. The split may be recorded by number only in a `**Verified:**` paragraph, the move's state cell, its batch's carry line or an `## Order` table's `gate` cell, which `backlog_moves.sh unplaced` reads as provenance: the next `/backlog-sweep` reads the issue as unplaced, and folds it into a move other than the one it was split from.
@@ -34,7 +36,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 Lanes: moves sharing a file run one after the other (A, the core habitat code and every move that edits `CLAUDE.md`); the link guard (C), vignettes (B) and docker (D) run beside lane A once their `waits on` moves are ticked. Move 14 edits `R/utils.R`, `R/frs_habitat.R`, `_pkgdown.yml` and `CLAUDE.md`, so it runs after every open lane A move. Move 5's `data-raw/` was narrowed on 2026-12-03 to the orphan audit its batch plans (a new script, or the existing habitat audit extended), so it no longer holds every `data-raw/` file; its plan may rename the new script.
 
-Tracks are separate efforts, not moves, each worked across several repos from its own umbrella: speed (`track:speed`) carries #65, #167, #199 and #275; package boundaries (`track:package-boundaries`) carries #288.
+Tracks are separate efforts, not moves, each worked across several repos from its own umbrella: speed (`track:speed`) carries #65, #167 and #275; package boundaries (`track:package-boundaries`) carries #288.
 
 ## Order
 
@@ -187,10 +189,7 @@ Five defects in what the connectivity step and the habitat readers take from the
 
 ## Singles
 
-- #105: feature-code categories; nothing consumes them today. Keep, or close on the owner's word.
-- #246: upstream area for placeholder segments; option 1 is documented already. Close, or build option 2.
 - #265: **waiting** on fwapg's decision on the default downstream walk (NewGraphEnvironment/fwapg#36).
-- #44: configurable column names; link's open work waits on it. Long-term.
 - #41: spyda design placeholder; closes when that repo exists.
 
 ## Closed and transferred
@@ -203,6 +202,10 @@ Five defects in what the connectivity step and the habitat readers take from the
 - #231: closed, superseded: #242 and #225 done, #277 parts 1-3 done, the rest in batches 1 and 2.
 - #232: closed, superseded by batch 6.
 - #233: closed, superseded by batch 5.
-- #235: closed, superseded: #64 done, #199, #65 and #167 on the speed track.
-- #236: closed, superseded: #227 in batch 9, #85 in batch 8, #105 a single.
+- #235: closed, superseded: #64 done, #199, #65 and #167 on the speed track (#199 closed since).
+- #236: closed, superseded: #227 in batch 9, #85 in batch 8, #105 a single (closed since).
 - #258: closed, no longer wanted: the owner decided at move 6's plan gate (2026-12-03) to build nothing, since link fixed the case that prompted it on its own side.
+- #44: closed, not planned (2026-12-11): no spyda repository exists and nothing consumes configurable column names; #41 holds the spyda design.
+- #105: closed, not planned (2026-12-11): nothing in fresh or link reads feature-code categories, and the eligibility work that would have used them is closed.
+- #199: closed, done (2026-12-11): the SSD planner settings landed in #200 (`docker/docker-compose.yml`, `tuning.md`).
+- #246: closed, done with option 1 (2026-12-11): `R/frs_channel_width.R` documents that placeholder and unmapped segments stay NULL unless `value` is given.
