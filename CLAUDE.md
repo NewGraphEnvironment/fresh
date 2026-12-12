@@ -830,18 +830,19 @@ session reads the body, not this conversation.
 ### What still interrupts, and where it goes
 
 A decision that permanently shapes stored data — a key, an identifier, a schema
-choice, a deprecation shim versus a hard rename — is the user's, and it goes to the
+choice, a shim or a hard rename — goes to the user at the
 **plan gate**, batched, as two or three concrete options with the recommended one
-first and the consequence stated, including a word or field an upstream contract lacks. Found mid-run, it is still the user's:
-ask it the same way, commit, and continue on the phases that do not depend on it
+first and the consequence stated, including a word or field an upstream contract lacks. Found mid-run, still theirs:
+ask it the same way, commit, and go on with the phases that do not need it
 (`planning.md`, "When Something Keeps Failing": escalating is not stopping).
 
 In plan mode, ask the "this changes what I build" forks together before `ExitPlanMode`.
 **Ask only a real fork** (stored data, a post outside our repos, a machine change bar the first-party install `newgraph.md` allows, a merge, scope
 and priority); do anything else and report it. A question opens with what is happening (what
-started, where, what it does first) and a link to catch up from, then the options.
+started, where, what it does first), a link to catch up from, then the options. A count it
+quotes names what it counts.
 
-*8 lines of evidence for this rule are in `conventions/agent-operations.md`.*
+*9 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ### Record the owner's answers; promote a class only on the record
 
