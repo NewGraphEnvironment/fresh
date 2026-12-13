@@ -81,15 +81,11 @@ tryCatch({
   # Spawn channel width range from bcfishpass (2m to 9999m)
   spawn_cw <- params_co$ranges$spawn$channel_width
 
-  # Lake rearing area floor from the habitat rules (the L rule of coho's rear
-  # rules): the rule frs_habitat() applies, lakes and reservoirs of at least
-  # this many hectares
-  rule_lake <- Filter(function(r) identical(r$waterbody_type, "L"),
-                      params_co$rules$rear)
-  stopifnot(length(rule_lake) == 1)
-  lake_ha_min <- rule_lake[[1]]$lake_ha_min
-  stopifnot(is.numeric(lake_ha_min), length(lake_ha_min) == 1,
-            is.finite(lake_ha_min))
+  # Lake rearing area floor for the walkthrough's area rule: lakes and
+  # reservoirs of at least this many hectares. frs_habitat()'s coho rule in
+  # the bundled rules YAML has no floor and tests connection to spawning
+  # instead, which the walkthrough does not run (the vignette says so).
+  lake_ha_min <- 2
 
   # ==========================================================================
   # Watershed polygon
@@ -188,7 +184,7 @@ tryCatch({
   # Classify habitat within accessible reaches only.
   # Baseline spawning uses gradient 0-5.49% (bcfishpass default, no minimum).
   # Rearing uses the same gradient range with wider channel width.
-  # Lake rearing is frs_habitat()'s rule: segments in a lake or reservoir of at
+  # Lake rearing is an area rule: segments in a lake or reservoir of at
   # least lake_ha_min hectares, with no width or gradient test. A
   # waterbody_key can span several polygons, and fwa_lakes_poly repeats some
   # keys, so each key takes its largest polygon's area.
