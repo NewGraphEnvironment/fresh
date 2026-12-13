@@ -1,5 +1,32 @@
 # Changelog
 
+## fresh 0.61.0
+
+**The sample habitat rules follow link’s.** This changes output. -
+`inst/extdata/parameters_habitat_rules.yaml`, the rules
+[`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
+classifies on when it is given none, is link’s `default` bundle as of
+2026-11-23
+([\#348](https://github.com/NewGraphEnvironment/fresh/pull/348)). Coho’s
+lake and wetland rules set no area floor, where they were 2 ha and 0.5
+ha. For every species with lake or wetland rearing except sockeye and
+kokanee, a lake or wetland keeps its `lake_rearing` or `wetland_rearing`
+flag only where same-species spawning lies on it or within 10 km
+upstream or downstream of it; `rearing` is not filtered this way. Those
+species’ lake rules take edge types 1200 to 1475 as well. The
+wetland-flow rule (edge types 1050 and 1150) now takes the gradient and
+channel width thresholds. Sockeye’s `spawn_connected` sets
+`lake_adjacent: false`, so spawning upstream of a rearing lake is
+credited without the check that its cluster touches the lake. A call
+that passes its own rules YAML is unchanged. - The `habitat-pipeline`
+walkthrough keeps its own 2 ha lake area rule and says how
+[`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)’s
+rule now differs. The `fwa-network-query` and `subbasin-query` vignettes
+show habitat classified with the rules bundled up to 0.60.1 until their
+data are rebuilt on the new ones
+([\#372](https://github.com/NewGraphEnvironment/fresh/issues/372)). -
+The README’s ecosystem table is re-rendered.
+
 ## fresh 0.60.1
 
 - The vignettes show fresh’s own coho habitat, classified by
