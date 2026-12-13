@@ -34,8 +34,9 @@ Falls and crossings are the tables bundled with fresh
 The walkthrough’s rules are the bundled thresholds CSV’s ranges, so its
 spawning and rearing can differ from what
 [`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
-gives on the same ground under the rules YAML; the lake rearing step
-uses the YAML’s rule.
+gives on the same ground under the rules YAML. Its lake rearing step is
+a plain area rule, which differs from the rules YAML’s too (see Habitat
+classification).
 
 ``` r
 
@@ -81,9 +82,8 @@ params_fresh <- read.csv(system.file("extdata",
   "parameters_fresh.csv", package = "fresh"))
 co_fresh <- params_fresh[params_fresh$species_code == "CO", ]
 
-# Lake rearing floor: the L rule of coho's rear rules (rules YAML)
-lake_ha_min <- Filter(function(r) identical(r$waterbody_type, "L"),
-  params_co$rules$rear)[[1]]$lake_ha_min
+# Lake rearing floor for the walkthrough's area rule (ha)
+lake_ha_min <- 2
 ```
 
 ## Study area
@@ -210,11 +210,15 @@ falls table.
 
 Only accessible segments get habitat labels. Spawning requires gradient
 0–5.49% and channel width \>= 2m. Rearing requires gradient 0–5.49% and
-channel width \>= 1.5m. Lake rearing is the rule
+channel width \>= 1.5m. Lake rearing here is an area rule: segments in a
+lake or reservoir of at least 2 ha, with no channel width or gradient
+test. A join adds each segment’s lake or reservoir area first. The coho
+rule
 [`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
-applies: segments in a lake or reservoir of at least 2 ha, with no
-channel width or gradient test. A join adds each segment’s lake or
-reservoir area first.
+applies from its bundled rules YAML has no area floor; instead it keeps
+a lake or reservoir as lake rearing only where coho spawning lies on it,
+or within 10 km upstream or downstream of it, a test this walkthrough
+does not run.
 [`frs_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_classify.html)
 labels each segment, then
 [`frs_categorize()`](https://newgraphenvironment.github.io/fresh/reference/frs_categorize.html)
@@ -331,11 +335,10 @@ Coho habitat classification within accessible reaches.
 
 ### Lake rearing
 
-Lake rearing follows the rules
-[`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
-uses: a segment is lake rearing when it lies in a lake or reservoir of
-at least 2 ha, whatever its channel width or gradient. The table below
-lists the lakes and reservoirs that make up the subbasin’s lake rearing.
+In this walkthrough a segment is lake rearing when it lies in a lake or
+reservoir of at least 2 ha, whatever its channel width or gradient. The
+table below lists the lakes and reservoirs that make up the subbasin’s
+lake rearing.
 
 ``` r
 

@@ -110,9 +110,9 @@ also reads the bundled falls placed on the network:</p>
 <span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"falls_name"</span>, <span class="st">"height_m"</span>, <span class="st">"barrier_ind"</span>, <span class="st">"blue_line_key"</span>,</span>
 <span>             <span class="st">"downstream_route_measure"</span>, <span class="st">"watershed_group_code"</span>, <span class="st">"geom"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Coho habitat is classified on the same segments with fresh’s bundled
-habitat rules. Waterfalls that block fish passage stop access: they come
-from the falls table bundled with fresh
+<p>Coho habitat is classified on the same segments with the habitat
+rules fresh bundled up to version 0.60.1. Waterfalls that block fish
+passage stop access: they come from the falls table bundled with fresh
 (<code>inst/extdata/falls.csv</code>, taken from bcfishpass <span class="citation">(Norris 2024a)</span>) and are labelled
 <code>blocked</code>, the label <code><a href="../reference/frs_habitat.html">frs_habitat()</a></code> blocks on.
 Road and stream crossings are not barriers here, so the habitat shown is

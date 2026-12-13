@@ -47,10 +47,11 @@ result <- frs_network(conn, blk, drm, tables = list(
 ))
 ```
 
-Coho habitat is classified on the same segments with fresh’s bundled
-habitat rules. Waterfalls that block fish passage stop access: they come
-from the falls table bundled with fresh (`inst/extdata/falls.csv`, taken
-from bcfishpass (Norris 2024a)) and are labelled `blocked`, the label
+Coho habitat is classified on the same segments with the habitat rules
+fresh bundled up to version 0.60.1. Waterfalls that block fish passage
+stop access: they come from the falls table bundled with fresh
+(`inst/extdata/falls.csv`, taken from bcfishpass (Norris 2024a)) and are
+labelled `blocked`, the label
 [`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
 blocks on. Road and stream crossings are not barriers here, so the
 habitat shown is the potential behind falls and steep gradients.

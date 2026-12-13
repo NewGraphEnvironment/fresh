@@ -97,12 +97,13 @@ Operations and Rural Development 2020b)</span>, and railway <span class="citatio
 against the subbasin polygon. The keymap draws the Bulkley and Morice
 watershed groups. The map is drawn with tmap <span class="citation">(Tennekes 2018)</span> on sf objects <span class="citation">(Pebesma 2018)</span>, styled from gq’s layer registry
 <span class="citation">(Irvine 2026b)</span>.</p>
-<p>Coho habitat is fresh’s classification with its bundled habitat
-rules. Falls that block fish passage (<code>barrier_ind = TRUE</code>,
-the only falls the bundled table holds) stop access; crossings do not,
-so the habitat shown is the potential behind falls and steep gradients.
-bcfishpass models coho habitat for the same streams, and it is the
-reference fresh’s classification is compared against.</p>
+<p>Coho habitat is fresh’s classification with the habitat rules it
+bundled up to version 0.60.1. Falls that block fish passage
+(<code>barrier_ind = TRUE</code>, the only falls the bundled table
+holds) stop access; crossings do not, so the habitat shown is the
+potential behind falls and steep gradients. bcfishpass models coho
+habitat for the same streams, and it is the reference fresh’s
+classification is compared against.</p>
 <p>Note that lakes and wetlands returned by <code><a href="../reference/frs_network.html">frs_network()</a></code>
 can straddle watershed boundaries — they are matched by waterbody key on
 the stream network, not clipped spatially.

@@ -220,7 +220,7 @@ preds <- frs_habitat_predicates(sp_params)
 preds$spawn
 #> [1] "((s.edge_type IN (1000, 1100, 2000, 2300) AND s.waterbody_key IS NULL AND s.gradient BETWEEN 0 AND 0.0549 AND s.channel_width BETWEEN 2 AND 9999) OR (s.waterbody_key IN (SELECT waterbody_key FROM whse_basemapping.fwa_rivers_poly) AND s.gradient BETWEEN 0 AND 0.0549 AND s.channel_width BETWEEN 0 AND 9999))"
 preds$lake_rear
-#> [1] "s.waterbody_key IN (\n         SELECT waterbody_key FROM whse_basemapping.fwa_lakes_poly WHERE area_ha >= 2 UNION ALL SELECT waterbody_key FROM whse_basemapping.fwa_manmade_waterbodies_poly WHERE area_ha >= 2)"
+#> [1] "s.waterbody_key IN (\n         SELECT waterbody_key FROM whse_basemapping.fwa_lakes_poly UNION ALL SELECT waterbody_key FROM whse_basemapping.fwa_manmade_waterbodies_poly)"
 
 # Discharge-based model, as for a `mad` watershed group
 frs_habitat_predicates(sp_params, model = "mad")$spawn

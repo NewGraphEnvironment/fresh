@@ -31,12 +31,13 @@ keymap draws the Bulkley and Morice watershed groups. The map is drawn
 with tmap (Tennekes 2018) on sf objects (Pebesma 2018), styled from gq’s
 layer registry (Irvine 2026b).
 
-Coho habitat is fresh’s classification with its bundled habitat rules.
-Falls that block fish passage (`barrier_ind = TRUE`, the only falls the
-bundled table holds) stop access; crossings do not, so the habitat shown
-is the potential behind falls and steep gradients. bcfishpass models
-coho habitat for the same streams, and it is the reference fresh’s
-classification is compared against.
+Coho habitat is fresh’s classification with the habitat rules it bundled
+up to version 0.60.1. Falls that block fish passage
+(`barrier_ind = TRUE`, the only falls the bundled table holds) stop
+access; crossings do not, so the habitat shown is the potential behind
+falls and steep gradients. bcfishpass models coho habitat for the same
+streams, and it is the reference fresh’s classification is compared
+against.
 
 Note that lakes and wetlands returned by
 [`frs_network()`](https://newgraphenvironment.github.io/fresh/reference/frs_network.md)
