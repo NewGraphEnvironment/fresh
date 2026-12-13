@@ -113,7 +113,7 @@ public repo: the file and the umbrella body will be scanned before writing.
 
 ## Phase 5: Review
 
-- [ ] `/code-check` after the last edit to `planning/backlog.md`
+- [x] `/code-check` after the last edit to `planning/backlog.md`
 
 ## Phase 6: Pull request
 
@@ -121,8 +121,8 @@ public repo: the file and the umbrella body will be scanned before writing.
 
 ## Validation
 
-- [ ] Tests pass (nothing under `R/` or `tests/` changes; the coverage, tick, lanes and model checks above are this pass's tests)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] Tests pass (nothing under `R/` or `tests/` changes; the coverage, tick, lanes and model checks above are this pass's tests)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
