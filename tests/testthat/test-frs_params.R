@@ -102,15 +102,33 @@ test_that("frs_params bundled rules has expected species blocks", {
                          logical(1))))
   expect_true("R" %in% wb_type(spawn))
 
-  # Exactly one thresholds: false rule: the wetland-flow carve-out
-  carve <- Filter(function(r) isFALSE(r$thresholds), rear)
-  expect_length(carve, 1)
-  expect_equal(carve[[1]]$edge_types_explicit, c(1050L, 1150L))
+  # The wetland-flow rule: edge types 1050 / 1150, with no waterbody_type
+  flow <- Filter(function(r) {
+    is.null(r$waterbody_type) &&
+      identical(r$edge_types_explicit, c(1050L, 1150L))
+  }, rear)
+  expect_length(flow, 1)
 
-  # CO rears in R, W and L waterbodies; W and L carry area minimums
+  # CO rears in R, W and L waterbodies. Its W and L rules set no area floor;
+  # each keeps a polygon's wetland_rearing / lake_rearing flag only when it is
+  # connected to spawning, and the L rule skips the gradient and width
+  # thresholds
   expect_true(all(c("R", "W", "L") %in% wb_type(rear)))
-  expect_false(is.null(rear[[which(wb_type(rear) == "W")[1]]]$wetland_ha_min))
-  expect_false(is.null(rear[[which(wb_type(rear) == "L")[1]]]$lake_ha_min))
+  for (type in c("W", "L")) {
+    rule <- rear[[which(wb_type(rear) == type)[1]]]
+    expect_null(rule$wetland_ha_min)
+    expect_null(rule$lake_ha_min)
+    expect_identical(rule$requires_connected, "spawning")
+    expect_identical(rule$connected_distance_max, 10000)
+  }
+  expect_false(rear[[which(wb_type(rear) == "L")[1]]]$thresholds)
+
+  # Other species' W and L rules still carry area floors (BT)
+  rear_bt <- params$BT$rules$rear
+  expect_identical(rear_bt[[which(wb_type(rear_bt) == "W")[1]]]$wetland_ha_min,
+                   1)
+  expect_identical(rear_bt[[which(wb_type(rear_bt) == "L")[1]]]$lake_ha_min,
+                   10)
 })
 
 test_that(".frs_load_rules errors on missing file", {

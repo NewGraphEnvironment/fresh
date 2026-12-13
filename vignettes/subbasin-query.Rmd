@@ -45,7 +45,8 @@ Bulkley and Morice watershed groups. The map is drawn with tmap
 [@tennekes2018tmap] on sf objects [@pebesma2018sf], styled from gq's layer
 registry [@gq].
 
-Coho habitat is fresh's classification with its bundled habitat rules.
+Coho habitat is fresh's classification with the habitat rules it bundled
+up to version 0.60.1.
 Falls that block fish passage (`barrier_ind = TRUE`, the only falls the
 bundled table holds) stop access; crossings do not, so the habitat shown is
 the potential behind falls and steep gradients. bcfishpass models coho

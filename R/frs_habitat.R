@@ -224,8 +224,9 @@
 #' # --- Custom habitat rules YAML ---
 #'
 #' # Default: ships parameters_habitat_rules.yaml with NGE-derived
-#' # multi-rule species (SK lake-only, CO wetland carve-out, all
-#' # anadromous waterbody_type=R spawn). Behavior matches what
+#' # multi-rule species (SK and KO lake-only, other species'
+#' # lake_rearing and wetland_rearing kept only where connected to
+#' # spawning, all anadromous waterbody_type=R spawn). Behavior matches what
 #' # consumers like the `link` package expect.
 #'
 #' # Custom rules from a project: pass a path string

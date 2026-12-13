@@ -1,5 +1,5 @@
 # Generated from parameters_habitat_dimensions.csv
-# Generated: 2026-04-28
+# Generated: 2026-11-23
 # Edge types: explicit
 #
 # DO NOT EDIT — edit the CSV and re-run lnk_rules_build()
@@ -16,6 +16,7 @@ BT:
     channel_width:
     - 0.0
     - 9999.0
+    near_river: false
   rear:
   - edge_types_explicit:
     - 1000
@@ -26,20 +27,32 @@ BT:
     channel_width:
     - 0.0
     - 9999.0
+    near_river: false
   - edge_types_explicit:
     - 1050
     - 1150
-    thresholds: false
   - waterbody_type: W
     edge_types_explicit:
     - 1000
     - 1100
     wetland_ha_min: 1.0
+    requires_connected: spawning
+    connected_distance_max: 10000.0
   - waterbody_type: L
     edge_types_explicit:
     - 1000
     - 1100
+    - 1200
+    - 1250
+    - 1300
+    - 1350
+    - 1400
+    - 1450
+    - 1475
+    thresholds: false
     lake_ha_min: 10.0
+    requires_connected: spawning
+    connected_distance_max: 10000.0
 CH:
   spawn:
   - edge_types_explicit:
@@ -52,30 +65,44 @@ CH:
     channel_width:
     - 0.0
     - 9999.0
+    near_river: false
   rear:
   - edge_types_explicit:
     - 1000
     - 1100
     - 2000
     - 2300
+    near_river: false
   - waterbody_type: R
     channel_width:
     - 0.0
     - 9999.0
+    near_river: false
   - edge_types_explicit:
     - 1050
     - 1150
-    thresholds: false
   - waterbody_type: W
     edge_types_explicit:
     - 1000
     - 1100
     wetland_ha_min: 1.0
+    requires_connected: spawning
+    connected_distance_max: 10000.0
   - waterbody_type: L
     edge_types_explicit:
     - 1000
     - 1100
+    - 1200
+    - 1250
+    - 1300
+    - 1350
+    - 1400
+    - 1450
+    - 1475
+    thresholds: false
     lake_ha_min: 100.0
+    requires_connected: spawning
+    connected_distance_max: 10000.0
 CM:
   spawn:
   - edge_types_explicit:
@@ -88,6 +115,7 @@ CM:
     channel_width:
     - 0.0
     - 9999.0
+    near_river: false
   rear: []
 CO:
   spawn:
@@ -101,6 +129,7 @@ CO:
     channel_width:
     - 0.0
     - 9999.0
+    near_river: false
   rear:
   - edge_types_explicit:
     - 1000
@@ -111,20 +140,30 @@ CO:
     channel_width:
     - 0.0
     - 9999.0
+    near_river: false
   - edge_types_explicit:
     - 1050
     - 1150
-    thresholds: false
   - waterbody_type: W
     edge_types_explicit:
     - 1000
     - 1100
-    wetland_ha_min: 0.5
+    requires_connected: spawning
+    connected_distance_max: 10000.0
   - waterbody_type: L
     edge_types_explicit:
     - 1000
     - 1100
-    lake_ha_min: 2.0
+    - 1200
+    - 1250
+    - 1300
+    - 1350
+    - 1400
+    - 1450
+    - 1475
+    thresholds: false
+    requires_connected: spawning
+    connected_distance_max: 10000.0
 PK:
   spawn:
   - edge_types_explicit:
@@ -137,6 +176,7 @@ PK:
     channel_width:
     - 0.0
     - 9999.0
+    near_river: false
   rear: []
 SK:
   spawn:
@@ -154,6 +194,7 @@ SK:
     - 9999.0
     requires_connected: rearing
     connected_distance_max: 3000.0
+    near_river: false
   rear:
   - waterbody_type: L
     lake_ha_min: 200.0
@@ -164,6 +205,7 @@ SK:
     channel_width_min: 0.0
     distance_max: 3000.0
     bridge_gradient: 0.05
+    lake_adjacent: false
 ST:
   spawn:
   - edge_types_explicit:
@@ -176,6 +218,7 @@ ST:
     channel_width:
     - 0.0
     - 9999.0
+    near_river: false
   rear:
   - edge_types_explicit:
     - 1000
@@ -186,20 +229,32 @@ ST:
     channel_width:
     - 0.0
     - 9999.0
+    near_river: false
   - edge_types_explicit:
     - 1050
     - 1150
-    thresholds: false
   - waterbody_type: W
     edge_types_explicit:
     - 1000
     - 1100
     wetland_ha_min: 1.0
+    requires_connected: spawning
+    connected_distance_max: 10000.0
   - waterbody_type: L
     edge_types_explicit:
     - 1000
     - 1100
+    - 1200
+    - 1250
+    - 1300
+    - 1350
+    - 1400
+    - 1450
+    - 1475
+    thresholds: false
     lake_ha_min: 60.0
+    requires_connected: spawning
+    connected_distance_max: 10000.0
 WCT:
   spawn:
   - edge_types_explicit:
@@ -212,6 +267,7 @@ WCT:
     channel_width:
     - 0.0
     - 9999.0
+    near_river: false
   rear:
   - edge_types_explicit:
     - 1000
@@ -222,20 +278,32 @@ WCT:
     channel_width:
     - 0.0
     - 9999.0
+    near_river: false
   - edge_types_explicit:
     - 1050
     - 1150
-    thresholds: false
   - waterbody_type: W
     edge_types_explicit:
     - 1000
     - 1100
     wetland_ha_min: 1.0
+    requires_connected: spawning
+    connected_distance_max: 10000.0
   - waterbody_type: L
     edge_types_explicit:
     - 1000
     - 1100
+    - 1200
+    - 1250
+    - 1300
+    - 1350
+    - 1400
+    - 1450
+    - 1475
+    thresholds: false
     lake_ha_min: 10.0
+    requires_connected: spawning
+    connected_distance_max: 10000.0
 KO:
   spawn:
   - edge_types_explicit:
@@ -252,6 +320,7 @@ KO:
     - 9999.0
     requires_connected: rearing
     connected_distance_max: 3000.0
+    near_river: false
   rear:
   - waterbody_type: L
     lake_ha_min: 200.0
@@ -274,6 +343,7 @@ RB:
     channel_width:
     - 0.0
     - 9999.0
+    near_river: false
   rear:
   - edge_types_explicit:
     - 1000
@@ -284,20 +354,32 @@ RB:
     channel_width:
     - 0.0
     - 9999.0
+    near_river: false
   - edge_types_explicit:
     - 1050
     - 1150
-    thresholds: false
   - waterbody_type: W
     edge_types_explicit:
     - 1000
     - 1100
     wetland_ha_min: 1.0
+    requires_connected: spawning
+    connected_distance_max: 10000.0
   - waterbody_type: L
     edge_types_explicit:
     - 1000
     - 1100
+    - 1200
+    - 1250
+    - 1300
+    - 1350
+    - 1400
+    - 1450
+    - 1475
+    thresholds: false
     lake_ha_min: 10.0
+    requires_connected: spawning
+    connected_distance_max: 10000.0
 GR:
   spawn:
   - edge_types_explicit:
@@ -310,6 +392,7 @@ GR:
     channel_width:
     - 0.0
     - 9999.0
+    near_river: false
   rear:
   - edge_types_explicit:
     - 1000
@@ -320,9 +403,20 @@ GR:
     channel_width:
     - 0.0
     - 9999.0
+    near_river: false
   - waterbody_type: L
     edge_types_explicit:
     - 1000
     - 1100
+    - 1200
+    - 1250
+    - 1300
+    - 1350
+    - 1400
+    - 1450
+    - 1475
+    thresholds: false
     lake_ha_min: 40.0
+    requires_connected: spawning
+    connected_distance_max: 10000.0
 
