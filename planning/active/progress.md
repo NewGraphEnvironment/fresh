@@ -7,6 +7,12 @@
 - Scaffolded PWF baseline from issue #373 with the drafted phases
 - Next: parked 2026-12-13; paste the block under ### Resume into a fresh session
 
+## Phases 1 to 4, 2026-12-13 (resume)
+
+- Completed: frozen set written from findings; step 5 re-list (no change); `planning/backlog.md` written with the merge corrections (findings, "At the resume"); coverage, scan, umbrella #374 filed, tick, lanes and model checks; move 15 opened by `unwait` (PR #348 merged)
+- Commits: this commit
+- Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`
+
 ### Resume
 
 ```

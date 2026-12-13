@@ -92,24 +92,24 @@ public repo: the file and the umbrella body will be scanned before writing.
 
 ## Phase 1: Set up the pass
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty
 
 ## Phase 2: Write the pass (sweep steps 5 and 6)
 
-- [ ] Step 5's re-list against the frozen set; apply each `GO-CLOSED` and `GO-NEW` as the step says, and read PR #348's `merged_at` directly (step 5's `GO-MERGED` reads `main`'s file here, which has no move 15)
-- [ ] Write `planning/backlog.md` from `findings.md`'s `## Draft additions`, verbatim but for any `GO-` change
-- [ ] Step 5's coverage check with `SWEEP_ISSUE=373`
-- [ ] Draft the umbrella body above to `$GD/umbrella_15.md` after the go stamp (its second paragraph as above where PR #348 has merged); step 6 with `UMBRELLAS=1`, then the scan over `planning/backlog.md` and the draft
+- [x] Step 5's re-list against the frozen set; apply each `GO-CLOSED` and `GO-NEW` as the step says, and read PR #348's `merged_at` directly (step 5's `GO-MERGED` reads `main`'s file here, which has no move 15)
+- [x] Write `planning/backlog.md` from `findings.md`'s `## Draft additions`, verbatim but for any `GO-` change
+- [x] Step 5's coverage check with `SWEEP_ISSUE=373`
+- [x] Draft the umbrella body above to `$GD/umbrella_15.md` after the go stamp (its second paragraph as above where PR #348 has merged); step 6 with `UMBRELLAS=1`, then the scan over `planning/backlog.md` and the draft
 
 ## Phase 3: File the umbrella (sweep step 7)
 
-- [ ] File the umbrella with the title and body above (`--body-file`), and put its number in place of `#9015` in the Moves row, the `## Order` row and batch 17's carry line
-- [ ] Step 7's tick check on a copy, then `lanes` over the file (expect move 15 `FREE` against every open move), then the model check
-- [ ] No closure to comment on
+- [x] File the umbrella with the title and body above (`--body-file`), and put its number in place of `#9015` in the Moves row, the `## Order` row and batch 17's carry line
+- [x] Step 7's tick check on a copy, then `lanes` over the file (expect move 15 `FREE` against every open move), then the model check
+- [x] No closure to comment on
 
 ## Phase 4: Commit the pass (sweep step 8, on this branch)
 
-- [ ] Step 8's `prwaits` / `unwait` over the file (opens move 15 if PR #348 merged meanwhile), then commit `planning/backlog.md` on this branch, never `main`
+- [x] Step 8's `prwaits` / `unwait` over the file (opens move 15 if PR #348 merged meanwhile), then commit `planning/backlog.md` on this branch, never `main`
 
 ## Phase 5: Review
 
