@@ -117,13 +117,13 @@ public repo: the file and the umbrella body will be scanned before writing.
 
 ## Phase 6: Pull request
 
-- [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #373` outside any code span and the line: before merging, if PR #348 has merged since Phase 4, run `backlog_moves.sh unwait https://github.com/NewGraphEnvironment/fresh/pull/348 planning/backlog.md` on this branch and commit it (`/gh-pr-merge` step 9c opens a row only on `main`'s file, and only for the PR it merges)
+- [x] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #373` outside any code span and the line: before merging, if PR #348 has merged since Phase 4, run `backlog_moves.sh unwait https://github.com/NewGraphEnvironment/fresh/pull/348 planning/backlog.md` on this branch and commit it (`/gh-pr-merge` step 9c opens a row only on `main`'s file, and only for the PR it merges)
 
 ## Validation
 
 - [x] Tests pass (nothing under `R/` or `tests/` changes; the coverage, tick, lanes and model checks above are this pass's tests)
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 Verification: the coverage check places every frozen issue but #373; the tick check ticks every open move cleanly on a copy; `lanes` prints move 15 `FREE` against every open move; the public scan is clean; `backlog_moves.sh next` names the next move after the commit.
