@@ -212,7 +212,7 @@ test_that("integration: bundled rules — SK rear on streams = 0", {
   expect_equal(sk$rr, 0)
 })
 
-test_that("integration: bundled rules — CO rear includes wetland-flow segments", {
+test_that("integration: bundled rules — CO gets rearing", {
   skip_if_not(.frs_db_available(), "DB not available")
   conn <- frs_db_conn()
   on.exit(DBI::dbDisconnect(conn))
@@ -220,15 +220,14 @@ test_that("integration: bundled rules — CO rear includes wetland-flow segments
   counts <- .rules_test_run(conn, "rt_co", rules = NULL)
   co <- counts[counts$species_code == "CO", ]
 
-  # CO has 4 rear rules including wetland-flow carve-out (1050/1150
-  # without thresholds). Compare to disabled rules — should be >= disabled
-  # since wetland-flow carve-out adds segments.
+  # CO's bundled rear rules: streams, R polygons, the wetland-flow rule
+  # (1050/1150), and W and L polygons.
   counts_off <- .rules_test_run(conn, "rt_co_off", rules = FALSE)
   co_off <- counts_off[counts_off$species_code == "CO", ]
 
-  # Bundled rules should give CO non-zero rearing (the carve-out adds
-  # wetland-flow segments). Note: CO also has cluster_rearing=TRUE
-  # which may remove disconnected segments, so we can't assume >= disabled.
+  # Bundled rules should give CO non-zero rearing. CO also has
+  # cluster_rearing=TRUE, which may remove disconnected segments, so the
+  # count is not compared with the run without rules.
   expect_gt(co$rr, 0)
 })
 
