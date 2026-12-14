@@ -4,7 +4,7 @@
 
 This is move 15 of `planning/backlog.md` (#373), one batch (batch 17, member #372).
 
-**Done when:** both bundles are rebuilt on the rules `main` carries now that PR #348 has merged, a second run of each script leaves git clean, both vignettes knit and say their bundles are classified on the rules fresh bundles, with no version qualifier, and the prose around each count reads true against the new bundle.
+**Done when (as split, see "Scope change at the build"):** the `fwa-network-query` bundle is rebuilt on the rules `main` carries now that PR #348 has merged, a second run of its script leaves git clean, its vignette knits and says its bundle is classified on the rules fresh bundles, with no version qualifier, and the prose around each count reads true against the new bundle. The `subbasin-query` equivalent is [fresh#376](https://github.com/NewGraphEnvironment/fresh/issues/376).
 
 ## Context
 
@@ -41,41 +41,41 @@ Review changes folded in (see `review-plan.md`): Phase 1's comparison is respeci
 ### Phase 2: Rebuild both bundles, once
 
 - [x] (no edit: Phase 1 (a) found lake-only segments) Edit `data-raw/vignette_fwa_network_query.R` and `data-raw/vignette_subbasin_query.R` only as Phase 1's (a) says, and say in each script's header comment what the class means; no other script edit. `data-raw/vignette_shared.R` is edited only if the measurement needs it
-- [ ] (fwa-network-query done; subbasin-query waits on Open decision 1) With the local fwapg reachable and the `LAYERS_PG*` database named (see the preconditions), aim `PG*` at the local database and run `Rscript data-raw/vignette_fwa_network_query.R`, then `Rscript data-raw/vignette_subbasin_query.R`; pass `LAYERS_PG*` through the shell or `Sys.setenv()`, since `--no-environ` drops a `.Renviron`'s copy
-- [ ] Commit the two bundles, then run each script again: it must print `unchanged` and leave `git status` clean (a clean tree after run 1 is not the test, since the bundle differs from `HEAD` until committed)
-- [ ] Record each bundle's summary numbers before and after (`d$summary`, habitat segments by class, lakes, wetlands) in `findings.md`
+- [x] (`fwa-network-query` done; `subbasin-query` is #376: no layers database was reachable) With the local fwapg reachable and the `LAYERS_PG*` database named (see the preconditions), aim `PG*` at the local database and run `Rscript data-raw/vignette_fwa_network_query.R`, then `Rscript data-raw/vignette_subbasin_query.R`; pass `LAYERS_PG*` through the shell or `Sys.setenv()`, since `--no-environ` drops a `.Renviron`'s copy
+- [x] (`fwa-network-query` only: committed, second run printed `unchanged` with git clean; `subbasin-query` is #376) Commit the two bundles, then run each script again: it must print `unchanged` and leave `git status` clean (a clean tree after run 1 is not the test, since the bundle differs from `HEAD` until committed)
+- [x] (`fwa-network-query` only, in `findings.md`, "Phase 2 / 3"; `subbasin-query` is #376) Record each bundle's summary numbers before and after (`d$summary`, habitat segments by class, lakes, wetlands) in `findings.md`
 
 ### Phase 3: Vignette prose
 
-- [x] `vignettes/fwa-network-query.Rmd` (lines 63-64) and `vignettes/subbasin-query.Rmd` (lines 48-49): drop "bundled up to version 0.60.1"; say the habitat is classified on the rules fresh bundles, with no version qualifier; add the 10 km sentence with its measured count
+- [x] (`fwa-network-query.Rmd` only; `subbasin-query.Rmd` is #376 and is left as on `main`) `vignettes/fwa-network-query.Rmd` (lines 63-64) and `vignettes/subbasin-query.Rmd` (lines 48-49): drop "bundled up to version 0.60.1"; say the habitat is classified on the rules fresh bundles, with no version qualifier; add the 10 km sentence with its measured count
 - [x] The shown `frs_habitat()` call in `fwa-network-query.Rmd` (lines 71-79) uses `label = "neexdzii"` where the script uses `vignette_fwa_network_query`: make the shown call match what the script runs, or leave it knowingly (it is a display of the call's shape; record the choice)
-- [x] Read the prose around each inline count (`fwa-network-query.Rmd:100-107`, `subbasin-query.Rmd:111-116`) and each figure caption and legend (`fwa-network-query.Rmd:110, 128, 139-143`; `subbasin-query.Rmd:118, 123-124, 186-197`) against the new bundle: a class with a zero count is not drawn or named; a rearing count that grew is not described as before
-- [ ] `grep -rn "0\.60\|bundled up to" vignettes/` finds nothing
-- [x] Knit both vignettes with `rmarkdown::render()` after `pkgload::load_all()`, into `output_dir = tempdir()` so no HTML lands beside the Rmd; read the rendered figures
+- [x] (`fwa-network-query.Rmd` only; the `subbasin-query` half is #376) Read the prose around each inline count (`fwa-network-query.Rmd:100-107`, `subbasin-query.Rmd:111-116`) and each figure caption and legend (`fwa-network-query.Rmd:110, 128, 139-143`; `subbasin-query.Rmd:118, 123-124, 186-197`) against the new bundle: a class with a zero count is not drawn or named; a rearing count that grew is not described as before
+- [x] (`vignettes/fwa-network-query.Rmd` only: `grep` finds nothing there; `vignettes/subbasin-query.Rmd` keeps its sentence, true until #376 rebuilds its bundle) `grep -rn "0\.60\|bundled up to" vignettes/` finds nothing
+- [x] (`fwa-network-query` only; the `subbasin-query` vignette is unchanged from `main`) Knit both vignettes with `rmarkdown::render()` after `pkgload::load_all()`, into `output_dir = tempdir()` so no HTML lands beside the Rmd; read the rendered figures
 - [x] `devtools::document()` leaves `man/` unchanged and `pkgdown::check_pkgdown()` is clean
 
 ### Phase 4: Check and close
 
 - [x] `devtools::test()` on the branch (piped to one grep): no file under `R/` changes
 - [x] `lintr::lint_package()` over any edited script, per file, against `origin/main`
-- [ ] `/code-check` over the branch
+- [x] `/code-check` over the branch (three rounds, `review-round1.md` to `review-round3.md`, `review-verdict.md`)
 - [x] No `R/` change, so link's outputs and runs cannot move (CLAUDE.md link rule): say so in the PR body
-- [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #372` and `Closes #374`, outside any code span. Merge is a separate instruction
+- [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #374` (not #372: #376 holds its second half), outside any code span. Merge is a separate instruction
 
 ## Verification
 
-- A second run of each data script prints `unchanged` once the new bundles are committed.
-- Both vignettes knit; no prose names a version; every printed count and every named class reads true against the bundle.
-- The 10 km sentence carries a number measured in Phase 1.
+- A second run of the `fwa-network-query` data script prints `unchanged` once its new bundle is committed.
+- The `fwa-network-query` vignette knits; its prose names no version; every printed count and every named class reads true against the bundle.
+- The 10 km sentence carries what Phase 1 measured (zero differing lakes or segments, so it says none is lost).
 - `git diff --stat origin/main...HEAD` shows no file under `R/`, `tests/` or `man/`.
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] Mark #372 done by hand once the PR merges, if GitHub does not close it from the PR body
+- [ ] #372 stays open for #376; close it there (the PR body names `Closes #374` only)

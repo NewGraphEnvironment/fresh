@@ -18,7 +18,7 @@ Two blockers folded (see `review-plan.md`): `frs_habitat(wsg =)` ignores `label`
 
 ## Phase 1 measurements (2026-12-14, local fwapg, `probe_phase1.R` in the session scratchpad)
 
-Coho on the bundled rules, falls blocking access (`working.falls` loaded and dropped), each area run twice: area-limited as `vignette_habitat_run()` does (`aoi` of `linear_feature_id IN (...)`), and whole-group (`aoi = "BULK"`), each under its own `label`; compared on `linear_feature_id` (metres of each flag per segment), whole-group rows cut to the area's segments. All probe tables dropped.
+Coho on the bundled rules, falls blocking access (`working.falls` loaded and dropped), each area run twice: area-limited as `vignette_habitat_run()` does (`aoi` of `linear_feature_id IN (...)`), and whole-group (`aoi = "BULK"`), each under its own `label`; compared on `linear_feature_id` (metres of each flag per segment), whole-group rows cut to the area's segments. Both runs classified the same 14,896 / 3,262 rows in the area, so no segment dropped out of the comparison. The wetland flag was not compared: it is not drawn on either map and the bundle does not keep it. The probe ran from the session scratchpad and is not committed; the method above is its record. All probe tables dropped.
 
 | | fwa-network-query area | subbasin-query area |
 |---|---|---|
