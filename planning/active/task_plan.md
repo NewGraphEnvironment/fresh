@@ -23,6 +23,10 @@ Batch 17 of move 15 (member #372). PR #348 (v0.61.0) synced link's habitat rules
 - `subbasin-query`'s script reads those layers from a second database named by the `LAYERS_PG*` variables (the script's header lists them). The build needs a database that holds all three layers plus the FWA stream network, named there before Phase 2; where none is reachable, the `subbasin-query` rebuild waits and the rest of the batch goes on.
 - A user `.Renviron` that sets `PG*` overrides the shell: aim a run at the local database with `Sys.setenv()` inside R, or `Rscript --no-environ` (CLAUDE.md, "Testing on alternate hosts"). No script edit for this.
 
+## Open decisions
+
+1. **`LAYERS_PG*` for the `subbasin-query` rebuild.** No database reachable from the build session holds all three road, forest service road and railway layers (`whse_basemapping.transport_line`, `whse_forest_tenure.ften_road_section_lines_svw`, `whse_basemapping.gba_railway_tracks_sp`) plus the FWA stream network. A database that does, named by `LAYERS_PGHOST`, `LAYERS_PGPORT`, `LAYERS_PGDATABASE`, `LAYERS_PGUSER` and `LAYERS_PGPASSWORD`, is the owner's to name. The `fwa-network-query` half of the batch is done without it.
+
 ## Phases
 
 Review changes folded in (see `review-plan.md`): Phase 1's comparison is respecified, a lake-class check is added, the scripts are back on the Touches list conditionally, and the rebuild happens once, after the decision.
@@ -36,8 +40,8 @@ Review changes folded in (see `review-plan.md`): Phase 1's comparison is respeci
 
 ### Phase 2: Rebuild both bundles, once
 
-- [ ] Edit `data-raw/vignette_fwa_network_query.R` and `data-raw/vignette_subbasin_query.R` only as Phase 1's (a) says, and say in each script's header comment what the class means; no other script edit. `data-raw/vignette_shared.R` is edited only if the measurement needs it
-- [ ] With the local fwapg reachable and the `LAYERS_PG*` database named (see the preconditions), aim `PG*` at the local database and run `Rscript data-raw/vignette_fwa_network_query.R`, then `Rscript data-raw/vignette_subbasin_query.R`; pass `LAYERS_PG*` through the shell or `Sys.setenv()`, since `--no-environ` drops a `.Renviron`'s copy
+- [x] (no edit: Phase 1 (a) found lake-only segments) Edit `data-raw/vignette_fwa_network_query.R` and `data-raw/vignette_subbasin_query.R` only as Phase 1's (a) says, and say in each script's header comment what the class means; no other script edit. `data-raw/vignette_shared.R` is edited only if the measurement needs it
+- [ ] (fwa-network-query done; subbasin-query waits on Open decision 1) With the local fwapg reachable and the `LAYERS_PG*` database named (see the preconditions), aim `PG*` at the local database and run `Rscript data-raw/vignette_fwa_network_query.R`, then `Rscript data-raw/vignette_subbasin_query.R`; pass `LAYERS_PG*` through the shell or `Sys.setenv()`, since `--no-environ` drops a `.Renviron`'s copy
 - [ ] Commit the two bundles, then run each script again: it must print `unchanged` and leave `git status` clean (a clean tree after run 1 is not the test, since the bundle differs from `HEAD` until committed)
 - [ ] Record each bundle's summary numbers before and after (`d$summary`, habitat segments by class, lakes, wetlands) in `findings.md`
 

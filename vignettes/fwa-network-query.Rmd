@@ -61,12 +61,19 @@ result <- frs_network(conn, blk, drm, tables = list(
 ```
 
 Coho habitat is classified on the same segments with the habitat rules
-fresh bundled up to version 0.60.1. Waterfalls that block fish passage stop access: they come
+fresh bundles. Waterfalls that block fish passage stop access: they come
 from the falls table bundled with fresh (`inst/extdata/falls.csv`, taken
 from bcfishpass [@norris2024smnorrisbcfishpass]) and are labelled
 `blocked`, the label `frs_habitat()` blocks on. Road and stream crossings
 are not barriers here, so the habitat shown is the potential behind falls
 and steep gradients.
+
+Lake and wetland rearing count only where coho spawning lies within 10 km
+of them along the network, and `frs_habitat()` reads that spawning only
+among the segments it classifies. Here those are the segments upstream of
+the confluence, so a lake whose connecting spawning lay outside them would
+lose its lake rearing. None does: classifying the whole Bulkley River
+watershed group instead gives the same habitat on every segment shown.
 
 ```r
 frs_habitat(conn,
@@ -103,7 +110,9 @@ The `r nrow(streams)` stream segments upstream of the confluence hold
 `r d$summary$segments_classified` pieces, of which `r n_type[["Spawning"]]`
 are spawning habitat, a further `r n_type[["Rearing"]]` rearing and
 `r n_type[["Lake rearing"]]` lake rearing, in stream orders
-`r paste(sort(unique(habitat$stream_order)), collapse = ", ")`.
+`r paste(sort(unique(habitat$stream_order)), collapse = ", ")`. A piece that
+is both rearing and lake rearing is counted once, as rearing, and drawn as
+rearing.
 `r nrow(lakes)` lakes, `r nrow(wetlands)` wetlands and `r nrow(falls)`
 barrier falls lie upstream.
 
