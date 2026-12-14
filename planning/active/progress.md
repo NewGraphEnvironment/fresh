@@ -62,3 +62,8 @@ mandate; the merge stays with me.
 ## Phase 1, 2026-12-14
 - Completed: members check FREE; measured the lake class and the 10 km limit on the local fwapg (findings.md): 59 / 10 lake-only segments, so no script change; the limit differs nowhere (0 lakes, 0 segments) in either area
 - Next: Phase 2 rebuild; the `subbasin-query` run needs the `LAYERS_PG*` database
+
+## Phases 2-4, 2026-12-14
+- Completed: `fwa-network-query` bundle rebuilt and committed (second run `unchanged`); its vignette prose edited and knit; `document()` leaves `man/` unchanged, `check_pkgdown()` clean; `devtools::test()` on a local fwapg: FAIL 0, SKIP 8, PASS 3260; no file under `R/`, `tests/` or `man/` changes, and no script was edited (nothing to lint)
+- Split: `subbasin-query` (needs a layers database none reachable) filed as fresh#376; its vignette reverted to `main`
+- Next: `/code-check branch`, archive, PR

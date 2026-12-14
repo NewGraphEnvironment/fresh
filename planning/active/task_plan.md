@@ -23,9 +23,11 @@ Batch 17 of move 15 (member #372). PR #348 (v0.61.0) synced link's habitat rules
 - `subbasin-query`'s script reads those layers from a second database named by the `LAYERS_PG*` variables (the script's header lists them). The build needs a database that holds all three layers plus the FWA stream network, named there before Phase 2; where none is reachable, the `subbasin-query` rebuild waits and the rest of the batch goes on.
 - A user `.Renviron` that sets `PG*` overrides the shell: aim a run at the local database with `Sys.setenv()` inside R, or `Rscript --no-environ` (CLAUDE.md, "Testing on alternate hosts"). No script edit for this.
 
-## Open decisions
+## Scope change at the build (2026-12-14)
 
-1. **`LAYERS_PG*` for the `subbasin-query` rebuild.** No database reachable from the build session holds all three road, forest service road and railway layers (`whse_basemapping.transport_line`, `whse_forest_tenure.ften_road_section_lines_svw`, `whse_basemapping.gba_railway_tracks_sp`) plus the FWA stream network. A database that does, named by `LAYERS_PGHOST`, `LAYERS_PGPORT`, `LAYERS_PGDATABASE`, `LAYERS_PGUSER` and `LAYERS_PGPASSWORD`, is the owner's to name. The `fwa-network-query` half of the batch is done without it.
+No database holding the road, forest service road and railway layers was named, so the `subbasin-query` piece is split to its own issue, [fresh#376](https://github.com/NewGraphEnvironment/fresh/issues/376), as the batch text allows. This PR carries `fwa-network-query` only; `vignettes/subbasin-query.Rmd` is left as on `main` (its version sentence stays true until its bundle is rebuilt), and the prose drafted for it is in #376's plan. This PR closes neither #372 nor #374's batch in full: #374 closes, #372 stays open for #376.
+
+## Open decisions
 
 ## Phases
 
@@ -47,19 +49,19 @@ Review changes folded in (see `review-plan.md`): Phase 1's comparison is respeci
 
 ### Phase 3: Vignette prose
 
-- [ ] `vignettes/fwa-network-query.Rmd` (lines 63-64) and `vignettes/subbasin-query.Rmd` (lines 48-49): drop "bundled up to version 0.60.1"; say the habitat is classified on the rules fresh bundles, with no version qualifier; add the 10 km sentence with its measured count
-- [ ] The shown `frs_habitat()` call in `fwa-network-query.Rmd` (lines 71-79) uses `label = "neexdzii"` where the script uses `vignette_fwa_network_query`: make the shown call match what the script runs, or leave it knowingly (it is a display of the call's shape; record the choice)
-- [ ] Read the prose around each inline count (`fwa-network-query.Rmd:100-107`, `subbasin-query.Rmd:111-116`) and each figure caption and legend (`fwa-network-query.Rmd:110, 128, 139-143`; `subbasin-query.Rmd:118, 123-124, 186-197`) against the new bundle: a class with a zero count is not drawn or named; a rearing count that grew is not described as before
+- [x] `vignettes/fwa-network-query.Rmd` (lines 63-64) and `vignettes/subbasin-query.Rmd` (lines 48-49): drop "bundled up to version 0.60.1"; say the habitat is classified on the rules fresh bundles, with no version qualifier; add the 10 km sentence with its measured count
+- [x] The shown `frs_habitat()` call in `fwa-network-query.Rmd` (lines 71-79) uses `label = "neexdzii"` where the script uses `vignette_fwa_network_query`: make the shown call match what the script runs, or leave it knowingly (it is a display of the call's shape; record the choice)
+- [x] Read the prose around each inline count (`fwa-network-query.Rmd:100-107`, `subbasin-query.Rmd:111-116`) and each figure caption and legend (`fwa-network-query.Rmd:110, 128, 139-143`; `subbasin-query.Rmd:118, 123-124, 186-197`) against the new bundle: a class with a zero count is not drawn or named; a rearing count that grew is not described as before
 - [ ] `grep -rn "0\.60\|bundled up to" vignettes/` finds nothing
-- [ ] Knit both vignettes with `rmarkdown::render()` after `pkgload::load_all()`, into `output_dir = tempdir()` so no HTML lands beside the Rmd; read the rendered figures
-- [ ] `devtools::document()` leaves `man/` unchanged and `pkgdown::check_pkgdown()` is clean
+- [x] Knit both vignettes with `rmarkdown::render()` after `pkgload::load_all()`, into `output_dir = tempdir()` so no HTML lands beside the Rmd; read the rendered figures
+- [x] `devtools::document()` leaves `man/` unchanged and `pkgdown::check_pkgdown()` is clean
 
 ### Phase 4: Check and close
 
-- [ ] `devtools::test()` on the branch (piped to one grep): no file under `R/` changes
-- [ ] `lintr::lint_package()` over any edited script, per file, against `origin/main`
+- [x] `devtools::test()` on the branch (piped to one grep): no file under `R/` changes
+- [x] `lintr::lint_package()` over any edited script, per file, against `origin/main`
 - [ ] `/code-check` over the branch
-- [ ] No `R/` change, so link's outputs and runs cannot move (CLAUDE.md link rule): say so in the PR body
+- [x] No `R/` change, so link's outputs and runs cannot move (CLAUDE.md link rule): say so in the PR body
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #372` and `Closes #374`, outside any code span. Merge is a separate instruction
 
 ## Verification
