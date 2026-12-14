@@ -8,6 +8,6 @@ Coho, falls blocking access, each area classified area-limited (as `vignette_hab
 
 ## Owed
 
-- #372 stays open for #376; close it there (the PR body names `Closes #374` only)
+- #372 stays open for #376; mark it done by hand once #376's piece lands
 
 Closed by: the pull request for branch 374-backlog-move-15-vignette-bundles-on-the

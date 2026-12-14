@@ -78,4 +78,4 @@ Review changes folded in (see `review-plan.md`): Phase 1's comparison is respeci
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] #372 stays open for #376; close it there (the PR body names `Closes #374` only)
+- [ ] #372 stays open for #376; mark it done by hand once #376's piece lands
