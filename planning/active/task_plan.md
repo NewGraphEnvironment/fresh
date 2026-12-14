@@ -25,9 +25,7 @@ Batch 17 of move 15 (member #372). PR #348 (v0.61.0) synced link's habitat rules
 
 ## Scope change at the build (2026-12-14)
 
-No database holding the road, forest service road and railway layers was named, so the `subbasin-query` piece is split to its own issue, [fresh#376](https://github.com/NewGraphEnvironment/fresh/issues/376), as the batch text allows. This PR carries `fwa-network-query` only; `vignettes/subbasin-query.Rmd` is left as on `main` (its version sentence stays true until its bundle is rebuilt), and the prose drafted for it is in #376's plan. This PR closes neither #372 nor #374's batch in full: #374 closes, #372 stays open for #376.
-
-## Open decisions
+No database holding the road, forest service road and railway layers was named, so the `subbasin-query` piece is split to its own issue, [fresh#376](https://github.com/NewGraphEnvironment/fresh/issues/376), as the batch text allows. This PR carries `fwa-network-query` only; `vignettes/subbasin-query.Rmd` is left as on `main` (its version sentence stays true until its bundle is rebuilt), and the prose drafted for it is in #376's plan. The PR closes #374; #372 stays open for #376.
 
 ## Phases
 
