@@ -58,3 +58,7 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-14
+- Completed: members check FREE; measured the lake class and the 10 km limit on the local fwapg (findings.md): 59 / 10 lake-only segments, so no script change; the limit differs nowhere (0 lakes, 0 segments) in either area
+- Next: Phase 2 rebuild; the `subbasin-query` run needs the `LAYERS_PG*` database
