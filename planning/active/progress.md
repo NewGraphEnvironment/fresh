@@ -55,3 +55,11 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-15
+- Resumed from the park; merged origin/main (PR #377, move 15, merged 2026-12-15T02:40Z, v0.61.1), the only plan file it moved being `planning/backlog.md` (move 15's tick).
+- Owner's answer at the plan gate (#378's body, 2026-12-15): decision 1 = a, the database the 2026-12-14 lookup found; recorded under the decisions.
+- Step 5: GO-CLOSED #374 (move 15's umbrella, closed by PR #377's merge), written to `## Closed and transferred`; no GO-NEW, no GO-MERGED. Coverage: all 30 frozen placed (#378 exempt).
+- Steps 6-7: scan clean; filed move 16's umbrella as #379; `9016` grep empty; tick check clean; `lanes`: move 16 FREE against every open move now that move 15 is ticked; model check ok; `members_check.sh --list` reads #376 and #372 under batch 18.
+- Step 8: no move waits on a PR. Commit: this one.
+- Next: Phase 2 (`/code-check branch`, archive, PR).

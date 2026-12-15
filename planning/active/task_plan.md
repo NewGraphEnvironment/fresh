@@ -14,6 +14,7 @@ No plan gate in this pane: this plan was drafted for the coordinator's plan gate
 - **#372 is named in batch 18 as well as batch 17.** PR #377 (move 15) rebuilds its `fwa-network-query` half and leaves it open, owing a hand close once #376's piece lands. Once move 15 merges, its ticked batch reads only as provenance, so the next sweep would find #372 unplaced. Naming it in batch 18 places it now, and batch 18's pull request closes it with #376.
 - **Move 16 is `open`, waits on move 15, and carries the database as its gate, not as a `**waiting**` state.** #376 says the rebuild could not run because no reachable database held the road, forest service road and railway layers. A lookup on 2026-12-14 found a database reachable from this session holding all three, with rows and every column the script reads (`transport_line_type_code`, `life_cycle_status_code`, `file_type_description`, `track_name`), and the FWA stream network. The local fwapg built from `docker/` holds none of the three. Move 15's plan left naming that database to the owner, since it supplies a public bundle's layers, so that is Open decision 1 here; once answered, the move's plan gate has nothing left. Move 16 waits on move 15 only on paper: `lanes` reports `CLASH 15 16` because batch 17's Touches line lists both files, though PR #377 edits neither. The in-flight move's line is left alone.
 - **Model `sonnet`, headless `—`:** #376's body already carries the plan (the rubric's "well-specified work"); headless is `—` because the gate cell names the database decision, and the build needs that database reachable from its session.
+- **Decision 1, which database supplies the subbasin script's road, forest service road and railway layers: a** (answered at the plan gate, 2026-12-15, in #378's body): the one this sweep's lookup found on 2026-12-14. The build session's notes name it privately; the public text says only "the database the owner named".
 - The public repo's text names no host, port or connection detail for that database: the file and the umbrella say "a database reachable from the planning session".
 
 ## The report
@@ -80,21 +81,14 @@ Body (the `#<umbrella>` cells in the file take its number once filed):
 
 public repo: the file and the umbrella bodies will be scanned before writing (the draft and the umbrella above already scan clean).
 
-## Open decisions
-
-1. Which database supplies `data-raw/vignette_subbasin_query.R`'s road, forest service road and railway layers (its `LAYERS_PG*` database) for batch 18's rebuild, a public bundle?
-   a. The one this sweep's lookup found on 2026-12-14, which holds all three with rows and every column the script reads, and the FWA network (recommended). The build session's notes name it privately, and the public text says only "the database the owner named".
-   b. Another the owner names.
-   c. Neither now: move 16 is written `**waiting**` on the owner naming one.
-
 ## Phase 1: Write the pass
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty
-- [ ] Read the owner's answers first, in the issue body's last `### Answered at the plan gate` subsection; write decision 1's answer into the move 16 umbrella draft's "Decided at the gate" (in words, no connection detail) and batch 18's text, and on answer c set move 16's state to `**waiting** on the owner naming the database for the subbasin script's road layers`
-- [ ] `/backlog-sweep` step 5 (re-list against the frozen set, apply any `GO-CLOSED`, `GO-NEW` or `GO-MERGED` as step 5 says, append the pass to `planning/backlog.md` as "What the file gains" above, the coverage check with `SWEEP_ISSUE=378`), then step 6 (draft `umbrella_16.md` under the git dir after the go stamp, `UMBRELLAS=1`, and the scan)
-- [ ] Step 7: file the move 16 umbrella from its draft, write its number into the Moves row, the `## Order` row and the batch 18 carry line, run the tick check, the lanes check and the model check; then `command grep -n 9016 planning/backlog.md` must print nothing (the draft's stand-in umbrella number, which `backlog_moves.sh` accepts). No closure to comment on
-- [ ] If PR #377 merged after this branch was cut, `git merge origin/main` (not a rebase), keeping `main`'s tick of move 15 and adding move 16's row below it; rerun the tick and lanes checks
-- [ ] Step 8 on this branch, never the default branch: `prwaits`/`unwait`, commit `Backlog pass: 1 move, 1 batch, 0 closures (#378)`, push the branch
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty
+- [x] Read the owner's answers first, in the issue body's last `### Answered at the plan gate` subsection; write decision 1's answer into the move 16 umbrella draft's "Decided at the gate" (in words, no connection detail) and batch 18's text, and on answer c set move 16's state to `**waiting** on the owner naming the database for the subbasin script's road layers`
+- [x] `/backlog-sweep` step 5 (re-list against the frozen set, apply any `GO-CLOSED`, `GO-NEW` or `GO-MERGED` as step 5 says, append the pass to `planning/backlog.md` as "What the file gains" above, the coverage check with `SWEEP_ISSUE=378`), then step 6 (draft `umbrella_16.md` under the git dir after the go stamp, `UMBRELLAS=1`, and the scan)
+- [x] Step 7: file the move 16 umbrella from its draft, write its number into the Moves row, the `## Order` row and the batch 18 carry line, run the tick check, the lanes check and the model check; then `command grep -n 9016 planning/backlog.md` must print nothing (the draft's stand-in umbrella number, which `backlog_moves.sh` accepts). No closure to comment on
+- [x] If PR #377 merged after this branch was cut, `git merge origin/main` (not a rebase), keeping `main`'s tick of move 15 and adding move 16's row below it; rerun the tick and lanes checks
+- [x] Step 8 on this branch, never the default branch: `prwaits`/`unwait`, commit `Backlog pass: 1 move, 1 batch, 0 closures (#378)`, push the branch
 
 ## Phase 2: Review and PR
 
