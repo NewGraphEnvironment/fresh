@@ -5,7 +5,13 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `379-backlog-move-16-the-subbasin-query-bundl` off origin/main
 - Scaffolded PWF baseline from issue #379 with the drafted phases
-- Next: parked 2026-12-15; paste the block under ### Resume into a fresh session
+- Next: parked 2026-12-15; paste the block under ## Phase 1-3, 2026-12-15 (resumed)
+
+- Completed: preconditions and baseline (findings.md); bundle rebuilt and committed, second run `unchanged`; 10 km check against the whole Bulkley group: 0 of 2,167 streams differ; vignette text, pins and caption updated, knitted from a scratch install with counts read against the bundle
+- Commits: 2c-bundle rebuild (see `git log`), vignette commit
+- Next: Phase 4 (test, check_pkgdown, rules file re-read, /code-check branch, archive, PR)
+
+### Resume into a fresh session
 
 ### Resume
 
