@@ -52,17 +52,17 @@ Units: the bundle's `result$habitat` is one row per `id_segment`, so a stream (`
 
 ## Phase 4: Check, archive, PR
 
-- [ ] `git diff origin/main...HEAD --stat` shows only `inst/extdata/subbasin_data.rds`, `vignettes/subbasin-query.Rmd` and `planning/`; no file under `R/`, `tests/`, `man/` or `data-raw/` changed, so link's outputs cannot move and the link run is not needed
-- [ ] `devtools::test()` on a local fwapg (nothing reads the bundle, so FAIL 0 is the expectation) and `pkgdown::check_pkgdown()`
-- [ ] `git log -1 origin/main -- inst/extdata/parameters_habitat_rules.yaml` again, just before the PR: if it differs from Phase 1's, the bundle is stale and the rebuild reruns
-- [ ] `/code-check branch`, three rounds
-- [ ] `/planning-archive` with a README whose `Measurement` and `Evidence` sections carry the comparison; `/gh-pr-push` with `Bump: patch` on its own line and `Closes #379`, `Closes #376` and `Closes #372` (no link to a private repo, which PR #377's body carried and `/gh-pr-merge` strips); `findings.md` and the README's `Evidence` name a database only as "first database" or "layers database", never a host, port, database name or user; NEWS.md lines 3 and 9 are for `/gh-pr-merge` to replace, and line 9 names #372, which closes here
+- [x] `git diff origin/main...HEAD --stat` shows only `inst/extdata/subbasin_data.rds`, `vignettes/subbasin-query.Rmd` and `planning/`; no file under `R/`, `tests/`, `man/` or `data-raw/` changed, so link's outputs cannot move and the link run is not needed
+- [x] `devtools::test()` on a local fwapg (nothing reads the bundle, so FAIL 0 is the expectation) and `pkgdown::check_pkgdown()`
+- [x] `git log -1 origin/main -- inst/extdata/parameters_habitat_rules.yaml` again, just before the PR: if it differs from Phase 1's, the bundle is stale and the rebuild reruns
+- [x] `/code-check branch`, three rounds
+- [x] `/planning-archive` with a README whose `Measurement` and `Evidence` sections carry the comparison; `/gh-pr-push` with `Bump: patch` on its own line and `Closes #379`, `Closes #376` and `Closes #372` (no link to a private repo, which PR #377's body carried and `/gh-pr-merge` strips); `findings.md` and the README's `Evidence` name a database only as "first database" or "layers database", never a host, port, database name or user; NEWS.md lines 3 and 9 are for `/gh-pr-merge` to replace, and line 9 names #372, which closes here
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 The plan's verification: the bundle is `frs_habitat()` output on the rules `main` carries, because the script loads the source tree and passes no rules file; a second run printing `unchanged` proves it reproduces; the vignette's every quoted number is read from the bundle or pinned by a `stopifnot()`; the diff names only the bundle, the vignette and `planning/`.

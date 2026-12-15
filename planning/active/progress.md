@@ -8,8 +8,13 @@
 - Next: parked 2026-12-15; paste the block under ## Phase 1-3, 2026-12-15 (resumed)
 
 - Completed: preconditions and baseline (findings.md); bundle rebuilt and committed, second run `unchanged`; 10 km check against the whole Bulkley group: 0 of 2,167 streams differ; vignette text, pins and caption updated, knitted from a scratch install with counts read against the bundle
-- Commits: 2c-bundle rebuild (see `git log`), vignette commit
-- Next: Phase 4 (test, check_pkgdown, rules file re-read, /code-check branch, archive, PR)
+- Commits: 38f21fa0 (bundle), 99731891 (vignette)
+
+## Phase 4, 2026-12-15
+
+- Completed: `devtools::test()` on the local fwapg, FAIL 0 / PASS 3260 / SKIP 8; `pkgdown::check_pkgdown()` clean; the rules file still last changed at b221f9d4 on `origin/main`; `git diff origin/main...HEAD --stat` names only the bundle, the vignette and `planning/`; `/code-check branch`, six rounds (rounds 2, 4 and 5 found defects in the prose, rounds 4 and 5 inside the previous round's fix; ended by enumeration), verdict written
+- Commits: b46c8094, 52366a0f, 92e5b37f (review fixes)
+- Next: archive and PR
 
 ### Resume into a fresh session
 
