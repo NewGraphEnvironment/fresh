@@ -1,5 +1,18 @@
 # Changelog
 
+## fresh 0.61.2
+
+- The `subbasin-query` vignette shows coho habitat classified on the
+  rules bundled since 0.61.0. Its data are rebuilt, and it says that the
+  10 km check for lake rearing reads spawning only among the stream
+  segments
+  [`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
+  classifies, which here gives the same habitat as classifying the whole
+  Bulkley River watershed group
+  ([\#376](https://github.com/NewGraphEnvironment/fresh/issues/376),
+  [\#372](https://github.com/NewGraphEnvironment/fresh/issues/372)). No
+  code changes.
+
 ## fresh 0.61.1
 
 - The `fwa-network-query` vignette shows coho habitat classified on the
