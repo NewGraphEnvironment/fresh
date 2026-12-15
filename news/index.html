@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fresh</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.61.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.61.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,10 @@
       <small>Source: <a href="https://github.com/NewGraphEnvironment/fresh/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.61.1" id="fresh-0611">fresh 0.61.1<a class="anchor" aria-label="anchor" href="#fresh-0611"></a></h2>
+<ul><li>The <code>fwa-network-query</code> vignette shows coho habitat classified on the rules bundled since 0.61.0. Its data are rebuilt, and it says that the 10 km connected-spawning check reads spawning only among the segments <code><a href="../reference/frs_habitat.html">frs_habitat()</a></code> classifies, which here gives the same habitat as classifying the whole Bulkley River watershed group. The <code>subbasin-query</code> vignette shows the rules bundled up to 0.60.1 until its data are rebuilt (<a href="https://github.com/NewGraphEnvironment/fresh/issues/374" class="external-link">#374</a>, <a href="https://github.com/NewGraphEnvironment/fresh/issues/376" class="external-link">#376</a>). No code changes.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.61.0" id="fresh-0610">fresh 0.61.0<a class="anchor" aria-label="anchor" href="#fresh-0610"></a></h2>
 <p><strong>The sample habitat rules follow link’s.</strong> This changes output. - <code>inst/extdata/parameters_habitat_rules.yaml</code>, the rules <code><a href="../reference/frs_habitat.html">frs_habitat()</a></code> classifies on when it is given none, is link’s <code>default</code> bundle as of 2026-11-23 (<a href="https://github.com/NewGraphEnvironment/fresh/pull/348" class="external-link">#348</a>). Coho’s lake and wetland rules set no area floor, where they were 2 ha and 0.5 ha. For every species with lake or wetland rearing except sockeye and kokanee, a lake or wetland keeps its <code>lake_rearing</code> or <code>wetland_rearing</code> flag only where same-species spawning lies on it or within 10 km upstream or downstream of it; <code>rearing</code> is not filtered this way. Those species’ lake rules take edge types 1200 to 1475 as well. The wetland-flow rule (edge types 1050 and 1150) now takes the gradient and channel width thresholds. Sockeye’s <code>spawn_connected</code> sets <code>lake_adjacent: false</code>, so spawning upstream of a rearing lake is credited without the check that its cluster touches the lake. A call that passes its own rules YAML is unchanged. - The <code>habitat-pipeline</code> walkthrough keeps its own 2 ha lake area rule and says how <code><a href="../reference/frs_habitat.html">frs_habitat()</a></code>’s rule now differs. The <code>fwa-network-query</code> and <code>subbasin-query</code> vignettes show habitat classified with the rules bundled up to 0.60.1 until their data are rebuilt on the new ones (<a href="https://github.com/NewGraphEnvironment/fresh/issues/372" class="external-link">#372</a>). - The README’s ecosystem table is re-rendered.</p>
