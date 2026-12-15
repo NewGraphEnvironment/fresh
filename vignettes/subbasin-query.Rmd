@@ -126,7 +126,7 @@ n_hab <- length(unique(hab$linear_feature_id[!is.na(hab$habitat_type)]))
 both <- hab$rearing %in% TRUE & hab$lake_rearing %in% TRUE
 lake_only <- hab$lake_rearing %in% TRUE & !both
 stopifnot(any(both), all(hab$habitat_type[both] == "Rearing"),
-  any(lake_only), all(hab$habitat_type[lake_only] == "Lake rearing"))
+  any(lake_only), identical(lake_only, hab$habitat_type %in% "Lake rearing"))
 km <- function(x) round(sum(as.numeric(st_length(x))) / 1000, 1)
 ```
 
@@ -137,10 +137,9 @@ observations (`r nrow(result$fish_obs)` total fish observations), and `r nrow(re
 no spatial clip. `r nrow(highways) + nrow(roads_other)` road segments, `r nrow(fsr)` forest service
 road segments, and `r nrow(railway)` railway segments clipped to the subbasin.
 
-`frs_habitat()` splits each stream segment at gradient and access breaks, into
-`r nrow(hab)` pieces here, and gives each piece at most one class. A piece that
-is both rearing and lake rearing is classed, and drawn, as rearing, so the lake
-rearing class holds only the
+`frs_habitat()` splits the stream segments at gradient and access breaks, which
+gives `r nrow(hab)` pieces here. A piece that is both rearing and lake rearing
+is classed, and drawn, as rearing, so the lake rearing class holds only the
 `r sum(lake_only)` pieces (`r km(hab[lake_only, ])` km of the
 `r km(hab[!is.na(hab$habitat_type), ])` km of classed habitat) that do not
 also meet the rearing rule, and is barely visible on the map.
@@ -148,7 +147,7 @@ also meet the rearing rule, and is barely visible on the map.
 ```{r plot-subbasin, fig.cap = "Byman-Ailport subbasin of the Neexdzii Kwa showing coho spawning (blue), rearing (salmon) and lake rearing (green, only where a lake piece does not also meet the rearing rule) habitat classified by fresh. Black squares: barrier falls; grey crosses: road and stream crossings, both from the tables bundled with fresh. Red triangles: coho observations. Highways (yellow), roads (dark grey), forest service roads (light grey), and railway (dashed) clipped to the subbasin. Inset shows the Bulkley and Morice watershed groups within British Columbia."}
 reg <- gq::gq_reg_main()
 
-# Coho habitat as one class per piece
+# Coho habitat class of each piece
 co <- result$habitat
 co$habitat_type <- factor(co$habitat_type,
   levels = c("Spawning", "Rearing", "Lake rearing"))
