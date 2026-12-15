@@ -52,15 +52,12 @@ the potential behind falls and steep gradients. bcfishpass models coho
 habitat for the same streams, and it is the reference fresh's classification
 is compared against.
 
-Lake and wetland rearing count only where coho spawning lies within 10 km
-of them along the network, and `frs_habitat()` reads that spawning only
-among the segments it classifies. Here those are the segments between the
-two points, so a lake whose connecting spawning lay outside them would lose
-its lake rearing. None does: classifying the whole Bulkley River watershed
-group instead gives the same habitat on every segment shown. A segment that
-is both rearing and lake rearing is counted once, as rearing, and drawn as
-rearing, so the lake rearing class below holds only the lake segments that
-do not also meet the rearing rule.
+Lake rearing counts only where coho spawning lies within 10 km of the lake
+along the network, and `frs_habitat()` reads that spawning only among the
+segments it classifies. Here those are the stream segments between the two
+points, so a lake whose connecting spawning lay outside them would lose its
+lake rearing. None does: classifying the whole Bulkley River watershed group
+instead gives the same habitat on every stream shown.
 
 Note that lakes and wetlands returned by `frs_network()` can straddle watershed
 boundaries — they are matched by waterbody key on the stream network, not
@@ -127,9 +124,10 @@ n_hab <- length(unique(hab$linear_feature_id[!is.na(hab$habitat_type)]))
 # A segment both rearing and lake rearing is classed as rearing, so the
 # lake rearing class holds only the lake segments that fail the rearing rule
 both <- hab$rearing %in% TRUE & hab$lake_rearing %in% TRUE
+lake_only <- hab$lake_rearing %in% TRUE & !both
 stopifnot(any(both), all(hab$habitat_type[both] == "Rearing"),
-  all(hab$habitat_type[hab$lake_rearing %in% TRUE & !both] ==
-    "Lake rearing"))
+  any(lake_only), all(hab$habitat_type[lake_only] == "Lake rearing"))
+km <- function(x) round(sum(as.numeric(st_length(x))) / 1000, 1)
 ```
 
 `r nrow(result$streams)` stream segments, `r n_hab` of them with coho habitat,
@@ -138,6 +136,13 @@ stopifnot(any(both), all(hab$habitat_type[both] == "Rearing"),
 observations (`r nrow(result$fish_obs)` total fish observations), and `r nrow(result$falls)` barrier falls — all from network subtraction,
 no spatial clip. `r nrow(highways) + nrow(roads_other)` road segments, `r nrow(fsr)` forest service
 road segments, and `r nrow(railway)` railway segments clipped to the subbasin.
+
+`frs_habitat()` splits each stream segment at gradient and access breaks and
+gives every piece one class. A piece that is both rearing and lake rearing is
+classed, and drawn, as rearing, so the lake rearing class holds only the
+`r sum(lake_only)` pieces (`r km(hab[lake_only, ])` km of the
+`r km(hab[!is.na(hab$habitat_type), ])` km of classed habitat) that do not
+also meet the rearing rule, and is barely visible on the map.
 
 ```{r plot-subbasin, fig.cap = "Byman-Ailport subbasin of the Neexdzii Kwa showing coho spawning (blue), rearing (salmon) and lake rearing (green, only where a lake segment does not also meet the rearing rule) habitat classified by fresh. Black squares: barrier falls; grey crosses: road and stream crossings, both from the tables bundled with fresh. Red triangles: coho observations. Highways (yellow), roads (dark grey), forest service roads (light grey), and railway (dashed) clipped to the subbasin. Inset shows the Bulkley and Morice watershed groups within British Columbia."}
 reg <- gq::gq_reg_main()
