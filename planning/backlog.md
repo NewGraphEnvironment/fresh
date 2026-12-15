@@ -38,7 +38,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | - [ ] 13 | #358 | 14: move an existing local fwapg, and rebuild the lut (2 issues) | **waiting** on fwapg's fix to the lut's fallback predicate, the one #304 names, merged to fwapg's `newgraph` branch | D | — | opus |
 | - [ ] 14 | #370 | 16: an exported API for the internals link calls (1 issue) | open | A | 5, 8, 10, 12 | opus |
 | - [x] 15 | #374 | 17: vignette bundles on the synced habitat rules (1 issue) | done: https://github.com/NewGraphEnvironment/fresh/pull/377 | B | — | sonnet |
-| - [ ] 16 | #379 | 18: the subbasin-query bundle on the synced habitat rules (2 issues) | open | B | 15 | sonnet |
+| - [x] 16 | #379 | 18: the subbasin-query bundle on the synced habitat rules (2 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/381 | B | 15 | sonnet |
 
 Lanes: moves sharing a file run one after the other (A, the core habitat code and every move that edits `CLAUDE.md`); the link guard (C), vignettes (B) and docker (D) run beside lane A once their `waits on` moves are ticked. Move 14 edits `R/utils.R`, `R/frs_habitat.R`, `_pkgdown.yml` and `CLAUDE.md`, so it runs after every open lane A move. Move 5's `data-raw/` was narrowed on 2026-12-03 to the orphan audit its batch plans (a new script, or the existing habitat audit extended), so it no longer holds every `data-raw/` file; its plan may rename the new script.
 
@@ -205,7 +205,7 @@ Five defects in what the connectivity step and the habitat readers take from the
 
 ### 18. The subbasin-query bundle on the synced habitat rules
 
-- [ ] Carried by move 16, #379
+- [x] Carried by move 16, #379 (merged in https://github.com/NewGraphEnvironment/fresh/pull/381)
 
 **Touches:** `inst/extdata/subbasin_data.rds`, `vignettes/subbasin-query.Rmd`
 
