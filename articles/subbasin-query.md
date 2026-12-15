@@ -31,13 +31,21 @@ keymap draws the Bulkley and Morice watershed groups. The map is drawn
 with tmap (Tennekes 2018) on sf objects (Pebesma 2018), styled from gq’s
 layer registry (Irvine 2026b).
 
-Coho habitat is fresh’s classification with the habitat rules it bundled
-up to version 0.60.1. Falls that block fish passage
-(`barrier_ind = TRUE`, the only falls the bundled table holds) stop
-access; crossings do not, so the habitat shown is the potential behind
-falls and steep gradients. bcfishpass models coho habitat for the same
-streams, and it is the reference fresh’s classification is compared
-against.
+Coho habitat is fresh’s classification with the habitat rules it
+bundles. Falls that block fish passage (`barrier_ind = TRUE`, the only
+falls the bundled table holds) stop access; crossings do not, so the
+habitat shown is the potential behind falls and steep gradients.
+bcfishpass models coho habitat for the same streams, and it is the
+reference fresh’s classification is compared against.
+
+Lake rearing counts only where coho spawning lies within 10 km of the
+lake along the network, and
+[`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
+reads that spawning only among the segments it classifies. Here those
+are the stream segments between the two points, so a lake whose
+connecting spawning lay outside them would lose its lake rearing. None
+does: classifying the whole Bulkley River watershed group instead gives
+the same habitat on every stream shown.
 
 Note that lakes and wetlands returned by
 [`frs_network()`](https://newgraphenvironment.github.io/fresh/reference/frs_network.md)
@@ -105,19 +113,42 @@ d <- readRDS(system.file("extdata", "subbasin_data.rds", package = "fresh"))
 aoi <- d$aoi; result <- d$result; roads_other <- d$roads_other
 highways <- d$highways; fsr <- d$fsr; railway <- d$railway
 bc <- d$bc; wsg <- d$wsg
+
+# result$habitat has one row per piece, and a stream segment
+# (linear_feature_id) can hold more than one, so count streams, not rows
+hab <- result$habitat
+stopifnot(!anyNA(hab$linear_feature_id),
+  setequal(hab$linear_feature_id, result$streams$linear_feature_id),
+  anyDuplicated(result$streams$linear_feature_id) == 0)
+n_hab <- length(unique(hab$linear_feature_id[!is.na(hab$habitat_type)]))
+
+# A piece both rearing and lake rearing is classed as rearing, so the
+# lake rearing class holds only the lake pieces that fail the rearing rule
+both <- hab$rearing %in% TRUE & hab$lake_rearing %in% TRUE
+lake_only <- hab$lake_rearing %in% TRUE & !both
+stopifnot(any(both), all(hab$habitat_type[both] == "Rearing"),
+  any(lake_only), identical(lake_only, hab$habitat_type %in% "Lake rearing"))
+km <- function(x) round(sum(as.numeric(st_length(x))) / 1000, 1)
 ```
 
-2167 stream segments, 537 coho habitat segments, 89 lakes, 323 wetlands,
-341 crossings, 8 coho observations (102 total fish observations), and 4
-barrier falls — all from network subtraction, no spatial clip. 178 road
-segments, 19 forest service road segments, and 10 railway segments
-clipped to the subbasin.
+2167 stream segments, 499 of them with coho habitat, 89 lakes, 323
+wetlands, 341 crossings, 27 coho observations (117 total fish
+observations), and 4 barrier falls — all from network subtraction, no
+spatial clip. 178 road segments, 19 forest service road segments, and 10
+railway segments clipped to the subbasin.
+
+[`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
+splits the stream segments at gradient and access breaks, which gives
+3262 pieces here. A piece that is both rearing and lake rearing is
+classed, and drawn, as rearing, so the lake rearing class holds only the
+10 pieces (0.5 km of the 199.7 km of classed habitat) that do not also
+meet the rearing rule, and is barely visible on the map.
 
 ``` r
 
 reg <- gq::gq_reg_main()
 
-# Coho habitat as one class per segment
+# Coho habitat class of each piece
 co <- result$habitat
 co$habitat_type <- factor(co$habitat_type,
   levels = c("Spawning", "Rearing", "Lake rearing"))
@@ -265,21 +296,23 @@ print(keymap, vp = grid::viewport(x = 0.86, y = 0.12, width = 0.25, height = 0.2
 ```
 
 ![Byman-Ailport subbasin of the Neexdzii Kwa showing coho spawning
-(blue), rearing (salmon) and lake rearing (green) habitat classified by
-fresh. Black squares: barrier falls; grey crosses: road and stream
-crossings, both from the tables bundled with fresh. Red triangles: coho
+(blue), rearing (salmon) and lake rearing (green, only where a lake
+piece does not also meet the rearing rule) habitat classified by fresh.
+Black squares: barrier falls; grey crosses: road and stream crossings,
+both from the tables bundled with fresh. Red triangles: coho
 observations. Highways (yellow), roads (dark grey), forest service roads
 (light grey), and railway (dashed) clipped to the subbasin. Inset shows
 the Bulkley and Morice watershed groups within British
 Columbia.](subbasin-query_files/figure-html/plot-subbasin-1.png)
 
 Byman-Ailport subbasin of the Neexdzii Kwa showing coho spawning (blue),
-rearing (salmon) and lake rearing (green) habitat classified by fresh.
-Black squares: barrier falls; grey crosses: road and stream crossings,
-both from the tables bundled with fresh. Red triangles: coho
-observations. Highways (yellow), roads (dark grey), forest service roads
-(light grey), and railway (dashed) clipped to the subbasin. Inset shows
-the Bulkley and Morice watershed groups within British Columbia.
+rearing (salmon) and lake rearing (green, only where a lake piece does
+not also meet the rearing rule) habitat classified by fresh. Black
+squares: barrier falls; grey crosses: road and stream crossings, both
+from the tables bundled with fresh. Red triangles: coho observations.
+Highways (yellow), roads (dark grey), forest service roads (light grey),
+and railway (dashed) clipped to the subbasin. Inset shows the Bulkley
+and Morice watershed groups within British Columbia.
 
 ## References
 

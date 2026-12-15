@@ -98,12 +98,18 @@ against the subbasin polygon. The keymap draws the Bulkley and Morice
 watershed groups. The map is drawn with tmap <span class="citation">(Tennekes 2018)</span> on sf objects <span class="citation">(Pebesma 2018)</span>, styled from gq’s layer registry
 <span class="citation">(Irvine 2026b)</span>.</p>
 <p>Coho habitat is fresh’s classification with the habitat rules it
-bundled up to version 0.60.1. Falls that block fish passage
-(<code>barrier_ind = TRUE</code>, the only falls the bundled table
-holds) stop access; crossings do not, so the habitat shown is the
-potential behind falls and steep gradients. bcfishpass models coho
-habitat for the same streams, and it is the reference fresh’s
-classification is compared against.</p>
+bundles. Falls that block fish passage (<code>barrier_ind = TRUE</code>,
+the only falls the bundled table holds) stop access; crossings do not,
+so the habitat shown is the potential behind falls and steep gradients.
+bcfishpass models coho habitat for the same streams, and it is the
+reference fresh’s classification is compared against.</p>
+<p>Lake rearing counts only where coho spawning lies within 10 km of the
+lake along the network, and <code><a href="../reference/frs_habitat.html">frs_habitat()</a></code> reads that
+spawning only among the segments it classifies. Here those are the
+stream segments between the two points, so a lake whose connecting
+spawning lay outside them would lose its lake rearing. None does:
+classifying the whole Bulkley River watershed group instead gives the
+same habitat on every stream shown.</p>
 <p>Note that lakes and wetlands returned by <code><a href="../reference/frs_network.html">frs_network()</a></code>
 can straddle watershed boundaries — they are matched by waterbody key on
 the stream network, not clipped spatially.
@@ -160,16 +166,38 @@ carry.</p>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"subbasin_data.rds"</span>, package <span class="op">=</span> <span class="st">"fresh"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">aoi</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">aoi</span>; <span class="va">result</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">result</span>; <span class="va">roads_other</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">roads_other</span></span>
 <span><span class="va">highways</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">highways</span>; <span class="va">fsr</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">fsr</span>; <span class="va">railway</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">railway</span></span>
-<span><span class="va">bc</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">bc</span>; <span class="va">wsg</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">wsg</span></span></code></pre></div>
-<p>2167 stream segments, 537 coho habitat segments, 89 lakes, 323
-wetlands, 341 crossings, 8 coho observations (102 total fish
+<span><span class="va">bc</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">bc</span>; <span class="va">wsg</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">wsg</span></span>
+<span></span>
+<span><span class="co"># result$habitat has one row per piece, and a stream segment</span></span>
+<span><span class="co"># (linear_feature_id) can hold more than one, so count streams, not rows</span></span>
+<span><span class="va">hab</span> <span class="op">&lt;-</span> <span class="va">result</span><span class="op">$</span><span class="va">habitat</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">hab</span><span class="op">$</span><span class="va">linear_feature_id</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setequal</a></span><span class="op">(</span><span class="va">hab</span><span class="op">$</span><span class="va">linear_feature_id</span>, <span class="va">result</span><span class="op">$</span><span class="va">streams</span><span class="op">$</span><span class="va">linear_feature_id</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">anyDuplicated</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">streams</span><span class="op">$</span><span class="va">linear_feature_id</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">n_hab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">hab</span><span class="op">$</span><span class="va">linear_feature_id</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">hab</span><span class="op">$</span><span class="va">habitat_type</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># A piece both rearing and lake rearing is classed as rearing, so the</span></span>
+<span><span class="co"># lake rearing class holds only the lake pieces that fail the rearing rule</span></span>
+<span><span class="va">both</span> <span class="op">&lt;-</span> <span class="va">hab</span><span class="op">$</span><span class="va">rearing</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="cn">TRUE</span> <span class="op">&amp;</span> <span class="va">hab</span><span class="op">$</span><span class="va">lake_rearing</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="cn">TRUE</span></span>
+<span><span class="va">lake_only</span> <span class="op">&lt;-</span> <span class="va">hab</span><span class="op">$</span><span class="va">lake_rearing</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="cn">TRUE</span> <span class="op">&amp;</span> <span class="op">!</span><span class="va">both</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">both</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">hab</span><span class="op">$</span><span class="va">habitat_type</span><span class="op">[</span><span class="va">both</span><span class="op">]</span> <span class="op">==</span> <span class="st">"Rearing"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">lake_only</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">lake_only</span>, <span class="va">hab</span><span class="op">$</span><span class="va">habitat_type</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="st">"Lake rearing"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">km</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_measures.html" class="external-link">st_length</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1000</span>, <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p>2167 stream segments, 499 of them with coho habitat, 89 lakes, 323
+wetlands, 341 crossings, 27 coho observations (117 total fish
 observations), and 4 barrier falls — all from network subtraction, no
 spatial clip. 178 road segments, 19 forest service road segments, and 10
 railway segments clipped to the subbasin.</p>
+<p><code><a href="../reference/frs_habitat.html">frs_habitat()</a></code> splits the stream segments at gradient and
+access breaks, which gives 3262 pieces here. A piece that is both
+rearing and lake rearing is classed, and drawn, as rearing, so the lake
+rearing class holds only the 10 pieces (0.5 km of the 199.7 km of
+classed habitat) that do not also meet the rearing rule, and is barely
+visible on the map.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reg</span> <span class="op">&lt;-</span> <span class="fu">gq</span><span class="fu">::</span><span class="fu"><a href="https://newgraphenvironment.github.io/gq/reference/gq_reg_main.html" class="external-link">gq_reg_main</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Coho habitat as one class per segment</span></span>
+<span><span class="co"># Coho habitat class of each piece</span></span>
 <span><span class="va">co</span> <span class="op">&lt;-</span> <span class="va">result</span><span class="op">$</span><span class="va">habitat</span></span>
 <span><span class="va">co</span><span class="op">$</span><span class="va">habitat_type</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">co</span><span class="op">$</span><span class="va">habitat_type</span>,</span>
 <span>  levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Spawning"</span>, <span class="st">"Rearing"</span>, <span class="st">"Lake rearing"</span><span class="op">)</span><span class="op">)</span></span>
@@ -315,14 +343,15 @@ railway segments clipped to the subbasin.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">keymap</span>, vp <span class="op">=</span> <span class="fu">grid</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/grid/viewport.html" class="external-link">viewport</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">0.86</span>, y <span class="op">=</span> <span class="fl">0.12</span>, width <span class="op">=</span> <span class="fl">0.25</span>, height <span class="op">=</span> <span class="fl">0.22</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="subbasin-query_files/figure-html/plot-subbasin-1.png" class="r-plt" alt="Byman-Ailport subbasin of the Neexdzii Kwa showing coho spawning (blue), rearing (salmon) and lake rearing (green) habitat classified by fresh. Black squares: barrier falls; grey crosses: road and stream crossings, both from the tables bundled with fresh. Red triangles: coho observations. Highways (yellow), roads (dark grey), forest service roads (light grey), and railway (dashed) clipped to the subbasin. Inset shows the Bulkley and Morice watershed groups within British Columbia." width="816"><p class="caption">
+<img src="subbasin-query_files/figure-html/plot-subbasin-1.png" class="r-plt" alt="Byman-Ailport subbasin of the Neexdzii Kwa showing coho spawning (blue), rearing (salmon) and lake rearing (green, only where a lake piece does not also meet the rearing rule) habitat classified by fresh. Black squares: barrier falls; grey crosses: road and stream crossings, both from the tables bundled with fresh. Red triangles: coho observations. Highways (yellow), roads (dark grey), forest service roads (light grey), and railway (dashed) clipped to the subbasin. Inset shows the Bulkley and Morice watershed groups within British Columbia." width="816"><p class="caption">
 Byman-Ailport subbasin of the Neexdzii Kwa showing coho spawning (blue),
-rearing (salmon) and lake rearing (green) habitat classified by fresh.
-Black squares: barrier falls; grey crosses: road and stream crossings,
-both from the tables bundled with fresh. Red triangles: coho
-observations. Highways (yellow), roads (dark grey), forest service roads
-(light grey), and railway (dashed) clipped to the subbasin. Inset shows
-the Bulkley and Morice watershed groups within British Columbia.
+rearing (salmon) and lake rearing (green, only where a lake piece does
+not also meet the rearing rule) habitat classified by fresh. Black
+squares: barrier falls; grey crosses: road and stream crossings, both
+from the tables bundled with fresh. Red triangles: coho observations.
+Highways (yellow), roads (dark grey), forest service roads (light grey),
+and railway (dashed) clipped to the subbasin. Inset shows the Bulkley
+and Morice watershed groups within British Columbia.
 </p>
 </div>
 <div class="section level2 unnumbered">
