@@ -1,3 +1,7 @@
+# fresh 0.61.1
+
+- The `fwa-network-query` vignette shows coho habitat classified on the rules bundled since 0.61.0. Its data are rebuilt, and it says that the 10 km connected-spawning check reads spawning only among the segments `frs_habitat()` classifies, which here gives the same habitat as classifying the whole Bulkley River watershed group. The `subbasin-query` vignette shows the rules bundled up to 0.60.1 until its data are rebuilt ([#374](https://github.com/NewGraphEnvironment/fresh/issues/374), [#376](https://github.com/NewGraphEnvironment/fresh/issues/376)). No code changes.
+
 # fresh 0.61.0
 
 **The sample habitat rules follow link's.** This changes output.
