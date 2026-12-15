@@ -63,3 +63,4 @@ mandate; the merge stays with me.
 - Steps 6-7: scan clean; filed move 16's umbrella as #379; `9016` grep empty; tick check clean; `lanes`: move 16 FREE against every open move now that move 15 is ticked; model check ok; `members_check.sh --list` reads #376 and #372 under batch 18.
 - Step 8: no move waits on a PR. Commit: this one.
 - Next: Phase 2 (`/code-check branch`, archive, PR).
+- /code-check branch round 1: clean. Round 2: one finding, fixed: batch 18 (and #376's body, which it came from) gave the 10 km check's result as "0 of 3,262 rows"; move 15's archive compared 2,167 segments by `linear_feature_id`, 3,262 being the classified-row count. Now "0 of the area's 2,167 segments" in `planning/backlog.md`, `findings.md` and #376's body.
