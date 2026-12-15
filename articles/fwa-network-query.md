@@ -48,13 +48,21 @@ result <- frs_network(conn, blk, drm, tables = list(
 ```
 
 Coho habitat is classified on the same segments with the habitat rules
-fresh bundled up to version 0.60.1. Waterfalls that block fish passage
-stop access: they come from the falls table bundled with fresh
-(`inst/extdata/falls.csv`, taken from bcfishpass (Norris 2024a)) and are
-labelled `blocked`, the label
+fresh bundles. Waterfalls that block fish passage stop access: they come
+from the falls table bundled with fresh (`inst/extdata/falls.csv`, taken
+from bcfishpass (Norris 2024a)) and are labelled `blocked`, the label
 [`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
 blocks on. Road and stream crossings are not barriers here, so the
 habitat shown is the potential behind falls and steep gradients.
+
+Lake and wetland rearing count only where coho spawning lies within 10
+km of them along the network, and
+[`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
+reads that spawning only among the segments it classifies. Here those
+are the segments upstream of the confluence, so a lake whose connecting
+spawning lay outside them would lose its lake rearing. None does:
+classifying the whole Bulkley River watershed group instead gives the
+same habitat on every segment shown.
 
 ``` r
 
@@ -95,9 +103,10 @@ The 8876 stream segments upstream of the confluence hold 2022 km of
 stream accessible to coho.
 [`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
 splits them at gradient and access breaks into 14896 pieces, of which
-1184 are spawning habitat, a further 1022 rearing and 289 lake rearing,
-in stream orders 1, 2, 3, 4, 5, 6. 363 lakes, 1293 wetlands and 21
-barrier falls lie upstream.
+1184 are spawning habitat, a further 1296 rearing and 59 lake rearing,
+in stream orders 1, 2, 3, 4, 5, 6. A piece that is both rearing and lake
+rearing is counted once, as rearing, and drawn as rearing. 363 lakes,
+1293 wetlands and 21 barrier falls lie upstream.
 
 ``` r
 

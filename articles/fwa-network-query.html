@@ -111,12 +111,19 @@ also reads the bundled falls placed on the network:</p>
 <span>             <span class="st">"downstream_route_measure"</span>, <span class="st">"watershed_group_code"</span>, <span class="st">"geom"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Coho habitat is classified on the same segments with the habitat
-rules fresh bundled up to version 0.60.1. Waterfalls that block fish
-passage stop access: they come from the falls table bundled with fresh
+rules fresh bundles. Waterfalls that block fish passage stop access:
+they come from the falls table bundled with fresh
 (<code>inst/extdata/falls.csv</code>, taken from bcfishpass <span class="citation">(Norris 2024a)</span>) and are labelled
 <code>blocked</code>, the label <code><a href="../reference/frs_habitat.html">frs_habitat()</a></code> blocks on.
 Road and stream crossings are not barriers here, so the habitat shown is
 the potential behind falls and steep gradients.</p>
+<p>Lake and wetland rearing count only where coho spawning lies within
+10 km of them along the network, and <code><a href="../reference/frs_habitat.html">frs_habitat()</a></code> reads
+that spawning only among the segments it classifies. Here those are the
+segments upstream of the confluence, so a lake whose connecting spawning
+lay outside them would lose its lake rearing. None does: classifying the
+whole Bulkley River watershed group instead gives the same habitat on
+every segment shown.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/frs_habitat.html">frs_habitat</a></span><span class="op">(</span><span class="va">conn</span>,</span>
 <span>  aoi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"linear_feature_id IN (%s)"</span>,</span>
@@ -151,9 +158,10 @@ the potential behind falls and steep gradients.</p>
 <p>The 8876 stream segments upstream of the confluence hold 2022 km of
 stream accessible to coho. <code><a href="../reference/frs_habitat.html">frs_habitat()</a></code> splits them at
 gradient and access breaks into 14896 pieces, of which 1184 are spawning
-habitat, a further 1022 rearing and 289 lake rearing, in stream orders
-1, 2, 3, 4, 5, 6. 363 lakes, 1293 wetlands and 21 barrier falls lie
-upstream.</p>
+habitat, a further 1296 rearing and 59 lake rearing, in stream orders 1,
+2, 3, 4, 5, 6. A piece that is both rearing and lake rearing is counted
+once, as rearing, and drawn as rearing. 363 lakes, 1293 wetlands and 21
+barrier falls lie upstream.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reg</span> <span class="op">&lt;-</span> <span class="fu">gq</span><span class="fu">::</span><span class="fu"><a href="https://newgraphenvironment.github.io/gq/reference/gq_reg_main.html" class="external-link">gq_reg_main</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">lake_style</span> <span class="op">&lt;-</span> <span class="fu">gq</span><span class="fu">::</span><span class="fu"><a href="https://newgraphenvironment.github.io/gq/reference/gq_tmap_style.html" class="external-link">gq_tmap_style</a></span><span class="op">(</span><span class="va">reg</span><span class="op">$</span><span class="va">layers</span><span class="op">$</span><span class="va">lake</span><span class="op">)</span></span>
