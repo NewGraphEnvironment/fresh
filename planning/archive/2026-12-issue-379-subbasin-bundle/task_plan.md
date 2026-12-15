@@ -63,6 +63,6 @@ Units: the bundle's `result$habitat` is one row per `id_segment`, so a stream (`
 - [x] Tests pass
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 The plan's verification: the bundle is `frs_habitat()` output on the rules `main` carries, because the script loads the source tree and passes no rules file; a second run printing `unchanged` proves it reproduces; the vignette's every quoted number is read from the bundle or pinned by a `stopifnot()`; the diff names only the bundle, the vignette and `planning/`.
