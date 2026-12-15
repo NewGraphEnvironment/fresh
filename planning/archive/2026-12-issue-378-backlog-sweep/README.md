@@ -1,0 +1,5 @@
+## Outcome
+
+The 2026-12-14 backlog sweep, written from its parked plan once the owner answered its one gate on 2026-12-15 (the database the planning session's lookup found supplies the subbasin script's road, forest service road and railway layers). The pass adds move 16, umbrella #379, carrying batch 18: the `subbasin-query` bundle on the synced habitat rules (#376, split from move 15, and #372, which move 15 left open for this piece). PR #377 (move 15) merged between the park and the build, so the build merged `main` (move 15's tick), wrote #374 to `## Closed and transferred`, and move 16 now clashes with no open move. All 30 frozen issues are placed, #378 exempt; no closures. The code-check found one figure carried from #376's body without re-deriving it from move 15's archive ("0 of 3,262 rows" for a comparison of 2,167 segments), corrected in the file and in #376's body: a number quoted from an issue is checked against the record that produced it.
+
+Closed by: the pull request for branch 378-backlog-sweep-2026-12-14

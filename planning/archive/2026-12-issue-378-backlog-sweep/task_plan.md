@@ -93,13 +93,13 @@ public repo: the file and the umbrella bodies will be scanned before writing (th
 ## Phase 2: Review and PR
 
 - [x] `/code-check` after the last edit to `planning/backlog.md`
-- [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #378`, outside any code span
+- [x] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #378`, outside any code span
 
 ## Validation
 
 - [x] Tests pass (no code changes: `planning/` only)
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: step 5's coverage check (every frozen issue placed, #378 exempt); step 6's scan of the file and the umbrella (clean); step 7's tick check (every open move ticks cleanly on a copy), `lanes` (move 16 clashes with move 15 only, and waits on it), and the model check; `members_check.sh --list` reads #376 and #372 under batch 18 from the umbrella body.
