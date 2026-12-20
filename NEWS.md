@@ -1,6 +1,6 @@
 # fresh (development version)
 
-- The lake-adjacent spawning test that sockeye and kokanee take (`frs_habitat_connect()`, when `lake_adjacent` is TRUE) computes its kept clusters once. PostgreSQL could re-run the cluster aggregate and the lake test once per spawning segment upstream of rearing, which took 22 to 146 min on the large-lake inputs measured, where the test itself takes seconds ([#382](https://github.com/NewGraphEnvironment/fresh/issues/382)). Its output does not change.
+- The lake-adjacent spawning test that sockeye and kokanee take (`frs_habitat_connect()`, when `lake_adjacent` is TRUE) computes its kept clusters once. PostgreSQL could re-run the cluster aggregate and the lake test once per spawning segment upstream of rearing, which took 21 to 146 min on the large-lake inputs measured, where the test itself takes seconds ([#382](https://github.com/NewGraphEnvironment/fresh/issues/382)). Its output does not change.
 
 # fresh 0.61.2
 
