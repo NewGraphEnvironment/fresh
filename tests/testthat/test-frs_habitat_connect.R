@@ -169,3 +169,52 @@ test_that("frs_habitat_connect: a species outside known_upstream, by cluster_dir
   # test-frs_cluster.R ("connect_extra: downstream check takes known spawning
   # downstream").
 })
+
+# The lake-adjacent gate of .frs_connected_waterbody() (link#636): spawning
+# upstream of rearing is kept when its cluster (segments chained through gaps
+# of 1 m or less) lies within 2 m of a waterbody polygon at or above the floor, and
+# every member of a kept cluster is kept, touching the lake or not.
+#
+# Rearing on segment 1 (x 0 to 1000); spawning on 2 and 3 (x 1000 to 3000),
+# one cluster whose far end is 1 m from lake A (300 ha); spawning on 4 (x 5000
+# to 6000), 0 m from lake B (100 ha, under the 200 ha floor) and 5 m from
+# lake C (300 ha). All on wscode 100, so every segment is upstream of rearing.
+.cwb_lakes <- function(conn) {
+  DBI::dbExecute(conn, "DROP TABLE IF EXISTS pg_temp.cwb_lakes")
+  DBI::dbExecute(conn, "CREATE TEMP TABLE cwb_lakes (
+    name text, area_ha double precision, geom geometry(Polygon, 3005))")
+  DBI::dbExecute(conn, "INSERT INTO pg_temp.cwb_lakes VALUES
+    ('A', 300, ST_MakeEnvelope(3001, -100, 3500, 100, 3005)),
+    ('B', 100, ST_MakeEnvelope(6000, -100, 6400, 100, 3005)),
+    ('C', 300, ST_MakeEnvelope(5000, 5, 6000, 300, 3005))")
+  "pg_temp.cwb_lakes"
+}
+
+.cwb_lake_run <- function(conn, lake_adjacent) {
+  .hc_fixture(conn, rbind(
+    .bkt_seg(1, 0, wbk = 11, rear = TRUE),
+    .bkt_seg(2, 1000, spawn = TRUE),
+    .bkt_seg(3, 2000, spawn = TRUE),
+    .bkt_seg(4, 5000, spawn = TRUE)))
+  .frs_connected_waterbody(conn, "pg_temp.bkt_streams", "pg_temp.bkt_habitat",
+    species = "BT", waterbody_poly = .cwb_lakes(conn),
+    waterbody_ha_min = 200, bridge_gradient = 0.05, distance_max = 3000,
+    spawn_connected = NULL, lake_adjacent = lake_adjacent, verbose = FALSE)
+  .bkt_flags(conn, "spawning")
+}
+
+test_that("the lake gate keeps a cluster within 2 m of a qualifying lake, every member", {
+  skip_if_no_conn()
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  got <- .cwb_lake_run(conn, lake_adjacent = TRUE)
+  expect_identical(unname(got[c("2", "3", "4")]), c(TRUE, TRUE, FALSE))
+})
+
+test_that("without the lake gate every spawning segment upstream of rearing is kept", {
+  skip_if_no_conn()
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  got <- .cwb_lake_run(conn, lake_adjacent = FALSE)
+  expect_identical(unname(got[c("2", "3", "4")]), c(TRUE, TRUE, TRUE))
+})

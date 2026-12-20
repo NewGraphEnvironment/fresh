@@ -534,6 +534,17 @@ test_that(".frs_connected_waterbody defaults to lake_adjacent=TRUE when arg omit
   expect_match(joined, "ST_DWithin")
 })
 
+test_that(".frs_connected_waterbody materializes valid_clusters, so it runs once (link#636)", {
+  sql_log <- .run_connected_waterbody(TRUE)
+  ins <- sql_log[grepl("valid_clusters", sql_log)]
+  expect_length(ins, 1L)
+  # Inlined, the planner can run it once per row of `clustered` when it
+  # estimates spawn_upstream at one row; on KOTL's kokanee input the statement
+  # took 28 min where its parts take seconds.
+  expect_match(ins, "valid_clusters AS MATERIALIZED \\(")
+  expect_no_match(ins, "valid_clusters AS \\(")
+})
+
 # .frs_trace_downstream gained id_col / with_origin / prefilter and an
 # optional gradient stop (fresh#240). Its default call — the SK
 # connected-waterbody trace — must emit the SQL it emitted before.
