@@ -1,6 +1,6 @@
 # Changelog
 
-## fresh (development version)
+## fresh 0.61.3
 
 - The lake-adjacent spawning test that sockeye and kokanee take
   ([`frs_habitat_connect()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_connect.md),
