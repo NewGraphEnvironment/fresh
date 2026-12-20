@@ -2132,6 +2132,13 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
         wt, area_clause)
     }, character(1)), collapse = " OR ")
 
+    # `valid_clusters` is MATERIALIZED so it is computed once. Inlined, the
+    # planner can put it on the inner side of a nested loop over `clustered`
+    # and run the cluster aggregate and lake test again for every row: it
+    # does when it estimates `spawn_upstream` at one row, which the join of
+    # habitat to streams on two keys gives. On BABL's kokanee input that took
+    # hours for a statement whose parts take seconds (link#636). The keyword
+    # changes how often the CTE runs, not its rows.
     .frs_db_execute(conn, sprintf(
       "INSERT INTO %s (id_segment)
        %s,
@@ -2146,7 +2153,7 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
          INNER JOIN spawn_upstream su ON c.id_segment = su.id_segment
          GROUP BY cluster_id
        ),
-       valid_clusters AS (
+       valid_clusters AS MATERIALIZED (
          SELECT cg.cluster_id FROM cluster_geoms cg
          WHERE %s
        )
