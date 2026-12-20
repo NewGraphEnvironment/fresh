@@ -1,3 +1,7 @@
+# fresh (development version)
+
+- The lake-adjacent spawning test that sockeye and kokanee take (`frs_habitat_connect()`, when `lake_adjacent` is TRUE) computes its kept clusters once. PostgreSQL could re-run the cluster aggregate and the lake test once per spawning segment, which took 25 min to hours in groups with large lakes where the test takes seconds ([#382](https://github.com/NewGraphEnvironment/fresh/issues/382)). Its output does not change.
+
 # fresh 0.61.2
 
 - The `subbasin-query` vignette shows coho habitat classified on the rules bundled since 0.61.0. Its data are rebuilt, and it says that the 10 km check for lake rearing reads spawning only among the stream segments `frs_habitat()` classifies, which here gives the same habitat as classifying the whole Bulkley River watershed group ([#376](https://github.com/NewGraphEnvironment/fresh/issues/376), [#372](https://github.com/NewGraphEnvironment/fresh/issues/372)). No code changes.
