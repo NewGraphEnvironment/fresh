@@ -2136,7 +2136,7 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
     # planner can put it on the inner side of a nested loop over `clustered`
     # and run the cluster aggregate and lake test again for every row: it
     # does when it estimates `spawn_upstream` at one row, which the join of
-    # habitat to streams on two keys gives. On KOTL's kokanee input the
+    # habitat to streams on its keys gives. On KOTL's kokanee input the
     # statement took 28 min where its parts take seconds (link#636). The
     # keyword changes how often the CTE runs, not its rows.
     .frs_db_execute(conn, sprintf(
