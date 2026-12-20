@@ -538,9 +538,9 @@ test_that(".frs_connected_waterbody materializes valid_clusters, so it runs once
   sql_log <- .run_connected_waterbody(TRUE)
   ins <- sql_log[grepl("valid_clusters", sql_log)]
   expect_length(ins, 1L)
-  # Inlined, the planner ran it once per row of `clustered` when it estimated
-  # spawn_upstream at one row: 28 min on KOTL's kokanee input, where the parts
-  # take seconds.
+  # Inlined, the planner can run it once per row of `clustered` when it
+  # estimates spawn_upstream at one row; on KOTL's kokanee input the statement
+  # took 28 min where its parts take seconds.
   expect_match(ins, "valid_clusters AS MATERIALIZED \\(")
   expect_no_match(ins, "valid_clusters AS \\(")
 })

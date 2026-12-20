@@ -171,8 +171,8 @@ test_that("frs_habitat_connect: a species outside known_upstream, by cluster_dir
 })
 
 # The lake-adjacent gate of .frs_connected_waterbody() (link#636): spawning
-# upstream of rearing is kept when its cluster (segments within 1 m of each
-# other) lies within 2 m of a waterbody polygon at or above the floor, and
+# upstream of rearing is kept when its cluster (segments chained through gaps
+# of 1 m or less) lies within 2 m of a waterbody polygon at or above the floor, and
 # every member of a kept cluster is kept, touching the lake or not.
 #
 # Rearing on segment 1 (x 0 to 1000); spawning on 2 and 3 (x 1000 to 3000),
