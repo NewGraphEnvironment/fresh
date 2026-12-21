@@ -77,3 +77,12 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phases 1 to 3 (build), 2026-12-20
+
+- Resumed in the `fresh-385` worktree; merged origin/main (v0.61.3, PR #383) with no conflict. The plan files that moved on main (`R/frs_habitat.R` and its two test files) are PR #383's, which the plan anticipated.
+- Step 5's re-list: `GO-CLOSED: #382` (PR #383 merged 2026-12-20T15:39Z), nothing new, no `GO-MERGED`. #382 moved from `## Singles` to `## Closed and transferred`, and the `**Verified:**` line names the merge.
+- `backlog_edits.patch` applied cleanly. Coverage: all 29 frozen issues placed (#385 exempt). Tick check clean on a copy. `lanes`: the same pairs as main, longer lists for 5-10 and 5-14 only. `free`: moves 5, 8, 12, 14. Model read: every open move in the rubric.
+- Move 5: still `in-flight`, no branch on origin, no open PR, no worktree on this Mac holds it. Nothing dropped from the file for it.
+- #355, #357, #370 last edited 2026-12-13, 2026-12-04, 2026-12-05: unchanged since the plan. Drafts scanned clean with `planning/backlog.md`, then filed; each live body equals its draft; `members_check.sh --list` on #355 lists `#384	11`.
+- `prwaits`: nothing.
