@@ -86,3 +86,4 @@ mandate; the merge stays with me.
 - Move 5: still `in-flight`, no branch on origin, no open PR, no worktree on this Mac holds it. Nothing dropped from the file for it.
 - #355, #357, #370 last edited 2026-12-13, 2026-12-04, 2026-12-05: unchanged since the plan. Drafts scanned clean with `planning/backlog.md`, then filed; each live body equals its draft; `members_check.sh --list` on #355 lists `#384	11`.
 - `prwaits`: nothing.
+- `/code-check branch` round 1: two findings. Fixed: the stale "link has open `range_mode` work" sentence in batch 11 and #355's body (link#573 closed as completed 2026-12-11; link's overlay call passes `range_mode`), rewritten in both and #355 re-edited. Declined, as the plan decided: #322's body is not given batch 2's three new Touches files while its claim stands.
