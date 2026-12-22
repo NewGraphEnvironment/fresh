@@ -412,10 +412,11 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
 #'
 #' An exit belongs to a run, a maximal stretch of steep vertices, whatever
 #' classes it holds: the first vertex above the run that is not steep. The run
-#' keeps its exit when any island inside it meets `min_len`. Vertices are
-#' grouped by measure first, steep if any vertex there is, because two vertices
-#' at one rounded measure have no fixed order; it also means an exit never
-#' shares a position with an entry.
+#' keeps its exit when any island inside it meets `min_len`, so the test for an
+#' exit is one such island between the vertex and the gentle one below it.
+#' Vertices are grouped by measure first, steep if any vertex there is, because
+#' two vertices at one rounded measure have no fixed order; it also means an
+#' exit never shares a position with an entry.
 #'
 #' @param exits Logical.
 #' @param from Character. The finder's table of classed vertices.
@@ -434,9 +435,9 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
        SELECT v.blue_line_key, v.downstream_route_measure
        FROM (
          SELECT blue_line_key, downstream_route_measure, steep,
-           lag(steep) OVER w AS steep_below,
            max(downstream_route_measure) FILTER (WHERE NOT steep) OVER (
-             w ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+             PARTITION BY blue_line_key ORDER BY downstream_route_measure
+             ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
            ) AS gentle_below
          FROM (
            SELECT blue_line_key, downstream_route_measure,
@@ -444,11 +445,8 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
            FROM %s
            GROUP BY blue_line_key, downstream_route_measure
          ) sub3
-         WINDOW w AS (
-           PARTITION BY blue_line_key ORDER BY downstream_route_measure
-         )
        ) v
-       WHERE NOT v.steep AND v.steep_below
+       WHERE NOT v.steep
          AND EXISTS (
            SELECT 1 FROM islands i
            WHERE i.blue_line_key = v.blue_line_key
