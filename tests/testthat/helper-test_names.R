@@ -8,7 +8,7 @@
 #   function that itself calls one, defined in a scanned file (so a file's own
 #   connector, such as bcfp_conn(), counts) or in helper-db.R, whose
 #   definitions are read for this though its strings are not scanned (so
-#   local_fwapg_indexpoint() counts);
+#   local_fwapg_current() counts);
 # - a top-level expression, unless it drives a "mock" connection (a "mock"
 #   or "mock_conn" string constant) and calls none of those, because a helper
 #   defined there can be handed a live connection by its caller.

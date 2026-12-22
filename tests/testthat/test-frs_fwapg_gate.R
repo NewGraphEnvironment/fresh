@@ -1,8 +1,17 @@
-# What NewGraphEnvironment/fwapg#41's rework changes on fresh's own code paths
-# (#266). These run against a database that has the migration, or against one
-# trialled through FRESH_FWAPG_TRIAL; without either they skip, naming the
-# migration. FRESH_FWAPG_CURRENT=true says the database should already have
-# it, and then they fail instead of skipping.
+# Two fwapg fixes on fresh's own code paths (#266), each gated on its own key
+# (#336): a measure at a stream's head resolves, and fwa_watershedatmeasure()
+# does not raise. Each test runs against a database that has its fix, or
+# against one trialled through FRESH_FWAPG_TRIAL; without either it skips,
+# saying what is missing. FRESH_FWAPG_CURRENT=true says the database should
+# already have both, and then a test whose fix is absent fails instead.
+#
+# What brings each (NewGraphEnvironment/fwapg):
+# - the head case: the rework of fwapg#41, on branch indexpoint-tiebreak, in
+#   its db/migrations/202610240132__indexpoint_tiebreak.sql. Branch newgraph
+#   has a file of that same name that replaces fwa_indexpoint() alone, so a
+#   newgraph build does not have the head case.
+# - the watershed error: newgraph's 202610131654__watershedatmeasure_drop_exbc,
+#   or, by itself and another way, the rework.
 #
 # The first pin is constructed by query rather than found: a measure exactly
 # equal to a blue line's maximum upstream_route_measure, which the pre-rework
@@ -72,7 +81,10 @@ skip_unless_head_case <- function(conn, blk, m) {
 head_blk <- 360447231L
 
 test_that("fwa_locatealong() resolves a measure at a stream's head", {
-  conn <- local_fwapg_indexpoint()
+  conn <- local_fwapg_current(
+    frs_fwapg_head_current,
+    paste("fwapg's fwa_locatealong() cannot place a measure at a stream's head",
+          "(the rework on fwapg branch indexpoint-tiebreak does)"))
   m <- blk_top(conn, head_blk)
   skip_if(is.na(m), sprintf("blue line %d is not on this database", head_blk))
   skip_unless_head_case(conn, head_blk, m)
@@ -86,26 +98,30 @@ test_that("fwa_locatealong() resolves a measure at a stream's head", {
 # The position data-raw/logs/indexpoint_266/sweep_errors.csv found: one of 970
 # swept positions where fwa_watershedatmeasure() raised
 #   line_interpolate_point: 2nd arg isn't within [0,1]
-# before the migration and does not after. The error comes through
-# fwa_upstreambordercrossings, which the tiebreak migration rewrites —
-# fwa_watershedatmeasure's own segment pick
+# before either fix and does not after. The error comes through
+# fwa_upstreambordercrossings, whose slice fraction could fall outside [0, 1]:
+# drop_exbc removes the call to it, and the rework keeps the call and clamps
+# the fraction. fwa_watershedatmeasure's own segment pick
 # (`downstream_route_measure <= v_measure ORDER BY desc LIMIT 1`) has no top
 # bound to close, so there is no placement to pin, only error -> no error.
 err_blk <- 359434058L
 err_m <- 159
 
 test_that("fwa_watershedatmeasure() no longer errors where it used to", {
-  conn <- local_fwapg_indexpoint()
+  conn <- local_fwapg_current(
+    frs_fwapg_watershed_current,
+    paste("fwapg's fwa_watershedatmeasure() can raise a line_interpolate_point error",
+          "(migration 202610131654__watershedatmeasure_drop_exbc ends it)"))
   n <- DBI::dbGetQuery(conn, sprintf(
     "SELECT count(*) AS n FROM whse_basemapping.fwa_stream_networks_sp
      WHERE blue_line_key = %d AND downstream_route_measure <= %s", err_blk, err_m))$n
   skip_if(n == 0L, sprintf("blue line %d at %s is not on this database", err_blk, err_m))
 
   # The red side, on a second connection with no trial applied, so it reads
-  # committed state. Only meaningful while that state still predates the
-  # migration; once the database itself is current there is no red side left.
+  # committed state. Only meaningful while that state still lacks this fix;
+  # once the database itself has it there is no red side left.
   plain <- local_fwapg()
-  if (!frs_indexpoint_current(plain)) {
+  if (!frs_fwapg_watershed_current(plain)) {
     expect_error(
       frs_watershed_at_measure(plain, blue_line_key = err_blk,
                                downstream_route_measure = err_m),
@@ -118,23 +134,24 @@ test_that("fwa_watershedatmeasure() no longer errors where it used to", {
 
 # -- the gate ------------------------------------------------------------------
 
-# This one FAILS rather than skips when FRESH_FWAPG_CURRENT says the database
-# should be current. Its own direct connection, reading committed state: not
-# skip_if_no_conn(), not local_fwapg_indexpoint(), and never a trial's
+# These FAIL rather than skip when FRESH_FWAPG_CURRENT says the database should
+# be current, one per fix, so a database with one of them is reported current
+# for exactly that. Each on its own direct connection, reading committed state:
+# not skip_if_no_conn(), not local_fwapg_current(), and never a trial's
 # connection, so neither an unreachable database nor a stale one nor a
 # rolled-back trial can turn this suite green.
-test_that("FRESH_FWAPG_CURRENT=true means the database really is current", {
+test_that("FRESH_FWAPG_CURRENT=true means fwa_locatealong() has the head case", {
   skip_if_not(frs_fwapg_current_wanted(),
               "FRESH_FWAPG_CURRENT is not set: nothing is claimed about this database")
   conn <- frs_fwapg_conn()
   on.exit(DBI::dbDisconnect(conn), add = TRUE)
-  # deliberately NOT wrapped in tryCatch: ::regproc throws when the function
-  # is absent or ambiguous, and that is a failure here, not a skip
-  args <- DBI::dbGetQuery(conn,
-    "SELECT pg_get_function_arguments('whse_basemapping.fwa_indexpoint'::regproc) AS a")$a
-  expect_match(paste(args, collapse = " "), "include_disconnected")
-  expect_false(DBI::dbGetQuery(conn, "
-    SELECT p.prosrc ~* 'exbc' AS e FROM pg_proc p
-      JOIN pg_namespace n ON n.oid = p.pronamespace
-    WHERE n.nspname = 'whse_basemapping' AND p.proname = 'fwa_watershedatmeasure'")$e)
+  expect_true(frs_fwapg_head_current(conn))
+})
+
+test_that("FRESH_FWAPG_CURRENT=true means fwa_watershedatmeasure() has its fix", {
+  skip_if_not(frs_fwapg_current_wanted(),
+              "FRESH_FWAPG_CURRENT is not set: nothing is claimed about this database")
+  conn <- frs_fwapg_conn()
+  on.exit(DBI::dbDisconnect(conn), add = TRUE)
+  expect_true(frs_fwapg_watershed_current(conn))
 })

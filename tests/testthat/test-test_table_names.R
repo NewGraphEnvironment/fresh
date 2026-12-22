@@ -119,7 +119,7 @@ test_that("a block calling a file's own live connector is checked", {
 test_that("a connector defined in helper-db.R makes a block live", {
   code <- c(
     'test_that("gate", {',
-    "  conn <- local_fwapg_indexpoint()",
+    "  conn <- local_fwapg_current(is_current, missing)",
     '  DBI::dbExecute(conn, "CREATE TABLE working.test_gate_x (a int)")',
     "})"
   )

@@ -247,17 +247,27 @@ against a migration no database has yet:
 ```bash
 # absolute paths — testthat runs from tests/testthat. Several files are
 # separated by .Platform$path.sep (":" here) and applied in the order given.
-M=~/Projects/repo/fwapg/db/migrations
-export FRESH_FWAPG_TRIAL="$M/202610131654__watershedatmeasure_drop_exbc.sql:$M/202610240132__indexpoint_tiebreak.sql"
+F=~/Projects/repo/fwapg; D=$(mktemp -d); git -C $F fetch -q origin
+W=202610131654__watershedatmeasure_drop_exbc.sql H=202610240132__indexpoint_tiebreak.sql
+git -C $F show origin/newgraph:db/migrations/$W > $D/$W
+git -C $F show origin/indexpoint-tiebreak:db/migrations/$H > $D/$H
+export FRESH_FWAPG_TRIAL="$D/$W:$D/$H"
 Rscript -e 'devtools::test(filter = "frs_fwapg_gate")'
 ```
 
-Without `FRESH_FWAPG_TRIAL` the gated tests **skip**, naming the migration.
-`FRESH_FWAPG_CURRENT=true` says the database should already have it: then a
-stale one does not skip — the assertions run and fail, and so does the gate test
-in `test-frs_fwapg_gate.R`, which reads committed state on its own direct
+The gate has two keys, one per fwapg fix, because a database can have either alone (#336):
+
+- **Head case** (`frs_fwapg_head_current()`): `fwa_locatealong()` places a measure at a stream's head. It comes with fwapg#41's rework, on branch `indexpoint-tiebreak`. `newgraph` carries a migration of the **same filename** that replaces `fwa_indexpoint()` alone, so a path into a checkout can name the wrong one: write the file out of the branch, as above.
+- **Watershed** (`frs_fwapg_watershed_current()`): `fwa_watershedatmeasure()` does not raise `line_interpolate_point`. `newgraph`'s `drop_exbc` migration ends it, and so does the rework, by itself and another way.
+
+A gated test **skips** without its fix, saying what is missing.
+`FRESH_FWAPG_CURRENT=true` says the database should already have both: then a test
+whose fix is absent runs and fails, and so does that fix's gate test in
+`test-frs_fwapg_gate.R`, which reads committed state on its own direct
 connection (never a trial's) so neither an unreachable database nor a
-rolled-back trial can turn the suite green.
+rolled-back trial can turn the suite green. On a database `docker/load.sh`
+builds from `newgraph`, it reports the watershed fix present and the head case
+**failing**, which is true of it.
 
 **One trial at a time per database.** A migration's DDL takes
 `AccessExclusiveLock` on every function it replaces, held for the whole of the
