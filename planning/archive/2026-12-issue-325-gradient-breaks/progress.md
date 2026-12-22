@@ -87,6 +87,6 @@ mandate; the merge stays with me.
 ## Phase 1, 2026-12-22
 - Completed: 1a to 1g. `exits` in `frs_break_find()` and `breaks_gradient_exits` in `frs_habitat()`, both off by default, with the finders' default SQL frozen; link unchanged by reach, by call and by its suite; measured in `research/gradient_breaks.md`; #257 closed and split into #391, #392 and #393 on the gradient track
 - Changed from the plan: elapsed time of a whole `frs_habitat()` run was measured on Burton Creek's subtree, not on Bulkley, whose four species ran side by side; the finder and the splitter were timed on Bulkley. link's reach also lists `frs_habitat()` and `.frs_persist_barriers()`, reached only from a link `data-raw/` script
-- Commits: 22074338, 85d28288, 5a7995fe, 10caecbf, 5ea19871, efcd0b6f, 86b3d676, 1b50ad95, and the code-check fixes e517c1df, ddcade12, 4610a520 ac5c7c47
+- Commits: 22074338, 85d28288, 5a7995fe, 10caecbf, 5ea19871, efcd0b6f, 86b3d676, 1b50ad95, and the code-check fixes e517c1df, ddcade12, 4610a520 and ac5c7c47
 - Review: `/code-check branch`, five rounds (6, 5, 7, 2 and 0 findings), ended on enumeration; `review-verdict.md`
 - Next: archive, PR
