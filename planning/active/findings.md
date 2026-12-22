@@ -64,7 +64,20 @@ The #324 build's data directory was inside a worktree that has since been remove
 
 `bcdata` 0.16.0.post1 makes `utm_zone`, `utm_easting` and `utm_northing` `numeric` (live: `integer`), adds `objectid`, and sets no primary key. `observation_key` hashes the three as text: computed both ways on the loaded source it is equal on all 382,527 rows, so the types change no key.
 
-**The live keys and the new ones still differ, because the source's own text changed.** 306,027 of the live source's 378,947 distinct keys are in the new source. Of the 72,920 that are not, 71,302 are `Releases Database: release_id N` rows and 1,609 are `FDIS Database` rows: `source` carries the province's record numbers, and leaving `source` out of the key matches 343,601 of 345,211. So an `observation_key` is not stable across source refreshes, which bcfishobs's README calls persistent. Phase 2's comparison is on shared keys, with the rest accounted for by `source`. Logs: `data-raw/logs/bcfishobs_load_334/source_table.txt`.
+**Corrected 2026-12-22: the live source table is not the edition the live observations were made from.** Comparing source tables, 306,027 of the live one's 378,947 keys are in the new one, and most of the rest are `Releases Database: release_id N` rows. I read that as the province renumbering its releases. It is not: all 74,495 release keys in the live *observations* are in the new build, while the live source table holds other release ids (22,948-27,489, against 13-83,289 in both the live observations and the new source). Only 299,498 of the 375,962 live observations have their key in the live source table. `source_table.txt` compares the tables, so it says nothing on how stable a key is.
+
+## The scratch build against the live observations, and against itself (2026-12-22)
+
+| | live | first load | stage 4 again, same source |
+|---|---|---|---|
+| source rows | 378,971 | 382,527 | 382,527 |
+| observations | 375,962 | 375,959 | 375,963 |
+
+- Live against the second run: 374,193 shared keys, 99.35% on the same blue line at the same measure. 1,769 live keys, all `FDIS Database`, are not in the new source: about 0.5% of keys go between these editions (`compare.txt`).
+- **The build moves as much against itself.** Two runs on one source share 375,958 keys, 99.37% in the same place; one key is in the first only and five in the second only (`compare_rerun.txt`). So the difference from live is no sign of a loader fault.
+- **Every observation placed differently, in both comparisons, is a tie.** `process.sql` keeps one nearest segment per blue line (`DISTINCT ON ... ORDER BY observation_key, blue_line_key, distance_to_stream`) with no order among equals. Two segments meeting at a vertex are often equally near, and the one kept decides the line's `waterbody_key`, so a lake or wetland observation can lose its lake's line and match one farther off, up to 1,479 m farther.
+- **It can drop an observation.** The final insert calls `FWA_LocateAlong()` in its `SELECT` list, so a measure that function cannot place gives no row. The matches numbered 375,965 in both runs, and 375,959 and 375,963 were stored. One case followed: blue line 359500676, two segments meeting at 900 m, equally near. Kept as the lower one the measure is 900, and `fwa_locatealong()` picks the upper segment, which starts 8.5e-6 m above 900 (it compares at 4 decimals), and finds nothing. That is not #336's head case, and the rework has the same comparison.
+- Filed on our fork as an upstream draft: NewGraphEnvironment/bcfishobs#3. It blocks nothing here.
 
 ## Errors Encountered
 

@@ -85,3 +85,17 @@ mandate; the merge stays with me.
 - `docker/load.sh`: argument check, `--bcfishobs-only`, stage 4 repeats upstream's two load steps. The three input tables are checked for rows before `process.sql`, which empties `observations`, and `observations` after it.
 - Smoke test (56 s) reached the end and stopped on 0 observations, as planned; three refusals behave. Logs in `data-raw/logs/bcfishobs_load_334/`.
 - Next: Phase 2, the full load, with Phase 3 beside it.
+
+## Phase 2, 2026-12-22
+- Full load `--bcfishobs` on an empty directory: 3 h 15 min (15:50 to 19:06 UTC), exit 0, 375,959 observations. Stage 4 again: 14 min, exit 0, 375,963.
+- `compare.R` against live and against the first run: every observation placed differently is a tie in bcfishobs's own matching. `first_instance.tsv` holds one container id and start time throughout.
+- Commits: c01d0021, 103462dc, and the one that carries this entry.
+
+## Phase 3, 2026-12-22
+- Two gate keys, `local_fwapg_current()`, the migration-trial test. Suite on the live database against main: 965 shared tests, none differ.
+- Commits: 13fadaf2, bff98f07.
+
+## Phase 4, 2026-12-22
+- Eight gate states as planned (`gate_states.txt`); the live functions are unchanged after the trials.
+- Suites (`suites.txt`): on the scratch build one shared test differs, the watershed test, which main skips and the branch runs and passes. 0 failed or errored anywhere.
+- Next: `/code-check` round 3, #336's body, tear-down, archive, PR.

@@ -41,10 +41,10 @@ Decided by the planning session, 2026-12-21, as mechanism. No fork here stores d
 
 - [x] Before building: bash "$T/skills/_shared/members_check.sh" origin 357 357-backlog-move-12-local-database-build-che --batch 13
 - [x] `data-raw/logs/bcfishobs_load_334/run.sh`, adapted from `docker_rebuild_324/run.sh` (disk watchdog kept, UTC stamps, exit status written last), calling `instance.sh` for every compose command. It refuses a data directory that already exists for the full load only, so the `--bcfishobs-only` runs can use it; the stamp records the fresh, fwapg and bcfishobs commits
-- [ ] Check 5433 is free and at least 100 GB of disk is; commit; then run the loader once with `--bcfishobs` on an empty data directory, in the background. Last time stages 1-3 took 2 h 42 min and about 60 GB. While it runs, edit nothing under `docker/`, `inst/extdata/` or `data-raw/logs/bcfishobs_load_334/`, and merge nothing into the branch: bash reads `load.sh` and `run.sh` as it goes. Phase 3 needs none of them
-- [ ] If stage 4 fails after stages 1-3, fix it and rerun with `--bcfishobs-only`; keep both logs and say in the record that the pass came from two runs
-- [ ] `compare.sh` against the live database, read-only on that side: row counts of the four tables; `observations` by match type; and, for the observation keys on both, the share with the same blue line and measure. The source has grown (382,527 rows in the parquet, 378,971 on live), so counts will differ: account for the difference by keys only on one side, not by a tolerance. List every shared key placed differently and class it as a distance tie or not: `process.sql` breaks ties in no fixed order and the two databases run different GEOS versions, so ties are expected. Any that is not a tie is explained before the PR
-- [ ] Run `--bcfishobs-only` a second time on the loaded instance: same counts, no error
+- [x] Check 5433 is free and at least 100 GB of disk is; commit; then run the loader once with `--bcfishobs` on an empty data directory, in the background. Last time stages 1-3 took 2 h 42 min and about 60 GB. While it runs, edit nothing under `docker/`, `inst/extdata/` or `data-raw/logs/bcfishobs_load_334/`, and merge nothing into the branch: bash reads `load.sh` and `run.sh` as it goes. Phase 3 needs none of them
+- [x] (not needed: it passed in one run) If stage 4 fails after stages 1-3, fix it and rerun with `--bcfishobs-only`; keep both logs and say in the record that the pass came from two runs
+- [x] `compare.sh` against the live database, read-only on that side: row counts of the four tables; `observations` by match type; and, for the observation keys on both, the share with the same blue line and measure. The source has grown (382,527 rows in the parquet, 378,971 on live), so counts will differ: account for the difference by keys only on one side, not by a tolerance. List every shared key placed differently and class it as a distance tie or not: `process.sql` breaks ties in no fixed order and the two databases run different GEOS versions, so ties are expected. Any that is not a tie is explained before the PR
+- [x] Run `--bcfishobs-only` a second time on the loaded instance: same counts, no error
 
 ## Phase 3: Key each gated test on its own behaviour (#336)
 
@@ -56,12 +56,12 @@ Decided by the planning session, 2026-12-21, as mechanism. No fork here stores d
 - [x] `test-frs_fwapg_gate.R`: each behaviour test uses its own key; the watershed test's red side asks the watershed key of the plain connection; the `FRESH_FWAPG_CURRENT` test becomes two, one per behaviour, still on their own direct connection; the comments say that either migration ends the error, and how, and that `newgraph`'s tie-break file is not the rework
 - [x] `test-frs_migration_trial.R`, "the real fwapg migrations pass the screen": it asserts `include_disconnected`, so it fails on any trial without the rework. Assert instead that the `whse_basemapping` function definitions change inside the trial and are identical after it. Skip only when the database already has both behaviours; otherwise a trial that changes nothing fails
 - [x] `CLAUDE.md`, the pending-migration section: which migration gives which behaviour; an example that writes the rework's file out of fwapg's `indexpoint-tiebreak` branch with `git show` (it has the same filename as newgraph's, so a path into a checkout names the wrong one); and what `FRESH_FWAPG_CURRENT=true` reports on a newgraph build
-- [ ] `research/fwa_point_snap.md`: it says every change belongs to the tie-break migration and that `drop_exbc` moves nothing on fresh's paths. The sweep never ran `drop_exbc` alone; correct it from Phase 4's result, with its date
+- [x] `research/fwa_point_snap.md`: it says every change belongs to the tie-break migration and that `drop_exbc` moves nothing on fresh's paths. The sweep never ran `drop_exbc` alone; correct it from Phase 4's result, with its date
 
 ## Phase 4: Prove the gate on both databases (#336)
 
 - [ ] Before building: bash "$T/skills/_shared/members_check.sh" origin 357 357-backlog-move-12-local-database-build-che --batch 13
-- [ ] Run the gate and trial test files in each state below, count skips apart from passes, and commit the result table to `data-raw/logs/bcfishobs_load_334/`. A trial on the live database locks the functions it replaces for its length, so read `pg_stat_activity` first and run it only when nothing else is connected
+- [x] Run the gate and trial test files in each state below, count skips apart from passes, and commit the result table to `data-raw/logs/bcfishobs_load_334/`. A trial on the live database locks the functions it replaces for its length, so read `pg_stat_activity` first and run it only when nothing else is connected
 
   Live database (neither fix):
   - plain: head skips, watershed skips, each naming what is missing
@@ -76,7 +76,7 @@ Decided by the planning session, 2026-12-21, as mechanism. No fork here stores d
   - trial of the rework: both pass
 
   "The real fwapg migrations" test skips in the four states with no trial files and passes in the four trials.
-- [ ] Full suite against the live database and the scratch build, compared test by test with `origin/main`; `lintr` on the changed files
+- [x] Full suite against the live database and the scratch build, compared test by test with `origin/main`; `lintr` on the changed files
 
 ## Phase 5: Record and hand over
 
