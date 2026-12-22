@@ -66,11 +66,10 @@ local_fwapg <- function(env = parent.frame()) {
 # The source of a function in whse_basemapping, lower case with its whitespace
 # removed, so the keys below do not depend on layout; character(0) if absent.
 frs_fwapg_src <- function(conn, fn) {
-  src <- DBI::dbGetQuery(conn, sprintf(
-    "SELECT p.prosrc FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-     WHERE n.nspname = 'whse_basemapping' AND p.proname = %s",
-    DBI::dbQuoteString(conn, fn)))$prosrc
-  tolower(gsub("[[:space:]]+", "", src))
+  sql <- paste("SELECT p.prosrc FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace",
+               "WHERE n.nspname = 'whse_basemapping' AND p.proname =",
+               DBI::dbQuoteString(conn, fn))
+  tolower(gsub("[[:space:]]+", "", DBI::dbGetQuery(conn, sql)$prosrc))
 }
 
 # Two fwapg fixes fresh depends on, one key each (#336): a database can have

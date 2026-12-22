@@ -81,10 +81,9 @@ skip_unless_head_case <- function(conn, blk, m) {
 head_blk <- 360447231L
 
 test_that("fwa_locatealong() resolves a measure at a stream's head", {
-  conn <- local_fwapg_current(
-    frs_fwapg_head_current,
-    paste("fwapg's fwa_locatealong() cannot place a measure at a stream's head",
-          "(the rework on fwapg branch indexpoint-tiebreak does)"))
+  missing <- paste("fwapg's fwa_locatealong() cannot place a measure at a stream's head",
+                   "(the rework on fwapg branch indexpoint-tiebreak does)")
+  conn <- local_fwapg_current(frs_fwapg_head_current, missing)
   m <- blk_top(conn, head_blk)
   skip_if(is.na(m), sprintf("blue line %d is not on this database", head_blk))
   skip_unless_head_case(conn, head_blk, m)
@@ -108,10 +107,9 @@ err_blk <- 359434058L
 err_m <- 159
 
 test_that("fwa_watershedatmeasure() no longer errors where it used to", {
-  conn <- local_fwapg_current(
-    frs_fwapg_watershed_current,
-    paste("fwapg's fwa_watershedatmeasure() can raise a line_interpolate_point error",
-          "(migration 202610131654__watershedatmeasure_drop_exbc ends it)"))
+  missing <- paste("fwapg's fwa_watershedatmeasure() can raise a line_interpolate_point error",
+                   "(migration 202610131654__watershedatmeasure_drop_exbc ends it)")
+  conn <- local_fwapg_current(frs_fwapg_watershed_current, missing)
   n <- DBI::dbGetQuery(conn, sprintf(
     "SELECT count(*) AS n FROM whse_basemapping.fwa_stream_networks_sp
      WHERE blue_line_key = %d AND downstream_route_measure <= %s", err_blk, err_m))$n
