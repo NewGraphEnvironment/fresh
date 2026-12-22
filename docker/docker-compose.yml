@@ -4,7 +4,8 @@
 #   cd docker
 #   docker compose up -d db                   # start PostGIS
 #   docker compose run --rm loader            # load fwapg data + falls
-#   docker compose run --rm loader --bcfishobs  # optional: load fish observations
+#   docker compose run --rm loader --bcfishobs-only  # optional: add fish observations
+#                                             # (--bcfishobs does both in one run)
 #   docker compose down                       # stop
 #   docker compose down -v                    # stop + delete data
 #

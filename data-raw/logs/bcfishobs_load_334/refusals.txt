@@ -1,0 +1,15 @@
+# load --bcfishob (a typo): rc=2
+ERROR: unknown argument '--bcfishob'
+usage: load.sh [--bcfishobs | --bcfishobs-only]
+
+# load --bcfishobs, BCFISHOBS_DIR an empty directory: rc=1
+ERROR: /home/bcfishobs/db/v0.2.0.sql not found
+Set BCFISHOBS_DIR to a current clone of smnorris/bcfishobs.
+
+# load --bcfishobs-only over a schema stopped after v0.2.0: rc=1
+CREATE SCHEMA
+ERROR: the bcfishobs schema is incomplete (no uq_species_code on whse_fish.species_cd).
+An earlier run stopped partway, or it predates bcfishobs v0.3.2. If nothing in it
+is needed, drop it and run the loader again with --bcfishobs-only:
+  DROP SCHEMA IF EXISTS bcfishobs CASCADE;
+  DROP TABLE IF EXISTS whse_fish.wdic_waterbodies, whse_fish.species_cd;

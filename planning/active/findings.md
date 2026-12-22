@@ -60,6 +60,12 @@ In flight elsewhere: fwapg's follow-up for the `fwa_indexpoint()` rework is open
 
 The #324 build's data directory was inside a worktree that has since been removed. The stopped `fresh-db-rebuild` container still points at it, so this move needs a full load.
 
+## The source table bc2pg makes, against the live one (measured 2026-12-22)
+
+`bcdata` 0.16.0.post1 makes `utm_zone`, `utm_easting` and `utm_northing` `numeric` (live: `integer`), adds `objectid`, and sets no primary key. `observation_key` hashes the three as text: computed both ways on the loaded source it is equal on all 382,527 rows, so the types change no key.
+
+**The live keys and the new ones still differ, because the source's own text changed.** 306,027 of the live source's 378,947 distinct keys are in the new source. Of the 72,920 that are not, 71,302 are `Releases Database: release_id N` rows and 1,609 are `FDIS Database` rows: `source` carries the province's record numbers, and leaving `source` out of the key matches 343,601 of 345,211. So an `observation_key` is not stable across source refreshes, which bcfishobs's README calls persistent. Phase 2's comparison is on shared keys, with the rest accounted for by `source`. Logs: `data-raw/logs/bcfishobs_load_334/source_table.txt`.
+
 ## Errors Encountered
 
 | Error | Resolution |

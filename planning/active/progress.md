@@ -79,3 +79,9 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-22
+- Resumed; nothing in the plan's files had moved on main. Members FREE.
+- `docker/load.sh`: argument check, `--bcfishobs-only`, stage 4 repeats upstream's two load steps. The three input tables are checked for rows before `process.sql`, which empties `observations`, and `observations` after it.
+- Smoke test (56 s) reached the end and stopped on 0 observations, as planned; three refusals behave. Logs in `data-raw/logs/bcfishobs_load_334/`.
+- Next: Phase 2, the full load, with Phase 3 beside it.
