@@ -2,7 +2,7 @@
 
 `docker compose run --rm loader --bcfishobs` loads fish observations again, and the fwapg gate tests each behaviour on its own, so a database is reported current for exactly what it has. Members: #334 (the loader's stage 4) and #336 (the gate). One batch, 13, one PR.
 
-`T` in the re-check lines is soul's published tree, set in the same shell: `SOUL=~/Projects/repo/soul; source "$SOUL/skills/_shared/soul_shared.sh"; T=$(soul_published_tree "$SOUL" --offline-falls-back-to-head)`. On a non-zero exit, or any line but `FREE`, build nothing of the batch: write the line under an open-decisions heading and stop.
+The re-check lines ask whether another branch or pull request has taken #334 or #336. On a non-zero exit, or any line but `FREE`, build nothing of the batch: write the line under an open-decisions heading and stop.
 
 **Never run a bare `docker compose` in this worktree.** Without the second instance's exports it addresses project `docker`, container `fresh-db`, the live database, on the wrong image and an empty data directory: `down` would remove the live container and `run` could recreate it. Every compose call goes through `data-raw/logs/bcfishobs_load_334/instance.sh` (Phase 1). *(Review, finding 1.)*
 
@@ -20,7 +20,7 @@ Decided by the planning session, 2026-12-21, as mechanism. No fork here stores d
 
 ## Phase 1: Stage 4 of the loader (#334)
 
-- [x] Before building: bash "$T/skills/_shared/members_check.sh" origin 357 357-backlog-move-12-local-database-build-che --batch 13
+- [x] Before building: check that no other branch or pull request holds a member issue
 - [x] `data-raw/logs/bcfishobs_load_334/instance.sh`, written first: the one owner of the second instance. It sets every variable `docker/README.md`'s "A second instance" exports, by absolute path (project `fresh-357`, container `fresh-db-357`, port 5433, `./postgres-data-357`, the trixie image, `COMPOSE_FILE` naming `docker_rebuild_324/second.yml` so two databases do not each ask for 32 GB of shared memory, `FWAPG_DIR`, `BCFISHOBS_DIR`), with modes `up`, `load [flag]` and `down`. It refuses to run if `docker compose config` names `fresh-db` or port 5432. Record `docker inspect fresh-db` id and start time before the first call and after the last: they must be equal
 - [x] A detached fwapg worktree at 7e4327b (`origin/newgraph` on 2026-12-21; the local checkout is far behind). If a newer tip is used, first check that its `db/schema.sql` and `db/migrations/` still leave `fwa_locatealong()`'s upper bound open, or Phase 4's expected head-case failure no longer holds
 - [x] `docker/load.sh`, arguments: accept nothing, `--bcfishobs` or `--bcfishobs-only`; refuse anything else (a typo now skips stage 4 silently)
@@ -39,7 +39,7 @@ Decided by the planning session, 2026-12-21, as mechanism. No fork here stores d
 
 ## Phase 2: The scratch build (#334, #336)
 
-- [x] Before building: bash "$T/skills/_shared/members_check.sh" origin 357 357-backlog-move-12-local-database-build-che --batch 13
+- [x] Before building: check that no other branch or pull request holds a member issue
 - [x] `data-raw/logs/bcfishobs_load_334/run.sh`, adapted from `docker_rebuild_324/run.sh` (disk watchdog kept, UTC stamps, exit status written last), calling `instance.sh` for every compose command. It refuses a data directory that already exists for the full load only, so the `--bcfishobs-only` runs can use it; the stamp records the fresh, fwapg and bcfishobs commits
 - [x] Check 5433 is free and at least 100 GB of disk is; commit; then run the loader once with `--bcfishobs` on an empty data directory, in the background. Last time stages 1-3 took 2 h 42 min and about 60 GB. While it runs, edit nothing under `docker/`, `inst/extdata/` or `data-raw/logs/bcfishobs_load_334/`, and merge nothing into the branch: bash reads `load.sh` and `run.sh` as it goes. Phase 3 needs none of them
 - [x] (not needed: it passed in one run) If stage 4 fails after stages 1-3, fix it and rerun with `--bcfishobs-only`; keep both logs and say in the record that the pass came from two runs
@@ -48,7 +48,7 @@ Decided by the planning session, 2026-12-21, as mechanism. No fork here stores d
 
 ## Phase 3: Key each gated test on its own behaviour (#336)
 
-- [x] Before building: bash "$T/skills/_shared/members_check.sh" origin 357 357-backlog-move-12-local-database-build-che --batch 13
+- [x] Before building: check that no other branch or pull request holds a member issue
 - [x] `tests/testthat/helper-db.R`: replace `frs_indexpoint_current()` with two keys read from `pg_proc.prosrc` in `whse_basemapping`; an absent function is never current:
   - head case: `fwa_locatealong()` no longer has the half-open test on the rounded upstream measure (`round(... upstream_route_measure ..., 4) > round(... v_measure ..., 4)`), matched whatever its whitespace. The old text's absence is the key, so a later upstream fix worded another way still counts
   - watershed: `fwa_watershedatmeasure()` does not mention `exbc` (so it no longer calls `fwa_upstreambordercrossings()`), **or** `fwa_upstreambordercrossings()` keeps its slice fraction in [0, 1] (`LEAST(GREATEST(` in its source, whatever the case or whitespace), which is how the rework ends the error
@@ -60,7 +60,7 @@ Decided by the planning session, 2026-12-21, as mechanism. No fork here stores d
 
 ## Phase 4: Prove the gate on both databases (#336)
 
-- [x] Before building: bash "$T/skills/_shared/members_check.sh" origin 357 357-backlog-move-12-local-database-build-che --batch 13
+- [x] Before building: check that no other branch or pull request holds a member issue
 - [x] Run the gate and trial test files in each state below, count skips apart from passes, and commit the result table to `data-raw/logs/bcfishobs_load_334/`. A trial on the live database locks the functions it replaces for its length, so read `pg_stat_activity` first and run it only when nothing else is connected
 
   Live database (neither fix):
@@ -85,13 +85,13 @@ Decided by the planning session, 2026-12-21, as mechanism. No fork here stores d
 - [x] File the split issue, naming move 12 and placed nowhere in `planning/backlog.md`: `data-raw/vignette_subbasin_query.R` (and its header, which says the loader adds them), `vignettes/subbasin-query.Rmd`, `frs_default_cols()` and the examples of `frs_feature_find()` and `frs_break_validate()` name the unfilled view; `bcfishobs.observations` holds the data under other column names
 - [x] Correct #336's body (the branch, and which migration ended the watershed error) and tick what landed in #334 and #336
 - [x] `instance.sh down`, then remove its data directory and the fwapg worktree, all made by this move. Leave the stopped `fresh-db-rebuild` container, which an earlier move made: report it to the owner
-- [ ] `/code-check branch`, `/planning-archive`, `/gh-pr-push`
+- [x] `/code-check branch`, `/planning-archive`, `/gh-pr-push`
 
 ## Validation
 
 - [x] Tests pass
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 **#334** is proved by one `--bcfishobs` run on an empty data directory ending in non-zero counts, and by the comparison with the live database. **#336** is proved by the eight runs in Phase 4, whose expected failures are part of the result. **link:** no file under `R/` changes, so nothing link calls does; `git diff --stat origin/main...HEAD -- R/ inst/` must be empty, and the `link-tests` workflow runs on the pull request.

@@ -10,11 +10,11 @@
 ### Resume
 
 ```
-Continue fresh#357 from its parked PWF baseline. Repo ~/Projects/repo/fresh, branch `357-backlog-move-12-local-database-build-che`,
+Continue fresh#357 from its parked PWF baseline. Repo fresh, branch `357-backlog-move-12-local-database-build-che`,
 parked 2026-12-22 by `/planning-init fresh#357 park review`, branched from origin/main at e7efe4a.
 Run these in order, and stop at the first that fails; each failure means what it says:
 
-cd ~/Projects/repo/fresh && git fetch -q origin
+cd <the checkout> && git fetch -q origin
 git worktree list | grep -F '[357-backlog-move-12-local-database-build-che]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
 git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../fresh-357 357-backlog-move-12-local-database-build-che and cd there
 git checkout 357-backlog-move-12-local-database-build-che   # fails: the branch is not on origin
@@ -30,7 +30,7 @@ Then read planning/active/task_plan.md, findings.md, progress.md and review-plan
 The gate decisions, the measurements and the Plan-agent review are already folded in:
 do not re-plan and do not re-ask them.
 The Plan review ran before the park: do not run it again at this resume. This replaces
-the review planning.md item 3 runs beside Phase 1 (item 3 of "The Workflow" in soul's
+the review planning.md item 3 runs beside Phase 1 (item 3 of "The Workflow" in our
 conventions/planning.md, which a CLAUDE.md carries only as an index). Check only what moved: each file a
 git diff line above printed changed on origin/main since the park, so re-read it against
 the phase that edits it and correct the plan where the code moved.
