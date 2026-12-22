@@ -23,9 +23,7 @@ more digits than fresh keeps matches nothing.
 }
 \details{
 The number is written with 10 significant digits and a decimal point,
-whatever \code{options(OutDec)} says. An infinite value, such as the top of a
-channel width range whose maximum is blank in the thresholds CSV, is
-written \verb{'Infinity'::double precision}.
+whatever \code{options(OutDec)} says.
 
 Do not use it for a route measure. A measure is a position, and 10 digits
 can name a point outside the segment it was read from.
