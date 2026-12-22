@@ -83,3 +83,8 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-22 (running)
+- Completed: 1a to 1c (default SQL frozen, `exits` in `frs_break_find()`, `breaks_gradient_exits` in `frs_habitat()`, defects put back and caught); 1d's reach and call comparisons, 0 differences
+- Commits: 22074338, 85d28288, 5a7995fe, 10caecbf
+- Next: 1d link's suite, 1e measurement and `research/gradient_breaks.md`, 1f docs, 1g #257's three issues

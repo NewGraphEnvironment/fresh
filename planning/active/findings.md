@@ -133,3 +133,31 @@ BULK main flow: 10,008 lines, 837,864 sampled vertices, 1 line with two vertices
 
 | Error | Resolution |
 |-------|------------|
+
+## The tests bite (2026-12-22)
+
+Each defect was put back in its own detached worktree at 10caecbf and the filter `frs_break$|baseline_85|habitat_exits|persist_barriers` run there (49 tests; the control passed 217 expectations with 0 failures and 0 skips). Every defect fails at least one test.
+
+| defect | tests that fail |
+|---|---|
+| exit SQL removed | "exits adds a statement piece only when asked for"; "exits land where an independent grouping..."; "each kind of steep run gets the exit its rule says"; "exits split segments, are not barriers, and only ever narrow access" |
+| an exit at every gentle vertex above an island | "exits land where..."; "each kind of steep run..." |
+| exit label written as `gradient` | the same four as "exit SQL removed" |
+| `min_length` ignored for exits | "exits land where..."; "each kind of steep run..." |
+| `frs_break_find()` default TRUE | "exits adds a statement piece..."; "exits land where..."; "default break calls send the SQL frozen before #85" |
+| `frs_habitat()` default TRUE | "breaks_gradient_exits must be a single TRUE or FALSE"; "exits split segments..." |
+| label update unrestricted, sequential body | "both frs_habitat() paths pass exits on..."; "exits split segments..." |
+| label update unrestricted, mirai body | "both frs_habitat() paths pass exits on..." |
+| `exits` not passed in the mirai body (installed build) | "both frs_habitat() paths..."; "a parallel run with exits gives the sequential run's segments" |
+| exits written to `to_barriers` | "exits split segments..."; "an exit break in the source is not written as a barrier" |
+
+## link is unchanged (2026-12-22, link `origin/main` c5acfc0f)
+
+- **Reach** (`data-raw/logs/break_exits_85/link_reach.txt`): 144 fresh functions reachable on main, 146 on the branch. Changed: `frs_break_find()`, its two builders, `frs_habitat()` and `.frs_persist_barriers()`. New: `.frs_break_exit_sql()` and `.frs_flag_required()`. `frs_habitat()` and what only it calls are in the list because link's `data-raw/compare_adms.R` calls it; no file in link's `R/` does.
+- **link's call, both installs** (`link_call_SKGT.csv`): 12,698 rows with link's four classes and 17,110 with its ten-class ladder, 0 rows differing either way.
+- link's live tests write fixed `working.*` and `working_bulk.*` names, so its database tests run against one install at a time.
+
+## Seen while measuring (2026-12-22)
+
+- In Bulkley, at classes 0.0549 / 0.1049 / 0.15 / 0.25, 43 main-flow segments have a barrier of 15 % or steeper within 1 m above their start and an exit further up. Only one (blue line 360783547) has no other split between the two, so only there does an exit change access.
+- `frs_habitat()` over the whole Bulkley group with four species and exits off had not finished after about 6 minutes; it was in the connectivity step, on the insert into `pg_temp.frs_bkt_keys_bt_lake_rearing`. This is existing behaviour, not this branch's. The measurement runs one species per job at every species' gradients, so the jobs split alike and run side by side.
