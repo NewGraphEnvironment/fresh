@@ -6,7 +6,7 @@
 
 ## What is sampled
 
-A gradient is taken at each vertex of a line's segments of FWA edge type 1000, 1050, 1100, 1150, 1250, 1350, 1410, 2000 or 2300: the elevation `distance` metres upstream (100 by default) less the elevation at the vertex, over that distance. Nothing is sampled at a fixed interval; the `interval` argument is not used. A vertex with less than `distance` metres of stream above it has no gradient and is not used, nor has any vertex on a segment of another edge type.
+A gradient is taken at each vertex the finder samples (`blk_filter` in `?frs_break_find`): the elevation `distance` metres upstream (100 by default) less the elevation at the vertex, over that distance. Nothing is sampled at a fixed interval; the `interval` argument is not used. A vertex with less than `distance` metres of stream above it has no gradient and is not used.
 
 Consecutive vertices of one class form an island, and the break is the island's lowest measure, its downstream end. That is where a fish moving upstream meets it.
 
@@ -14,7 +14,7 @@ An exit is the first sampled vertex above a steep **run** that is not steep, so 
 
 ## #85's questions
 
-**What interval does bcfishpass use?** None. Its `gradient_barriers_load.sql` (read at bcfishpass commit 7f444f1b) takes a gradient at each vertex of the same edge types, over the 100 m upstream, as fresh does; fresh's class mode is that query with configurable classes.
+**What interval does bcfishpass use?** None. Its `gradient_barriers_load.sql` (read at bcfishpass commit 7f444f1b) takes a gradient at each vertex of the same lines and edge types as fresh's default, over the 100 m upstream; fresh's class mode is that query with configurable classes.
 
 **Does bcfishpass record both edges?** No. It keeps the lowest measure of each island of its eight classes (5 to 30 %) and drops class 0, so nothing marks the return to gentle water. That is why `exits` is off by default.
 

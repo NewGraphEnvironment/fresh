@@ -156,7 +156,7 @@ Each defect was put back in its own detached worktree at 10caecbf and the filter
 - **Reach** (`data-raw/logs/break_exits_85/link_reach.txt`): 144 fresh functions reachable on main, 146 on the branch. Changed: `frs_break_find()`, its two builders, `frs_habitat()` and `.frs_persist_barriers()`. New: `.frs_break_exit_sql()` and `.frs_flag_required()`. `frs_habitat()` and what only it calls are in the list because link's `data-raw/compare_adms.R` calls it; no file in link's `R/` does.
 - **link's call, both installs** (`link_call_SKGT.csv`): 12,698 rows with link's four classes and 17,110 with its ten-class ladder, 0 rows differing either way.
 - **link's suite, both installs** (`link_suite.txt`): 106 files, 1,795 tests, 0 failing and 0 differing in status or expectation count; 10 skipped on both sides.
-- link's live tests write fixed `working.*` and `working_bulk.*` names, so its database tests run against one install at a time.
+- link's live tests write fixed `working.*` and `working_bulk.*` names, so its database tests run against one install at a time. That includes the tile tests, which do not call `skip_if_no_db()` but build one fixed schema (`zz_lnk_tiles_test`): run side by side, three of them failed on both sides; one side at a time, all 24 pass.
 
 ## Seen while measuring (2026-12-22)
 

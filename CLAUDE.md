@@ -219,7 +219,7 @@ fails in a way nobody can reproduce. So a live test never writes a fixed
   and drop the ones no running suite owns.
 - A live test of `frs_habitat(workers > 1)` runs the **installed** fresh: the
   mirai job body calls `library(fresh)`, so a daemon never sees `load_all()`.
-  Such a test probes a daemon for the branch's code and skips without it; run
+  Such a test probes a daemon for the newest function the job body needs and skips without it, since an older install fails on an unknown argument instead; run
   it from `devtools::check()`, or `R CMD INSTALL --library=<lib> .` and
   `R_LIBS=<lib> Rscript -e 'testthat::test_file("tests/testthat/<file>", package = "fresh", load_package = "installed")'`.
 - A `FRESH_FWAPG_TRIAL` run (below) holds locks on fwapg's functions for the
@@ -324,7 +324,7 @@ Small durable technical reference for internal behavior worth remembering.
 
 ### Gradient breaks (`frs_break_find()`)
 
-- A gradient is taken at each vertex of the edge types the SQL lists (1000, 1050, 1100, 1150, 1250, 1350, 1410, 2000, 2300), over the `distance` metres (100) upstream of it, and consecutive vertices of one class form an island. The break is the island's lowest measure: its downstream end, where a fish moving upstream meets it. That is bcfishpass's rule, and it is the default.
+- A gradient is taken at each vertex the finder samples (`blk_filter` in `?frs_break_find`), over the `distance` metres (100) upstream of it, and consecutive vertices of one class form an island. The break is the island's lowest measure: its downstream end, where a fish moving upstream meets it. That is bcfishpass's rule, and it is the default.
 - `exits = TRUE` (#85; `breaks_gradient_exits` in `frs_habitat()`) also writes the first sampled vertex above a steep **run** that is not steep. A run is a maximal stretch of steep vertices and may hold several class islands; a change of class inside it is already a break. A run that reaches the last sampled vertex of its stream has no exit.
 - An exit is a place to split, not a barrier: `label = 'gradient_exit'`, `gradient_class = 0`. `frs_habitat_classify()` never blocks on it, and `.frs_persist_barriers()` never writes it to `to_barriers`. `frs_classify(breaks = )`, `frs_break_validate()` and `frs_barriers_minimal()` read every row they are given as a barrier, so filter exits out first.
 - An exit can still take access away, never add it: `frs_break_apply()` does not split within 1 m of a segment's end, so a barrier there blocks nothing until a second split leaves a piece above it.

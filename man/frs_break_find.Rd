@@ -53,7 +53,8 @@ Example: \code{c("5" = 0.05, "7" = 0.07, "15" = 0.15, "25" = 0.25)}.}
 
 \item{blk_filter}{Logical. If \code{TRUE} (default), only sample main
 flow lines (\code{blue_line_key = watershed_key}). Matches bcfishpass.
-\code{FALSE} samples all edge types including side channels.}
+\code{FALSE} samples side channels too. Either way, only vertices on FWA edge
+types 1000, 1050, 1100, 1150, 1250, 1350, 1410, 2000 and 2300 are sampled.}
 
 \item{overwrite}{Logical. If \code{TRUE}, drop \code{to} before creating.
 Default \code{TRUE}.}
@@ -81,13 +82,12 @@ table.}
 \code{conn} invisibly, for pipe chaining.
 }
 \description{
-Compute a gradient at each sampled vertex, over the \code{distance} metres
-upstream of it, and group consecutive steep vertices into islands. Vertices
-are sampled on FWA edge types 1000, 1050, 1100, 1150, 1250, 1350, 1410, 2000
-and 2300; other segments get no gradient. Produces a break
-point at the downstream end of each island, where a fish moving upstream
-meets it, suitable for \code{\link[=frs_break_apply]{frs_break_apply()}}. With \code{exits = TRUE} it also
-marks where the stream is gentle again upstream of the steep water.
+Compute a gradient at each sampled vertex (see \code{blk_filter}), over the
+\code{distance} metres upstream of it, and group consecutive steep vertices into
+islands. Produces a break point at the downstream end of each island, where
+a fish moving upstream meets it, suitable for \code{\link[=frs_break_apply]{frs_break_apply()}}. With
+\code{exits = TRUE} it also marks where the stream is gentle again upstream of
+the steep water.
 }
 \details{
 For locating point features on the network (crossings, falls,

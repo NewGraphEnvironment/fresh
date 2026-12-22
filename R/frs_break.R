@@ -1,12 +1,11 @@
 #' Find Gradient Break Locations on a Stream Network
 #'
-#' Compute a gradient at each sampled vertex, over the `distance` metres
-#' upstream of it, and group consecutive steep vertices into islands. Vertices
-#' are sampled on FWA edge types 1000, 1050, 1100, 1150, 1250, 1350, 1410, 2000
-#' and 2300; other segments get no gradient. Produces a break
-#' point at the downstream end of each island, where a fish moving upstream
-#' meets it, suitable for [frs_break_apply()]. With `exits = TRUE` it also
-#' marks where the stream is gentle again upstream of the steep water.
+#' Compute a gradient at each sampled vertex (see `blk_filter`), over the
+#' `distance` metres upstream of it, and group consecutive steep vertices into
+#' islands. Produces a break point at the downstream end of each island, where
+#' a fish moving upstream meets it, suitable for [frs_break_apply()]. With
+#' `exits = TRUE` it also marks where the stream is gentle again upstream of
+#' the steep water.
 #'
 #' For locating point features on the network (crossings, falls,
 #' observations), use [frs_feature_find()] instead.
@@ -35,7 +34,8 @@
 #'   Example: `c("5" = 0.05, "7" = 0.07, "15" = 0.15, "25" = 0.25)`.
 #' @param blk_filter Logical. If `TRUE` (default), only sample main
 #'   flow lines (`blue_line_key = watershed_key`). Matches bcfishpass.
-#'   `FALSE` samples all edge types including side channels.
+#'   `FALSE` samples side channels too. Either way, only vertices on FWA edge
+#'   types 1000, 1050, 1100, 1150, 1250, 1350, 1410, 2000 and 2300 are sampled.
 #' @param overwrite Logical. If `TRUE`, drop `to` before creating.
 #'   Default `TRUE`.
 #' @param exits Logical. If `TRUE`, also write a break at the upstream end of
@@ -161,7 +161,7 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
 #'   single-threshold mode.
 #' @param blk_filter Logical. If TRUE, only sample main flow lines
 #'   (`blue_line_key = watershed_key`). Default TRUE (matches
-#'   bcfishpass). FALSE samples all edge types.
+#'   bcfishpass). FALSE samples side channels too.
 #' @param exits Logical. If TRUE, add a row at the first vertex above each
 #'   steep run (see [frs_break_find()]). FALSE leaves the statement as it was.
 #' @noRd

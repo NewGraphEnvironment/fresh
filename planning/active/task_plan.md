@@ -17,7 +17,7 @@ No one approved this plan in the planning pane: it was drafted on 2026-12-22 by 
 
 Work the sections in order. Each checkbox is one commit with its tick, unless a line says otherwise.
 
-- [x] Before building: `bash "$T/skills/_shared/members_check.sh" origin 325 325-backlog-move-8-gradient-breaks --batch 8` (T from `soul_published_tree`). On a non-zero exit, or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
+- [x] Before building: check that no other session holds batch 8's issues. On any answer but free, build nothing of this batch: write it under `## Open decisions` and stop.
 
 ### 1a. The owner's answers
 

@@ -7,7 +7,8 @@
 #     ten-class ladder: entries, exits, exits too close to a segment's end to
 #     split at, segments before and after splitting, new segments under 5 m,
 #     and the finder's and the splitter's time with exits off, on, on, off.
-#     Also checks the finder's rows against the R oracle over the whole group.
+#     Also checks the finder's rows against the R oracle over the whole group,
+#     but for lines with two vertices at one measure.
 #   Rscript data-raw/break_exits_85.R link <GROUP> <lib of main> <lib of branch>
 #     link's own call from two installed builds, compared both ways.
 #   Rscript data-raw/break_exits_85.R habitat <GROUP or area> <SPECIES>
@@ -34,6 +35,16 @@ DBI::dbExecute(conn, "SET client_min_messages TO warning")
 run <- paste0("x85_", Sys.getpid())
 q <- function(...) DBI::dbGetQuery(conn, sprintf(...))
 x <- function(...) invisible(DBI::dbExecute(conn, sprintf(...)))
+# Drop this run's tables however the script ends: on.exit() does nothing at the
+# top level, and an exit finalizer also runs when an error halts Rscript.
+invisible(reg.finalizer(environment(), function(e) {
+  left <- q("SELECT relname FROM pg_class c
+             JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE nspname = 'working' AND relkind = 'r'
+               AND relname ~ '(^|_)%s_'", run)$relname
+  for (t in left) x("DROP TABLE IF EXISTS working.%s", t)
+  DBI::dbDisconnect(conn)
+}, onexit = TRUE))
 secs <- function(expr) {
   t0 <- Sys.time()
   force(expr)
@@ -297,4 +308,3 @@ if (mode == "slope") {
               GROUP BY 1 ORDER BY 1",
              paste0("'", groups, "'", collapse = ", ")), "mean_gradient")
 }
-DBI::dbDisconnect(conn)

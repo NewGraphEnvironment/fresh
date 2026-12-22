@@ -41,9 +41,8 @@ to output labels (optional).}
 \description{
 Find gradient-based access breaks and append break points from external
 sources (e.g. falls, crossings, dams). This is the expensive step in the
-habitat pipeline: it computes a gradient at the vertices of every blue
-line in \code{table} (\code{\link[=frs_break_find]{frs_break_find()}}, which writes no exits here, because
-every row of an access table is a barrier).
+habitat pipeline. The breaks come from \code{\link[=frs_break_find]{frs_break_find()}}, without exits,
+because every row of an access table is a barrier.
 Species that share the same \code{access_gradient_max} can reuse the same
 breaks table, avoiding redundant computation.
 }
