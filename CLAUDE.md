@@ -258,7 +258,7 @@ Rscript -e 'devtools::test(filter = "frs_fwapg_gate")'
 The gate has two keys, one per fwapg fix, because a database can have the watershed fix without the head case (#336):
 
 - **Head case** (`frs_fwapg_head_current()`): `fwa_locatealong()` places a measure at a stream's head. It comes with fwapg#41's rework, on branch `indexpoint-tiebreak`. `newgraph` carries a migration of the **same filename** that replaces `fwa_indexpoint()` alone, so a path into a checkout can name the wrong one: write the file out of the branch, as above.
-- **Watershed** (`frs_fwapg_watershed_current()`): `fwa_watershedatmeasure()` does not raise `line_interpolate_point`. `newgraph`'s `drop_exbc` migration ends it, and so does the rework, by itself and another way.
+- **Watershed** (`frs_fwapg_watershed_current()`): `fwa_watershedatmeasure()` does not raise the `line_interpolate_point` error that comes from `fwa_upstreambordercrossings()`. `newgraph`'s `drop_exbc` migration removes that call, and the rework keeps it and clamps its fraction. The same error can also come from `fwa_slicewatershedatpoint()`, where a measure is farther above its segment's start than the segment's `length_metre`; only the rework clamps that one, and this key does not cover it.
 
 A gated test **skips** without its fix, saying what is missing.
 `FRESH_FWAPG_CURRENT=true` says the database should already have both: then a test

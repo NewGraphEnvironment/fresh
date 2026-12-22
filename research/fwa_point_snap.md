@@ -87,7 +87,9 @@ one the migration fixes (below).
 - **Every change in the sweep came with the rework, and adding `drop_exbc` to it moved nothing
   more.** The sweep never ran `202610131654__watershedatmeasure_drop_exbc` alone, so it does not
   say what that migration does by itself. By itself it ends the error above, by removing the call
-  the rework keeps and clamps, and it does not resolve a measure at a stream's head (fresh#336,
+  the rework keeps and clamps. It leaves the same error where `fwa_slicewatershedatpoint()` raises
+  it, at a measure farther above its segment's start than the segment's `length_metre` (355995099 at
+  617.995870748357), which the rework also clamps. And it does not resolve a measure at a stream's head (fresh#336,
   2026-12-22, the gate tests with each migration trialled alone:
   `data-raw/logs/bcfishobs_load_334/gate_states.txt`). "The tiebreak migration" in this section
   is the rework on fwapg branch `indexpoint-tiebreak`; branch `newgraph` has a file of the same

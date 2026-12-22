@@ -6,11 +6,12 @@ usage: load.sh [--bcfishobs | --bcfishobs-only]
 ERROR: /home/bcfishobs/db/v0.2.0.sql not found
 Set BCFISHOBS_DIR to a current clone of smnorris/bcfishobs.
 
-# load --bcfishobs-only on the loaded build (2026-12-22): rc=1 and this message in both of
+# load --bcfishobs-only on the loaded build (2026-12-22): rc=1 and this message in each of
 #   schema bcfishobs moved aside, the lookups still there
 #   whse_fish.species_cd moved aside, bcfishobs.observations still there
-# The earlier wording, over a schema stopped after v0.2.0, also gave rc=1; the two DROPs it
-# printed are the two below, and the loader then ran.
+#   schema bcfishobs dropped, the lookups still there; then the two DROPs below, as printed,
+#   and the loader again: rc=0, 375,963 observations (after_drops.log)
+# An earlier wording refused a schema stopped after v0.2.0 the same way: rc=1.
 ERROR: the bcfishobs schema is incomplete: it needs both bcfishobs.observations and
 the constraint uq_species_code on whse_fish.species_cd. An earlier run stopped partway,
 part of it was dropped, or it predates bcfishobs v0.3.2. If nothing in it is needed,

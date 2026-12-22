@@ -87,10 +87,14 @@ frs_fwapg_head_current <- function(conn) {
   length(src) > 0L && !any(grepl(open_top, src))
 }
 
-# Is fwa_watershedatmeasure() free of the line_interpolate_point error? The
-# error comes from fwa_upstreambordercrossings(), which it reached through its
-# `exbc` step. One migration drops that step; another keeps it and holds the
-# slice fraction inside [0, 1]. Either ends the error.
+# Is fwa_watershedatmeasure() free of the line_interpolate_point error that
+# fwa_upstreambordercrossings() raises, reached through its `exbc` step? One
+# migration drops that step; another keeps it and holds the slice fraction
+# inside [0, 1]. This key covers that route alone: the same error can come from
+# fwa_slicewatershedatpoint(), which only the second migration clamps, so a
+# current database can still raise it where a measure is farther above its
+# segment's start than the segment's length_metre (355995099 at
+# 617.995870748357 on a newgraph build, 2026-12-22).
 frs_fwapg_watershed_current <- function(conn) {
   src <- frs_fwapg_src(conn, "fwa_watershedatmeasure")
   if (!length(src)) return(FALSE)

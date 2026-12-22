@@ -17,7 +17,7 @@
 #   tie, line  on a blue line that one side chose, two or more segments are
 #              equally near the point (1e-6 m). process.sql keeps one segment
 #              per blue line without ordering equals, and the one it keeps
-#              decides the line's waterbody key and watershed code link
+#              decides the line's measure, FWA codes and waterbody key
 #   tie        two lines equally near, which it does not order for A, B and C
 #   other      none of these: needs explaining
 args <- commandArgs(TRUE)

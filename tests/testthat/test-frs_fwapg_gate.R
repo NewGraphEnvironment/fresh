@@ -1,17 +1,20 @@
 # Two fwapg fixes on fresh's own code paths (#266), each gated on its own key
 # (#336): a measure at a stream's head resolves, and fwa_watershedatmeasure()
-# does not raise. Each test runs against a database that has its fix, or
-# against one trialled through FRESH_FWAPG_TRIAL; without either it skips,
-# saying what is missing. FRESH_FWAPG_CURRENT=true says the database should
-# already have both, and then a test whose fix is absent fails instead.
+# does not raise the error that comes from fwa_upstreambordercrossings(). Each
+# test runs against a database that has its fix, or against one trialled
+# through FRESH_FWAPG_TRIAL; without either it skips, saying what is missing.
+# FRESH_FWAPG_CURRENT=true says the database should already have both, and then
+# a test whose fix is absent fails instead.
 #
 # What brings each (NewGraphEnvironment/fwapg):
 # - the head case: the rework of fwapg#41, on branch indexpoint-tiebreak, in
 #   its db/migrations/202610240132__indexpoint_tiebreak.sql. Branch newgraph
 #   has a file of that same name that replaces fwa_indexpoint() alone, so a
 #   newgraph build does not have the head case.
-# - the watershed error: newgraph's 202610131654__watershedatmeasure_drop_exbc,
-#   or, by itself and another way, the rework.
+# - that watershed error: newgraph's 202610131654__watershedatmeasure_drop_exbc,
+#   or, by itself and another way, the rework. The rework also clamps
+#   fwa_slicewatershedatpoint(), a second source of the same error that
+#   drop_exbc leaves and no test here covers.
 #
 # The first pin is constructed by query rather than found: a measure exactly
 # equal to a blue line's maximum upstream_route_measure, which the pre-rework
@@ -107,8 +110,9 @@ err_blk <- 359434058L
 err_m <- 159
 
 test_that("fwa_watershedatmeasure() no longer errors where it used to", {
-  missing <- paste("fwapg's fwa_watershedatmeasure() can raise a line_interpolate_point error",
-                   "(migration 202610131654__watershedatmeasure_drop_exbc ends it)")
+  missing <- paste("fwapg's fwa_watershedatmeasure() can raise the line_interpolate_point error",
+                   "of fwa_upstreambordercrossings()",
+                   "(migration 202610131654__watershedatmeasure_drop_exbc drops that call)")
   conn <- local_fwapg_current(frs_fwapg_watershed_current, missing)
   n <- DBI::dbGetQuery(conn, sprintf(
     "SELECT count(*) AS n FROM whse_basemapping.fwa_stream_networks_sp

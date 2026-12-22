@@ -99,3 +99,7 @@ mandate; the merge stays with me.
 - Eight gate states as planned (`gate_states.txt`); the live functions are unchanged after the trials.
 - Suites (`suites.txt`): on the scratch build one shared test differs, the watershed test, which main skips and the branch runs and passes. 0 failed or errored anywhere.
 - Next: `/code-check` round 3, #336's body, tear-down, archive, PR.
+
+## Code-check round 3, 2026-12-22
+- Three findings, all real. The watershed key covers one of two sources of the error: claims narrowed, key kept, since #336's option 1 pins the one position. `second_source.txt`: the other source still raises on the newgraph build, and the rework ends it at the four positions tried.
+- A recorded remedy had not been run; it has now (`after_drops.log`).
