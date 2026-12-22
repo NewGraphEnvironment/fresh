@@ -392,6 +392,10 @@ For full error context:
 Rscript -e 'devtools::test()' 2>&1 | grep -E "(ERROR:|FAIL )" -A 10 | head -25
 ```
 
+The default reporter starts a failure's line with `── Failure`, so a grep anchored on
+`^(Failure|Error)` shows only the count; for the detail use `devtools::test(reporter = "check")` and
+`grep -E -A 12 "── (Failure|Error)"`.
+
 **Why:** integration tests against remote DB can take 30-60s. Running once + grepping is much faster than running, seeing failures, running again.
 
 **How to apply:** use the combined pattern on every `devtools::test()` call.
