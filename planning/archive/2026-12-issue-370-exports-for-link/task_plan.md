@@ -63,9 +63,9 @@ Drafted 2026-12-21 for the coordinator's plan gate; no one approved it in this p
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: the exports by `test-link_exports.R` and its mutation table; "nothing link uses moved" by the byte-identical contract test at the exports commit, the SQL baseline test and the `link-tests` run; the stale name by that run's internals line reading `same`; the docs by `R CMD check` and `check_pkgdown()`.

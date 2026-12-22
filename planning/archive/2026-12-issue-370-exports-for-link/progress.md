@@ -97,3 +97,8 @@ built on 2026-12-22 by the plan session: PLAN-GATE pass 370-backlog-move-14-an-e
 - `R CMD check` with tests left to that run: Status OK, examples included. `pkgdown::check_pkgdown()`: no problems. Lints in the changed files: 7 more than `main`, all `indentation_linter` in the new test file (`main` has 261 of that kind in the same files)
 - Filed link's issue and the retirement issue (#387), both linked from #365, whose body now says three internals
 - Next: the branch review, the archive, the pull request
+
+## Branch review, 2026-12-21
+- Four rounds, no code defect. Seven sentences or examples were wrong or loose: five in round 1, none in round 2, the `frs_sql_num()` example without its measure in round 3, and in round 4 the infinite-value sentence round 1 had reworded, now cut. It ended on a count of every sentence the branch wrote
+- After the last fix: `R CMD check` (tests apart) Status OK, `test-link_exports.R` 92 and `test-link_contract.R` 28 expectations pass, `pkgdown::check_pkgdown()` clean. Only roxygen, one test comment and `CLAUDE.md` changed since the full suite ran
+- Commits: f47c004f, 5f405c80, a3dc3a11
