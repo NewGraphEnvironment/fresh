@@ -204,8 +204,9 @@ if [ "$LOAD_BCFISHOBS" = true ]; then
 
   # Its schema files cannot be run twice. The last one (v0.3.2) adds
   # uq_species_code to a table outside the bcfishobs schema, so with that and
-  # the output table both there, the schema is kept. With only some of its
-  # relations there, a run stopped partway or something was dropped by hand.
+  # the output table both there, the schema is kept. With only some of
+  # that there, a run stopped partway, something was dropped by hand, or the
+  # schema predates v0.3.2.
   HAS_SCHEMA=$($PSQL -AtX -c "SELECT to_regclass('bcfishobs.observations') IS NOT NULL
     AND EXISTS (SELECT 1 FROM pg_constraint
       WHERE conname = 'uq_species_code'

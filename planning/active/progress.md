@@ -103,3 +103,8 @@ mandate; the merge stays with me.
 ## Code-check round 3, 2026-12-22
 - Three findings, all real. The watershed key covers one of two sources of the error: claims narrowed, key kept, since #336's option 1 pins the one position. `second_source.txt`: the other source still raises on the newgraph build, and the rework ends it at the four positions tried.
 - A recorded remedy had not been run; it has now (`after_drops.log`).
+
+## Phase 5, 2026-12-22
+- #334 and #336 corrected and ticked; #390 filed for the unfilled view, NewGraphEnvironment/bcfishobs#3 for the ties.
+- Round 4 enumerated 190 claims and guards: 5 false sentences, corrected, no fault in code.
+- Scratch instance, its data, image and the worktrees removed. `fresh-db-rebuild`, from an earlier move, left as it was.

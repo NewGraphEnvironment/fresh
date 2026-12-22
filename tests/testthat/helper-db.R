@@ -78,8 +78,8 @@ frs_fwapg_src <- function(conn, fn) {
 # test asserts, so a test can still fail on a database that claims the fix. An
 # absent function is never current.
 
-# Does fwa_locatealong() place a measure at a stream's head? Its first version
-# could not, because it compared the rounded upstream measure with `>`. That
+# Does fwa_locatealong() place a measure at a stream's head? Before the rework
+# it could not, because it compared the rounded upstream measure with `>`. That
 # comparison being gone is the key, so a fix worded any other way still counts.
 frs_fwapg_head_current <- function(conn) {
   src <- frs_fwapg_src(conn, "fwa_locatealong")

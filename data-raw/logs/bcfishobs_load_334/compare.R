@@ -5,8 +5,8 @@
 #   ... compare.R rerun <csv>    compares the scratch build with an earlier
 #   snapshot of itself, written by  ... compare.R snapshot <csv>
 #
-# The live observations and the live source table are different editions (most
-# of the first are not in the second), so keys on one side only are described by
+# The live observations and the live source table are different editions (a
+# fifth of the first are not in the second), so keys on one side only are described by
 # their own source text and looked for only in the scratch build's source.
 #
 # A shared key placed differently is one of:

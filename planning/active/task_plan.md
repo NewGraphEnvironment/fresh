@@ -60,7 +60,7 @@ Decided by the planning session, 2026-12-21, as mechanism. No fork here stores d
 
 ## Phase 4: Prove the gate on both databases (#336)
 
-- [ ] Before building: bash "$T/skills/_shared/members_check.sh" origin 357 357-backlog-move-12-local-database-build-che --batch 13
+- [x] Before building: bash "$T/skills/_shared/members_check.sh" origin 357 357-backlog-move-12-local-database-build-che --batch 13
 - [x] Run the gate and trial test files in each state below, count skips apart from passes, and commit the result table to `data-raw/logs/bcfishobs_load_334/`. A trial on the live database locks the functions it replaces for its length, so read `pg_stat_activity` first and run it only when nothing else is connected
 
   Live database (neither fix):
@@ -83,14 +83,14 @@ Decided by the planning session, 2026-12-21, as mechanism. No fork here stores d
 - [x] `NEWS.md` bullet under the development heading; no version change; `Bump: patch` in the PR body
 - [x] `CLAUDE.md`, vignette section: it says a `docker/` database holds the fish observations the subbasin script reads when loaded with `--bcfishobs`; the view that script reads stays empty there
 - [x] File the split issue, naming move 12 and placed nowhere in `planning/backlog.md`: `data-raw/vignette_subbasin_query.R` (and its header, which says the loader adds them), `vignettes/subbasin-query.Rmd`, `frs_default_cols()` and the examples of `frs_feature_find()` and `frs_break_validate()` name the unfilled view; `bcfishobs.observations` holds the data under other column names
-- [ ] Correct #336's body (the branch, and which migration ended the watershed error) and tick what landed in #334 and #336
-- [ ] `instance.sh down`, then remove its data directory and the fwapg worktree, all made by this move. Leave the stopped `fresh-db-rebuild` container, which an earlier move made: report it to the owner
+- [x] Correct #336's body (the branch, and which migration ended the watershed error) and tick what landed in #334 and #336
+- [x] `instance.sh down`, then remove its data directory and the fwapg worktree, all made by this move. Leave the stopped `fresh-db-rebuild` container, which an earlier move made: report it to the owner
 - [ ] `/code-check branch`, `/planning-archive`, `/gh-pr-push`
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
