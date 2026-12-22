@@ -72,8 +72,8 @@ frs_fwapg_src <- function(conn, fn) {
   tolower(gsub("[[:space:]]+", "", DBI::dbGetQuery(conn, sql)$prosrc))
 }
 
-# Two fwapg fixes fresh depends on, one key each (#336): a database can have
-# either without the other, as one built from fwapg's newgraph branch does.
+# Two fwapg fixes fresh depends on, one key each (#336): a database can have the
+# watershed one without the head case, as one built from fwapg's newgraph does.
 # Each key reads the installed function's source and never the behaviour its
 # test asserts, so a test can still fail on a database that claims the fix. An
 # absent function is never current.

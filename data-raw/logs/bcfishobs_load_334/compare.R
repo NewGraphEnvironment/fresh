@@ -7,11 +7,14 @@
 # Keys on one side are accounted for by whether the other side's source has
 # them; keys on both are compared by position. A shared key placed differently
 # is one of:
-#   input  a column the matching reads (wbody_id, waterbody_type,
-#          new_watershed_code) differs between the two editions
-#   tie    same match type, and the two positions are equally far (1e-6 m)
-#          from the point: process.sql picks among those in no fixed order
-#   other  neither: needs explaining
+#   input  a column that the row's own match type reads differs between the two
+#          editions: waterbody_type for all, wbody_id for D and E (lake and
+#          wetland), new_watershed_code for A, B and C (stream; B is what no
+#          code matched)
+#   tie    same match type, two different segments, equally far (1e-6 m) from
+#          the point. process.sql takes the nearest segment of each blue line
+#          without ordering equals, and for A, B and C the nearest line too
+#   other  neither, a moved measure on one segment included: needs explaining
 D <- "data-raw/logs/bcfishobs_load_334"
 con <- function(port) {
   DBI::dbConnect(RPostgres::Postgres(), host = "localhost", port = port, dbname = "fwapg",
@@ -30,7 +33,7 @@ get <- function(port) {
   list(
     n = vapply(tbls, function(t) as.numeric(q("SELECT count(*) AS n FROM ", t)$n), 0),
     obs = q("SELECT observation_key AS key, left(match_type, 1) AS match, blue_line_key AS blk,
-               downstream_route_measure AS drm, distance_to_stream AS dist, wbody_id::text,
+               downstream_route_measure AS drm, distance_to_stream AS dist, linear_feature_id::text AS seg, wbody_id::text,
                waterbody_type, new_watershed_code FROM bcfishobs.observations"),
     src = q("SELECT DISTINCT ON (1) ", key, " AS key, regexp_replace(source, '[0-9].*', '') AS family
              FROM whse_fish.fiss_fish_obsrvtn_pnt_sp ORDER BY 1"))
@@ -68,8 +71,11 @@ ne <- function(v) {
   b <- d[[paste0(v, "_scratch")]]
   is.na(a) != is.na(b) | (!is.na(a) & !is.na(b) & a != b)
 }
-input <- ne("wbody_id") | ne("waterbody_type") | ne("new_watershed_code")
-tie <- d$match_live == d$match_scratch & abs(d$dist_live - d$dist_scratch) <= 1e-6
+lake <- d$match_live %in% c("D", "E") | d$match_scratch %in% c("D", "E")
+stream <- d$match_live %in% c("A", "B", "C") | d$match_scratch %in% c("A", "B", "C")
+input <- ne("waterbody_type") | (lake & ne("wbody_id")) | (stream & ne("new_watershed_code"))
+tie <- d$match_live == d$match_scratch & ne("seg") &
+  abs(d$dist_live - d$dist_scratch) <= 1e-6
 d$class <- ifelse(input, "input", ifelse(tie, "tie", "other"))
 print(table(class = factor(d$class, levels = c("input", "tie", "other")),
             same_line = d$blk_live == d$blk_scratch))

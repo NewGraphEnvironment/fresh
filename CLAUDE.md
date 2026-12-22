@@ -255,7 +255,7 @@ export FRESH_FWAPG_TRIAL="$D/$W:$D/$H"
 Rscript -e 'devtools::test(filter = "frs_fwapg_gate")'
 ```
 
-The gate has two keys, one per fwapg fix, because a database can have either alone (#336):
+The gate has two keys, one per fwapg fix, because a database can have the watershed fix without the head case (#336):
 
 - **Head case** (`frs_fwapg_head_current()`): `fwa_locatealong()` places a measure at a stream's head. It comes with fwapg#41's rework, on branch `indexpoint-tiebreak`. `newgraph` carries a migration of the **same filename** that replaces `fwa_indexpoint()` alone, so a path into a checkout can name the wrong one: write the file out of the branch, as above.
 - **Watershed** (`frs_fwapg_watershed_current()`): `fwa_watershedatmeasure()` does not raise `line_interpolate_point`. `newgraph`'s `drop_exbc` migration ends it, and so does the rework, by itself and another way.
