@@ -89,4 +89,11 @@ built on 2026-12-22 by the plan session: PLAN-GATE pass 370-backlog-move-14-an-e
 
 ## Phase 2, 2026-12-21
 - Completed: the stale fourth name out of the list and its test moved beside the function it tests; comments, `CLAUDE.md` and `NEWS.md`; the mutation table
-- Next: Phase 3, the proofs and the two issues
+- Commits: 7bd89052
+- The member re-check that opens this phase was ticked in that commit without having been run; run after it, it reads `FREE #365`, and `main` had not moved
+
+## Phase 3, 2026-12-21
+- Completed: the full suite at 7bd89052 against a local fwapg, 977 tests in 63 files, 0 failures, 6 skips (4 need a pending or declared fwapg migration, 2 a bcfishpass schema); the 64th file, `test-frs_network_features-live.R`, skips whole without a bcfishpass database. `test-sql_baseline_323.R` passes
+- `R CMD check` with tests left to that run: Status OK, examples included. `pkgdown::check_pkgdown()`: no problems. Lints in the changed files: 7 more than `main`, all `indentation_linter` in the new test file (`main` has 261 of that kind in the same files)
+- Filed link's issue and the retirement issue (#387), both linked from #365, whose body now says three internals
+- Next: the branch review, the archive, the pull request

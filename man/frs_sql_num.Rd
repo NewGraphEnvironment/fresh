@@ -7,9 +7,8 @@
 frs_sql_num(x)
 }
 \arguments{
-\item{x}{A single number, or a list of one, as a YAML sequence that mixes
-whole and decimal numbers is read. A missing value and a 64-bit integer
-are refused.}
+\item{x}{A single number, or a list holding one. A missing value and a
+64-bit integer are refused.}
 }
 \value{
 Character. One SQL literal.
@@ -24,9 +23,9 @@ more digits than fresh keeps matches nothing.
 }
 \details{
 The number is written with 10 significant digits and a decimal point,
-whatever \code{options(OutDec)} says. An infinite value, which \code{\link[=frs_params]{frs_params()}}
-puts in a blank \verb{*_max} threshold, is written
-\verb{'Infinity'::double precision}.
+whatever \code{options(OutDec)} says. An infinite value, such as the top of a
+channel width range whose maximum is blank in the thresholds CSV, is
+written \verb{'Infinity'::double precision}.
 
 Do not use it for a route measure. A measure is a position, and 10 digits
 can name a point outside the segment it was read from.

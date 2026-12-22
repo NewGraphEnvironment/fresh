@@ -250,16 +250,15 @@
 #' more digits than fresh keeps matches nothing.
 #'
 #' The number is written with 10 significant digits and a decimal point,
-#' whatever `options(OutDec)` says. An infinite value, which [frs_params()]
-#' puts in a blank `*_max` threshold, is written
-#' `'Infinity'::double precision`.
+#' whatever `options(OutDec)` says. An infinite value, such as the top of a
+#' channel width range whose maximum is blank in the thresholds CSV, is
+#' written `'Infinity'::double precision`.
 #'
 #' Do not use it for a route measure. A measure is a position, and 10 digits
 #' can name a point outside the segment it was read from.
 #'
-#' @param x A single number, or a list of one, as a YAML sequence that mixes
-#'   whole and decimal numbers is read. A missing value and a 64-bit integer
-#'   are refused.
+#' @param x A single number, or a list holding one. A missing value and a
+#'   64-bit integer are refused.
 #' @return Character. One SQL literal.
 #'
 #' @family database

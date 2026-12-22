@@ -49,12 +49,12 @@ Drafted 2026-12-21 for the coordinator's plan gate; no one approved it in this p
 
 ## Phase 3: Batch 16, proof against link, and the two issues
 
-- [ ] Full `devtools::test()`, `lintr` compared per file and linter with `main`, `pkgdown::check_pkgdown()`, and `devtools::check()` (it runs the examples and finds an undocumented argument)
-- [ ] `test-sql_baseline_323.R` passes: no internal changed, so no SQL text moves
+- [x] Full `devtools::test()`, `lintr` compared per file and linter with `main`, `pkgdown::check_pkgdown()`, and `devtools::check()` (it runs the examples and finds an undocumented argument)
+- [x] `test-sql_baseline_323.R` passes: no internal changed, so no SQL text moves
 - [ ] The `link-tests` run on the PR: no regression, and its internals line reads `same` for the PR. The base still reads `differ`, which is the fourth name. No query changes here, so link's database tests need no run by hand
-- [ ] File link's issue. It carries: the three call sites in `R/` and the two tests that call the internals; the `fresh (>=)` floor and the `Remotes:` tag moved together to the release with the exports (a link test requires them equal; review); the two exports that take several arguments called by name, with their formals added to link's required-formals list, because link's check on exports tests that an argument exists and not its order (review); each export joining link's list of required exports as it leaves the internals list; and the trap found here: once that list is empty, `names(list())` is `NULL`, and link's preflight stops on `is.character(NULL)`, which would refuse every run. Its tests that expect three internals and at least one call site change too
-- [ ] File the fresh retirement issue, naming move 14, placed nowhere in `planning/backlog.md`: once link's floor is at that release and its list is empty, decide whether each internal folds into its export, and remove `link_internals.R`, `test-link_contract.R` and the script's list comparison
-- [ ] Link both from #365, and correct #365's body where it says link calls four internals
+- [x] File link's issue. It carries: the three call sites in `R/` and the two tests that call the internals; the `fresh (>=)` floor and the `Remotes:` tag moved together to the release with the exports (a link test requires them equal; review); the two exports that take several arguments called by name, with their formals added to link's required-formals list, because link's check on exports tests that an argument exists and not its order (review); each export joining link's list of required exports as it leaves the internals list; and the trap found here: once that list is empty, `names(list())` is `NULL`, and link's preflight stops on `is.character(NULL)`, which would refuse every run. Its tests that expect three internals and at least one call site change too
+- [x] File the fresh retirement issue, naming move 14, placed nowhere in `planning/backlog.md`: once link's floor is at that release and its list is empty, decide whether each internal folds into its export, and remove `link_internals.R`, `test-link_contract.R` and the script's list comparison
+- [x] Link both from #365, and correct #365's body where it says link calls four internals
 - [ ] PR body: `Bump: minor` (new exports), `Fixes #365`, `Fixes #370`; and the "passes unchanged" clause quoted, with the exports commit's SHA and what the later commit changed in the file. Merge with a merge commit, as this repo does, so that SHA survives
 
 ## Owed at the end (reported, done after merge)

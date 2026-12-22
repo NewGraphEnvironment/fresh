@@ -12,9 +12,11 @@ frs_near_river_specs(params, species, models = "cw")
 \item{species}{Character vector of species codes.}
 
 \item{models}{Character. The size models to resolve the pairs under,
-\code{"cw"} (default), \code{"mad"} or both. It matters for a pair measured by
-\code{model}, which is channel width under \code{"cw"} and discharge under
-\code{"mad"}. \code{\link[=frs_habitat_models]{frs_habitat_models()}} says which a watershed group is on.}
+\code{"cw"} (default), \code{"mad"} or both. The same rules can ask for different
+pairs under each: a pair measured by \code{model} is channel width under
+\code{"cw"} and discharge under \code{"mad"}, and whether a rule inherits a pair
+can depend on the model too. \code{\link[=frs_habitat_models]{frs_habitat_models()}} says which a
+watershed group is on.}
 }
 \value{
 Data frame with one row per distinct pair, ordered by its columns:

@@ -83,7 +83,8 @@ R/
   frs_wsg_drainage.R         — WSG drainage closure from FWA topology
   frs_edge_types.R           — FWA edge type lookup
   frs_migration_trial.R      — apply fwapg migrations in a rolled-back transaction
-  utils.R                    — internal helpers
+  utils.R                    — internal helpers; exports frs_habitat_models()
+                               and frs_sql_num()
 tests/testthat/              — unit tests
 inst/extdata/                — bundled CSVs (falls, crossings, params, species)
 data-raw/                    — data refresh scripts

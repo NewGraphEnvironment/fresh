@@ -422,9 +422,11 @@ frs_habitat_predicates <- function(sp_params, model = "cw",
 #' @param params Named list from [frs_params()].
 #' @param species Character vector of species codes.
 #' @param models Character. The size models to resolve the pairs under,
-#'   `"cw"` (default), `"mad"` or both. It matters for a pair measured by
-#'   `model`, which is channel width under `"cw"` and discharge under
-#'   `"mad"`. [frs_habitat_models()] says which a watershed group is on.
+#'   `"cw"` (default), `"mad"` or both. The same rules can ask for different
+#'   pairs under each: a pair measured by `model` is channel width under
+#'   `"cw"` and discharge under `"mad"`, and whether a rule inherits a pair
+#'   can depend on the model too. [frs_habitat_models()] says which a
+#'   watershed group is on.
 #' @return Data frame with one row per distinct pair, ordered by its columns:
 #'   `measure` (`"discharge"`, `"channel_width"` or `"stream_order"`),
 #'   `threshold` (the least size that counts as a river, in the measure's
