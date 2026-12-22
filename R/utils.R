@@ -2199,6 +2199,20 @@
 }
 
 
+#' Refuse a flag that is not a single TRUE or FALSE
+#'
+#' @param x The argument's value.
+#' @param name Character. The argument's name, for the message.
+#' @return NULL invisibly, or `stop()`.
+#' @noRd
+.frs_flag_required <- function(x, name) {
+  if (!is.logical(x) || length(x) != 1L || is.na(x)) {
+    stop(sprintf("%s must be TRUE or FALSE", name), call. = FALSE)
+  }
+  invisible(NULL)
+}
+
+
 #' Drop a test table from the working schema
 #'
 #' Convenience wrapper for integration test teardown.

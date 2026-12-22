@@ -988,7 +988,9 @@ frs_habitat_partition <- function(conn, aoi, label, species,
 #'
 #' Find gradient-based access breaks and append break points from external
 #' sources (e.g. falls, crossings, dams). This is the expensive step in the
-#' habitat pipeline — `fwa_slopealonginterval()` runs on every blue line key.
+#' habitat pipeline: it computes a gradient at every vertex of every blue
+#' line in `table` ([frs_break_find()], which writes no exits here, because
+#' every row of an access table is a barrier).
 #' Species that share the same `access_gradient_max` can reuse the same
 #' breaks table, avoiding redundant computation.
 #'

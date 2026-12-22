@@ -115,6 +115,20 @@ To decide at its plan gate, the planner's question: which package reads the rast
 
 Split from #257 by move 8 (#325). The gradient track's lidar pilot waits on this; its order against the other two is the track's.
 
+## Live-test lines (data-raw/break_exits_85_lines.R, local docker fwapg, 2026-12-22)
+
+BULK main flow: 10,008 lines, 837,864 sampled vertices, 1 line with two vertices at one rounded measure (left out). Link's four classes; for each property the line with the fewest sampled vertices, then the lowest key.
+
+| property | lines with it | chosen | vertices |
+|---|---|---|---|
+| a run reaches the last sampled vertex | 5,297 | 360510143 | 1 |
+| two adjacent islands of different class | 5,837 | 360653677 | 3 |
+| a single-vertex island | 4,882 | 360510143 | 1 |
+| the exit lies past a stretch not sampled (over 50 m) | 1 | 360859397 | 11 |
+| one island, then gentle water | 323 | 360826757 | 5 |
+| at `min_length = 100`, a run with an island kept and one dropped | 1,553 | 360847313 | 12 |
+| at `min_length = 100`, a run with no island kept | 2,820 | 360530685 | 2 |
+
 ## Errors Encountered
 
 | Error | Resolution |
