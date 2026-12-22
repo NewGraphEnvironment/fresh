@@ -63,9 +63,9 @@ Which lines run depends on decision 2; unanswered, none of them runs. Drafts of 
 ## Validation
 
 - [x] Tests pass, shown by a logged summary in which the new live tests ran and were not skipped, the `workers > 1` test included (run it from an installed build)
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
