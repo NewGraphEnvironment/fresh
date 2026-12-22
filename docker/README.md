@@ -137,7 +137,7 @@ Read `bcfishobs.observations`. bcfishobs also creates `fiss_fish_obsrvtn_events`
 
 Stage 4 repeats the two load steps of bcfishobs's `process.sh` and never calls it, because that script goes on to publish the result to its own object storage.
 
-Running `--bcfishobs-only` again replaces what is there: it empties and reloads the source table, the two lookups and `bcfishobs.observations`, in whichever database it reaches, which is the first instance unless this shell holds a second one's exports. The source is refreshed upstream, so the rows change, and so can an `observation_key`: it is a hash of columns that include the province's own record numbers, which it has renumbered. A run that fails partway leaves the old observations beside newer source tables until a run finishes. The stage ends by printing the four row counts, and exits non-zero if any is 0.
+Running `--bcfishobs-only` again replaces what is there: it empties and reloads the source table, the two lookups and `bcfishobs.observations`, in whichever database it reaches, which is the first instance unless this shell holds a second one's exports. The source is refreshed upstream, so the rows change, and so can an `observation_key`: it is a hash of columns that include the province's own record numbers, which it has renumbered. A run that fails partway leaves the old observations beside source and lookup tables that are newer, or empty, until a run finishes. The stage ends by printing the four row counts, and exits non-zero if any is 0.
 
 ## Managing data
 

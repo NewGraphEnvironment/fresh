@@ -202,20 +202,24 @@ if [ "$LOAD_BCFISHOBS" = true ]; then
     bcdata bc2pg -e -c 1 "$OBS_SOURCE"
   fi
 
-  # Its schema files cannot be run twice. The last one adds uq_species_code, so
-  # with that constraint the schema is whole and is kept. Without it, any of
-  # the other relations is what a run that stopped partway left.
-  HAS_SCHEMA=$($PSQL -AtX -c "SELECT EXISTS (SELECT 1 FROM pg_constraint
-    WHERE conname = 'uq_species_code'
-      AND conrelid = to_regclass('whse_fish.species_cd'))")
+  # Its schema files cannot be run twice. The last one (v0.3.2) adds
+  # uq_species_code to a table outside the bcfishobs schema, so with that and
+  # the output table both there, the schema is kept. With only some of its
+  # relations there, a run stopped partway or something was dropped by hand.
+  HAS_SCHEMA=$($PSQL -AtX -c "SELECT to_regclass('bcfishobs.observations') IS NOT NULL
+    AND EXISTS (SELECT 1 FROM pg_constraint
+      WHERE conname = 'uq_species_code'
+        AND conrelid = to_regclass('whse_fish.species_cd'))")
   HAS_PART=$($PSQL -AtX -c "SELECT to_regclass('whse_fish.wdic_waterbodies') IS NOT NULL
+    OR to_regclass('whse_fish.species_cd') IS NOT NULL
     OR EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'bcfishobs')")
   if [ "$HAS_SCHEMA" = t ]; then
     echo "  bcfishobs schema already in place: keeping it"
   elif [ "$HAS_PART" = t ]; then
-    echo "ERROR: the bcfishobs schema is incomplete (no uq_species_code on whse_fish.species_cd)."
-    echo "An earlier run stopped partway, or it predates bcfishobs v0.3.2. If nothing in it"
-    echo "is needed, drop it and run the loader again with --bcfishobs-only:"
+    echo "ERROR: the bcfishobs schema is incomplete: it needs both bcfishobs.observations and"
+    echo "the constraint uq_species_code on whse_fish.species_cd. An earlier run stopped partway,"
+    echo "part of it was dropped, or it predates bcfishobs v0.3.2. If nothing in it is needed,"
+    echo "run both of these, then the loader again with --bcfishobs-only:"
     echo "  DROP SCHEMA IF EXISTS bcfishobs CASCADE;"
     echo "  DROP TABLE IF EXISTS whse_fish.wdic_waterbodies, whse_fish.species_cd;"
     exit 1

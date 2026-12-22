@@ -9,7 +9,7 @@
 #   instance.sh down          stop and remove the container; the data stays
 #
 # FWAPG_DIR and BCFISHOBS_DIR may be given; they default to the checkouts
-# beside this repo (fwapg-357 is a worktree of fwapg at the commit in stamp.txt).
+# beside this repo (fwapg-357 is a worktree of fwapg at the commit in full_stamp.txt).
 #
 # Each call notes the first instance's container id and start time in
 # first_instance.tsv, before and after, and fails if they ever differ.
