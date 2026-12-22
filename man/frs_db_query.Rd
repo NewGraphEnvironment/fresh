@@ -61,6 +61,7 @@ DBI::dbDisconnect(conn)
 \seealso{
 Other database: 
 \code{\link{frs_db_conn}()},
-\code{\link{frs_migration_trial}()}
+\code{\link{frs_migration_trial}()},
+\code{\link{frs_sql_num}()}
 }
 \concept{database}
