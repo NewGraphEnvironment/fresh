@@ -1,3 +1,8 @@
+# fresh (development version)
+
+- `docker compose run --rm loader --bcfishobs` loads fish observations into a local fwapg again. It ran a Makefile that bcfishobs no longer has, so it stopped after the fwapg load ([#334](https://github.com/NewGraphEnvironment/fresh/issues/334)). A new flag, `--bcfishobs-only`, adds or replaces the observations in a database that is already loaded, and an unknown argument is refused. Read them from `bcfishobs.observations`.
+- The tests that depend on fwapg fixes check each fix on its own, so a database with one of them runs that fix's test ([#336](https://github.com/NewGraphEnvironment/fresh/issues/336)). No package code changes.
+
 # fresh 0.61.3
 
 - The lake-adjacent spawning test that sockeye and kokanee take (`frs_habitat_connect()`, when `lake_adjacent` is TRUE) computes its kept clusters once. PostgreSQL could re-run the cluster aggregate and the lake test once per spawning segment upstream of rearing, which took 21 to 146 min on the large-lake inputs measured, where the test itself takes seconds ([#382](https://github.com/NewGraphEnvironment/fresh/issues/382)). Its output does not change.

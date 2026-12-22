@@ -39,8 +39,8 @@ Decided by the planning session, 2026-12-21, as mechanism. No fork here stores d
 
 ## Phase 2: The scratch build (#334, #336)
 
-- [ ] Before building: bash "$T/skills/_shared/members_check.sh" origin 357 357-backlog-move-12-local-database-build-che --batch 13
-- [ ] `data-raw/logs/bcfishobs_load_334/run.sh`, adapted from `docker_rebuild_324/run.sh` (disk watchdog kept, UTC stamps, exit status written last), calling `instance.sh` for every compose command. It refuses a data directory that already exists for the full load only, so the `--bcfishobs-only` runs can use it; the stamp records the fresh, fwapg and bcfishobs commits
+- [x] Before building: bash "$T/skills/_shared/members_check.sh" origin 357 357-backlog-move-12-local-database-build-che --batch 13
+- [x] `data-raw/logs/bcfishobs_load_334/run.sh`, adapted from `docker_rebuild_324/run.sh` (disk watchdog kept, UTC stamps, exit status written last), calling `instance.sh` for every compose command. It refuses a data directory that already exists for the full load only, so the `--bcfishobs-only` runs can use it; the stamp records the fresh, fwapg and bcfishobs commits
 - [ ] Check 5433 is free and at least 100 GB of disk is; commit; then run the loader once with `--bcfishobs` on an empty data directory, in the background. Last time stages 1-3 took 2 h 42 min and about 60 GB. While it runs, edit nothing under `docker/`, `inst/extdata/` or `data-raw/logs/bcfishobs_load_334/`, and merge nothing into the branch: bash reads `load.sh` and `run.sh` as it goes. Phase 3 needs none of them
 - [ ] If stage 4 fails after stages 1-3, fix it and rerun with `--bcfishobs-only`; keep both logs and say in the record that the pass came from two runs
 - [ ] `compare.sh` against the live database, read-only on that side: row counts of the four tables; `observations` by match type; and, for the observation keys on both, the share with the same blue line and measure. The source has grown (382,527 rows in the parquet, 378,971 on live), so counts will differ: account for the difference by keys only on one side, not by a tolerance. List every shared key placed differently and class it as a distance tie or not: `process.sql` breaks ties in no fixed order and the two databases run different GEOS versions, so ties are expected. Any that is not a tie is explained before the PR
@@ -48,14 +48,14 @@ Decided by the planning session, 2026-12-21, as mechanism. No fork here stores d
 
 ## Phase 3: Key each gated test on its own behaviour (#336)
 
-- [ ] Before building: bash "$T/skills/_shared/members_check.sh" origin 357 357-backlog-move-12-local-database-build-che --batch 13
-- [ ] `tests/testthat/helper-db.R`: replace `frs_indexpoint_current()` with two keys read from `pg_proc.prosrc` in `whse_basemapping`; an absent function is never current:
+- [x] Before building: bash "$T/skills/_shared/members_check.sh" origin 357 357-backlog-move-12-local-database-build-che --batch 13
+- [x] `tests/testthat/helper-db.R`: replace `frs_indexpoint_current()` with two keys read from `pg_proc.prosrc` in `whse_basemapping`; an absent function is never current:
   - head case: `fwa_locatealong()` no longer has the half-open test on the rounded upstream measure (`round(... upstream_route_measure ..., 4) > round(... v_measure ..., 4)`), matched whatever its whitespace. The old text's absence is the key, so a later upstream fix worded another way still counts
   - watershed: `fwa_watershedatmeasure()` does not mention `exbc` (so it no longer calls `fwa_upstreambordercrossings()`), **or** `fwa_upstreambordercrossings()` keeps its slice fraction in [0, 1] (`LEAST(GREATEST(` in its source, whatever the case or whitespace), which is how the rework ends the error
-- [ ] `local_fwapg_indexpoint()` becomes a helper that takes the key and the name of what is missing, for the skip message; update its two callers and the names in `helper-test_names.R` and `test-test_table_names.R`
-- [ ] `test-frs_fwapg_gate.R`: each behaviour test uses its own key; the watershed test's red side asks the watershed key of the plain connection; the `FRESH_FWAPG_CURRENT` test becomes two, one per behaviour, still on their own direct connection; the comments say that either migration ends the error, and how, and that `newgraph`'s tie-break file is not the rework
-- [ ] `test-frs_migration_trial.R`, "the real fwapg migrations pass the screen": it asserts `include_disconnected`, so it fails on any trial without the rework. Assert instead that the `whse_basemapping` function definitions change inside the trial and are identical after it. Skip only when the database already has both behaviours; otherwise a trial that changes nothing fails
-- [ ] `CLAUDE.md`, the pending-migration section: which migration gives which behaviour; an example that writes the rework's file out of fwapg's `indexpoint-tiebreak` branch with `git show` (it has the same filename as newgraph's, so a path into a checkout names the wrong one); and what `FRESH_FWAPG_CURRENT=true` reports on a newgraph build
+- [x] `local_fwapg_indexpoint()` becomes a helper that takes the key and the name of what is missing, for the skip message; update its two callers and the names in `helper-test_names.R` and `test-test_table_names.R`
+- [x] `test-frs_fwapg_gate.R`: each behaviour test uses its own key; the watershed test's red side asks the watershed key of the plain connection; the `FRESH_FWAPG_CURRENT` test becomes two, one per behaviour, still on their own direct connection; the comments say that either migration ends the error, and how, and that `newgraph`'s tie-break file is not the rework
+- [x] `test-frs_migration_trial.R`, "the real fwapg migrations pass the screen": it asserts `include_disconnected`, so it fails on any trial without the rework. Assert instead that the `whse_basemapping` function definitions change inside the trial and are identical after it. Skip only when the database already has both behaviours; otherwise a trial that changes nothing fails
+- [x] `CLAUDE.md`, the pending-migration section: which migration gives which behaviour; an example that writes the rework's file out of fwapg's `indexpoint-tiebreak` branch with `git show` (it has the same filename as newgraph's, so a path into a checkout names the wrong one); and what `FRESH_FWAPG_CURRENT=true` reports on a newgraph build
 - [ ] `research/fwa_point_snap.md`: it says every change belongs to the tie-break migration and that `drop_exbc` moves nothing on fresh's paths. The sweep never ran `drop_exbc` alone; correct it from Phase 4's result, with its date
 
 ## Phase 4: Prove the gate on both databases (#336)
@@ -80,9 +80,9 @@ Decided by the planning session, 2026-12-21, as mechanism. No fork here stores d
 
 ## Phase 5: Record and hand over
 
-- [ ] `NEWS.md` bullet under the development heading; no version change; `Bump: patch` in the PR body
-- [ ] `CLAUDE.md`, vignette section: it says a `docker/` database holds the fish observations the subbasin script reads when loaded with `--bcfishobs`; the view that script reads stays empty there
-- [ ] File the split issue, naming move 12 and placed nowhere in `planning/backlog.md`: `data-raw/vignette_subbasin_query.R` (and its header, which says the loader adds them), `vignettes/subbasin-query.Rmd`, `frs_default_cols()` and the examples of `frs_feature_find()` and `frs_break_validate()` name the unfilled view; `bcfishobs.observations` holds the data under other column names
+- [x] `NEWS.md` bullet under the development heading; no version change; `Bump: patch` in the PR body
+- [x] `CLAUDE.md`, vignette section: it says a `docker/` database holds the fish observations the subbasin script reads when loaded with `--bcfishobs`; the view that script reads stays empty there
+- [x] File the split issue, naming move 12 and placed nowhere in `planning/backlog.md`: `data-raw/vignette_subbasin_query.R` (and its header, which says the loader adds them), `vignettes/subbasin-query.Rmd`, `frs_default_cols()` and the examples of `frs_feature_find()` and `frs_break_validate()` name the unfilled view; `bcfishobs.observations` holds the data under other column names
 - [ ] Correct #336's body (the branch, and which migration ended the watershed error) and tick what landed in #334 and #336
 - [ ] `instance.sh down`, then remove its data directory and the fwapg worktree, all made by this move. Leave the stopped `fresh-db-rebuild` container, which an earlier move made: report it to the owner
 - [ ] `/code-check branch`, `/planning-archive`, `/gh-pr-push`
