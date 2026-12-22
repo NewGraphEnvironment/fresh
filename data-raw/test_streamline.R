@@ -4,7 +4,7 @@
 # for use in integration tests without long query times.
 #
 # Uses a single steep tributary (BLK 360808793) in Bulkley watershed:
-# 15 segments, 6.5km, max gradient 21%. fwa_slopealonginterval runs once.
+# 15 segments, 6.5km, max gradient 21%.
 
 library(fresh)
 library(sf)

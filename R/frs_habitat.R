@@ -171,8 +171,8 @@
 #'   where the stream is gentle again upstream of each steep run, so that water
 #'   is classified on its own gradient instead of one averaged with the steep
 #'   water below it (see `exits` in [frs_break_find()]). A run is steep at or
-#'   above the lowest gradient the job breaks at. Default `FALSE`: segments
-#'   then break only where a gradient class begins, as bcfishpass's do.
+#'   above the lowest gradient the job breaks at. Default `FALSE`:
+#'   gradient then splits the network only where a class begins.
 #'
 #'   An exit is not a barrier. It never blocks access and is never written to
 #'   `to_barriers`, so a persisted run holds splits that table does not name.

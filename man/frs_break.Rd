@@ -37,7 +37,7 @@ gradient exceeds this produce a break point at their downstream end.}
 \item{interval}{Integer. Not used (kept for compatibility). Default \code{100}.}
 
 \item{distance}{Integer. Upstream window in metres for gradient
-computation at each vertex. Default \code{100}.}
+computation at each sampled vertex. Default \code{100}.}
 
 \item{overwrite}{Logical. If \code{TRUE}, drop \code{to} before creating.
 Default \code{TRUE}.}

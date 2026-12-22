@@ -649,7 +649,7 @@ test_that("frs_break_find attribute mode creates breaks table", {
     aoi = .test_aoi()
   )
 
-  # Gradient at every vertex, over the 100 m upstream of it
+  # Gradient at each sampled vertex, over the 100 m upstream of it
   frs_break_find(conn,
     table = frs_test_tbl("test_break_streams"),
     to = frs_test_tbl("test_break_find"),
@@ -691,7 +691,7 @@ test_that("frs_break_apply splits stream segments", {
   count_before <- DBI::dbGetQuery(conn,
     sprintf("SELECT count(*) AS n FROM %s", frs_test_tbl("test_break_apply_streams")))
 
-  # Gradient at every vertex, over the 100 m upstream of it, threshold 2%
+  # Gradient at each sampled vertex, over the 100 m upstream of it, threshold 2%
   frs_break_find(conn,
     table = frs_test_tbl("test_break_apply_streams"),
     to = frs_test_tbl("test_break_apply_breaks"),

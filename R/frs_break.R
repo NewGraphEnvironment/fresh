@@ -21,7 +21,7 @@
 #'   gradient exceeds this produce a break point at their downstream end.
 #' @param interval Integer. Not used (kept for compatibility). Default `100`.
 #' @param distance Integer. Upstream window in metres for gradient
-#'   computation at each vertex. Default `100`.
+#'   computation at each sampled vertex. Default `100`.
 #' @param min_length Integer. Minimum island length in metres to keep.
 #'   Default `0` (keep all islands — a 30m waterfall at 20% gradient is
 #'   a real barrier). Set to `100` to restore pre-0.12.2 behavior where
@@ -43,8 +43,8 @@
 #'   with it. Default `FALSE`, which matches bcfishpass: it records none.
 #'
 #'   A run is a stretch of consecutive vertices that are all steep: above
-#'   `threshold`, or in any of `classes`. Its exit is the first vertex upstream
-#'   of it that is not. A run holding several classes has one exit, because a
+#'   `threshold`, or in any of `classes`. Its exit is the first sampled vertex
+#'   upstream of it that is not. A run holding several classes has one exit, because a
 #'   change of class within it is already a break. A run that reaches the last
 #'   vertex measured on its stream has none, and neither does a run none of
 #'   whose islands meets `min_length`.
@@ -132,7 +132,7 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
 
 #' Find gradient breaks using multi-class island detection
 #'
-#' Computes gradient at every FWA vertex over a `distance` metre
+#' Computes gradient at each sampled FWA vertex over a `distance` metre
 #' upstream window, assigns each vertex to a gradient class, and
 #' groups consecutive same-class vertices into islands. Places one
 #' barrier at the entry (downstream end) of each class island.
@@ -162,7 +162,7 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
 #' @param blk_filter Logical. If TRUE, only sample main flow lines
 #'   (`blue_line_key = watershed_key`). Default TRUE (matches
 #'   bcfishpass). FALSE samples side channels too.
-#' @param exits Logical. If TRUE, add a row at the first vertex above each
+#' @param exits Logical. If TRUE, add a row at the first sampled vertex above each
 #'   steep run (see [frs_break_find()]). FALSE leaves the statement as it was.
 #' @noRd
 .frs_break_find_attribute <- function(conn, table, to, attribute, threshold,
@@ -276,7 +276,7 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
 #' Multi-class gradient barrier detection
 #'
 #' One-pass class-based approach matching bcfishpass v0.5.0. Tags
-#' every vertex with a gradient class, groups consecutive same-class
+#' each sampled vertex with a gradient class, groups consecutive same-class
 #' vertices into islands, places one barrier at each class transition.
 #'
 #' @noRd
@@ -413,7 +413,7 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
 #' it always has (fresh#85).
 #'
 #' An exit belongs to a run, a maximal stretch of steep vertices, whatever
-#' classes it holds: the first vertex above the run that is not steep. The run
+#' classes it holds: the first sampled vertex above the run that is not steep. The run
 #' keeps its exit when any island inside it meets `min_len`, so the test for an
 #' exit is one such island between the vertex and the gentle one below it.
 #' Vertices are grouped by measure first, steep if any vertex there is, because
@@ -679,7 +679,7 @@ frs_break_validate <- function(conn, breaks, evidence_table,
 #' # 3. Convert to generated columns — gradient auto-recomputes after break
 #' conn |> frs_col_generate("working.demo_break")
 #'
-#' # 4. Break where gradient > 8% (each vertex, over the 100 m above it)
+#' # 4. Break where gradient > 8% (each sampled vertex, over the 100 m above it)
 #' conn |> frs_break("working.demo_break",
 #'   attribute = "gradient", threshold = 0.08)
 #'

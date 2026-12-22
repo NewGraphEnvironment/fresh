@@ -37,7 +37,7 @@ gradient exceeds this produce a break point at their downstream end.}
 \item{interval}{Integer. Not used (kept for compatibility). Default \code{100}.}
 
 \item{distance}{Integer. Upstream window in metres for gradient
-computation at each vertex. Default \code{100}.}
+computation at each sampled vertex. Default \code{100}.}
 
 \item{min_length}{Integer. Minimum island length in metres to keep.
 Default \code{0} (keep all islands — a 30m waterfall at 20\% gradient is
@@ -64,8 +64,8 @@ each steep run, so the gentle water above it is not left in one segment
 with it. Default \code{FALSE}, which matches bcfishpass: it records none.
 
 A run is a stretch of consecutive vertices that are all steep: above
-\code{threshold}, or in any of \code{classes}. Its exit is the first vertex upstream
-of it that is not. A run holding several classes has one exit, because a
+\code{threshold}, or in any of \code{classes}. Its exit is the first sampled vertex
+upstream of it that is not. A run holding several classes has one exit, because a
 change of class within it is already a break. A run that reaches the last
 vertex measured on its stream has none, and neither does a run none of
 whose islands meets \code{min_length}.

@@ -125,8 +125,8 @@ tryCatch({
   # ==========================================================================
   # Two sources of access barriers for coho:
   #
-  # 1. Gradient barriers — 100m segments where gradient >= 15%, sampled
-  #    over 100m intervals using fwa_slopealonginterval().
+  # 1. Gradient barriers — where the gradient over the next 100 m upstream is
+  #    15% or more (frs_break_find()).
   #
   # 2. Barrier falls — the bundled falls.csv (from bcfishpass) loaded to
   #    working.falls, where barrier_ind = TRUE, located on the streams in the

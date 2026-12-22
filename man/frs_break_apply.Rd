@@ -80,7 +80,7 @@ plot(before["gradient"], main = paste("Before:", nrow(before), "segments"))
 # 3. Convert to generated columns — gradient auto-recomputes after break
 conn |> frs_col_generate("working.demo_break")
 
-# 4. Break where gradient > 8\% (each vertex, over the 100 m above it)
+# 4. Break where gradient > 8\% (each sampled vertex, over the 100 m above it)
 conn |> frs_break("working.demo_break",
   attribute = "gradient", threshold = 0.08)
 

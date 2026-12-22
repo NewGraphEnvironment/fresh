@@ -219,7 +219,7 @@ fails in a way nobody can reproduce. So a live test never writes a fixed
   and drop the ones no running suite owns.
 - A live test of `frs_habitat(workers > 1)` runs the **installed** fresh: the
   mirai job body calls `library(fresh)`, so a daemon never sees `load_all()`.
-  Such a test probes a daemon for the newest function the job body needs and skips without it, since an older install fails on an unknown argument instead; run
+  Such a test probes a daemon for the newest function or argument the job body needs and skips without it, since an older install fails on an unknown argument instead; run
   it from `devtools::check()`, or `R CMD INSTALL --library=<lib> .` and
   `R_LIBS=<lib> Rscript -e 'testthat::test_file("tests/testthat/<file>", package = "fresh", load_package = "installed")'`.
 - A `FRESH_FWAPG_TRIAL` run (below) holds locks on fwapg's functions for the

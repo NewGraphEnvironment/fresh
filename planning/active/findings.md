@@ -160,5 +160,5 @@ Each defect was put back in its own detached worktree at 10caecbf and the filter
 
 ## Seen while measuring (2026-12-22)
 
-- In Bulkley, at classes 0.0549 / 0.1049 / 0.15 / 0.25, 43 main-flow segments have a barrier of 15 % or steeper within 1 m above their start and an exit further up. Only one (blue line 360783547) has no other split between the two, so only there does an exit change access.
+- In Bulkley, at classes 0.0549 / 0.1049 / 0.15 / 0.25, 43 main-flow segments have a barrier of 15 % or steeper within 1 m above their start, none at or below it, and an exit further up. Only one (blue line 360783547) has no other split between the two, so only there does an exit change access.
 - `frs_habitat()` over the whole Bulkley group with four species and exits off had not finished after about 6 minutes; it was in the connectivity step, on the insert into `pg_temp.frs_bkt_keys_bt_lake_rearing`. This is existing behaviour, not this branch's. The measurement runs one species per job at every species' gradients, so the jobs split alike and run side by side.

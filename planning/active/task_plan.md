@@ -8,7 +8,8 @@ Which side the gentle stretch is on, written out once, because the issue bodies 
 
 ## Decided at the gate
 
-No one approved this plan in the planning pane: it was drafted on 2026-12-22 by the planning session, reviewed by a Plan agent before the baseline (`review-plan.md`), and parked for the coordinator's plan gate. The two forks the issue reserves for the owner are under `
+No one approved this plan in the planning pane: it was drafted on 2026-12-22 by the planning session, reviewed by a Plan agent before the baseline (`review-plan.md`), and parked for the coordinator's plan gate. The two forks the issue reserves for the owner were answered as below. The rest was decided in the plan, each a mechanism, with its reason; lines the review changed say so.
+
 - **Answered by the owner at the plan gate, 2026-12-22 (#325's body, "### Answered at the plan gate, 2026-12-22"):**
   - **1. Exit breaks: (a), off unless a run asks for them.** `breaks_gradient_exits = FALSE` in `frs_habitat()`, `exits = FALSE` in `frs_break_find()`. Nothing anyone runs today changes; the build measures what turning it on changes, so the default can be revisited with numbers.
   - **2. #257 holds three deliverables: (a), split it into three fresh issues and hand them to the gradient track.** Each is listed on the track's umbrella, #257 is closed as replaced by the three, and this pull request builds none of them.
@@ -57,7 +58,7 @@ Work the sections in order. Each checkbox is one commit with its tick, unless a 
 Which lines run depends on decision 2; unanswered, none of them runs. Drafts of the three issue bodies are in `findings.md`, "Draft issues split from #257"; re-read #257 and its comments first, fold in anything new, and restore each reference the drafts describe in words (the link issue #257 names, the two STAC collections) from #257's own body.
 
 - [x] Under (a) or (b): file the three issues in fresh from the drafts, each saying it was split from #257 by move 8 (#325); close #257 as replaced, with one comment naming the three; edit #325's body so its batch table says where #257 went. Under (c): file only the mouth-reach and lidar issues, narrow #257's body to the window gradients, and add a Phase 2 to this plan for the window function from that draft before building it. Under (d): file nothing; label #257 for the track and list it on the track's umbrella as the next line says.
-- [x] Under (a), (b) or (c): in the gradient track's umbrella (the open issue labelled `track:gradient` and `umbrella` in the knowledge repo), point the two steps that wait on #257 at the new issues, by editing its body. Under (a) and (d) also create the `track:gradient` label in fresh if it is missing, label the issues, and list them on that umbrella with `umbrella.sh attach`, never by hand-editing its members table.
+- [x] Under (a), (b) or (c): in the gradient track's umbrella (the open issue labelled `track:gradient` and `umbrella` in the knowledge repo), point the two steps that wait on #257 at the new issues, by editing its body. Under (a) and (d) also create the `track:gradient` label in fresh if it is missing, label the issues, and list them on that umbrella through the shared tool that keeps its members table, never by hand-editing it.
 
 ## Validation
 

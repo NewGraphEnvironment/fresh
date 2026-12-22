@@ -10,11 +10,11 @@
 ### Resume
 
 ```
-Continue fresh#325 from its parked PWF baseline. Repo ~/Projects/repo/fresh, branch `325-backlog-move-8-gradient-breaks`,
+Continue fresh#325 from its parked PWF baseline. Repo fresh, branch `325-backlog-move-8-gradient-breaks`,
 parked 2026-12-22 by `/planning-init fresh#325 park review`, branched from origin/main at e7efe4a.
 Run these in order, and stop at the first that fails; each failure means what it says:
 
-cd ~/Projects/repo/fresh && git fetch -q origin
+git fetch -q origin   # from the repo's checkout
 git worktree list | grep -F '[325-backlog-move-8-gradient-breaks]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
 git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../fresh-325 325-backlog-move-8-gradient-breaks and cd there
 git checkout 325-backlog-move-8-gradient-breaks   # fails: the branch is not on origin
@@ -87,5 +87,5 @@ mandate; the merge stays with me.
 ## Phase 1, 2026-12-22
 - Completed: 1a to 1g. `exits` in `frs_break_find()` and `breaks_gradient_exits` in `frs_habitat()`, both off by default, with the finders' default SQL frozen; link unchanged by reach, by call and by its suite; measured in `research/gradient_breaks.md`; #257 closed and split into #391, #392 and #393 on the gradient track
 - Changed from the plan: elapsed time of a whole `frs_habitat()` run was measured on Burton Creek's subtree, not on Bulkley, whose four species ran side by side; the finder and the splitter were timed on Bulkley. link's reach also lists `frs_habitat()` and `.frs_persist_barriers()`, reached only from a link `data-raw/` script
-- Commits: 22074338, 85d28288, 5a7995fe, 10caecbf, 5ea19871, efcd0b6f, 86b3d676 and the one adding this entry
+- Commits: 22074338, 85d28288, 5a7995fe, 10caecbf, 5ea19871, efcd0b6f, 86b3d676 1b50ad95, and the code-check fixes e517c1df and ddcade12
 - Next: `/code-check branch`, archive, PR

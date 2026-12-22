@@ -5,7 +5,7 @@
 #   Rscript data-raw/break_exits_85.R breaks <GROUP>
 #     One group's gradient breaks, with link's four access classes and with its
 #     ten-class ladder: entries, exits, exits too close to a segment's end to
-#     split at, segments before and after splitting, new segments under 5 m,
+#     split at, segments and segments under 5 m before and after splitting,
 #     and the finder's and the splitter's time with exits off, on, on, off.
 #     Also checks the finder's rows against the R oracle over the whole group,
 #     but for lines with two vertices at one measure.
@@ -21,7 +21,8 @@
 #   Rscript data-raw/break_exits_85.R slope <GROUP> [<GROUP> ...]
 #     Each group's length-weighted mean of the FWA gradient column.
 #
-# Each writes data-raw/logs/break_exits_85/<mode>_<...>.csv. It connects with
+# Each writes its CSVs to data-raw/logs/break_exits_85/, whose README lists
+# them. It connects with
 # frs_db_conn(), so point PG* at a database that holds fwapg.
 args <- commandArgs(trailingOnly = TRUE)
 mode <- args[1]
@@ -35,8 +36,9 @@ DBI::dbExecute(conn, "SET client_min_messages TO warning")
 run <- paste0("x85_", Sys.getpid())
 q <- function(...) DBI::dbGetQuery(conn, sprintf(...))
 x <- function(...) invisible(DBI::dbExecute(conn, sprintf(...)))
-# Drop this run's tables however the script ends: on.exit() does nothing at the
-# top level, and an exit finalizer also runs when an error halts Rscript.
+# Drop this run's tables at the end, and when an error halts the script: an exit
+# finalizer runs in both cases, where on.exit() does nothing at the top level. A
+# killed run leaves them.
 invisible(reg.finalizer(environment(), function(e) {
   left <- q("SELECT relname FROM pg_class c
              JOIN pg_namespace n ON n.oid = c.relnamespace
