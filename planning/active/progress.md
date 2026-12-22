@@ -82,3 +82,11 @@ mandate; the merge stays with me.
 ```
 
 built on 2026-12-22 by the plan session: PLAN-GATE pass 370-backlog-move-14-an-exported-api-for-the base=main sha=e7efe4a9b39805010635b53b5ea7ce77d647096c n=370
+
+## Phase 1, 2026-12-21
+- Completed: the three exports, `test-link_exports.R`, docs and the pkgdown index; the contract test and its list are byte-identical to the branch point at the exports commit
+- Commits: 1d968c4f
+
+## Phase 2, 2026-12-21
+- Completed: the stale fourth name out of the list and its test moved beside the function it tests; comments, `CLAUDE.md` and `NEWS.md`; the mutation table
+- Next: Phase 3, the proofs and the two issues

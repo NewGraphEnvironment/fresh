@@ -1,3 +1,7 @@
+# fresh (development version)
+
+- Three new exports give link, and any other caller, a documented way to three answers `frs_habitat_classify()` works out for itself ([#365](https://github.com/NewGraphEnvironment/fresh/issues/365)). `frs_habitat_models()` says which size model, channel width or discharge, each watershed group is classified on. `frs_near_river_specs()` lists the distinct `near_river` pairs a set of species' rules ask for. `frs_sql_num()` writes a number as fresh writes a threshold or distance into SQL, so that code selecting or deleting `frs_near_river()` rows by their numbers matches them. No existing function changes.
+
 # fresh 0.61.3
 
 - The lake-adjacent spawning test that sockeye and kokanee take (`frs_habitat_connect()`, when `lake_adjacent` is TRUE) computes its kept clusters once. PostgreSQL could re-run the cluster aggregate and the lake test once per spawning segment upstream of rearing, which took 21 to 146 min on the large-lake inputs measured, where the test itself takes seconds ([#382](https://github.com/NewGraphEnvironment/fresh/issues/382)). Its output does not change.

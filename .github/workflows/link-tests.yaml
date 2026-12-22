@@ -2,7 +2,7 @@
 # (fresh#328).
 #
 # This repo's own workflow, not a caller of NewGraphEnvironment/flows: it pairs
-# two packages (link is fresh's main production user and calls four fresh
+# two packages (link is fresh's main production user and calls fresh
 # internals), which no shared workflow does. If a second package pair needs
 # the same check, this file and .github/scripts/link_tests.R move there.
 #

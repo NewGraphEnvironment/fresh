@@ -44,6 +44,22 @@ Outside this move: link's tests read two more fresh internals (`.frs_range_pred`
 
 link's preflight does not survive it: `.lnk_fresh_required_internal()` is `names()` of the list, `names(list())` is `NULL`, and `stopifnot(is.character(required_internal))` then stops. link's issue carries this.
 
+## The export pins fire
+
+Each mutant was made in its own copy of the exports commit (`git archive 1d968c4f`, so nothing uncommitted could be missed) and `test-link_exports.R` run on it. Unmutated: 11 tests, green. All 17 mutants red:
+
+| mutant | what turned red |
+|---|---|
+| rename a formal; delete an `export()` line (three mutants); `models` defaults to `"mad"` | the export and argument test |
+| swap the arguments of `frs_habitat_models()`; of `frs_near_river_specs()` | the same, and each function's result tests |
+| unname the result of `frs_habitat_models()` | its result test |
+| ignore `models`; ignore `species` | "answers as the internal does" |
+| write 15 digits instead of 10 | the number test and the near_river predicate test |
+| drop the `models` check; drop only its type test | the refusal test |
+| drop the 64-bit check; unwrap a list with `unlist()` | the 64-bit test |
+| drop the scalar check | "refuses what has no literal" |
+| stop accepting a one-element list | the number test |
+
 ## Tests that walk fresh's namespace
 
 `test-habitat_partition_293.R` requires an exported function that reaches `.frs_key_match()` or `.frs_near_river_sql()` to reach `.frs_group_required()`. None of the three internals reaches either, by reading; the build's full test run confirms it.
@@ -79,5 +95,8 @@ No link open issue or pull request names this work (searched `repo:NewGraphEnvir
 |---|---|
 | #365 | Export the fresh internals link calls, or give link exported equivalents |
 
+## Errors Encountered
 
-
+| Error | Resolution |
+|---|---|
+| The first two mutation runs shifted every argument: macOS `xargs -0` drops an empty argument | Drive the script from Python with a list of arguments |
