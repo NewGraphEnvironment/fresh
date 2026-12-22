@@ -122,6 +122,28 @@ test_that("a barrier on no segment is not written", {
   expect_no_error(.frs_persist_barriers(conn, f$to, f$b$barriers, f$b$streams))
 })
 
+test_that("an exit break in the source is not written as a barrier", {
+  skip_if_no_conn()
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  f <- .b294_fixture(conn)
+  .frs_persist_barriers(conn, f$to, f$a$barriers, f$a$streams)
+  r1 <- .b294_rows(conn, f$to)
+
+  # An exit on one of the job's own segments, as frs_break_find(exits = TRUE)
+  # writes it (fresh#85). Readers of the target take every row as a barrier.
+  DBI::dbExecute(conn, sprintf(
+    "INSERT INTO %s VALUES (1, 1200, 0, 'gradient_exit', 'attribute',
+       '100'::ltree, '100'::ltree, 101, 'AAAA')", f$a$barriers))
+  .frs_persist_barriers(conn, f$to, f$a$barriers, f$a$streams)
+  expect_equal(.b294_rows(conn, f$to), r1)
+
+  # Into a target that does not exist yet, too
+  DBI::dbExecute(conn, sprintf("DROP TABLE %s", f$to))
+  .frs_persist_barriers(conn, f$to, f$a$barriers, f$a$streams)
+  expect_equal(.b294_rows(conn, f$to), r1)
+})
+
 test_that("a barriers table written before the key existed is refused", {
   skip_if_no_conn()
   conn <- frs_db_conn()

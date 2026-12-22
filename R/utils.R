@@ -2126,9 +2126,14 @@
 #' before fresh#294 gains the column with NULL in its old rows and is refused
 #' by [.frs_null_key_guard()] before anything is deleted.
 #'
+#' `from` also holds the job's exit breaks when it asked for them. An exit is a
+#' split, not a barrier, and readers of `to` take every row as a barrier, so
+#' none is written (fresh#85).
+#'
 #' @param conn A [DBI::DBIConnection-class] object.
 #' @param to Character. Schema-qualified persist target. Created if absent.
-#' @param from Character. Schema-qualified barriers table of this job.
+#' @param from Character. Schema-qualified barriers table of this job, with
+#'   `label`.
 #' @param streams Character. Schema-qualified working streams table of this
 #'   job: the segments whose barriers this job owns.
 #' @return NULL invisibly.
@@ -2188,7 +2193,8 @@
 
   .frs_db_execute(conn, sprintf("DELETE FROM %s WHERE %s", to, owned))
   .frs_db_execute(conn, sprintf(
-    "INSERT INTO %s (%s) SELECT %s FROM %s WHERE %s",
+    "INSERT INTO %s (%s) SELECT %s FROM %s WHERE %s
+       AND label IS DISTINCT FROM 'gradient_exit'",
     to, cols$cols_sql, cols$cols_sql, from, owned))
 
   if (began) {
