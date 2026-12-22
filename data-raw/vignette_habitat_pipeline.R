@@ -126,7 +126,7 @@ tryCatch({
   # Two sources of access barriers for coho:
   #
   # 1. Gradient barriers — where the gradient over the next 100 m upstream is
-  #    15% or more (frs_break_find()).
+  #    above 15% (frs_break_find()).
   #
   # 2. Barrier falls — the bundled falls.csv (from bcfishpass) loaded to
   #    working.falls, where barrier_ind = TRUE, located on the streams in the
@@ -136,7 +136,7 @@ tryCatch({
   #
   # frs_habitat_access() writes both to one breaks table and adds the
   # watershed codes frs_classify() needs.
-  message("Finding access barriers (gradient >= ",
+  message("Finding access barriers (gradient > ",
           access_gradient_max * 100, "% + barrier falls)...")
 
   frs_habitat_access(conn, "working.byman_habitat",
