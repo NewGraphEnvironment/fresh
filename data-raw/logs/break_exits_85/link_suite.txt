@@ -1,0 +1,6 @@
+link c5acfc0f: 106 files, 1795 tests against main, 1795 against the branch; same tests: TRUE 
+nb differs in 0 tests
+failed differs in 0 tests
+error differs in 0 tests
+skipped differs in 0 tests
+failing against both: 0 ; skipped against both: 10 

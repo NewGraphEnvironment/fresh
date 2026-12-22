@@ -84,7 +84,8 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 mandate; the merge stays with me.
 ```
 
-## Phase 1, 2026-12-22 (running)
-- Completed: 1a to 1c (default SQL frozen, `exits` in `frs_break_find()`, `breaks_gradient_exits` in `frs_habitat()`, defects put back and caught); 1d's reach and call comparisons, 0 differences
-- Commits: 22074338, 85d28288, 5a7995fe, 10caecbf
-- Next: 1d link's suite, 1e measurement and `research/gradient_breaks.md`, 1f docs, 1g #257's three issues
+## Phase 1, 2026-12-22
+- Completed: 1a to 1g. `exits` in `frs_break_find()` and `breaks_gradient_exits` in `frs_habitat()`, both off by default with the default SQL frozen; link unchanged by reach, by call and by its suite; measured in `research/gradient_breaks.md`; #257 closed and split into #391, #392 and #393 on the gradient track
+- Changed from the plan: elapsed time of a whole `frs_habitat()` run was measured on Richfield Creek's subtree, not on Bulkley, whose four species ran side by side; the finder and the splitter were timed on Bulkley. link's reach also lists `frs_habitat()` and `.frs_persist_barriers()`, reached only from a link `data-raw/` script
+- Commits: 22074338, 85d28288, 5a7995fe, 10caecbf, 5ea19871, efcd0b6f, 86b3d676 and the one adding this entry
+- Next: `/code-check branch`, archive, PR
