@@ -324,11 +324,11 @@ Small durable technical reference for internal behavior worth remembering.
 
 ### Gradient breaks (`frs_break_find()`)
 
-- A gradient is taken at every vertex over the `distance` metres (100) upstream of it, and consecutive vertices of one class form an island. The break is the island's lowest measure: its downstream end, where a fish moving upstream meets it. That is bcfishpass's rule, and it is the default.
-- `exits = TRUE` (#85; `breaks_gradient_exits` in `frs_habitat()`) also writes the first vertex above a steep **run** that is not steep. A run is a maximal stretch of steep vertices and may hold several class islands; a change of class inside it is already a break. A run that reaches the last sampled vertex of its stream has no exit.
+- A gradient is taken at each vertex of the edge types the SQL lists (1000, 1050, 1100, 1150, 1250, 1350, 1410, 2000, 2300), over the `distance` metres (100) upstream of it, and consecutive vertices of one class form an island. The break is the island's lowest measure: its downstream end, where a fish moving upstream meets it. That is bcfishpass's rule, and it is the default.
+- `exits = TRUE` (#85; `breaks_gradient_exits` in `frs_habitat()`) also writes the first sampled vertex above a steep **run** that is not steep. A run is a maximal stretch of steep vertices and may hold several class islands; a change of class inside it is already a break. A run that reaches the last sampled vertex of its stream has no exit.
 - An exit is a place to split, not a barrier: `label = 'gradient_exit'`, `gradient_class = 0`. `frs_habitat_classify()` never blocks on it, and `.frs_persist_barriers()` never writes it to `to_barriers`. `frs_classify(breaks = )`, `frs_break_validate()` and `frs_barriers_minimal()` read every row they are given as a barrier, so filter exits out first.
 - An exit can still take access away, never add it: `frs_break_apply()` does not split within 1 m of a segment's end, so a barrier there blocks nothing until a second split leaves a piece above it.
-- The default statements are frozen in `test-sql_baseline_85.R`, because link reads `frs_break_find()`'s output. Counts and habitat effects: `research/gradient_breaks.md`.
+- `frs_break_find()`'s and `frs_break()`'s default statements are frozen in `test-sql_baseline_85.R`, because link reads the finder's output. `frs_habitat()`'s label update and `to_barriers` insert skip exit rows in every run, which drops nothing when exits are off. Counts and habitat effects: `research/gradient_breaks.md`.
 
 ### Point snap (`frs_point_snap()`)
 
@@ -400,8 +400,8 @@ For full error context:
 Rscript -e 'devtools::test()' 2>&1 | grep -E "(ERROR:|FAIL )" -A 10 | head -25
 ```
 
-The default reporter starts a failure's line with `── Failure`, so a grep anchored on
-`^(Failure|Error)` shows only the count; for the detail use `devtools::test(reporter = "check")` and
+The default reporter words a failure differently in a plain shell and under a coding agent, so a
+grep for it can show only the count; for the detail use `devtools::test(reporter = "check")` and
 `grep -E -A 12 "── (Failure|Error)"`.
 
 **Why:** integration tests against remote DB can take 30-60s. Running once + grepping is much faster than running, seeing failures, running again.

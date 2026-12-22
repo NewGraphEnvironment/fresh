@@ -15,14 +15,16 @@
 #     .species, so runs for different species split the network identically and
 #     can run side by side.
 #   Rscript data-raw/break_exits_85.R time
-#     frs_habitat() on Richfield Creek's subtree, off, on, on, off, twice.
-#     Run it with nothing else on the database.
+#     frs_habitat() on Burton Creek's subtree (watershed group ADMS), off, on,
+#     on, off, twice. Run it with nothing else on the database.
+#   Rscript data-raw/break_exits_85.R slope <GROUP> [<GROUP> ...]
+#     Each group's length-weighted mean of the FWA gradient column.
 #
 # Each writes data-raw/logs/break_exits_85/<mode>_<...>.csv. It connects with
 # frs_db_conn(), so point PG* at a database that holds fwapg.
 args <- commandArgs(trailingOnly = TRUE)
 mode <- args[1]
-stopifnot(mode %in% c("breaks", "link", "habitat", "time"))
+stopifnot(mode %in% c("breaks", "link", "habitat", "time", "slope"))
 suppressMessages(pkgload::load_all(".", quiet = TRUE))
 source("tests/testthat/helper-break_exits_85.R")
 dir_log <- "data-raw/logs/break_exits_85"
@@ -48,7 +50,7 @@ save_csv <- function(d, name) {
               "649" = 0.0649, "849" = 0.0849, "1049" = 0.1049, "1500" = 0.15,
               "2000" = 0.20, "2500" = 0.25))
 .species <- c("BT", "CH", "CO", "ST")
-.richfield <- "wscode_ltree <@ '100.190442.999098.995997.058910.432966'::ltree"
+.burton <- "wscode_ltree <@ '100.190442.999098.995997.058910.432966'::ltree"
 
 group_table <- function(group) {
   stopifnot(grepl("^[A-Z]{4}$", group))
@@ -236,7 +238,7 @@ if (mode == "habitat") {
   area <- args[2]
   sp <- args[3]
   stopifnot(sp %in% .species)
-  aoi <- if (area == "RICHFIELD") .richfield else
+  aoi <- if (area == "BURTON") .burton else
     sprintf("watershed_group_code = '%s'", area)
   j <- list(off = job(aoi, sp, FALSE, "off"), on = job(aoi, sp, TRUE, "on"))
   km <- function(k, flag) {
@@ -274,13 +276,25 @@ if (mode == "habitat") {
 
 if (mode == "time") {
   # One pair first, so neither side pays for a cold cache
-  for (e in c(FALSE, TRUE)) drop_job(job(.richfield, .species, e, "warm"))
+  for (e in c(FALSE, TRUE)) drop_job(job(.burton, .species, e, "warm"))
   out <- lapply(c(FALSE, TRUE, TRUE, FALSE, FALSE, TRUE, TRUE, FALSE), function(e) {
-    s <- secs(j <- job(.richfield, .species, e, "t"))
+    s <- secs(j <- job(.burton, .species, e, "t"))
     drop_job(j)
-    data.frame(area = "RICHFIELD", exits = e, segments = j$r$n_segments,
+    data.frame(area = "BURTON", exits = e, segments = j$r$n_segments,
                elapsed_s = round(s, 2))
   })
-  save_csv(do.call(rbind, out), "time_RICHFIELD")
+  save_csv(do.call(rbind, out), "time_BURTON")
+}
+
+if (mode == "slope") {
+  groups <- args[-1]
+  stopifnot(length(groups) > 0, grepl("^[A-Z]{4}$", groups))
+  save_csv(q("SELECT watershed_group_code AS \"group\",
+                round((sum(gradient * length_metre) / sum(length_metre))::numeric,
+                      3)::float8 AS mean_gradient
+              FROM whse_basemapping.fwa_stream_networks_sp
+              WHERE watershed_group_code IN (%s) AND gradient IS NOT NULL
+              GROUP BY 1 ORDER BY 1",
+             paste0("'", groups, "'", collapse = ", ")), "mean_gradient")
 }
 DBI::dbDisconnect(conn)

@@ -6,15 +6,15 @@
 
 ## What is sampled
 
-A gradient is taken at every vertex of a line: the elevation `distance` metres upstream (100 by default) less the elevation at the vertex, over that distance. Nothing is sampled at a fixed interval; the `interval` argument is not used. A vertex with less than `distance` metres of stream above it has no gradient and is not used.
+A gradient is taken at each vertex of a line's segments of FWA edge type 1000, 1050, 1100, 1150, 1250, 1350, 1410, 2000 or 2300: the elevation `distance` metres upstream (100 by default) less the elevation at the vertex, over that distance. Nothing is sampled at a fixed interval; the `interval` argument is not used. A vertex with less than `distance` metres of stream above it has no gradient and is not used, nor has any vertex on a segment of another edge type.
 
 Consecutive vertices of one class form an island, and the break is the island's lowest measure, its downstream end. That is where a fish moving upstream meets it.
 
-An exit is the first vertex above a steep **run** that is not steep. A run is a maximal stretch of steep vertices and may hold several islands: a change of class inside it is already a break. A run that reaches the last sampled vertex of its line has no exit.
+An exit is the first sampled vertex above a steep **run** that is not steep, so it can lie above a stretch that was not measured. A run is a maximal stretch of steep vertices and may hold several islands: a change of class inside it is already a break. A run that reaches the last sampled vertex of its line has no exit.
 
 ## #85's questions
 
-**What interval does bcfishpass use?** None. Its `gradient_barriers_load.sql` (read at bcfishpass commit 7f444f1b) takes a gradient at every vertex over the 100 m upstream, as fresh does; fresh's class mode is that query with configurable classes.
+**What interval does bcfishpass use?** None. Its `gradient_barriers_load.sql` (read at bcfishpass commit 7f444f1b) takes a gradient at each vertex of the same edge types, over the 100 m upstream, as fresh does; fresh's class mode is that query with configurable classes.
 
 **Does bcfishpass record both edges?** No. It keeps the lowest measure of each island of its eight classes (5 to 30 %) and drops class 0, so nothing marks the return to gentle water. That is why `exits` is off by default.
 
@@ -42,7 +42,7 @@ A run within 500 m of the top of its line can count as missed because the longer
 
 An exit splits nothing when it falls within 1 m of a segment's end, where `frs_break_apply()` does not cut (one of the 255 instead lies on a part of its line outside the group). SKGT is the steeper group: its length-weighted mean gradient is 0.43 against Bulkley's 0.15.
 
-In Bulkley the finder took 8.2 s with exits and 5.3 s without at 4 classes (9.8 s and 5.9 s at 10), with other tests running on the database for part of that. On an idle one, a whole `frs_habitat()` run on Richfield Creek's subtree averaged 5.2 s with exits and 5.0 s without, four runs each.
+In Bulkley the finder took 8.2 s with exits and 5.3 s without at 4 classes (9.8 s and 5.9 s at 10), with other tests running on the database for part of that. On an idle one, a whole `frs_habitat()` run on Burton Creek's subtree (Adams River watershed group) averaged 5.2 s with exits and 5.0 s without, four runs each.
 
 ## What exits do to modelled habitat
 
@@ -57,6 +57,6 @@ In Bulkley the finder took 8.2 s with exits and 5.3 s without at 4 classes (9.8 
 
 **Access barely moves.** One 17.2 m piece lost access for CH, CO and ST, none for BT, and no piece gained it. The loss is the 1 m rule: a barrier within 1 m of a segment's start splits nothing and so blocks nothing on that segment, until an exit further up leaves a piece above it. An exit is never itself a barrier.
 
-**Habitat falls, where #85 expected it to rise.** Without an exit, a segment can hold a steep run and the gentle water above it, and its average gradient can pass a habitat limit. With the exit the two are read apart, so the steep piece can fail. Gentle water can be gained the same way: steelhead rearing on Richfield Creek's subtree rose from 16,496 to 16,546 m in an exploratory run that was not logged. The net was a loss for all four species in Bulkley. The split of that loss between this effect and the connectivity rules was not measured.
+**Habitat falls, where #85 expected it to rise.** Without an exit, a segment can hold a steep run and the gentle water above it, and its average gradient can pass a habitat limit. With the exit the two are read apart, so the steep piece can fail. Gentle water can be gained the same way: steelhead rearing on Burton Creek's subtree rose from 16.50 to 16.55 km. The net was a loss for all four species in Bulkley. The split of that loss between this effect and the connectivity rules was not measured.
 
 Lake and wetland rearing did not change for any species.

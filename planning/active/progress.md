@@ -34,8 +34,8 @@ Then read planning/active/task_plan.md, findings.md, progress.md and review-plan
 The gate decisions, the measurements and the Plan-agent review are already folded in:
 do not re-plan and do not re-ask them.
 The Plan review ran before the park: do not run it again at this resume. This replaces
-the review planning.md item 3 runs beside Phase 1 (item 3 of "The Workflow" in soul's
-conventions/planning.md, which a CLAUDE.md carries only as an index). Check only what moved: each file a
+the review planning.md item 3 runs beside Phase 1 (item 3 of "The Workflow" in
+planning.md, which a CLAUDE.md carries only as an index). Check only what moved: each file a
 git diff line above printed changed on origin/main since the park, so re-read it against
 the phase that edits it and correct the plan where the code moved.
 Nothing printed means the plan stands.
@@ -85,7 +85,7 @@ mandate; the merge stays with me.
 ```
 
 ## Phase 1, 2026-12-22
-- Completed: 1a to 1g. `exits` in `frs_break_find()` and `breaks_gradient_exits` in `frs_habitat()`, both off by default with the default SQL frozen; link unchanged by reach, by call and by its suite; measured in `research/gradient_breaks.md`; #257 closed and split into #391, #392 and #393 on the gradient track
-- Changed from the plan: elapsed time of a whole `frs_habitat()` run was measured on Richfield Creek's subtree, not on Bulkley, whose four species ran side by side; the finder and the splitter were timed on Bulkley. link's reach also lists `frs_habitat()` and `.frs_persist_barriers()`, reached only from a link `data-raw/` script
+- Completed: 1a to 1g. `exits` in `frs_break_find()` and `breaks_gradient_exits` in `frs_habitat()`, both off by default, with the finders' default SQL frozen; link unchanged by reach, by call and by its suite; measured in `research/gradient_breaks.md`; #257 closed and split into #391, #392 and #393 on the gradient track
+- Changed from the plan: elapsed time of a whole `frs_habitat()` run was measured on Burton Creek's subtree, not on Bulkley, whose four species ran side by side; the finder and the splitter were timed on Bulkley. link's reach also lists `frs_habitat()` and `.frs_persist_barriers()`, reached only from a link `data-raw/` script
 - Commits: 22074338, 85d28288, 5a7995fe, 10caecbf, 5ea19871, efcd0b6f, 86b3d676 and the one adding this entry
 - Next: `/code-check branch`, archive, PR

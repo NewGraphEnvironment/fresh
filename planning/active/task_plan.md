@@ -72,6 +72,6 @@ How each change is proved:
 - **Exits are right:** the R-side oracle over real vertex gradients agrees with the function in both modes on lines chosen for the edge cases, and the defect table shows each test failing on its defect (1b, 1c).
 - **Exits never become barriers:** an identical `to_barriers` with and without exits, and identical blocking rows (1c).
 - **What exits do to access is known, not assumed:** no ground gains access, and every stretch that loses it sits above an uncut blocking break; the count is in the log (1c, 1e).
-- **link's outputs do not move:** only `frs_break_find()` differs among the functions link reaches, and link's own call gives the same table from a `main` install and a branch install, both ways (1d). link's suite and the `link-tests` workflow show link still runs.
+- **link's outputs do not move:** among the functions link's package code reaches only `frs_break_find()` and its two builders differ (`frs_habitat()` and `.frs_persist_barriers()` also differ, reached only from a link `data-raw/` script; `link_reach.txt`), and link's own call gives the same table from a `main` install and a branch install, both ways (1d). link's suite and the `link-tests` workflow show link still runs.
 - **The record is true:** each number in `research/gradient_breaks.md` is in a committed CSV under `data-raw/logs/break_exits_85/`.
 - **The pull request:** `Fixes #85`, `Bump: minor`, a NEWS line saying the new arguments exist and that default output is unchanged, and what was done with #257 under which answer.

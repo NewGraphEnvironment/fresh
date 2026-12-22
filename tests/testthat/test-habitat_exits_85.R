@@ -3,7 +3,7 @@
 # segment's start to be split at. frs_break_find()'s own exits are tested in
 # test-frs_break.R.
 
-# Richfield Creek's subtree, plus one short stream whose second segment starts
+# Burton Creek's subtree, plus one short stream whose second segment starts
 # at 18.96 m, holds a 15 % barrier at 19 m, too close to split at, and leaves
 # that steep run at 164 m with no other split between. It is the one Bulkley
 # stream where these classes give that shape (2026-12-22).

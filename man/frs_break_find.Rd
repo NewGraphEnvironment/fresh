@@ -81,8 +81,10 @@ table.}
 \code{conn} invisibly, for pipe chaining.
 }
 \description{
-Compute a gradient at every vertex, over the \code{distance} metres upstream of
-it, and group consecutive steep vertices into islands. Produces a break
+Compute a gradient at each sampled vertex, over the \code{distance} metres
+upstream of it, and group consecutive steep vertices into islands. Vertices
+are sampled on FWA edge types 1000, 1050, 1100, 1150, 1250, 1350, 1410, 2000
+and 2300; other segments get no gradient. Produces a break
 point at the downstream end of each island, where a fish moving upstream
 meets it, suitable for \code{\link[=frs_break_apply]{frs_break_apply()}}. With \code{exits = TRUE} it also
 marks where the stream is gentle again upstream of the steep water.
