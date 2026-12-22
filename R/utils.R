@@ -272,8 +272,10 @@
 #' # 10 significant digits, as a stored threshold is
 #' frs_sql_num(15.0412345678912)
 #'
-#' # Select the rows frs_near_river() wrote for one pair
-#' sprintf("SELECT * FROM %s WHERE threshold = %s AND distance_max = %s",
+#' # Select the rows frs_near_river() wrote for one pair: its measure and
+#' # both numbers, since two measures can share the numbers
+#' sprintf(paste("SELECT * FROM %s WHERE measure = 'discharge'",
+#'   "AND threshold = %s AND distance_max = %s"),
 #'   "fresh.streams_habitat_near_river",
 #'   frs_sql_num(15.0412345678912), frs_sql_num(1000))
 frs_sql_num <- function(x) {

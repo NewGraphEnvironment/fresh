@@ -41,7 +41,8 @@ R/
                                frs_habitat_connect(), the connectivity step
                                it runs after classify [link]
   frs_habitat_classify.R     — long-format habitat classification per species [link]
-  frs_habitat_predicates.R   — SQL predicates for one species' habitat rules
+  frs_habitat_predicates.R   — SQL predicates for one species' habitat rules;
+                               the near_river pairs a set of species asks for
   frs_habitat_overlay.R      — overlay flags from one table onto another
   frs_network_segment.R      — domain-agnostic network segmentation
   frs_feature_find.R         — locate point features on network

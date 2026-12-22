@@ -1,8 +1,7 @@
 # The exported form of the fresh internals link calls (fresh#365).
 #
 # Each export returns what the internal of the same name does, so link can
-# leave getFromNamespace() without a change in what it gets. Two of them check
-# their arguments first; frs_habitat_models() leaves that to its internal.
+# leave getFromNamespace() without a change in what it gets.
 # These pins are the exports' own: never add them to frs_link_internals
 # (link_internals.R), which .github/scripts/link_tests.R compares entry by
 # entry with link's list of internals. No database.
