@@ -20,6 +20,10 @@
 
 # observation_key with utm_* as made (numeric) and as integer: equal on 382527 of 382527 rows
 
+# Note, 2026-12-22: the live source table is not the edition the live observations
+# came from (299,498 of their 375,962 keys are in it), so what follows compares two
+# editions of the table and says nothing on how stable an observation's key is.
+# compare.txt compares the observations.
 # source_keys.R: which hashed column separates the live source (378971 rows) from the new one
 distinct live: 378947  shared: 306027 
 without source            live 345211  found in new 343601
