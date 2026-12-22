@@ -58,14 +58,16 @@ test_that("frs_habitat() workers write to the caller's working schema", {
   skip_if_not(.frs_db_available(), "DB not available")
   skip_if_not_installed("mirai")
   mirai::daemons(1)
+  # The job body passes what this branch's functions take, so probe for the
+  # newest of them (#85's exits): an older install would refuse the argument.
   probe <- function() {
-    m <- mirai::mirai(exists(".frs_working", asNamespace("fresh")))
+    m <- mirai::mirai(exists(".frs_break_exit_sql", asNamespace("fresh")))
     isTRUE(m[])
   }
   has_branch <- tryCatch(probe(), error = function(e) FALSE)
   mirai::daemons(0)
   skip_if_not(has_branch,
-              "a mirai daemon loads an installed fresh without #310")
+              "a mirai daemon loads an installed fresh without #85")
 
   conn <- frs_db_conn()
   on.exit(DBI::dbDisconnect(conn))
@@ -118,11 +120,11 @@ test_that("two workers write two groups into one shared habitat table", {
   skip_if_not_installed("mirai")
   mirai::daemons(1)
   has_branch <- tryCatch({
-    m <- mirai::mirai(exists(".frs_unique_key_ensure", asNamespace("fresh")))
+    m <- mirai::mirai(exists(".frs_break_exit_sql", asNamespace("fresh")))
     isTRUE(m[])
   }, error = function(e) FALSE)
   mirai::daemons(0)
-  skip_if_not(has_branch, "a mirai daemon loads an installed fresh without #322")
+  skip_if_not(has_branch, "a mirai daemon loads an installed fresh without #85")
 
   conn <- frs_db_conn()
   on.exit(DBI::dbDisconnect(conn))

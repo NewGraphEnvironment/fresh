@@ -322,6 +322,14 @@ Small durable technical reference for internal behavior worth remembering.
 - `frs_point_snap(exclude_edge_types = ...)` exposes this as a parameter (default 1425; NULL = no edge-type exclusion, placeholder and unmapped segments are still never candidates)
 - Placeholder / unmapped segments are never returned by `fwa_upstream` / `fwa_downstream` anyway (ltree traversal excludes them)
 
+### Gradient breaks (`frs_break_find()`)
+
+- A gradient is taken at every vertex over the `distance` metres (100) upstream of it, and consecutive vertices of one class form an island. The break is the island's lowest measure: its downstream end, where a fish moving upstream meets it. That is bcfishpass's rule, and it is the default.
+- `exits = TRUE` (#85; `breaks_gradient_exits` in `frs_habitat()`) also writes the first vertex above a steep **run** that is not steep. A run is a maximal stretch of steep vertices and may hold several class islands; a change of class inside it is already a break. A run that reaches the last sampled vertex of its stream has no exit.
+- An exit is a place to split, not a barrier: `label = 'gradient_exit'`, `gradient_class = 0`. `frs_habitat_classify()` never blocks on it, and `.frs_persist_barriers()` never writes it to `to_barriers`. `frs_classify(breaks = )`, `frs_break_validate()` and `frs_barriers_minimal()` read every row they are given as a barrier, so filter exits out first.
+- An exit can still take access away, never add it: `frs_break_apply()` does not split within 1 m of a segment's end, so a barrier there blocks nothing until a second split leaves a piece above it.
+- The default statements are frozen in `test-sql_baseline_85.R`, because link reads `frs_break_find()`'s output. Counts and habitat effects: `research/gradient_breaks.md`.
+
 ### Point snap (`frs_point_snap()`)
 
 - One lateral KNN query per dataset (`.frs_point_snap_sql()`). Data frame / `sf` points reach the DB as a session temp table (`.frs_db_write_temp()`), so a call needs one backend throughout (not pgbouncer transaction pooling).

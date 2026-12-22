@@ -142,18 +142,30 @@ if (mode == "breaks") {
   })
   for (e in c(FALSE, TRUE)) x("DROP TABLE IF EXISTS %s", cut_tbl(e))
   save_csv(do.call(rbind, out), paste0("breaks_", group))
-  # How long steep runs are, for #85's question about a 500 m interval: from
-  # the first steep vertex to the first gentle one above it.
+  # How long steep runs are, and how many a 500 m window would not see (#85's
+  # question about a coarser interval): a run counts as missed when no vertex
+  # in it is steep over the 500 m above it. Length is from the run's first
+  # vertex to its exit, so a run that reaches the last vertex is left out.
+  v500 <- b85_vertices(conn, paste("SELECT blue_line_key FROM", seg), 500L)
+  # One sortable number per position: no measure reaches 1e7 m
+  at <- function(b, m) match(b, sort(unique(v$blue_line_key))) * 1e7 + m
   runs <- lapply(names(.classes), function(k) {
     keep <- !v$blue_line_key %in% tied
     o <- b85_oracle(v[keep, ], b85_class(v$g[keep], .classes[[k]]))
-    len <- unlist(lapply(split(o, o$blue_line_key), function(d) {
-      ex <- which(d$kind == "exit")
-      if (!length(ex)) return(NULL)
-      d$m[ex] - d$m[c(1L, ex[-length(ex)] + 1L)]
-    }))
+    # Entries and exits alternate by run: a run starts at the first row of a
+    # line and at the first row after an exit
+    o <- o[order(o$blue_line_key, o$m), ]
+    n <- nrow(o)
+    first <- c(TRUE, o$blue_line_key[-1] != o$blue_line_key[-n] | o$cls[-n] == 0)
+    o$start <- o$m[first][cumsum(first)]
+    ex <- o[o$cls == 0, ]
+    len <- ex$m - ex$start
+    steep <- sort(at(v500$blue_line_key, v500$m)[v500$g >= min(.classes[[k]])])
+    seen <- findInterval(at(ex$blue_line_key, ex$m) - 0.005, steep) >
+      findInterval(at(ex$blue_line_key, ex$start) - 0.005, steep)
     data.frame(group = group, classes = k, runs_with_exit = length(len),
                under_100m = sum(len < 100), under_500m = sum(len < 500),
+               missed_by_500m_window = sum(!seen),
                median_m = round(stats::median(len), 1))
   })
   save_csv(do.call(rbind, runs), paste0("run_lengths_", group))
