@@ -8,6 +8,7 @@ reference:
   contents:
   - frs_db_conn
   - frs_db_query
+  - frs_sql_num
   - frs_edge_types
   - frs_migration_trial
 - title: Fetch and stage network data
@@ -69,6 +70,8 @@ reference:
   - frs_habitat_species
   - frs_habitat_access
   - frs_habitat_predicates
+  - frs_habitat_models
+  - frs_near_river_specs
   - frs_habitat_overlay
   - frs_order_child
   - frs_params

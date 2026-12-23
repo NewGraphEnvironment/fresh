@@ -240,6 +240,55 @@
 }
 
 
+#' Write a Number as fresh Writes It into SQL
+#'
+#' The text fresh writes a rule's threshold or distance as, in the tables it
+#' fills and in the predicates that read them. [frs_near_river()] stores its
+#' `threshold` and `distance_max` through it, and a habitat rule finds its
+#' rows by comparing with the same text. Code that selects or deletes those
+#' rows by their numbers has to write them the same way, or a number with
+#' more digits than fresh keeps matches nothing.
+#'
+#' The number is written with 10 significant digits and a decimal point,
+#' whatever `options(OutDec)` says.
+#'
+#' Do not use it for a route measure. A measure is a position, and 10 digits
+#' can name a point outside the segment it was read from.
+#'
+#' @param x A single number, or a list holding one. A missing value and a
+#'   64-bit integer are refused.
+#' @return Character. One SQL literal.
+#'
+#' @family database
+#'
+#' @export
+#'
+#' @examples
+#' frs_sql_num(0.05)
+#' frs_sql_num(Inf)
+#'
+#' # 10 significant digits, as a stored threshold is
+#' frs_sql_num(15.0412345678912)
+#'
+#' # Select the rows frs_near_river() wrote for one pair: its measure and
+#' # both numbers, since two measures can share the numbers
+#' sprintf(paste("SELECT * FROM %s WHERE measure = 'discharge'",
+#'   "AND threshold = %s AND distance_max = %s"),
+#'   "fresh.streams_habitat_near_river",
+#'   frs_sql_num(15.0412345678912), frs_sql_num(1000))
+frs_sql_num <- function(x) {
+  # [[1]], not unlist(): unlist() drops the integer64 class.
+  if (is.list(x) && length(x) == 1L) x <- x[[1]]
+  # integer64 passes is.numeric(), but sprintf() writes its bits.
+  if (inherits(x, "integer64")) {
+    stop("x must be a single numeric value, not a 64-bit integer",
+         call. = FALSE)
+  }
+  .frs_check_scalar_num(x, "x")
+  .frs_sql_num(x)
+}
+
+
 #' Format a gradient threshold as a `gradient_NNNN` label
 #'
 #' Generates the canonical 4-digit zero-padded basis-point label.
@@ -2262,6 +2311,41 @@
   models <- pm_model[match(wsg_codes, pm_wsg, incomparables = NA)]
   models[is.na(models)] <- "cw"
   stats::setNames(models, wsg_codes)
+}
+
+
+#' Which Size Model Each Watershed Group Is Classified On
+#'
+#' Habitat rules test stream size by channel width (`"cw"`) or by mean annual
+#' discharge (`"mad"`), and a table says which for each watershed group. This
+#' is the lookup [frs_habitat_classify()] makes for its `params_method`, for
+#' code that has to know the model without classifying.
+#'
+#' A group the table does not list is `"cw"`, and so is a missing group code.
+#'
+#' @param wsg_codes Character. Watershed group codes to look up.
+#' @param params_method Data frame with columns `watershed_group_code` and
+#'   `model`, one row per group, such as the bundled
+#'   `parameters_habitat_method.csv`. A `model` other than `"cw"` or `"mad"`,
+#'   or a group listed twice, is an error.
+#' @return Character vector of `"cw"` and `"mad"`, one per element of
+#'   `wsg_codes` and named by it.
+#'
+#' @family habitat
+#'
+#' @export
+#'
+#' @examples
+#' # The bundled table puts every group on channel width
+#' method <- utils::read.csv(system.file("extdata",
+#'   "parameters_habitat_method.csv", package = "fresh"))
+#' frs_habitat_models(c("BULK", "MORR"), method)
+#'
+#' # Put the Bulkley on discharge; a group that is not listed stays on width
+#' method <- data.frame(watershed_group_code = "BULK", model = "mad")
+#' frs_habitat_models(c("BULK", "MORR"), method)
+frs_habitat_models <- function(wsg_codes, params_method) {
+  .frs_habitat_models(wsg_codes, params_method)
 }
 
 

@@ -2,12 +2,40 @@
 # classify, exported so link can call it with a known-habitat table whose
 # known spawning reaches the rearing cluster as a trigger (fresh#189).
 
-# link takes the internal through getFromNamespace() and pins its formals in
-# order, so it keeps them while the export carries the new arguments.
-test_that(".frs_run_connectivity keeps the formals link pins", {
+# frs_habitat() runs the step through this internal, which takes no
+# known-habitat argument: those are the export's alone.
+test_that(".frs_run_connectivity keeps the formals frs_habitat() passes", {
   expect_identical(names(formals(.frs_run_connectivity)),
     c("conn", "table", "habitat", "species", "params", "params_fresh",
       "verbose"))
+})
+
+test_that(".frs_run_connectivity forwards every argument to frs_habitat_connect", {
+  # frs_habitat() ignores the return value, so only the forwarding is pinned.
+  # The first six go by position, so the callee's first six formals are pinned
+  # too: the mock below takes `...` and cannot see them.
+  # Read before mocking: inside local_mocked_bindings() the name is the mock.
+  real <- names(formals(frs_habitat_connect))
+  expect_identical(real[1:6],
+                   c("conn", "table", "habitat", "species", "params",
+                     "params_fresh"))
+  seen <- NULL
+  local_mocked_bindings(frs_habitat_connect = function(...) {
+    seen <<- list(...)
+    invisible(NULL)
+  })
+  .frs_run_connectivity("conn", table = "s.streams",
+                        habitat = "s.streams_habitat", species = "CO",
+                        params = list(p = 1), params_fresh = list(f = 2),
+                        verbose = FALSE)
+  expect_identical(unname(seen[1:6]),
+                   list("conn", "s.streams", "s.streams_habitat", "CO",
+                        list(p = 1), list(f = 2)))
+  expect_identical(seen$verbose, FALSE)
+  # Every name the mock took must be one the real callee accepts.
+  passed <- setdiff(names(seen), "")
+  expect_identical(passed, "verbose")
+  expect_true(all(passed %in% real))
 })
 
 test_that("known_species and known_upstream must be alphabetic codes", {
