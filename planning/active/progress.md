@@ -89,3 +89,9 @@ mandate; the merge stays with me.
 - Filed #398 (move 17's umbrella) and #399 (re-verify `research/fwa_downstream_walk.md`, left for the next sweep). Corrected one line of #390's body.
 - Removed `in-flight` from #322 after finding no branch, pull request, worktree or listed session with its second piece.
 - Next: `/code-check branch`, archive, pull request.
+
+## Code-check, 2026-12-23
+
+- Four rounds, five reviewers (round 3 was split in two). Rounds 1 to 4 found 3, 3, 3 and 1 wrong sentences, all fixed or cut; none changed a move, a batch or a wait. #389, #398 and #399 were corrected with the files.
+- Ended on an enumeration (`review-verdict.md`).
+- Next: archive, pull request.

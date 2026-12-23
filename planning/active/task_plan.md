@@ -101,7 +101,7 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 - [x] Step 8's `prwaits` / `unwait` block (no row waits on a pull request today, so it should print nothing).
 - [x] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 2 moves, 3 batches, 0 closures"). Run step 8's `git add`, `git commit` and scratch `rm -f` lines, not its `git push`: `/gh-pr-push` does the push, after the review.
-- [ ] `/code-check` after the last edit to `planning/backlog.md`.
+- [x] `/code-check` after the last edit to `planning/backlog.md`.
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #396` outside any code span (there are no agreed closures to add).
 
 ## Validation
@@ -109,8 +109,8 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 - [x] Coverage check: all 34 frozen issues placed (#396 exempt)
 - [x] Public scan clean over `planning/backlog.md`, the umbrella body and the research issue body
 - [x] Every open move ticks cleanly on a copy
-- [ ] `/code-check` clean (once over the branch)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check` clean (once over the branch)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: the coverage check proves placement; `lanes`, `free` and the tick check prove the file still parses and frees no move that waits; `members_check.sh --list` proves the umbrella's batches can be read; the public scan proves the text names nothing private.
