@@ -1,6 +1,6 @@
 # Changelog
 
-## fresh (development version)
+## fresh 0.63.1
 
 - `docker compose run --rm loader --bcfishobs` loads fish observations
   into a local fwapg again. It ran a Makefile that bcfishobs no longer
