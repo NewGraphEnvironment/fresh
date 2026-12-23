@@ -82,6 +82,7 @@ measure(c("~/Projects/repo/fwapg/db/migrations/202610131654__watershedatmeasure_
 \seealso{
 Other database: 
 \code{\link{frs_db_conn}()},
-\code{\link{frs_db_query}()}
+\code{\link{frs_db_query}()},
+\code{\link{frs_sql_num}()}
 }
 \concept{database}

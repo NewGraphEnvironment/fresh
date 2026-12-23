@@ -4,9 +4,8 @@
 
 source(test_path("link_internals.R"), local = TRUE)
 
-test_that("the list of internals link calls is the four link names", {
-  want <- c(".frs_run_connectivity", ".frs_habitat_models",
-            ".frs_near_river_specs", ".frs_sql_num")
+test_that("the list of internals link calls is the three link names", {
+  want <- c(".frs_habitat_models", ".frs_near_river_specs", ".frs_sql_num")
   expect_identical(sort(names(frs_link_internals)), sort(want))
 })
 
@@ -60,32 +59,4 @@ test_that(".frs_sql_num returns one SQL literal for a scalar", {
   expect_identical(.frs_sql_num(-Inf), "'-Infinity'::double precision")
   expect_identical(vapply(c(1, Inf), .frs_sql_num, ""),
                    c("1", "'Infinity'::double precision"))
-})
-
-test_that(".frs_run_connectivity forwards every argument to frs_habitat_connect", {
-  # link: lnk_pipeline_connect() ignores the return value, so only the
-  # forwarding is pinned. The first six go by position, so the callee's first
-  # six formals are pinned too: the mock below takes `...` and cannot see them.
-  # Read before mocking: inside local_mocked_bindings() the name is the mock.
-  real <- names(formals(frs_habitat_connect))
-  expect_identical(real[1:6],
-                   c("conn", "table", "habitat", "species", "params",
-                     "params_fresh"))
-  seen <- NULL
-  local_mocked_bindings(frs_habitat_connect = function(...) {
-    seen <<- list(...)
-    invisible(NULL)
-  })
-  .frs_run_connectivity("conn", table = "s.streams",
-                        habitat = "s.streams_habitat", species = "CO",
-                        params = list(p = 1), params_fresh = list(f = 2),
-                        verbose = FALSE)
-  expect_identical(unname(seen[1:6]),
-                   list("conn", "s.streams", "s.streams_habitat", "CO",
-                        list(p = 1), list(f = 2)))
-  expect_identical(seen$verbose, FALSE)
-  # Every name the mock took must be one the real callee accepts.
-  passed <- setdiff(names(seen), "")
-  expect_identical(passed, "verbose")
-  expect_true(all(passed %in% real))
 })

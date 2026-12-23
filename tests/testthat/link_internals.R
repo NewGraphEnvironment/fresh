@@ -7,12 +7,13 @@
 # two lists and runs link's suite against the pull request, so it shows the
 # break.
 #
+# Each has an exported function of the same name without the dot, pinned in
+# test-link_exports.R (fresh#365). An entry leaves this list when link calls
+# the export instead and drops it from its own.
+#
 # Read by test-link_contract.R and by .github/scripts/link_tests.R. Not a
 # helper- file, so testthat does not source it on its own.
 frs_link_internals <- list(
-  # link: lnk_pipeline_connect(), `conn` positionally, the rest by name.
-  .frs_run_connectivity = c("conn", "table", "habitat", "species",
-                            "params", "params_fresh", "verbose"),
   # link: .lnk_wsg_model() in R/lnk_config.R, positionally.
   .frs_habitat_models = c("wsg_codes", "params_method"),
   # link: .lnk_near_river_pairs() in R/lnk_discharge.R, positionally.
