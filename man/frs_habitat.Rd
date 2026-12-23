@@ -28,7 +28,8 @@ frs_habitat(
   password = "",
   cleanup = TRUE,
   verbose = TRUE,
-  conn_args = list()
+  conn_args = list(),
+  breaks_gradient_exits = FALSE
 )
 }
 \arguments{
@@ -201,6 +202,19 @@ example \code{list(connect_timeout = 30, sslmode = "require")}. Merged over
 default, \code{NULL} removes one. A \code{connect_timeout} here wins over
 \code{PGCONNECT_TIMEOUT}. \code{dbname}, \code{host}, \code{port}, \code{user} and \code{password} are
 refused: workers take them from \code{conn} and \code{password}. Default \code{list()}.}
+
+\item{breaks_gradient_exits}{Logical. If \code{TRUE}, also split the network
+where the stream is gentle again upstream of each steep run, so that water
+is classified on its own gradient instead of one averaged with the steep
+water below it (see \code{exits} in \code{\link[=frs_break_find]{frs_break_find()}}). A run is steep at or
+above the lowest gradient the job breaks at. Default \code{FALSE}:
+gradient then splits the network only where a class begins.
+
+An exit is not a barrier. It never blocks access and is never written to
+\code{to_barriers}, so a persisted run holds splits that table does not name.
+It can still change access in one case: a barrier within 1 m of a
+segment's start is too close to split at, so that segment reads
+accessible, and a split further up it makes a piece that reads blocked.}
 }
 \value{
 A data frame with columns \code{label}, \code{n_segments}, \code{n_species},
@@ -337,6 +351,13 @@ frs_habitat(conn, "BULK",
 # specifically don't want sub-segment gradient resolution.
 frs_habitat(conn, "BULK",
   breaks_gradient = numeric(0),
+  to_streams = "fresh.streams",
+  to_habitat = "fresh.streams_habitat")
+
+# Split where steep water ends as well as where it begins, so the gentle
+# stretch above it is classified on its own gradient
+frs_habitat(conn, "BULK",
+  breaks_gradient_exits = TRUE,
   to_streams = "fresh.streams",
   to_habitat = "fresh.streams_habitat")
 

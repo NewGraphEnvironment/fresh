@@ -1,8 +1,11 @@
 #' Find Gradient Break Locations on a Stream Network
 #'
-#' Detect where stream gradient exceeds a threshold for a sustained
-#' distance (island detection). Produces break points at the entry of
-#' each steep section, suitable for [frs_break_apply()].
+#' Compute a gradient at each sampled vertex (see `blk_filter`), over the
+#' `distance` metres upstream of it, and group consecutive steep vertices into
+#' islands. Produces a break point at the downstream end of each island, where
+#' a fish moving upstream meets it, suitable for [frs_break_apply()]. With
+#' `exits = TRUE` it also marks where the stream is gentle again upstream of
+#' the steep water.
 #'
 #' For locating point features on the network (crossings, falls,
 #' observations), use [frs_feature_find()] instead.
@@ -15,10 +18,10 @@
 #' @param attribute Character. Column name for threshold-based breaks.
 #'   Currently only `"gradient"` is supported.
 #' @param threshold Numeric. Threshold value — sustained sections where
-#'   gradient exceeds this produce a break point at the entry.
+#'   gradient exceeds this produce a break point at their downstream end.
 #' @param interval Integer. Not used (kept for compatibility). Default `100`.
 #' @param distance Integer. Upstream window in metres for gradient
-#'   computation at each vertex. Default `100`.
+#'   computation at each sampled vertex. Default `100`.
 #' @param min_length Integer. Minimum island length in metres to keep.
 #'   Default `0` (keep all islands — a 30m waterfall at 20% gradient is
 #'   a real barrier). Set to `100` to restore pre-0.12.2 behavior where
@@ -31,9 +34,28 @@
 #'   Example: `c("5" = 0.05, "7" = 0.07, "15" = 0.15, "25" = 0.25)`.
 #' @param blk_filter Logical. If `TRUE` (default), only sample main
 #'   flow lines (`blue_line_key = watershed_key`). Matches bcfishpass.
-#'   `FALSE` samples all edge types including side channels.
+#'   `FALSE` samples side channels too. Either way, only vertices on FWA edge
+#'   types 1000, 1050, 1100, 1150, 1250, 1350, 1410, 2000 and 2300 are sampled.
 #' @param overwrite Logical. If `TRUE`, drop `to` before creating.
 #'   Default `TRUE`.
+#' @param exits Logical. If `TRUE`, also write a break at the upstream end of
+#'   each steep run, so the gentle water above it is not left in one segment
+#'   with it. Default `FALSE`, which matches bcfishpass: it records none.
+#'
+#'   A run is a stretch of consecutive vertices that are all steep: above
+#'   `threshold`, or in any of `classes`. Its exit is the first sampled vertex
+#'   upstream of it that is not. A run holding several classes has one exit, because a
+#'   change of class within it is already a break. A run that reaches the last
+#'   vertex measured on its stream has none, and neither does a run none of
+#'   whose islands meets `min_length`.
+#'
+#'   An exit row has `label = "gradient_exit"` and, with `classes`,
+#'   `gradient_class = 0`. **An exit is a place to split the stream, not a
+#'   barrier.** [frs_habitat_classify()] reads the label and never blocks on
+#'   one, but [frs_classify()] (`breaks = `), [frs_break_validate()] and
+#'   [frs_barriers_minimal()] treat every row they are given as a barrier:
+#'   filter exits out (`label <> 'gradient_exit'`) before passing them the
+#'   table.
 #'
 #' @return `conn` invisibly, for pipe chaining.
 #'
@@ -70,6 +92,11 @@
 #'   frs_extract("bcfishpass.streams_vw", "working.streams", aoi = "BULK") |>
 #'   frs_break_find("working.streams", attribute = "gradient", threshold = 0.05)
 #'
+#' # Break where the stream is gentle again above each steep run as well
+#' conn |>
+#'   frs_break_find("working.streams", attribute = "gradient",
+#'                  threshold = 0.05, exits = TRUE)
+#'
 #' DBI::dbDisconnect(conn)
 #' }
 frs_break_find <- function(conn, table, to = .frs_working("breaks"),
@@ -78,7 +105,8 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
                            min_length = 0L,
                            classes = NULL,
                            blk_filter = TRUE,
-                           overwrite = TRUE) {
+                           overwrite = TRUE,
+                           exits = FALSE) {
   .frs_validate_identifier(table, "source table")
   .frs_validate_identifier(to, "destination table")
 
@@ -88,6 +116,7 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
   if (is.null(threshold) && is.null(classes)) {
     stop("threshold or classes is required", call. = FALSE)
   }
+  .frs_flag_required(exits, "exits")
 
   if (overwrite) {
     .frs_db_execute(conn, sprintf("DROP TABLE IF EXISTS %s", to))
@@ -95,7 +124,7 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
 
   .frs_break_find_attribute(conn, table, to, attribute, threshold,
                              interval, distance, min_length,
-                             classes, blk_filter)
+                             classes, blk_filter, exits)
 
   invisible(conn)
 }
@@ -103,10 +132,10 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
 
 #' Find gradient breaks using multi-class island detection
 #'
-#' Computes gradient at every FWA vertex over a `distance` metre
+#' Computes gradient at each sampled FWA vertex over a `distance` metre
 #' upstream window, assigns each vertex to a gradient class, and
 #' groups consecutive same-class vertices into islands. Places one
-#' barrier at the entry of each class island.
+#' barrier at the entry (downstream end) of each class island.
 #'
 #' Adapted from bcfishpass `gradient_barriers_load.sql`. Class-based
 #' detection catches transitions WITHIN a steep section (e.g. where
@@ -132,11 +161,14 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
 #'   single-threshold mode.
 #' @param blk_filter Logical. If TRUE, only sample main flow lines
 #'   (`blue_line_key = watershed_key`). Default TRUE (matches
-#'   bcfishpass). FALSE samples all edge types.
+#'   bcfishpass). FALSE samples side channels too.
+#' @param exits Logical. If TRUE, add a row at the first sampled vertex above each
+#'   steep run (see [frs_break_find()]). FALSE leaves the statement as it was.
 #' @noRd
 .frs_break_find_attribute <- function(conn, table, to, attribute, threshold,
                                       interval, distance, min_length,
-                                      classes = NULL, blk_filter = TRUE) {
+                                      classes = NULL, blk_filter = TRUE,
+                                      exits = FALSE) {
   .frs_validate_identifier(attribute, "attribute column")
   stopifnot(is.numeric(distance), length(distance) == 1)
   stopifnot(is.numeric(min_length), length(min_length) == 1)
@@ -147,12 +179,14 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
   # Multi-class mode: build CASE statement from classes vector
   if (!is.null(classes) && is.null(threshold)) {
     .frs_break_find_multiclass(conn, table, to, dist, min_len,
-                               classes, blk_filter)
+                               classes, blk_filter, exits)
     return(invisible(NULL))
   }
 
   # Legacy single-threshold mode
   stopifnot(is.numeric(threshold), length(threshold) == 1)
+  exit_sql <- .frs_break_exit_sql(exits, from = "flagged", steep = "above",
+                                  min_len = min_len)
 
   blk_where <- if (isTRUE(blk_filter)) {
     "AND s.blue_line_key = s.watershed_key"
@@ -221,7 +255,7 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
          WHERE above
        ) sub2
        GROUP BY blue_line_key, grp
-     )
+     )%s
 
      SELECT DISTINCT
        blue_line_key,
@@ -229,11 +263,11 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
        'gradient' AS label,
        'attribute' AS source
      FROM islands
-     WHERE island_length >= %d",
+     WHERE island_length >= %d%s",
     to, table,
     dist, dist, blk_where, dist, dist,
     .frs_sql_num(threshold),
-    min_len
+    exit_sql$cte, min_len, exit_sql$rows
   )
   .frs_db_execute(conn, sql)
 }
@@ -242,12 +276,16 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
 #' Multi-class gradient barrier detection
 #'
 #' One-pass class-based approach matching bcfishpass v0.5.0. Tags
-#' every vertex with a gradient class, groups consecutive same-class
+#' each sampled vertex with a gradient class, groups consecutive same-class
 #' vertices into islands, places one barrier at each class transition.
 #'
 #' @noRd
 .frs_break_find_multiclass <- function(conn, table, to, dist, min_len,
-                                       classes, blk_filter) {
+                                       classes, blk_filter, exits = FALSE) {
+  exit_sql <- .frs_break_exit_sql(exits, from = "gradeclass",
+                                  steep = "grade_class != 0",
+                                  min_len = min_len,
+                                  col_class = "0 AS gradient_class,\n       ")
   # Build CASE statement from classes vector
   # classes is named numeric: c("5" = 0.05, "7" = 0.07, ...)
   # Sort ascending, each class spans from its value to the next class
@@ -346,7 +384,7 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
          WHERE grade_class != 0
        ) sub2
        GROUP BY blue_line_key, grade_class, grp
-     )
+     )%s
 
      SELECT
        i.blue_line_key,
@@ -356,14 +394,78 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
        'attribute' AS source
      FROM islands i
      WHERE i.island_length >= %d
-     GROUP BY i.blue_line_key, i.downstream_route_measure",
+     GROUP BY i.blue_line_key, i.downstream_route_measure%s",
     to, table,
     dist, dist, blk_where, dist, dist,
     case_sql,
-    min_len
+    exit_sql$cte, min_len, exit_sql$rows
   )
 
   .frs_db_execute(conn, sql)
+}
+
+
+#' SQL that adds exit breaks to a gradient-break statement
+#'
+#' Two pieces for the finders to join into their own statement: common table
+#' expressions that follow `islands`, and rows for the final select. Both are
+#' empty strings when `exits` is FALSE, so a default call sends the statement
+#' it always has (fresh#85).
+#'
+#' An exit belongs to a run, a maximal stretch of steep vertices, whatever
+#' classes it holds: the first sampled vertex above the run that is not steep. The run
+#' keeps its exit when any island inside it meets `min_len`, so the test for an
+#' exit is one such island between the vertex and the gentle one below it.
+#' Vertices are grouped by measure first, steep if any vertex there is, because
+#' two vertices at one rounded measure have no fixed order; it also means an
+#' exit never shares a position with an entry.
+#'
+#' @param exits Logical.
+#' @param from Character. The finder's table of classed vertices.
+#' @param steep Character. SQL predicate, over `from`, for a steep vertex.
+#' @param min_len Integer. The finder's minimum island length.
+#' @param col_class Character. SQL for the exit's class column with its
+#'   trailing separator, or `""` where the finder writes none.
+#' @return List of two strings, `cte` and `rows`.
+#' @noRd
+.frs_break_exit_sql <- function(exits, from, steep, min_len, col_class = "") {
+  if (!exits) return(list(cte = "", rows = ""))
+  list(
+    cte = sprintf(",
+
+     exits AS (
+       SELECT v.blue_line_key, v.downstream_route_measure
+       FROM (
+         SELECT blue_line_key, downstream_route_measure, steep,
+           max(downstream_route_measure) FILTER (WHERE NOT steep) OVER (
+             PARTITION BY blue_line_key ORDER BY downstream_route_measure
+             ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+           ) AS gentle_below
+         FROM (
+           SELECT blue_line_key, downstream_route_measure,
+             bool_or(%s) AS steep
+           FROM %s
+           GROUP BY blue_line_key, downstream_route_measure
+         ) sub3
+       ) v
+       WHERE NOT v.steep
+         AND EXISTS (
+           SELECT 1 FROM islands i
+           WHERE i.blue_line_key = v.blue_line_key
+             AND i.downstream_route_measure < v.downstream_route_measure
+             AND (v.gentle_below IS NULL
+                  OR i.downstream_route_measure > v.gentle_below)
+             AND i.island_length >= %d
+         )
+     )", steep, from, min_len),
+    rows = sprintf("
+     UNION ALL
+     SELECT
+       blue_line_key,
+       downstream_route_measure,
+       %s'gradient_exit' AS label,
+       'attribute' AS source
+     FROM exits", col_class))
 }
 
 
@@ -577,7 +679,7 @@ frs_break_validate <- function(conn, breaks, evidence_table,
 #' # 3. Convert to generated columns — gradient auto-recomputes after break
 #' conn |> frs_col_generate("working.demo_break")
 #'
-#' # 4. Break where gradient > 8% (sampled at 100m intervals)
+#' # 4. Break where gradient > 8% (each sampled vertex, over the 100 m above it)
 #' conn |> frs_break("working.demo_break",
 #'   attribute = "gradient", threshold = 0.08)
 #'

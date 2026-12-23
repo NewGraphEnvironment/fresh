@@ -580,6 +580,51 @@ test_that("frs_break forwards only arguments its helpers accept", {
 })
 
 
+# --- Unit tests: exit breaks (#85) ---
+
+test_that("exits adds a statement piece only when asked for", {
+  baseline <- readRDS(test_path("fixtures", "sql_baseline_85.rds"))
+  expect_identical(sql_baseline_85_record(exits = FALSE), baseline)
+
+  on <- sql_baseline_85_record(exits = TRUE)
+  finds <- setdiff(names(baseline), "frs_break")
+  for (k in finds) {
+    n <- length(on[[k]])
+    expect_identical(n, length(baseline[[k]]), label = k)
+    expect_match(on[[k]][n], "'gradient_exit' AS label", fixed = TRUE)
+    expect_no_match(baseline[[k]][n], "gradient_exit", fixed = TRUE)
+  }
+  # Only class mode has a class column to fill
+  expect_match(on$class_link[2], "0 AS gradient_class", fixed = TRUE)
+  expect_no_match(on$threshold_default[2], "gradient_class", fixed = TRUE)
+  # The wrapper takes no exits, so its statements cannot have moved
+  expect_identical(on$frs_break, baseline$frs_break)
+})
+
+test_that("exits must be a single TRUE or FALSE, checked before any SQL", {
+  sql_log <- character(0)
+  local_mocked_bindings(
+    .frs_db_execute = function(conn, sql) {
+      sql_log <<- c(sql_log, sql)
+      0L
+    }
+  )
+  for (bad in list(NA, "yes", c(TRUE, FALSE), NULL, 1)) {
+    expect_error(
+      frs_break_find("mock", "working.streams", attribute = "gradient",
+                     threshold = 0.05, exits = bad),
+      "exits must be TRUE or FALSE")
+  }
+  expect_length(sql_log, 0)
+})
+
+test_that("frs_break() does not take exits", {
+  # It can run frs_break_validate(), which would delete an entry by position
+  # and leave its exit behind.
+  expect_false("exits" %in% names(formals(frs_break)))
+})
+
+
 # --- Integration tests (live DB, Byman-Ailport AOI) ---
 
 .test_aoi <- function() {
@@ -604,7 +649,7 @@ test_that("frs_break_find attribute mode creates breaks table", {
     aoi = .test_aoi()
   )
 
-  # Use fwa_slopealonginterval to find gradient breaks at 100m resolution
+  # Gradient at each sampled vertex, over the 100 m upstream of it
   frs_break_find(conn,
     table = frs_test_tbl("test_break_streams"),
     to = frs_test_tbl("test_break_find"),
@@ -646,7 +691,7 @@ test_that("frs_break_apply splits stream segments", {
   count_before <- DBI::dbGetQuery(conn,
     sprintf("SELECT count(*) AS n FROM %s", frs_test_tbl("test_break_apply_streams")))
 
-  # Find gradient breaks at 100m resolution, threshold 2%
+  # Gradient at each sampled vertex, over the 100 m upstream of it, threshold 2%
   frs_break_find(conn,
     table = frs_test_tbl("test_break_apply_streams"),
     to = frs_test_tbl("test_break_apply_breaks"),
@@ -670,4 +715,125 @@ test_that("frs_break_apply splits stream segments", {
   if (n_breaks$n > 0) {
     expect_true(count_after$n > count_before$n)
   }
+})
+
+
+# --- Exit breaks on real vertices (live DB, #85) ---
+#
+# Lines chosen by property in data-raw/break_exits_85_lines.R (Bulkley, link's
+# four classes), none with two vertices at one measure.
+.b85_lines <- c(
+  run_to_top = 360510143L,       # its run reaches the last sampled vertex
+  adjacent_islands = 360653677L, # two classes side by side in one run
+  exit_over_gap = 360859397L,    # the exit is past a stretch not sampled
+  plain = 360826757L,            # one island, then gentle water
+  run_part_kept = 360847313L,    # at 100 m, one island of a run is dropped
+  run_none_kept = 360530685L     # at 100 m, no island of a run is left
+)
+.b85_classes <- c("1500" = 0.15, "2000" = 0.20, "2500" = 0.25, "3000" = 0.30)
+
+# The finder's rows over .b85_lines, in the oracle's shape.
+.b85_find <- function(conn, src, to, ...) {
+  frs_break_find(conn, src, to = to, attribute = "gradient", ...)
+  r <- DBI::dbGetQuery(conn, sprintf(
+    "SELECT *, downstream_route_measure::float8 AS m FROM %s
+     ORDER BY blue_line_key, downstream_route_measure", to))
+  data.frame(blue_line_key = r$blue_line_key, m = r$m,
+             cls = if (is.null(r$gradient_class)) {
+               ifelse(r$label == "gradient_exit", 0, 1)
+             } else {
+               as.numeric(r$gradient_class)
+             },
+             kind = ifelse(r$label == "gradient_exit", "exit", "entry"),
+             label = r$label, source = r$source)
+}
+
+.b85_local <- function(env = parent.frame()) {
+  skip_if_not(.frs_db_available(), "DB not available")
+  conn <- frs_db_conn()
+  src <- frs_test_tbl("b85_lines")
+  to <- frs_test_tbl("b85_breaks")
+  withr::defer({
+    .frs_test_drop(conn, src)
+    .frs_test_drop(conn, to)
+    DBI::dbDisconnect(conn)
+  }, envir = env)
+  DBI::dbExecute(conn, sprintf(
+    "CREATE TABLE %s AS SELECT unnest(ARRAY[%s]) AS blue_line_key",
+    src, paste(.b85_lines, collapse = ", ")))
+  v <- b85_vertices(conn, .b85_lines)
+  skip_if(!all(.b85_lines %in% v$blue_line_key), "FWA lines not loaded")
+  list(conn = conn, src = src, to = to, v = v)
+}
+
+test_that("exits land where an independent grouping of the vertices puts them", {
+  f <- .b85_local()
+  cols <- c("blue_line_key", "m", "cls", "kind")
+  modes <- list(
+    class = list(classes = .b85_classes),
+    class_100 = list(classes = .b85_classes, min_length = 100),
+    threshold = list(threshold = 0.05),
+    threshold_100 = list(threshold = 0.15, min_length = 100)
+  )
+  for (k in names(modes)) {
+    a <- modes[[k]]
+    want <- b85_oracle(f$v, b85_class(f$v$g, a$classes, a$threshold),
+                       min_length = if (is.null(a$min_length)) 0 else a$min_length)
+    args <- c(list(f$conn, f$src, f$to), a)
+    on <- do.call(.b85_find, c(args, exits = TRUE))
+    expect_equal(on[cols], want, label = k)
+
+    # Everything that is not an exit is the default output, row for row
+    off <- do.call(.b85_find, args)
+    entries <- on[on$kind == "entry", ]
+    rownames(entries) <- NULL
+    expect_equal(entries, off, label = k)
+    expect_true(all(off$label == "gradient"))
+
+    # Exits exist, never outnumber entries, and share no position with one
+    n <- table(factor(on$kind, c("entry", "exit")))
+    expect_gt(n[["exit"]], 0)
+    expect_lte(n[["exit"]], n[["entry"]])
+    expect_false(anyDuplicated(on[c("blue_line_key", "m")]) > 0)
+    expect_true(all(on$source == "attribute"))
+  }
+})
+
+test_that("each kind of steep run gets the exit its rule says", {
+  f <- .b85_local()
+  on <- .b85_find(f$conn, f$src, f$to, classes = .b85_classes, exits = TRUE)
+  of <- function(rows, line) rows[rows$blue_line_key == .b85_lines[[line]], ]
+  top <- function(line) max(f$v$m[f$v$blue_line_key == .b85_lines[[line]]])
+
+  # A run that reaches the last sampled vertex has nothing gentle above it
+  d <- of(on, "run_to_top")
+  expect_identical(d$kind, "entry")
+
+  # No exit between two classes: the change of class is already a break
+  d <- of(on, "adjacent_islands")
+  adj <- which(d$kind[-1] == "entry" & d$kind[-nrow(d)] == "entry")
+  expect_gt(length(adj), 0)
+
+  # One island, one exit, upstream of it
+  d <- of(on, "plain")
+  expect_identical(d$kind, c("entry", "exit"))
+  expect_gt(d$m[2], d$m[1])
+  expect_lte(d$m[2], top("plain"))
+
+  # Across a stretch the walk does not sample, the exit is the first vertex on
+  # the far side
+  d <- of(on, "exit_over_gap")
+  vm <- f$v$m[f$v$blue_line_key == .b85_lines[["exit_over_gap"]]]
+  below <- vapply(d$m[d$kind == "exit"], function(x) max(vm[vm < x]), numeric(1))
+  expect_gt(max(d$m[d$kind == "exit"] - below), 50)
+
+  # min_length: a run keeps its exit while any of its islands is kept
+  kept <- .b85_find(f$conn, f$src, f$to, classes = .b85_classes,
+                    min_length = 100, exits = TRUE)
+  d0 <- of(on, "run_part_kept")
+  d1 <- of(kept, "run_part_kept")
+  expect_lt(sum(d1$kind == "entry"), sum(d0$kind == "entry"))
+  expect_gt(sum(d1$kind == "exit"), 0)
+  expect_gt(sum(of(on, "run_none_kept")$kind == "exit"), 0)
+  expect_identical(nrow(of(kept, "run_none_kept")), 0L)
 })
