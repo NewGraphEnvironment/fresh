@@ -1,6 +1,6 @@
 # Snapping points to the FWA stream network
 
-**Verified:** 2026-12-02 for "A measure two segments hold" (fresh#333); 2026-10-31 for the rest (the sweep re-run at exact measures, fresh#289) · **Issues:** fresh#247, fresh#266, fresh#274, fresh#289, fresh#333 · **Produced by:** `data-raw/point_snap_parity_check.R`, `data-raw/point_snap_tie_sweep.R`; the SQL quoted in "A measure two segments hold"
+**Verified:** 2026-12-02 for "A measure two segments hold" (fresh#333); 2026-12-22 for which migration does what (fresh#336); 2026-10-31 for the rest (the sweep re-run at exact measures, fresh#289) · **Issues:** fresh#247, fresh#266, fresh#274, fresh#289, fresh#333, fresh#336 · **Produced by:** `data-raw/point_snap_parity_check.R`, `data-raw/point_snap_tie_sweep.R`; the SQL quoted in "A measure two segments hold"
 
 Source: measured 2026-10-07 on fwapg (`whse_basemapping`, 4,907,441 segments in `fwa_stream_networks_sp`), while working fresh#247. The parity run is `data-raw/point_snap_parity_check.R`, with logs in `data-raw/logs/point_snap_parity_247/`.
 
@@ -84,8 +84,16 @@ one the migration fixes (below).
   `fwa_watershedatmeasure()`'s own segment pick (`downstream_route_measure <= v_measure ORDER BY
   desc LIMIT 1`) has **no top bound to close**, so the transition is error → no error, not a
   change of placement. Pinned in `tests/testthat/test-frs_fwapg_gate.R`.
-- **Every change belongs to the tiebreak migration.** `202610131654__watershedatmeasure_drop_exbc`
-  moves nothing on fresh's paths.
+- **Every change in the sweep came with the rework, and adding `drop_exbc` to it moved nothing
+  more.** The sweep never ran `202610131654__watershedatmeasure_drop_exbc` alone, so it does not
+  say what that migration does by itself. By itself it ends the error above, by removing the call
+  the rework keeps and clamps. It leaves the same error where `fwa_slicewatershedatpoint()` raises
+  it, at a measure farther above its segment's start than the segment's `length_metre` (355995099 at
+  617.995870748357), which the rework also clamps. And it does not resolve a measure at a stream's head (fresh#336,
+  2026-12-22, the gate tests with each migration trialled alone:
+  `data-raw/logs/bcfishobs_load_334/gate_states.txt`). "The tiebreak migration" in this section
+  is the rework on fwapg branch `indexpoint-tiebreak`; branch `newgraph` has a file of the same
+  name that replaces `fwa_indexpoint()` alone.
 - **Ties, counted exhaustively on the base side:** 2,536 tied groups over the PSCIS positions, of
   which **301 are within one stream** and 2,235 across two; 927 over the observation sample, 139
   within and 788 across. So only about an eighth of ties are the kind the positional rule is

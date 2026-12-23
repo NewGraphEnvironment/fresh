@@ -1,0 +1,31 @@
+# The first load's observations (run 1) against the second run's, stage 4 repeated on the same source
+# table. Run 1 is a snapshot taken between them, with the matching's input columns filled from run 2.
+
+== observations by match type
+           A     B     C      D     E
+run 1 181420 21890 31726 122420 18503
+run 2 181420 21890 31726 122417 18510
+
+== keys on one side only
+only in run 1: 1; 1 of them in the current source, so read and not stored
+         in_current_source
+source    TRUE
+  (run 1)    1
+only in run 2: 5
+source
+BC Lakes Database: survey_id     FISS Database: survey_id 
+                           3                            2 
+
+== keys on both sides
+375958 shared; 373572 (99.365%) on the same blue line at the same measure
+           same_line
+class       FALSE TRUE
+  input         0    0
+  tie, line  1535  823
+  tie          28    0
+  other         0    0
+           match
+class       A > A B > B C > C D > D D > E E > D E > E
+  tie           0    27     1     0     0     0     0
+  tie, line    14   199     3  1370   274   256   242
+distance from the point changed by more than 1 m on 1533, at most 1479 m

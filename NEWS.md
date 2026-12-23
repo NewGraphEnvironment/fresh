@@ -1,3 +1,8 @@
+# fresh (development version)
+
+- `docker compose run --rm loader --bcfishobs` loads fish observations into a local fwapg again. It ran a Makefile that bcfishobs no longer has, so it stopped after the fwapg load ([#334](https://github.com/NewGraphEnvironment/fresh/issues/334)). A new flag, `--bcfishobs-only`, adds or replaces the observations in a database that is already loaded, and an unknown argument is refused. Read them from `bcfishobs.observations`.
+- The tests that depend on fwapg fixes check each fix on its own, so a database with one of them runs that fix's test ([#336](https://github.com/NewGraphEnvironment/fresh/issues/336)). No package code changes.
+
 # fresh 0.63.0
 
 - `frs_break_find()` gains `exits`, and `frs_habitat()` gains `breaks_gradient_exits`, to also split the network where a stream is gentle again above a steep run ([#325](https://github.com/NewGraphEnvironment/fresh/issues/325), [#85](https://github.com/NewGraphEnvironment/fresh/issues/85)). Both are off by default, and default output is unchanged.
