@@ -79,3 +79,13 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+
+## Phases 1 to 3, 2026-12-23
+
+- Resumed: no file the plan names had moved on `main`; the re-list matched the frozen set, 34 against 34. Move 12 had opened its pull request (#397) since the park; its `docker/README.md` agrees with batches 19 and 20.
+- Open decision 1 was answered (a) in #396's body, 2026-12-23.
+- Applied the edits; coverage, tick, lanes and model checks pass, and the public scan is clean over the file and both bodies.
+- Filed #398 (move 17's umbrella) and #399 (re-verify `research/fwa_downstream_walk.md`, left for the next sweep). Corrected one line of #390's body.
+- Removed `in-flight` from #322 after finding no branch, pull request, worktree or listed session with its second piece.
+- Next: `/code-check branch`, archive, pull request.

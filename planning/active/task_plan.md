@@ -6,17 +6,11 @@ A backlog sweep run as planned work: this plan is the sweep's report (`/backlog-
 
 Sweep: 2 moves, 3 batches, 0 closures, 34/34 placed
 
-## Open decisions
-
-1. **Move 5 (#322) is marked as being worked on, and nobody seems to be working on it: free it?** It is the unfinished half of the work that stops saved habitat rows from keeping numbers left by an earlier run. It is the only move that could start today, and move 10 waits for it. The mark dates from 2026-12-03; the first half merged on 2026-12-04, and no session, branch or open pull request seen on 2026-12-22 has the second half. The last sweep reported the same.
-   - (a) Recommended: free it. Move 5 can then be started like any other, and its plan still comes to you if it has a question. This removes one label on #322; no code or data changes, and the label can be put back.
-   - (b) leave it. Moves 5 and 10 wait until someone frees it or picks the work up by hand. Until then no new move here can start unless one now under way merges.
-   If not answered: the mark stays, as (b), and the final report says so again.
-
 ## Decided at the gate
 
 No plan gate in this pane: a coordinator dispatched this park, and the coordinator's plan gate reads it. These were decided while planning, as mechanism:
 
+- **Move 5 (#322) is freed** (the owner's answer to open decision 1, option a, in #396's body, 2026-12-23): the `in-flight` label comes off #322 in Phase 2, after one more check that nothing carries its second piece. No code or data changes, and the label can be put back.
 - **#390, #394 and #389 make one new move, 17.** Moves 8, 12 and 14 share files with them and are already in review or being built, move 5 and move 10 are the habitat core, and move 13 waits on fwapg. #390 was split from move 12, so it cannot join that one.
 - **#387 is a move of its own, 18, with itself as the umbrella.** It waits on a release of link, so folding it into another move would hold that move up. It was split from move 14, so it cannot join that one. A second issue listing one member would add nothing.
 - **#391, #392 and #393 go on the gradient track.** They carry its label and its umbrella already lists them.
@@ -42,7 +36,7 @@ No existing batch, gate or model changes.
 
 ### Ranked top three
 
-1. **Move 5 (#322), its second pull request.** It closes the keying family's last open member (#300), and move 10 waits on it. Held by the mark in the open decision above.
+1. **Move 5 (#322), its second pull request.** It closes the keying family's last open member (#300), and move 10 waits on it. Freed by the owner on 2026-12-23.
 2. **Move 10 (#355), after move 5.** Two of its members are defects that stop a run or write rows with no parent segment (#349, #353).
 3. **Move 17 (new), after move 12.** #389 is the one with something to lose: a bare `docker compose down` in a worktree removes the running database's container (its data stays).
 
@@ -82,39 +76,39 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Phase 1: Write the pass and check it (`/backlog-sweep` steps 0, 5 and 6)
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`). Write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there. Refuse when that section is missing or empty.
-- [ ] Step 5's re-list against the frozen set, applying each `GO-CLOSED`, `GO-NEW` and `GO-MERGED` as that step says. If move 8, 14 or 12 has merged, `main`'s file already has the tick: bring `main` in first, and record the issues it closed (#85 and #325; #365 and #370; #334, #336 and #357) under Closed and transferred as that step says. Then correct each sentence that calls the move open, and leave the `waits on` cells alone, since a ticked move frees them:
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`). Write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there. Refuse when that section is missing or empty.
+- [x] Step 5's re-list against the frozen set, applying each `GO-CLOSED`, `GO-NEW` and `GO-MERGED` as that step says. If move 8, 14 or 12 has merged, `main`'s file already has the tick: bring `main` in first, and record the issues it closed (#85 and #325; #365 and #370; #334, #336 and #357) under Closed and transferred as that step says. Then correct each sentence that calls the move open, and leave the `waits on` cells alone, since a ticked move frees them:
   - the Lanes paragraph under the Moves table ("Three moves wait on an open one", and what moves 17 and 18 wait on)
   - section 19's "If move 8 has merged" and "Waits on move 12"
   - section 21's "a new `tests/testthat/test-link_exports.R`" (drop "a new") and "(new until it merges)"
   - the gradient bullet's "it starts after move 8 merges"
   - `umbrella_17.md`'s "Waits on" paragraph
-- [ ] Apply the edits: `git apply --unidiff-zero planning/active/backlog_edits.patch`. If `planning/backlog.md` has moved since e7efe4a9, make the same edits by hand. `#9901` stands in for move 17's umbrella until Phase 2.
-- [ ] Coverage check with `SWEEP_ISSUE=396`.
-- [ ] Step 6: copy `umbrella_17.md` and `research_issue.md` to `$GD/umbrella_17.md` and `$GD/umbrella_research.md` after the go stamp, set `UMBRELLAS=2`, and scan both with `planning/backlog.md`.
+- [x] Apply the edits: `git apply --unidiff-zero planning/active/backlog_edits.patch`. If `planning/backlog.md` has moved since e7efe4a9, make the same edits by hand. `#9901` stands in for move 17's umbrella until Phase 2.
+- [x] Coverage check with `SWEEP_ISSUE=396`.
+- [x] Step 6: copy `umbrella_17.md` and `research_issue.md` to `$GD/umbrella_17.md` and `$GD/umbrella_research.md` after the go stamp, set `UMBRELLAS=2`, and scan both with `planning/backlog.md`.
 
 ## Phase 2: File what was agreed (`/backlog-sweep` step 7)
 
-- [ ] File move 17's umbrella, titled "Backlog move 17: fish observations, the break finder's arguments and a second checkout's database", from the scanned body. Check that `members_check.sh --list` reads #390 and #394 in batch 19 and #389 in batch 20.
-- [ ] Replace every `#9901` in `planning/backlog.md` with its number, and check none is left.
-- [ ] File the research issue, titled "Re-verify research/fwa_downstream_walk.md", from the scanned body. It is placed nowhere in the file.
-- [ ] Correct #390's body through `gh issue edit 390 --body-file`, changing nothing else: replace "which matches `obsrvtn_events` and has no entry for `observations`, and its test" with "whose `obsrvtn_events` entry is stale, and its test (the entry below it already matches `observations`, and the table has all ten columns it names)".
-- [ ] The tick check on a copy (every open move), `lanes` (the pairs above, no `UNKNOWN`) and the model read.
-- [ ] Only if the owner chose (a) in the open decision: confirm again that no branch on origin, open pull request or worktree carries move 5's second piece, then `gh api -X DELETE repos/NewGraphEnvironment/fresh/issues/322/labels/in-flight`.
-- [ ] No closure to comment.
+- [x] File move 17's umbrella, titled "Backlog move 17: fish observations, the break finder's arguments and a second checkout's database", from the scanned body. Check that `members_check.sh --list` reads #390 and #394 in batch 19 and #389 in batch 20.
+- [x] Replace every `#9901` in `planning/backlog.md` with its number, and check none is left.
+- [x] File the research issue, titled "Re-verify research/fwa_downstream_walk.md", from the scanned body. It is placed nowhere in the file.
+- [x] Correct #390's body through `gh issue edit 390 --body-file`, changing nothing else: replace "which matches `obsrvtn_events` and has no entry for `observations`, and its test" with "whose `obsrvtn_events` entry is stale, and its test (the entry below it already matches `observations`, and the table has all ten columns it names)".
+- [x] The tick check on a copy (every open move), `lanes` (the pairs above, no `UNKNOWN`) and the model read.
+- [x] The owner chose (a): confirm again that no branch on origin, open pull request or worktree carries move 5's second piece, then `gh api -X DELETE repos/NewGraphEnvironment/fresh/issues/322/labels/in-flight`.
+- [x] No closure to comment.
 
 ## Phase 3: Commit, review, PR (`/backlog-sweep` step 8)
 
-- [ ] Step 8's `prwaits` / `unwait` block (no row waits on a pull request today, so it should print nothing).
-- [ ] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 2 moves, 3 batches, 0 closures"). Run step 8's `git add`, `git commit` and scratch `rm -f` lines, not its `git push`: `/gh-pr-push` does the push, after the review.
+- [x] Step 8's `prwaits` / `unwait` block (no row waits on a pull request today, so it should print nothing).
+- [x] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 2 moves, 3 batches, 0 closures"). Run step 8's `git add`, `git commit` and scratch `rm -f` lines, not its `git push`: `/gh-pr-push` does the push, after the review.
 - [ ] `/code-check` after the last edit to `planning/backlog.md`.
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #396` outside any code span (there are no agreed closures to add).
 
 ## Validation
 
-- [ ] Coverage check: all 34 frozen issues placed (#396 exempt)
-- [ ] Public scan clean over `planning/backlog.md`, the umbrella body and the research issue body
-- [ ] Every open move ticks cleanly on a copy
+- [x] Coverage check: all 34 frozen issues placed (#396 exempt)
+- [x] Public scan clean over `planning/backlog.md`, the umbrella body and the research issue body
+- [x] Every open move ticks cleanly on a copy
 - [ ] `/code-check` clean (once over the branch)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
