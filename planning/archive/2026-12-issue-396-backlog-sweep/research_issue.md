@@ -1,6 +1,6 @@
 **If we do it:** `research/fwa_downstream_walk.md` says what is true of the code and the database image fresh uses now. **If we never do:** a new downstream walk is written from measurements nobody has checked since October.
 
-`research_check.sh` flags the file for age alone: 1,748 words, no section named for an issue, and a first verified date of 2026-10-21, 62 days before 2026-12-22. Its later sections carry later dates (2026-10-28, 2026-10-29, 2026-11-24).
+The research-file check flags the file for age alone: 1,748 words, no section named for an issue, and a first verified date of 2026-10-21, 62 days before 2026-12-22. Its later sections carry later dates (2026-10-28, 2026-10-29, 2026-11-24).
 
 ## What to check
 

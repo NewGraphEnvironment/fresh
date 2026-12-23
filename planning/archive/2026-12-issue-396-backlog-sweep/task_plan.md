@@ -58,7 +58,7 @@ In no unordered pair does one move need the other's code, so neither waits: whic
 
 ### Research issue
 
-One, body in `research_issue.md`: **Re-verify research/fwa_downstream_walk.md**. `research_check.sh` flags its age (first verified 2026-10-21). No open or closed issue asks for this. The next sweep places it.
+One, body in `research_issue.md`: **Re-verify research/fwa_downstream_walk.md**. The research-file check flags its age (first verified 2026-10-21). No open or closed issue asks for this. The next sweep places it.
 
 ### Placed count
 
@@ -89,7 +89,7 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Phase 2: File what was agreed (`/backlog-sweep` step 7)
 
-- [x] File move 17's umbrella, titled "Backlog move 17: fish observations, the break finder's arguments and a second checkout's database", from the scanned body. Check that `members_check.sh --list` reads #390 and #394 in batch 19 and #389 in batch 20.
+- [x] File move 17's umbrella, titled "Backlog move 17: fish observations, the break finder's arguments and a second checkout's database", from the scanned body. Check that the member check reads #390 and #394 in batch 19 and #389 in batch 20.
 - [x] Replace every `#9901` in `planning/backlog.md` with its number, and check none is left.
 - [x] File the research issue, titled "Re-verify research/fwa_downstream_walk.md", from the scanned body. It is placed nowhere in the file.
 - [x] Correct #390's body through `gh issue edit 390 --body-file`, changing nothing else: replace "which matches `obsrvtn_events` and has no entry for `observations`, and its test" with "whose `obsrvtn_events` entry is stale, and its test (the entry below it already matches `observations`, and the table has all ten columns it names)".
@@ -102,7 +102,7 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 - [x] Step 8's `prwaits` / `unwait` block (no row waits on a pull request today, so it should print nothing).
 - [x] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 2 moves, 3 batches, 0 closures"). Run step 8's `git add`, `git commit` and scratch `rm -f` lines, not its `git push`: `/gh-pr-push` does the push, after the review.
 - [x] `/code-check` after the last edit to `planning/backlog.md`.
-- [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #396` outside any code span (there are no agreed closures to add).
+- [x] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #396` outside any code span (there are no agreed closures to add).
 
 ## Validation
 
@@ -111,6 +111,6 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 - [x] Every open move ticks cleanly on a copy
 - [x] `/code-check` clean (once over the branch)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
-How each change is proved: the coverage check proves placement; `lanes`, `free` and the tick check prove the file still parses and frees no move that waits; `members_check.sh --list` proves the umbrella's batches can be read; the public scan proves the text names nothing private.
+How each change is proved: the coverage check proves placement; `lanes`, `free` and the tick check prove the file still parses and frees no move that waits; the member check proves the umbrella's batches can be read; the public scan proves the text names nothing private.
