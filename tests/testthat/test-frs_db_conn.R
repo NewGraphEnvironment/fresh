@@ -256,9 +256,11 @@ test_that("frs_habitat(conn_args =) reaches the worker params (#312)", {
   expect_no_match(err, "frs_db_conn")
 })
 
-test_that("conn_args is frs_habitat()'s last formal", {
+test_that("frs_habitat()'s later formals come last, in the order added", {
+  # So no positional call shifts: conn_args (#312), then the exits flag (#85)
   fm <- names(formals(frs_habitat))
-  expect_identical(fm[length(fm)], "conn_args")
+  expect_identical(utils::tail(fm, 3),
+                   c("verbose", "conn_args", "breaks_gradient_exits"))
   expect_identical(formals(frs_habitat)$conn_args, quote(list()))
 })
 

@@ -32,12 +32,12 @@ Default \verb{<schema>.breaks}, where the schema is \code{getOption("fresh.schem
 Currently only \code{"gradient"} is supported.}
 
 \item{threshold}{Numeric. Threshold value — sustained sections where
-gradient exceeds this produce a break point at the entry.}
+gradient exceeds this produce a break point at their downstream end.}
 
 \item{interval}{Integer. Not used (kept for compatibility). Default \code{100}.}
 
 \item{distance}{Integer. Upstream window in metres for gradient
-computation at each vertex. Default \code{100}.}
+computation at each sampled vertex. Default \code{100}.}
 
 \item{overwrite}{Logical. If \code{TRUE}, drop \code{to} before creating.
 Default \code{TRUE}.}
@@ -141,11 +141,13 @@ Other habitat:
 \code{\link{frs_habitat_access}()},
 \code{\link{frs_habitat_classify}()},
 \code{\link{frs_habitat_connect}()},
+\code{\link{frs_habitat_models}()},
 \code{\link{frs_habitat_overlay}()},
 \code{\link{frs_habitat_partition}()},
 \code{\link{frs_habitat_predicates}()},
 \code{\link{frs_habitat_species}()},
 \code{\link{frs_near_river}()},
+\code{\link{frs_near_river_specs}()},
 \code{\link{frs_network_segment}()}
 }
 \concept{habitat}

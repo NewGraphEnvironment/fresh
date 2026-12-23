@@ -270,7 +270,7 @@ cat("\nFinished:", format(Sys.time()), "\n")
 #   2. PG has spare capacity (check max_connections, max_worker_processes)
 #
 # Within a single WSG, species write to separate tables (no conflicts),
-# but frs_break_find calls fwa_slopealonginterval() which is CPU-heavy
+# but frs_break_find computes a gradient per vertex, which is CPU-heavy
 # on PG. Too many concurrent species saturate PG workers.
 #
 # Strategy: parallelize across WSGs first (coarser grain, less contention).
@@ -292,7 +292,7 @@ cat("\nFinished:", format(Sys.time()), "\n")
 # Heavy server-side operations (in order of cost):
 #
 # 1. frs_break_find (gradient mode)
-#    - fwa_slopealonginterval() per blue_line_key — CPU-bound on PG
+#    - a gradient per sampled vertex — CPU-bound on PG
 #    - Tuning: work_mem, max_parallel_workers_per_gather
 #
 # 2. frs_break_apply (geometry splits)

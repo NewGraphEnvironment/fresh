@@ -167,6 +167,18 @@
 #'   default, `NULL` removes one. A `connect_timeout` here wins over
 #'   `PGCONNECT_TIMEOUT`. `dbname`, `host`, `port`, `user` and `password` are
 #'   refused: workers take them from `conn` and `password`. Default `list()`.
+#' @param breaks_gradient_exits Logical. If `TRUE`, also split the network
+#'   where the stream is gentle again upstream of each steep run, so that water
+#'   is classified on its own gradient instead of one averaged with the steep
+#'   water below it (see `exits` in [frs_break_find()]). A run is steep at or
+#'   above the lowest gradient the job breaks at. Default `FALSE`:
+#'   gradient then splits the network only where a class begins.
+#'
+#'   An exit is not a barrier. It never blocks access and is never written to
+#'   `to_barriers`, so a persisted run holds splits that table does not name.
+#'   It can still change access in one case: a barrier within 1 m of a
+#'   segment's start is too close to split at, so that segment reads
+#'   accessible, and a split further up it makes a piece that reads blocked.
 #' @inheritParams frs_habitat_classify
 #' @inheritParams frs_network_segment
 #'
@@ -269,6 +281,13 @@
 #'   to_streams = "fresh.streams",
 #'   to_habitat = "fresh.streams_habitat")
 #'
+#' # Split where steep water ends as well as where it begins, so the gentle
+#' # stretch above it is classified on its own gradient
+#' frs_habitat(conn, "BULK",
+#'   breaks_gradient_exits = TRUE,
+#'   to_streams = "fresh.streams",
+#'   to_habitat = "fresh.streams_habitat")
+#'
 #' DBI::dbDisconnect(conn)
 #' }
 frs_habitat <- function(conn, wsg = NULL,
@@ -289,11 +308,13 @@ frs_habitat <- function(conn, wsg = NULL,
                         workers = 1L,
                         password = "",
                         cleanup = TRUE, verbose = TRUE,
-                        conn_args = list()) {
+                        conn_args = list(),
+                        breaks_gradient_exits = FALSE) {
 
   if (!is.null(breaks_gradient)) {
     .frs_validate_gradient_thresholds(breaks_gradient, "breaks_gradient")
   }
+  .frs_flag_required(breaks_gradient_exits, "breaks_gradient_exits")
 
   t_total <- proc.time()
 
@@ -429,9 +450,9 @@ frs_habitat <- function(conn, wsg = NULL,
 
   # -- Per-job worker function -------------------------------------------------
   .run_job <- function(spec, conn_params, break_sources, breaks_gradient,
-                       gradient_recompute, measure_precision, params,
-                       params_fresh, params_method, to_streams, to_habitat,
-                       to_barriers, verbose) {
+                       breaks_gradient_exits, gradient_recompute,
+                       measure_precision, params, params_fresh, params_method,
+                       to_streams, to_habitat, to_barriers, verbose) {
     # Connect (parallel) or reuse (sequential)
     if (!is.null(conn_params)) {
       library(fresh)
@@ -524,13 +545,16 @@ frs_habitat <- function(conn, wsg = NULL,
     frs_break_find(w_conn, tmp_tbl,
       attribute = "gradient",
       classes = grad_classes,
-      to = grad_tbl)
+      to = grad_tbl,
+      exits = breaks_gradient_exits)
 
-    # Add gradient_NNNN label column based on gradient_class
+    # Add gradient_NNNN label column based on gradient_class. An exit keeps
+    # its own label: gradient_0000 would read as a 0 % barrier (fresh#85).
     .frs_db_execute(w_conn, sprintf(
       "ALTER TABLE %s ADD COLUMN IF NOT EXISTS label text", grad_tbl))
     .frs_db_execute(w_conn, sprintf(
-      "UPDATE %s SET label = 'gradient_' || lpad(gradient_class::text, 4, '0')",
+      "UPDATE %s SET label = 'gradient_' || lpad(gradient_class::text, 4, '0')
+       WHERE label IS DISTINCT FROM 'gradient_exit'",
       grad_tbl))
 
     all_sources <- c(all_sources, list(list(
@@ -686,12 +710,14 @@ frs_habitat <- function(conn, wsg = NULL,
       frs_break_find(w_conn, tmp_tbl,
         attribute = "gradient",
         classes = grad_classes,
-        to = grad_tbl)
+        to = grad_tbl,
+        exits = breaks_gradient_exits)
 
       DBI::dbExecute(w_conn, sprintf(
         "ALTER TABLE %s ADD COLUMN IF NOT EXISTS label text", grad_tbl))
       DBI::dbExecute(w_conn, sprintf(
-        "UPDATE %s SET label = 'gradient_' || lpad(gradient_class::text, 4, '0')",
+        "UPDATE %s SET label = 'gradient_' || lpad(gradient_class::text, 4, '0')
+         WHERE label IS DISTINCT FROM 'gradient_exit'",
         grad_tbl))
 
       all_sources <- c(all_sources, list(list(
@@ -756,6 +782,7 @@ frs_habitat <- function(conn, wsg = NULL,
     },
       conn_params = conn_params, break_sources = break_sources,
       breaks_gradient = breaks_gradient,
+      breaks_gradient_exits = breaks_gradient_exits,
       gradient_recompute = gradient_recompute,
       measure_precision = measure_precision,
       barrier_overrides = barrier_overrides,
@@ -778,6 +805,7 @@ frs_habitat <- function(conn, wsg = NULL,
       res <- .run_job(spec, conn_params = NULL,
         break_sources = break_sources,
         breaks_gradient = breaks_gradient,
+        breaks_gradient_exits = breaks_gradient_exits,
         gradient_recompute = gradient_recompute,
         measure_precision = measure_precision,
         params = params, params_fresh = params_fresh,
@@ -988,7 +1016,8 @@ frs_habitat_partition <- function(conn, aoi, label, species,
 #'
 #' Find gradient-based access breaks and append break points from external
 #' sources (e.g. falls, crossings, dams). This is the expensive step in the
-#' habitat pipeline — `fwa_slopealonginterval()` runs on every blue line key.
+#' habitat pipeline. The breaks come from [frs_break_find()], without exits,
+#' because every row of an access table is a barrier.
 #' Species that share the same `access_gradient_max` can reuse the same
 #' breaks table, avoiding redundant computation.
 #'
@@ -1560,9 +1589,9 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
 
 #' Run post-classification connectivity checks
 #'
-#' [frs_habitat_connect()] with no known-habitat trigger. Kept with these
-#' seven formals, in this order: link takes it through `getFromNamespace()`
-#' and checks them (fresh#189).
+#' [frs_habitat_connect()] with no known-habitat trigger. [frs_habitat()]
+#' calls it with these seven arguments; a known-habitat trigger goes through
+#' the export (fresh#189).
 #'
 #' @noRd
 .frs_run_connectivity <- function(conn, table, habitat,

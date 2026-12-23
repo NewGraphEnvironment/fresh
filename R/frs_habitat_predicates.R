@@ -405,6 +405,56 @@ frs_habitat_predicates <- function(sp_params, model = "cw",
 }
 
 
+#' The near_river Pairs a Set of Species' Rules Ask For
+#'
+#' A habitat rule can admit a small stream that lies close to a river (see
+#' `near_river` in [frs_habitat_predicates()]). Each such rule names a pair:
+#' how large a river has to be, by discharge, channel width or stream order,
+#' and how far down the network it may lie. This collects the distinct pairs
+#' from the spawning and rearing rules of the species given, as
+#' [frs_habitat_classify()] does before it calls [frs_near_river()] once for
+#' all of them.
+#'
+#' A rule's own pair counts, and so does one it inherits from the thresholds
+#' CSV. A rule with `near_river: false` adds none, and neither does a species
+#' that is not in `params`.
+#'
+#' @param params Named list from [frs_params()].
+#' @param species Character vector of species codes.
+#' @param models Character. The size models to resolve the pairs under,
+#'   `"cw"` (default), `"mad"` or both. The same rules can ask for different
+#'   pairs under each: a pair measured by `model` is channel width under
+#'   `"cw"` and discharge under `"mad"`, and whether a rule inherits a pair
+#'   can depend on the model too. [frs_habitat_models()] says which a
+#'   watershed group is on.
+#' @return Data frame with one row per distinct pair, ordered by its columns:
+#'   `measure` (`"discharge"`, `"channel_width"` or `"stream_order"`),
+#'   `threshold` (the least size that counts as a river, in the measure's
+#'   unit) and `distance_max` (m). No rows when no rule asks for a pair.
+#'
+#' @family habitat
+#'
+#' @export
+#'
+#' @examples
+#' # The bundled rules ask for no pair
+#' params <- frs_params(csv = system.file("extdata",
+#'   "parameters_habitat_thresholds.csv", package = "fresh"))
+#' frs_near_river_specs(params, c("CH", "CO"))
+#'
+#' # Let chinook rear in streams within 1 km of a river of at least 3 m3/s
+#' params$CH$rules$rear[[1]]$near_river <- list(discharge_min = 3,
+#'   distance_max = 1000)
+#' frs_near_river_specs(params, c("CH", "CO"))
+frs_near_river_specs <- function(params, species, models = "cw") {
+  # The resolver reads any model but "mad" as cw.
+  if (!is.character(models) || !all(models %in% c("cw", "mad"))) {
+    stop('models must be "cw", "mad" or both', call. = FALSE)
+  }
+  .frs_near_river_specs(params, species, models)
+}
+
+
 #' One row per distinct near_river pair, ordered
 #'
 #' @param nrs List of stored-form near_river mappings.

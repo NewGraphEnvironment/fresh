@@ -41,7 +41,8 @@ to output labels (optional).}
 \description{
 Find gradient-based access breaks and append break points from external
 sources (e.g. falls, crossings, dams). This is the expensive step in the
-habitat pipeline — \code{fwa_slopealonginterval()} runs on every blue line key.
+habitat pipeline. The breaks come from \code{\link[=frs_break_find]{frs_break_find()}}, without exits,
+because every row of an access table is a barrier.
 Species that share the same \code{access_gradient_max} can reuse the same
 breaks table, avoiding redundant computation.
 }
@@ -87,11 +88,13 @@ Other habitat:
 \code{\link{frs_habitat}()},
 \code{\link{frs_habitat_classify}()},
 \code{\link{frs_habitat_connect}()},
+\code{\link{frs_habitat_models}()},
 \code{\link{frs_habitat_overlay}()},
 \code{\link{frs_habitat_partition}()},
 \code{\link{frs_habitat_predicates}()},
 \code{\link{frs_habitat_species}()},
 \code{\link{frs_near_river}()},
+\code{\link{frs_near_river_specs}()},
 \code{\link{frs_network_segment}()}
 }
 \concept{habitat}

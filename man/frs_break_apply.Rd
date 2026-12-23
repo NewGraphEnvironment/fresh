@@ -80,7 +80,7 @@ plot(before["gradient"], main = paste("Before:", nrow(before), "segments"))
 # 3. Convert to generated columns — gradient auto-recomputes after break
 conn |> frs_col_generate("working.demo_break")
 
-# 4. Break where gradient > 8\% (sampled at 100m intervals)
+# 4. Break where gradient > 8\% (each sampled vertex, over the 100 m above it)
 conn |> frs_break("working.demo_break",
   attribute = "gradient", threshold = 0.08)
 
@@ -116,11 +116,13 @@ Other habitat:
 \code{\link{frs_habitat_access}()},
 \code{\link{frs_habitat_classify}()},
 \code{\link{frs_habitat_connect}()},
+\code{\link{frs_habitat_models}()},
 \code{\link{frs_habitat_overlay}()},
 \code{\link{frs_habitat_partition}()},
 \code{\link{frs_habitat_predicates}()},
 \code{\link{frs_habitat_species}()},
 \code{\link{frs_near_river}()},
+\code{\link{frs_near_river_specs}()},
 \code{\link{frs_network_segment}()}
 }
 \concept{habitat}

@@ -25,7 +25,7 @@ Freshwater Referenced Spatial Hydrology. A composable stream network modelling e
 - Fish habitat / connectivity: **link → fresh**. link's `lnk_pipeline_*()` helpers interpret features (crossings, observations, falls, user-definite barriers, habitat confirmations) and produce the `break_sources` and `barrier_overrides` table that feed `frs_habitat_classify()`. Without link, fresh still runs on any break sources you construct yourself.
 - Land cover change: fresh (network) → flooded (floodplains) → drift (land cover change).
 
-**link is fresh's main production user, so a fresh change must not change link's outputs or stop a link run.** link pins fresh in `Remotes:` and gates a pin bump with its own pre-run check, but a break is otherwise found only at that bump. Before merging, check every fresh function link reaches: its exported calls (`lnk_preflight_fresh()` lists them), the internals it takes through `getFromNamespace()`, and what those call. Run link's test suite against fresh `main` and against the branch, each from its own temporary library, and compare test by test. #318's archive README records the method. The `link-tests` workflow (#328) runs link's suite against every pull request and its base, and `test-link_contract.R` pins the internals from `tests/testthat/link_internals.R` (#329). The runner has no database, so the workflow covers only link's tests that need none: a change on a database path still gets the run by hand, against a local fwapg.
+**link is fresh's main production user, so a fresh change must not change link's outputs or stop a link run.** link pins fresh in `Remotes:` and gates a pin bump with its own pre-run check, but a break is otherwise found only at that bump. Before merging, check every fresh function link reaches: its exported calls (`lnk_preflight_fresh()` lists them), the internals it takes through `getFromNamespace()`, and what those call. Run link's test suite against fresh `main` and against the branch, each from its own temporary library, and compare test by test. #318's archive README records the method. The `link-tests` workflow (#328) runs link's suite against every pull request and its base, and `test-link_contract.R` pins the three internals from `tests/testthat/link_internals.R` (#329). Each has an exported form, `frs_habitat_models()`, `frs_near_river_specs()` and `frs_sql_num()`, pinned in `test-link_exports.R` (#365); an internal leaves the list when link calls the export. The runner has no database, so the workflow covers only link's tests that need none: a change on a database path still gets the run by hand, against a local fwapg.
 
 ## Architecture
 
@@ -41,7 +41,8 @@ R/
                                frs_habitat_connect(), the connectivity step
                                it runs after classify [link]
   frs_habitat_classify.R     — long-format habitat classification per species [link]
-  frs_habitat_predicates.R   — SQL predicates for one species' habitat rules
+  frs_habitat_predicates.R   — SQL predicates for one species' habitat rules;
+                               the near_river pairs a set of species asks for
   frs_habitat_overlay.R      — overlay flags from one table onto another
   frs_network_segment.R      — domain-agnostic network segmentation
   frs_feature_find.R         — locate point features on network
@@ -83,7 +84,8 @@ R/
   frs_wsg_drainage.R         — WSG drainage closure from FWA topology
   frs_edge_types.R           — FWA edge type lookup
   frs_migration_trial.R      — apply fwapg migrations in a rolled-back transaction
-  utils.R                    — internal helpers
+  utils.R                    — internal helpers; exports frs_habitat_models()
+                               and frs_sql_num()
 tests/testthat/              — unit tests
 inst/extdata/                — bundled CSVs (falls, crossings, params, species)
 data-raw/                    — data refresh scripts
@@ -97,7 +99,7 @@ vignettes/                   — .Rmd knitted live from cached data
 - **Two layers:**
   - **Generic primitives (domain-neutral):** `frs_classify()`, `frs_break_find()`, `frs_break_apply()`, `frs_network_segment()`, `frs_barriers_minimal()`, `frs_col_generate()`, `frs_col_join()`, `frs_aggregate()`, `frs_cluster()`. Classify on any attribute into any label column, break at any position, cluster by any rule. No assumptions about what's being modelled.
   - **Fish-habitat wrappers (domain-coupled):** `frs_habitat_classify()`, `frs_habitat()`, `frs_params()`. Output schema is fixed: `accessible / spawning / rearing / lake_rearing` booleans per `species_code`. Parameters YAML is species-keyed with `spawn / rear / spawn_connected` rule sections. For non-fish domains, compose the primitives on your own output schema rather than shoehorning through these wrappers.
-- `frs_habitat()` is the fish-workflow orchestrator — wraps `frs_network_segment()` + `frs_habitat_classify()` + the connectivity step with mirai parallel workers. The connectivity step is the exported `frs_habitat_connect()`, which can also take a known-habitat table whose known spawning reaches the rearing cluster as a trigger (#189); `frs_habitat()` itself calls it through `.frs_run_connectivity()`, whose seven formals link pins
+- `frs_habitat()` is the fish-workflow orchestrator — wraps `frs_network_segment()` + `frs_habitat_classify()` + the connectivity step with mirai parallel workers. The connectivity step is the exported `frs_habitat_connect()`, which can also take a known-habitat table whose known spawning reaches the rearing cluster as a trigger (#189); `frs_habitat()` itself calls it through `.frs_run_connectivity()`
 - `frs_network_segment()` is domain-agnostic — segments any network at any break points
 - `frs_habitat_classify()` produces long-format output: one row per segment × species, joined to geometry through `.frs_key_match()`: `id_segment`, `watershed_group_code` and, where both tables carry it, `linear_feature_id`
 - `break_sources` with `label`, `label_col`, `label_map` for flexible network-referenced classification
@@ -219,7 +221,7 @@ fails in a way nobody can reproduce. So a live test never writes a fixed
   and drop the ones no running suite owns.
 - A live test of `frs_habitat(workers > 1)` runs the **installed** fresh: the
   mirai job body calls `library(fresh)`, so a daemon never sees `load_all()`.
-  Such a test probes a daemon for the branch's code and skips without it; run
+  Such a test probes a daemon for the newest function or argument the job body needs and skips without it, since an older install fails on an unknown argument instead; run
   it from `devtools::check()`, or `R CMD INSTALL --library=<lib> .` and
   `R_LIBS=<lib> Rscript -e 'testthat::test_file("tests/testthat/<file>", package = "fresh", load_package = "installed")'`.
 - A `FRESH_FWAPG_TRIAL` run (below) holds locks on fwapg's functions for the
@@ -332,6 +334,14 @@ Small durable technical reference for internal behavior worth remembering.
 - `frs_point_snap(exclude_edge_types = ...)` exposes this as a parameter (default 1425; NULL = no edge-type exclusion, placeholder and unmapped segments are still never candidates)
 - Placeholder / unmapped segments are never returned by `fwa_upstream` / `fwa_downstream` anyway (ltree traversal excludes them)
 
+### Gradient breaks (`frs_break_find()`)
+
+- A gradient is taken at each vertex the finder samples (`blk_filter` in `?frs_break_find`), over the `distance` metres (100) upstream of it, and consecutive vertices of one class form an island. The break is the island's lowest measure: its downstream end, where a fish moving upstream meets it. That is bcfishpass's rule, and it is the default.
+- `exits = TRUE` (#85; `breaks_gradient_exits` in `frs_habitat()`) also writes the first sampled vertex above a steep **run** that is not steep. A run is a maximal stretch of steep vertices and may hold several class islands; a change of class inside it is already a break. A run that reaches the last sampled vertex of its stream has no exit.
+- An exit is a place to split, not a barrier: `label = 'gradient_exit'`, `gradient_class = 0`. `frs_habitat_classify()` never blocks on it, and `.frs_persist_barriers()` never writes it to `to_barriers`. `frs_classify(breaks = )`, `frs_break_validate()` and `frs_barriers_minimal()` read every row they are given as a barrier, so filter exits out first.
+- An exit can still take access away, never add it: `frs_break_apply()` does not split within 1 m of a segment's end, so a barrier there blocks nothing until a second split leaves a piece above it.
+- `frs_break_find()`'s and `frs_break()`'s default statements are frozen in `test-sql_baseline_85.R`, because link reads the finder's output. `frs_habitat()`'s label update and `to_barriers` insert skip exit rows in every run, which drops nothing when exits are off. Counts and habitat effects: `research/gradient_breaks.md`.
+
 ### Point snap (`frs_point_snap()`)
 
 - One lateral KNN query per dataset (`.frs_point_snap_sql()`). Data frame / `sf` points reach the DB as a session temp table (`.frs_db_write_temp()`), so a call needs one backend throughout (not pgbouncer transaction pooling).
@@ -351,7 +361,7 @@ Small durable technical reference for internal behavior worth remembering.
 ### Numbers in SQL text (`.frs_sql_exact()`, `.frs_sql_num()`)
 
 - A route measure written into SQL as a **position** goes through `.frs_sql_exact()` (`%.17g`), and a blue line key through `%d` on `as.integer()`. `%s` on a double keeps 15 significant digits, which can name a point past a segment's end or below its start, and writes a round key as `3.56e+08` (#274, #286).
-- A rule threshold or distance goes through `.frs_sql_num()` (10 digits); it is compared against, never resolved to a segment.
+- A rule threshold or distance goes through `.frs_sql_num()` (10 digits); it is compared against, never resolved to a segment. `frs_sql_num()` is its exported form, for a caller that matches a number fresh stored (#365).
 - `data-raw/` scripts follow the same rule. `format()` over a vector gives every element the decimals the most demanding one needs, so `data-raw/point_snap_tie_sweep.R`'s measures went out rounded to 11 decimals and its counts were of rounded positions (#289).
 - To find every site, parse rather than grep: the SQL builders are multi-line `paste0()` templates with their `sprintf()` arguments in a block at the end, so a grep for `sprintf` and `measure` on one line missed 14 of them (#274).
 
@@ -401,6 +411,10 @@ For full error context:
 ```bash
 Rscript -e 'devtools::test()' 2>&1 | grep -E "(ERROR:|FAIL )" -A 10 | head -25
 ```
+
+The default reporter words a failure differently in a plain shell and under a coding agent, so a
+grep for it can show only the count; for the detail use `devtools::test(reporter = "check")` and
+`grep -E -A 12 "── (Failure|Error)"`.
 
 **Why:** integration tests against remote DB can take 30-60s. Running once + grepping is much faster than running, seeing failures, running again.
 

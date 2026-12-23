@@ -15,7 +15,8 @@ frs_break_find(
   min_length = 0L,
   classes = NULL,
   blk_filter = TRUE,
-  overwrite = TRUE
+  overwrite = TRUE,
+  exits = FALSE
 )
 }
 \arguments{
@@ -31,12 +32,12 @@ Default \verb{<schema>.breaks}, where the schema is \code{getOption("fresh.schem
 Currently only \code{"gradient"} is supported.}
 
 \item{threshold}{Numeric. Threshold value — sustained sections where
-gradient exceeds this produce a break point at the entry.}
+gradient exceeds this produce a break point at their downstream end.}
 
 \item{interval}{Integer. Not used (kept for compatibility). Default \code{100}.}
 
 \item{distance}{Integer. Upstream window in metres for gradient
-computation at each vertex. Default \code{100}.}
+computation at each sampled vertex. Default \code{100}.}
 
 \item{min_length}{Integer. Minimum island length in metres to keep.
 Default \code{0} (keep all islands — a 30m waterfall at 20\% gradient is
@@ -52,18 +53,41 @@ Example: \code{c("5" = 0.05, "7" = 0.07, "15" = 0.15, "25" = 0.25)}.}
 
 \item{blk_filter}{Logical. If \code{TRUE} (default), only sample main
 flow lines (\code{blue_line_key = watershed_key}). Matches bcfishpass.
-\code{FALSE} samples all edge types including side channels.}
+\code{FALSE} samples side channels too. Either way, only vertices on FWA edge
+types 1000, 1050, 1100, 1150, 1250, 1350, 1410, 2000 and 2300 are sampled.}
 
 \item{overwrite}{Logical. If \code{TRUE}, drop \code{to} before creating.
 Default \code{TRUE}.}
+
+\item{exits}{Logical. If \code{TRUE}, also write a break at the upstream end of
+each steep run, so the gentle water above it is not left in one segment
+with it. Default \code{FALSE}, which matches bcfishpass: it records none.
+
+A run is a stretch of consecutive vertices that are all steep: above
+\code{threshold}, or in any of \code{classes}. Its exit is the first sampled vertex
+upstream of it that is not. A run holding several classes has one exit, because a
+change of class within it is already a break. A run that reaches the last
+vertex measured on its stream has none, and neither does a run none of
+whose islands meets \code{min_length}.
+
+An exit row has \code{label = "gradient_exit"} and, with \code{classes},
+\code{gradient_class = 0}. \strong{An exit is a place to split the stream, not a
+barrier.} \code{\link[=frs_habitat_classify]{frs_habitat_classify()}} reads the label and never blocks on
+one, but \code{\link[=frs_classify]{frs_classify()}} (\verb{breaks = }), \code{\link[=frs_break_validate]{frs_break_validate()}} and
+\code{\link[=frs_barriers_minimal]{frs_barriers_minimal()}} treat every row they are given as a barrier:
+filter exits out (\verb{label <> 'gradient_exit'}) before passing them the
+table.}
 }
 \value{
 \code{conn} invisibly, for pipe chaining.
 }
 \description{
-Detect where stream gradient exceeds a threshold for a sustained
-distance (island detection). Produces break points at the entry of
-each steep section, suitable for \code{\link[=frs_break_apply]{frs_break_apply()}}.
+Compute a gradient at each sampled vertex (see \code{blk_filter}), over the
+\code{distance} metres upstream of it, and group consecutive steep vertices into
+islands. Produces a break point at the downstream end of each island, where
+a fish moving upstream meets it, suitable for \code{\link[=frs_break_apply]{frs_break_apply()}}. With
+\code{exits = TRUE} it also marks where the stream is gentle again upstream of
+the steep water.
 }
 \details{
 For locating point features on the network (crossings, falls,
@@ -98,6 +122,11 @@ conn |>
   frs_extract("bcfishpass.streams_vw", "working.streams", aoi = "BULK") |>
   frs_break_find("working.streams", attribute = "gradient", threshold = 0.05)
 
+# Break where the stream is gentle again above each steep run as well
+conn |>
+  frs_break_find("working.streams", attribute = "gradient",
+                 threshold = 0.05, exits = TRUE)
+
 DBI::dbDisconnect(conn)
 }
 }
@@ -120,11 +149,13 @@ Other habitat:
 \code{\link{frs_habitat_access}()},
 \code{\link{frs_habitat_classify}()},
 \code{\link{frs_habitat_connect}()},
+\code{\link{frs_habitat_models}()},
 \code{\link{frs_habitat_overlay}()},
 \code{\link{frs_habitat_partition}()},
 \code{\link{frs_habitat_predicates}()},
 \code{\link{frs_habitat_species}()},
 \code{\link{frs_near_river}()},
+\code{\link{frs_near_river_specs}()},
 \code{\link{frs_network_segment}()}
 }
 \concept{habitat}

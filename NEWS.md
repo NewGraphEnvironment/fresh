@@ -3,6 +3,14 @@
 - `docker compose run --rm loader --bcfishobs` loads fish observations into a local fwapg again. It ran a Makefile that bcfishobs no longer has, so it stopped after the fwapg load ([#334](https://github.com/NewGraphEnvironment/fresh/issues/334)). A new flag, `--bcfishobs-only`, adds or replaces the observations in a database that is already loaded, and an unknown argument is refused. Read them from `bcfishobs.observations`.
 - The tests that depend on fwapg fixes check each fix on its own, so a database with one of them runs that fix's test ([#336](https://github.com/NewGraphEnvironment/fresh/issues/336)). No package code changes.
 
+# fresh 0.63.0
+
+- `frs_break_find()` gains `exits`, and `frs_habitat()` gains `breaks_gradient_exits`, to also split the network where a stream is gentle again above a steep run ([#325](https://github.com/NewGraphEnvironment/fresh/issues/325), [#85](https://github.com/NewGraphEnvironment/fresh/issues/85)). Both are off by default, and default output is unchanged.
+
+# fresh 0.62.0
+
+- Three new exports give link, and any other caller, a documented way to three answers `frs_habitat_classify()` works out for itself ([#365](https://github.com/NewGraphEnvironment/fresh/issues/365)). `frs_habitat_models()` says which size model, channel width or discharge, each watershed group is classified on. `frs_near_river_specs()` lists the distinct `near_river` pairs a set of species' rules ask for. `frs_sql_num()` writes a number as fresh writes a threshold or distance into SQL, so that code selecting or deleting `frs_near_river()` rows by their numbers matches them. No existing function changes.
+
 # fresh 0.61.3
 
 - The lake-adjacent spawning test that sockeye and kokanee take (`frs_habitat_connect()`, when `lake_adjacent` is TRUE) computes its kept clusters once. PostgreSQL could re-run the cluster aggregate and the lake test once per spawning segment upstream of rearing, which took 21 to 146 min on the large-lake inputs measured, where the test itself takes seconds ([#382](https://github.com/NewGraphEnvironment/fresh/issues/382)). Its output does not change.
