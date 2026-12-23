@@ -225,6 +225,8 @@ Open a connection to an fwapg database and run SQL against it.
   : Connect to FWA PostgreSQL Database
 - [`frs_db_query()`](https://newgraphenvironment.github.io/fresh/reference/frs_db_query.md)
   : Query FWA PostgreSQL Database
+- [`frs_sql_num()`](https://newgraphenvironment.github.io/fresh/reference/frs_sql_num.md)
+  : Write a Number as fresh Writes It into SQL
 - [`frs_edge_types()`](https://newgraphenvironment.github.io/fresh/reference/frs_edge_types.md)
   : FWA Edge Type Lookup Table
 - [`frs_migration_trial()`](https://newgraphenvironment.github.io/fresh/reference/frs_migration_trial.md)
@@ -341,6 +343,10 @@ Which streams each species can reach, and where it can spawn and rear.
   : Compute Access Breaks at a Gradient Threshold
 - [`frs_habitat_predicates()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_predicates.md)
   : Build SQL predicates for one species' habitat classification
+- [`frs_habitat_models()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_models.md)
+  : Which Size Model Each Watershed Group Is Classified On
+- [`frs_near_river_specs()`](https://newgraphenvironment.github.io/fresh/reference/frs_near_river_specs.md)
+  : The near_river Pairs a Set of Species' Rules Ask For
 - [`frs_habitat_overlay()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_overlay.md)
   : Overlay flags from one table onto another
 - [`frs_order_child()`](https://newgraphenvironment.github.io/fresh/reference/frs_order_child.md)

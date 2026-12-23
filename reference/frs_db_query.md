@@ -64,7 +64,8 @@ not tried as geometry.
 
 Other database:
 [`frs_db_conn()`](https://newgraphenvironment.github.io/fresh/reference/frs_db_conn.md),
-[`frs_migration_trial()`](https://newgraphenvironment.github.io/fresh/reference/frs_migration_trial.md)
+[`frs_migration_trial()`](https://newgraphenvironment.github.io/fresh/reference/frs_migration_trial.md),
+[`frs_sql_num()`](https://newgraphenvironment.github.io/fresh/reference/frs_sql_num.md)
 
 ## Examples
 

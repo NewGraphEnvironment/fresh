@@ -83,7 +83,8 @@ transaction block.
 
 Other database:
 [`frs_db_conn()`](https://newgraphenvironment.github.io/fresh/reference/frs_db_conn.md),
-[`frs_db_query()`](https://newgraphenvironment.github.io/fresh/reference/frs_db_query.md)
+[`frs_db_query()`](https://newgraphenvironment.github.io/fresh/reference/frs_db_query.md),
+[`frs_sql_num()`](https://newgraphenvironment.github.io/fresh/reference/frs_sql_num.md)
 
 ## Examples
 

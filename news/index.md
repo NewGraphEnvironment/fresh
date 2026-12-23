@@ -1,5 +1,23 @@
 # Changelog
 
+## fresh (development version)
+
+- Three new exports give link, and any other caller, a documented way to
+  three answers
+  [`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md)
+  works out for itself
+  ([\#365](https://github.com/NewGraphEnvironment/fresh/issues/365)).
+  [`frs_habitat_models()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_models.md)
+  says which size model, channel width or discharge, each watershed
+  group is classified on.
+  [`frs_near_river_specs()`](https://newgraphenvironment.github.io/fresh/reference/frs_near_river_specs.md)
+  lists the distinct `near_river` pairs a set of species’ rules ask for.
+  [`frs_sql_num()`](https://newgraphenvironment.github.io/fresh/reference/frs_sql_num.md)
+  writes a number as fresh writes a threshold or distance into SQL, so
+  that code selecting or deleting
+  [`frs_near_river()`](https://newgraphenvironment.github.io/fresh/reference/frs_near_river.md)
+  rows by their numbers matches them. No existing function changes.
+
 ## fresh 0.61.3
 
 - The lake-adjacent spawning test that sockeye and kokanee take

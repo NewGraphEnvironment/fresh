@@ -129,7 +129,8 @@ Limits of these bounds:
 
 Other database:
 [`frs_db_query()`](https://newgraphenvironment.github.io/fresh/reference/frs_db_query.md),
-[`frs_migration_trial()`](https://newgraphenvironment.github.io/fresh/reference/frs_migration_trial.md)
+[`frs_migration_trial()`](https://newgraphenvironment.github.io/fresh/reference/frs_migration_trial.md),
+[`frs_sql_num()`](https://newgraphenvironment.github.io/fresh/reference/frs_sql_num.md)
 
 ## Examples
 
