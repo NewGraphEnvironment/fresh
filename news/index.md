@@ -1,6 +1,6 @@
 # Changelog
 
-## fresh (development version)
+## fresh 0.62.0
 
 - Three new exports give link, and any other caller, a documented way to
   three answers
