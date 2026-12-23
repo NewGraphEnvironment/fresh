@@ -58,7 +58,7 @@ frs_break(
 - threshold:
 
   Numeric. Threshold value — sustained sections where gradient exceeds
-  this produce a break point at the entry.
+  this produce a break point at their downstream end.
 
 - interval:
 
@@ -67,7 +67,7 @@ frs_break(
 - distance:
 
   Integer. Upstream window in metres for gradient computation at each
-  vertex. Default `100`.
+  sampled vertex. Default `100`.
 
 - overwrite:
 

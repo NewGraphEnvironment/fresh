@@ -1,9 +1,12 @@
 # Find Gradient Break Locations on a Stream Network
 
-Detect where stream gradient exceeds a threshold for a sustained
-distance (island detection). Produces break points at the entry of each
-steep section, suitable for
+Compute a gradient at each sampled vertex (see `blk_filter`), over the
+`distance` metres upstream of it, and group consecutive steep vertices
+into islands. Produces a break point at the downstream end of each
+island, where a fish moving upstream meets it, suitable for
 [`frs_break_apply()`](https://newgraphenvironment.github.io/fresh/reference/frs_break_apply.md).
+With `exits = TRUE` it also marks where the stream is gentle again
+upstream of the steep water.
 
 ## Usage
 
@@ -19,7 +22,8 @@ frs_break_find(
   min_length = 0L,
   classes = NULL,
   blk_filter = TRUE,
-  overwrite = TRUE
+  overwrite = TRUE,
+  exits = FALSE
 )
 ```
 
@@ -51,7 +55,7 @@ frs_break_find(
 - threshold:
 
   Numeric. Threshold value — sustained sections where gradient exceeds
-  this produce a break point at the entry.
+  this produce a break point at their downstream end.
 
 - interval:
 
@@ -60,7 +64,7 @@ frs_break_find(
 - distance:
 
   Integer. Upstream window in metres for gradient computation at each
-  vertex. Default `100`.
+  sampled vertex. Default `100`.
 
 - min_length:
 
@@ -82,11 +86,38 @@ frs_break_find(
 
   Logical. If `TRUE` (default), only sample main flow lines
   (`blue_line_key = watershed_key`). Matches bcfishpass. `FALSE` samples
-  all edge types including side channels.
+  side channels too. Either way, only vertices on FWA edge types 1000,
+  1050, 1100, 1150, 1250, 1350, 1410, 2000 and 2300 are sampled.
 
 - overwrite:
 
   Logical. If `TRUE`, drop `to` before creating. Default `TRUE`.
+
+- exits:
+
+  Logical. If `TRUE`, also write a break at the upstream end of each
+  steep run, so the gentle water above it is not left in one segment
+  with it. Default `FALSE`, which matches bcfishpass: it records none.
+
+  A run is a stretch of consecutive vertices that are all steep: above
+  `threshold`, or in any of `classes`. Its exit is the first sampled
+  vertex upstream of it that is not. A run holding several classes has
+  one exit, because a change of class within it is already a break. A
+  run that reaches the last vertex measured on its stream has none, and
+  neither does a run none of whose islands meets `min_length`.
+
+  An exit row has `label = "gradient_exit"` and, with `classes`,
+  `gradient_class = 0`. **An exit is a place to split the stream, not a
+  barrier.**
+  [`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md)
+  reads the label and never blocks on one, but
+  [`frs_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_classify.md)
+  (`breaks = `),
+  [`frs_break_validate()`](https://newgraphenvironment.github.io/fresh/reference/frs_break_validate.md)
+  and
+  [`frs_barriers_minimal()`](https://newgraphenvironment.github.io/fresh/reference/frs_barriers_minimal.md)
+  treat every row they are given as a barrier: filter exits out
+  (`label <> 'gradient_exit'`) before passing them the table.
 
 ## Value
 
@@ -160,6 +191,11 @@ conn <- frs_db_conn()
 conn |>
   frs_extract("bcfishpass.streams_vw", "working.streams", aoi = "BULK") |>
   frs_break_find("working.streams", attribute = "gradient", threshold = 0.05)
+
+# Break where the stream is gentle again above each steep run as well
+conn |>
+  frs_break_find("working.streams", attribute = "gradient",
+                 threshold = 0.05, exits = TRUE)
 
 DBI::dbDisconnect(conn)
 } # }

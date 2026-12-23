@@ -202,7 +202,7 @@ centrelines through lakes and double-line rivers. Single-line streams
 <h2 id="access-barriers">Access barriers<a class="anchor" aria-label="anchor" href="#access-barriers"></a>
 </h2>
 <p>Two sources: gradient barriers and falls. <a href="https://newgraphenvironment.github.io/fresh/reference/frs_habitat_access.html"><code>frs_habitat_access()</code></a>
-samples slope at 100m intervals for locations where gradient exceeds the
+finds where the gradient over the next 100 m upstream exceeds the
 species threshold (15% for coho), adds the barrier falls from
 <code>break_sources</code> to the same breaks table, and tags each break
 with its watershed codes for classification. <a href="https://newgraphenvironment.github.io/fresh/reference/frs_break_apply.html"><code>frs_break_apply()</code></a>

@@ -74,7 +74,8 @@ habitat via <code><a href="frs_habitat_classify.html">frs_habitat_classify()</a>
 <span>  password <span class="op">=</span> <span class="st">""</span>,</span>
 <span>  cleanup <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  conn_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  conn_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  breaks_gradient_exits <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -291,6 +292,20 @@ default, <code>NULL</code> removes one. A <code>connect_timeout</code> here wins
 <code>PGCONNECT_TIMEOUT</code>. <code>dbname</code>, <code>host</code>, <code>port</code>, <code>user</code> and <code>password</code> are
 refused: workers take them from <code>conn</code> and <code>password</code>. Default <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>.</p></dd>
 
+
+<dt id="arg-breaks-gradient-exits">breaks_gradient_exits<a class="anchor" aria-label="anchor" href="#arg-breaks-gradient-exits"></a></dt>
+<dd><p>Logical. If <code>TRUE</code>, also split the network
+where the stream is gentle again upstream of each steep run, so that water
+is classified on its own gradient instead of one averaged with the steep
+water below it (see <code>exits</code> in <code><a href="frs_break_find.html">frs_break_find()</a></code>). A run is steep at or
+above the lowest gradient the job breaks at. Default <code>FALSE</code>:
+gradient then splits the network only where a class begins.</p>
+<p>An exit is not a barrier. It never blocks access and is never written to
+<code>to_barriers</code>, so a persisted run holds splits that table does not name.
+It can still change access in one case: a barrier within 1 m of a
+segment's start is too close to split at, so that segment reads
+accessible, and a split further up it makes a piece that reads blocked.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -450,6 +465,13 @@ passes the area test.</p>
 <span class="r-in"><span><span class="co"># specifically don't want sub-segment gradient resolution.</span></span></span>
 <span class="r-in"><span><span class="fu">frs_habitat</span><span class="op">(</span><span class="va">conn</span>, <span class="st">"BULK"</span>,</span></span>
 <span class="r-in"><span>  breaks_gradient <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  to_streams <span class="op">=</span> <span class="st">"fresh.streams"</span>,</span></span>
+<span class="r-in"><span>  to_habitat <span class="op">=</span> <span class="st">"fresh.streams_habitat"</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Split where steep water ends as well as where it begins, so the gentle</span></span></span>
+<span class="r-in"><span><span class="co"># stretch above it is classified on its own gradient</span></span></span>
+<span class="r-in"><span><span class="fu">frs_habitat</span><span class="op">(</span><span class="va">conn</span>, <span class="st">"BULK"</span>,</span></span>
+<span class="r-in"><span>  breaks_gradient_exits <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>  to_streams <span class="op">=</span> <span class="st">"fresh.streams"</span>,</span></span>
 <span class="r-in"><span>  to_habitat <span class="op">=</span> <span class="st">"fresh.streams_habitat"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>

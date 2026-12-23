@@ -2,9 +2,11 @@
 
 Find gradient-based access breaks and append break points from external
 sources (e.g. falls, crossings, dams). This is the expensive step in the
-habitat pipeline — `fwa_slopealonginterval()` runs on every blue line
-key. Species that share the same `access_gradient_max` can reuse the
-same breaks table, avoiding redundant computation.
+habitat pipeline. The breaks come from
+[`frs_break_find()`](https://newgraphenvironment.github.io/fresh/reference/frs_break_find.md),
+without exits, because every row of an access table is a barrier.
+Species that share the same `access_gradient_max` can reuse the same
+breaks table, avoiding redundant computation.
 
 ## Usage
 
