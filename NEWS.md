@@ -1,3 +1,7 @@
+# fresh 0.63.0
+
+- `frs_break_find()` gains `exits`, and `frs_habitat()` gains `breaks_gradient_exits`, to also split the network where a stream is gentle again above a steep run ([#325](https://github.com/NewGraphEnvironment/fresh/issues/325), [#85](https://github.com/NewGraphEnvironment/fresh/issues/85)). Both are off by default, and default output is unchanged.
+
 # fresh 0.62.0
 
 - Three new exports give link, and any other caller, a documented way to three answers `frs_habitat_classify()` works out for itself ([#365](https://github.com/NewGraphEnvironment/fresh/issues/365)). `frs_habitat_models()` says which size model, channel width or discharge, each watershed group is classified on. `frs_near_river_specs()` lists the distinct `near_river` pairs a set of species' rules ask for. `frs_sql_num()` writes a number as fresh writes a threshold or distance into SQL, so that code selecting or deleting `frs_near_river()` rows by their numbers matches them. No existing function changes.
