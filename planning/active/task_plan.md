@@ -54,7 +54,7 @@ Already under way, so not ranked: move 8 (PR #395) and move 14 (PR #388) are ope
 | 5, 18 and 10, 18 | habitat files and `R/utils.R`, `CLAUDE.md`; 10, 18 also `tests/testthat/test-utils.R` | unordered |
 | 8, 18 · 10, 17 · 12, 18 · 14, 17 · 17, 18 | `CLAUDE.md` | unordered |
 
-In no unordered pair does one move need the other's code, so neither waits: whichever merges second brings `main` in. The branches of moves 8, 12 and 14 also edit files their batches do not list: move 12 `docker/docker-compose.yml`, move 8 `R/utils.R`, `man/frs_break_find.Rd` and `tests/testthat/test-frs_break.R`, and move 14 three of batch 19's `man/` files. That changes no wait. No existing row's `waits on` changes and no Touches line is narrowed.
+In no unordered pair does one move need the other's code, so neither waits: whichever merges second brings `main` in. The branches of moves 8, 12 and 14 also edit files their batches do not list: move 12 `docker/docker-compose.yml`, move 8 `R/utils.R`, `man/frs_break_find.Rd` and `tests/testthat/test-frs_break.R`, and move 14 all four of batch 19's `man/` files. That changes no wait. No existing row's `waits on` changes and no Touches line is narrowed.
 
 ### Research issue
 

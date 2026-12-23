@@ -83,7 +83,7 @@ mandate; the merge stays with me.
 
 ## Phases 1 to 3, 2026-12-23
 
-- Resumed: no file the plan names had moved on `main`; the re-list matched the frozen set, 34 against 34. Move 12 had opened its pull request (#397) since the park; its `docker/README.md` agrees with batches 19 and 20.
+- Resumed: no file the plan names had moved on `main`; the re-list matched the frozen set, 34 against 34. Move 12 had opened its pull request (#397) since the park; its `docker/README.md` agrees with batch 19; batch 20's sentence on "A second instance" was wrong and round 1 corrected it.
 - Open decision 1 was answered (a) in #396's body, 2026-12-23.
 - Applied the edits; coverage, tick, lanes and model checks pass, and the public scan is clean over the file and both bodies.
 - Filed #398 (move 17's umbrella) and #399 (re-verify `research/fwa_downstream_walk.md`, left for the next sweep). Corrected one line of #390's body.

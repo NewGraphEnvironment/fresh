@@ -16,7 +16,7 @@ Waits on move 12 (#357): its loader fills `bcfishobs.observations` in a database
 
 - #390: `frs_network()` already takes the table's own code columns (`wscode_col = "wscode"`, `localcode_col = "localcode"`), so the script and the vignette pass a table specification and no function gains an argument. `frs_break_validate()`'s examples change only the table name; `frs_feature_find()`'s also takes `observation_key`, the table's primary key, as `col_id`, and `frs_feature_index()`'s follow-on example names the column that call writes (`feature_id`). `frs_default_cols()` already has an entry that matches `observations`; whether the one for the old view goes is the plan's.
 - #390: `frs_default_cols()` lists `fish_observation_point_id` first for `observations`, and the script sorts rows by their columns in order, so the plan says whether the table specification names its own `cols` without that id.
-- #390: nothing stored is keyed on `observation_key` or `fish_observation_point_id`, which both change between source refreshes.
+- #390: nothing fresh stores is keyed on `observation_key` or `fish_observation_point_id`, which both change between source refreshes (link's override files are keyed on the first; this batch does not touch them).
 - #390: the rebuild still reads the road, forest service road and railway layers from the `LAYERS_PG*` database, the one the owner chose for move 16 (#379); the build checks first that it can reach it.
 - #394: refuse a call that gives both `threshold` and `classes`, the issue's suggestion. No call in fresh or in link's `R/` or `data-raw/` gives both (read 2026-12-22). Read link's again before changing it, and run link's suite before and after.
 
@@ -35,7 +35,7 @@ Waits on move 12 (#357): its loader fills `bcfishobs.observations` in a database
 
 **To decide at the gate:**
 
-- #389: say so in `docker/README.md` alone; or also derive the default project and container name from the checkout. Deriving them needs a small wrapper script or a generated `docker/.env`, since a compose file cannot compute a name from its path. It also renames the container of every existing database: six scripts in link's `data-raw/` name the present one, four of them in commands they run or defaults they set, one link test pins it, and scripts in other repos use it, so that option needs changes outside fresh and a migration note.
+- #389: say in `docker/README.md` alone that a second checkout reaches the first one's database (today it says so only of a second instance started from one directory); or also derive the default project and container name from the checkout. Deriving them needs a small wrapper script or a generated `docker/.env`, since a compose file cannot compute a name from its path. It also renames the container of every existing database: six scripts in link's `data-raw/` name the present one, four of them in commands they run or defaults they set, one link test pins it, and scripts in other repos use it, so that option needs changes outside fresh and a migration note.
 
 Any check uses `docker compose config`, which starts nothing. Never run `up`, `run` or `down` against the first database.
 
