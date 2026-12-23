@@ -38,6 +38,12 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="fresh-development-version">fresh (development version)<a class="anchor" aria-label="anchor" href="#fresh-development-version"></a></h2>
+<ul><li>
+<code>docker compose run --rm loader --bcfishobs</code> loads fish observations into a local fwapg again. It ran a Makefile that bcfishobs no longer has, so it stopped after the fwapg load (<a href="https://github.com/NewGraphEnvironment/fresh/issues/334" class="external-link">#334</a>). A new flag, <code>--bcfishobs-only</code>, adds or replaces the observations in a database that is already loaded, and an unknown argument is refused. Read them from <code>bcfishobs.observations</code>.</li>
+<li>The tests that depend on fwapg fixes check each fix on its own, so a database with one of them runs that fix’s test (<a href="https://github.com/NewGraphEnvironment/fresh/issues/336" class="external-link">#336</a>). No package code changes.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.63.0" id="fresh-0630">fresh 0.63.0<a class="anchor" aria-label="anchor" href="#fresh-0630"></a></h2>
 <ul><li>
 <code><a href="../reference/frs_break_find.html">frs_break_find()</a></code> gains <code>exits</code>, and <code><a href="../reference/frs_habitat.html">frs_habitat()</a></code> gains <code>breaks_gradient_exits</code>, to also split the network where a stream is gentle again above a steep run (<a href="https://github.com/NewGraphEnvironment/fresh/issues/325" class="external-link">#325</a>, <a href="https://github.com/NewGraphEnvironment/fresh/issues/85" class="external-link">#85</a>). Both are off by default, and default output is unchanged.</li>
