@@ -38,7 +38,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | - [x] 11 | #356 | 12: vignettes on fresh's own outputs (5 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/366 | B | — | opus |
 | - [ ] 12 | #357 | 13: local database build checks (2 issues) | open | A | — | opus |
 | - [ ] 13 | #358 | 14: move an existing local fwapg, and rebuild the lut (2 issues) | **waiting** on fwapg's fix to the lut's fallback predicate, the one #304 names, merged to fwapg's `newgraph` branch | D | — | opus |
-| - [ ] 14 | #370 | 16: an exported API for the internals link calls (1 issue) | open | A | — | opus |
+| - [x] 14 | #370 | 16: an exported API for the internals link calls (1 issue) | done: https://github.com/NewGraphEnvironment/fresh/pull/388 | A | — | opus |
 | - [x] 15 | #374 | 17: vignette bundles on the synced habitat rules (1 issue) | done: https://github.com/NewGraphEnvironment/fresh/pull/377 | B | — | sonnet |
 | - [x] 16 | #379 | 18: the subbasin-query bundle on the synced habitat rules (2 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/381 | B | 15 | sonnet |
 
@@ -191,7 +191,7 @@ Five defects in what the connectivity step and the habitat readers take from the
 
 ### 16. An exported API for the internals link calls
 
-- [ ] Carried by move 14, #370
+- [x] Carried by move 14, #370 (merged in https://github.com/NewGraphEnvironment/fresh/pull/388)
 
 **Touches:** `R/frs_habitat.R`, `R/frs_habitat_predicates.R`, `R/utils.R`, `NAMESPACE`, `_pkgdown.yml`, `man/frs_habitat_connect.Rd`, a new `man/frs_habitat_models.Rd`, a new `man/frs_near_river_specs.Rd`, a new `man/frs_sql_num.Rd`, `tests/testthat/link_internals.R`, `tests/testthat/test-link_contract.R`, a new `tests/testthat/test-link_exports.R`, `NEWS.md`, `CLAUDE.md`
 

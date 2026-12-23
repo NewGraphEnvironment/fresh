@@ -1589,9 +1589,9 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
 
 #' Run post-classification connectivity checks
 #'
-#' [frs_habitat_connect()] with no known-habitat trigger. Kept with these
-#' seven formals, in this order: link takes it through `getFromNamespace()`
-#' and checks them (fresh#189).
+#' [frs_habitat_connect()] with no known-habitat trigger. [frs_habitat()]
+#' calls it with these seven arguments; a known-habitat trigger goes through
+#' the export (fresh#189).
 #'
 #' @noRd
 .frs_run_connectivity <- function(conn, table, habitat,

@@ -122,6 +122,7 @@ DBI::dbDisconnect(conn)
 \seealso{
 Other database: 
 \code{\link{frs_db_query}()},
-\code{\link{frs_migration_trial}()}
+\code{\link{frs_migration_trial}()},
+\code{\link{frs_sql_num}()}
 }
 \concept{database}
