@@ -27,7 +27,7 @@ None. #257 is already closed (split into #391, #392 and #393 on 2026-12-22) and 
 ### The moves and their batches
 
 - **Move 17, a new umbrella** (body in `umbrella_17.md`; lane A, waits on 12, model `opus`: a vignette rebuild over two databases, and a design choice on `docker/`).
-  - **Batch 19, fish observations and the break finder's arguments: #390, #394.** No gate. Both edit `R/frs_break.R`'s help and its test file. On a local fwapg the old view holds 0 rows and `bcfishobs.observations` 375,962. `frs_network()` already accepts that table's column names, so no function gains an argument for #390; one example also changes its id column. No call in fresh or in link's `R/` or `data-raw/` gives `threshold` and `classes` together, so refusing both cannot change a link run.
+  - **Batch 19, fish observations and the break finder's arguments: #390, #394.** No gate. Both edit `R/frs_break.R`'s help and its test file. On a local fwapg the old view holds 0 rows and `bcfishobs.observations` 375,962. `frs_network()` already accepts that table's column names, so no function gains an argument for #390; two examples also change an id column. No call in fresh or in link's `R/` or `data-raw/` gives `threshold` and `classes` together, so refusing both cannot change a link run.
   - **Batch 20, a second checkout's `docker compose`: #389.** Gate: say so in the README, or also derive the names from the checkout. The second needs a wrapper script or a generated settings file and renames existing containers, and six scripts in link's `data-raw/` name the present one, four of them in commands they run or defaults they set, one link test pins it, and scripts in other repos use it.
 - **Move 18, umbrella #387** (lane A, waits on 14 and on a link release, model `sonnet`: removals with tests in place).
   - **Batch 21, retire the internals link used to call: #387.** No gate.
@@ -36,11 +36,11 @@ No existing batch, gate or model changes.
 
 ### Ranked top three
 
-1. **Move 5 (#322), its second pull request.** It closes the keying family's last open member (#300), and move 10 waits on it. Freed by the owner on 2026-12-23.
+1. **Move 5 (#322), its second pull request.** It closes #300, and move 10 waits on it. Freed by the owner on 2026-12-23.
 2. **Move 10 (#355), after move 5.** Two of its members are defects that stop a run or write rows with no parent segment (#349, #353).
 3. **Move 17 (new), after move 12.** #389 is the one with something to lose: a bare `docker compose down` in a worktree removes the running database's container (its data stays).
 
-Already under way, so not ranked: move 8 (PR #395) and move 14 (PR #388) are open with passing checks, and move 12 is being built. Still waiting on fwapg, both open there: move 13 and the #265 single.
+Already under way, so not ranked: on 2026-12-22 move 8 (PR #395) and move 14 (PR #388) were open with passing checks, and move 12 was being built (its PR #397 has opened since). Still waiting on fwapg, both open there: move 13 and the #265 single.
 
 ### Lanes
 
@@ -54,7 +54,7 @@ Already under way, so not ranked: move 8 (PR #395) and move 14 (PR #388) are ope
 | 5, 18 and 10, 18 | habitat files and `R/utils.R`, `CLAUDE.md`; 10, 18 also `tests/testthat/test-utils.R` | unordered |
 | 8, 18 · 10, 17 · 12, 18 · 14, 17 · 17, 18 | `CLAUDE.md` | unordered |
 
-In no unordered pair does one move need the other's code, so neither waits: whichever merges second brings `main` in. The branches of moves 8, 12 and 14 also edit files their batches do not list: move 12 `docker/docker-compose.yml`, move 8 `R/utils.R`, `man/frs_break_find.Rd` and `tests/testthat/test-frs_break.R`, and move 14 all four of batch 19's `man/` files. That changes no wait. No existing row's `waits on` changes and no Touches line is narrowed.
+In no unordered pair does one move need the other's code, so neither waits: whichever merges second brings `main` in. No existing row's `waits on` changes and no Touches line is narrowed.
 
 ### Research issue
 
