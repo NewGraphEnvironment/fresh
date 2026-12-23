@@ -1,4 +1,4 @@
-# fresh (development version)
+# fresh 0.62.0
 
 - Three new exports give link, and any other caller, a documented way to three answers `frs_habitat_classify()` works out for itself ([#365](https://github.com/NewGraphEnvironment/fresh/issues/365)). `frs_habitat_models()` says which size model, channel width or discharge, each watershed group is classified on. `frs_near_river_specs()` lists the distinct `near_river` pairs a set of species' rules ask for. `frs_sql_num()` writes a number as fresh writes a threshold or distance into SQL, so that code selecting or deleting `frs_near_river()` rows by their numbers matches them. No existing function changes.
 
