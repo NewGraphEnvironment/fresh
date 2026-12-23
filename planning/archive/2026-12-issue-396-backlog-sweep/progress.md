@@ -95,3 +95,7 @@ mandate; the merge stays with me.
 - Four rounds, five reviewers (round 3 was split in two). Rounds 1 to 4 found 3, 3, 3 and 1 wrong sentences, all fixed or cut; none changed a move, a batch or a wait. #389, #398 and #399 were corrected with the files.
 - Ended on an enumeration (`review-verdict.md`).
 - Next: archive, pull request.
+
+## Move 14 merged, 2026-12-23
+
+- PR #388 merged during the review. Merged `main` in (no conflict), recorded #365 and #370 as closed, and corrected the sentences that called the move open. Round 5 covers it: one overstated sentence in the README, fixed.
