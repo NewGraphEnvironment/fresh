@@ -16,7 +16,7 @@ Waits on move 12 (#357): its loader fills `bcfishobs.observations` in a database
 
 - #390: `frs_network()` already takes the table's own code columns (`wscode_col = "wscode"`, `localcode_col = "localcode"`), so the script and the vignette pass a table specification and no function gains an argument. `frs_break_validate()`'s examples change only the table name; `frs_feature_find()`'s also takes `observation_key`, the table's primary key, as `col_id`, and `frs_feature_index()`'s follow-on example names the column that call writes (`feature_id`). `frs_default_cols()` already has an entry that matches `observations`; whether the one for the old view goes is the plan's.
 - #390: `frs_default_cols()` lists `fish_observation_point_id` first for `observations`, and the script sorts rows by their columns in order, so the plan says whether the table specification names its own `cols` without that id.
-- #390: nothing fresh stores is keyed on `observation_key` or `fish_observation_point_id`, which both change between source refreshes (link's override files are keyed on the first; this batch does not touch them).
+- #390: nothing fresh stores is keyed on `observation_key` or `fish_observation_point_id`, which both change between source refreshes.
 - #390: the rebuild still reads the road, forest service road and railway layers from the `LAYERS_PG*` database, the one the owner chose for move 16 (#379); the build checks first that it can reach it.
 - #394: refuse a call that gives both `threshold` and `classes`, the issue's suggestion. No call in fresh or in link's `R/` or `data-raw/` gives both (read 2026-12-22). Read link's again before changing it, and run link's suite before and after.
 
