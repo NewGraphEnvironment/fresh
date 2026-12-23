@@ -1,5 +1,16 @@
 # Changelog
 
+## fresh 0.63.0
+
+- [`frs_break_find()`](https://newgraphenvironment.github.io/fresh/reference/frs_break_find.md)
+  gains `exits`, and
+  [`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
+  gains `breaks_gradient_exits`, to also split the network where a
+  stream is gentle again above a steep run
+  ([\#325](https://github.com/NewGraphEnvironment/fresh/issues/325),
+  [\#85](https://github.com/NewGraphEnvironment/fresh/issues/85)). Both
+  are off by default, and default output is unchanged.
+
 ## fresh 0.62.0
 
 - Three new exports give link, and any other caller, a documented way to

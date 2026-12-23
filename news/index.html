@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fresh</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.62.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.63.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,11 @@
       <small>Source: <a href="https://github.com/NewGraphEnvironment/fresh/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.63.0" id="fresh-0630">fresh 0.63.0<a class="anchor" aria-label="anchor" href="#fresh-0630"></a></h2>
+<ul><li>
+<code><a href="../reference/frs_break_find.html">frs_break_find()</a></code> gains <code>exits</code>, and <code><a href="../reference/frs_habitat.html">frs_habitat()</a></code> gains <code>breaks_gradient_exits</code>, to also split the network where a stream is gentle again above a steep run (<a href="https://github.com/NewGraphEnvironment/fresh/issues/325" class="external-link">#325</a>, <a href="https://github.com/NewGraphEnvironment/fresh/issues/85" class="external-link">#85</a>). Both are off by default, and default output is unchanged.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.62.0" id="fresh-0620">fresh 0.62.0<a class="anchor" aria-label="anchor" href="#fresh-0620"></a></h2>
 <ul><li>Three new exports give link, and any other caller, a documented way to three answers <code><a href="../reference/frs_habitat_classify.html">frs_habitat_classify()</a></code> works out for itself (<a href="https://github.com/NewGraphEnvironment/fresh/issues/365" class="external-link">#365</a>). <code><a href="../reference/frs_habitat_models.html">frs_habitat_models()</a></code> says which size model, channel width or discharge, each watershed group is classified on. <code><a href="../reference/frs_near_river_specs.html">frs_near_river_specs()</a></code> lists the distinct <code>near_river</code> pairs a set of species’ rules ask for. <code><a href="../reference/frs_sql_num.html">frs_sql_num()</a></code> writes a number as fresh writes a threshold or distance into SQL, so that code selecting or deleting <code><a href="../reference/frs_near_river.html">frs_near_river()</a></code> rows by their numbers matches them. No existing function changes.</li>
