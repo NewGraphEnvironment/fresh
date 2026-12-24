@@ -118,6 +118,22 @@ Decisions 1 to 4 of this move. They stand, and this plan builds on them:
 4. Both assignment sites keep their values. `.frs_add_id_segment()` and
    `frs_break_apply()` do not change here either.
 
+### Answered by the owner on 2026-12-24: the index on the extent stays
+
+Decision 1 was reopened by its own rule. **The answer is (a).**
+
+BULK, 300,013 habitat rows, classify and connect together: 82 s on the branch, 76 s on `main`,
+runs within 1.2 s of each other. About 2.5 s of it is the second unique index kept while the rows
+go in; the matching statements cost the same on both. MORR, 202,076 rows, is 133 s against 148 s,
+faster with the index or without it. The options:
+
+- (a) Keep both indexes. About 2 to 3 s per large group, and a table can never hold two rows for
+  one stretch and species. Recommended.
+- (b) Keep both, and build the second at the end of the call that creates the table. Saves about
+  a second of that; a duplicate is then found after the rows are in, not as they go in.
+- (c) Only the index on the id. No cost; nothing stops two rows for one stretch and species, which
+  every match on the extent would read twice.
+
 ### Members
 
 - **#218 is closed** (by #360, 2026-12-04), so it is left out of this plan, and the
@@ -225,21 +241,6 @@ Nothing in `R/` changes in this phase. Every number goes into `findings.md` with
 and the kind of database it came from (a local fwapg built by `docker/`, or another the
 session reaches). A number that disproves a finding above stops the phase and goes under
 `## Open decisions`.
-
-### The index on the extent costs a link run more than its spread (decision 1, reopened by its own rule)
-
-BULK, 300,013 habitat rows, classify and connect together: 82 s on the branch, 76 s on `main`,
-runs within 1.2 s of each other. About 2.5 s of it is the second unique index kept while the rows
-go in; the matching statements cost the same on both. MORR, 202,076 rows, is 133 s against 148 s,
-faster with the index or without it. Asked 2026-12-24:
-
-- (a) Keep both indexes. About 2 to 3 s per large group, and a table can never hold two rows for
-  one stretch and species. Recommended.
-- (b) Keep both, and build the second at the end of the call that creates the table. Saves about
-  a second of that; a duplicate is then found after the rows are in, not as they go in.
-- (c) Only the index on the id. No cost; nothing stops two rows for one stretch and species, which
-  every match on the extent would read twice.
-
 
 What the plan review changed: the site table gained its fourth verdict; the before
 timings moved to Phase 4, where both arms run interleaved in one session; the NULL and

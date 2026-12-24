@@ -358,3 +358,9 @@ four files. `frs_habitat()`'s custom-area example labelled the South Thompson Ri
 - MORR with and without the index on the extent, branch only: connect 97.2 and 103.6 s with it,
   93.4 and 92.6 without, so the 15 s the branch gains there on `main` come from the match, not
   from the index. Classify 58.6 and 39.0 with it, 38.3 and 36.2 without; the 58.6 is an outlier.
+- `data-raw/habitat_key_cost_322.R`, on a group of 59,262 segments and five species, 296,310 rows:
+  classify 10.3 and 10.0 s with both keys, 8.2 and 6.2 with none. A second connection's look at the
+  keys while another write is open: 0.009 s, no DDL. The one-time check and build of both keys on
+  1,008,055 existing rows: 6.8 s.
+- **Mutation sweeps, final**: 81 sites, every one caught, none skipped. The last nine, on
+  `.frs_extent_waiting()`, ran on the tree at d0a68915.
