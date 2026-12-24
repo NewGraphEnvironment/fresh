@@ -1,12 +1,13 @@
 # What `id_segment` is, and why the persisted table disagrees with the code
 
-**Verified:** 2026-12-04 for the assignment sites, the per-group numbering, the
-unique key and leftover rows; 2026-11-22 for the barriers and NULL-group sections;
+**Verified:** 2026-12-24 for the unique keys, leftover rows and the match on the
+extent; 2026-12-04 for the assignment sites and the per-group numbering; 2026-11-22 for the barriers and NULL-group sections;
 2026-11-02 for the rest ·
 **Issues:** #282 (found here, and settled the delete key), #293 (widened the
 sibling tables to the same key), #294 (barriers keyed the same way), #308 (a
 NULL group refused), #277 (direct overlay held to the keys), #322 (the unique
-key, and the third assignment site), #300 (leftover rows, measured), #353, #295,
+keys, the third assignment site, and the match on the extent), #300 (leftover
+rows, measured and closed), #353, #295,
 #218, #231, #242 · **Produced by:** reading `R/utils.R`, `R/frs_break.R` and
 link's `R/lnk_pipeline_prepare.R`, `R/lnk_pipeline_break.R` and
 `R/lnk_persist_init.R` (link `main`, 2026-12-03), four aggregates over
@@ -162,7 +163,8 @@ Two things that fix only became safe once the reads changed with it:
   one group, with ids derived independently. The 81-of-275 same-group collision
   above is what that costs. Every habitat-to-streams match in fresh therefore
   goes through one builder, `.frs_key_match()`, which adds the parent segment
-  where both tables carry it; an enumeration test over the parsed functions
+  where both tables carry it, and since #322 matches on the segment's extent
+  where both carry that (below); an enumeration test over the parsed functions
   fails on any site that spells a join inline.
 - **The column cannot be unconditional.** `frs_habitat_classify()` does not
   require `linear_feature_id` and a test builds a streams table without one, so
@@ -171,23 +173,22 @@ Two things that fix only became safe once the reads changed with it:
   target gets the column only when the source has it, and the `id_segment`
   branch stays reachable for the rest.
 
-**What #293 did not fix.** A species' rows that no later custom-AOI run
-classifies are not removed by one, because a custom-AOI delete is scoped to the
-species it writes. Those rows keep an `id_segment` from the numbering of the run
-that wrote them, so within a parent segment they are ambiguous until a
-whole-group run (`wsg_code` set) of their group replaces every species' rows. Adding the parent narrowed this from "wrong parent" to "ambiguous inside
-one parent"; #300 tracks closing it.
+## Leftover rows, and the match on the extent (#300, #322)
+
+A species' rows that no later custom-AOI run classifies are not removed by one,
+because a custom-AOI delete is scoped to the species it writes. Those rows keep
+an `id_segment` from the numbering of the run that wrote them, so matching on it
+is ambiguous within a parent segment. #293 narrowed this from "wrong parent" to
+"ambiguous inside one parent"; the match on the extent closes it.
 
 Measured 2026-12-04 (`data-raw/habitat_leftover_repro_322.R`): two
-`frs_habitat()` runs over the Richfield Creek subtree into one shared habitat
+`frs_habitat()` runs over the Burton Creek subtree into one shared habitat
 table, first coho and bull trout, then coho alone. The runs cut the subtree into
 864 and 464 segments, because the gradient classes come from the species. Of the
 864 bull trout rows left from the first run, 673 name no segment of the second
 run, **67 name a segment that starts where theirs did and ends elsewhere**, and
 124 match both measures. Those 67 are read as habitat on a different stretch by
-anything keyed on the id or on the start: `frs_cluster(species = NULL)` and
-`frs_habitat_overlay()` both discover a species from such rows and act on the
-ones that join a current segment.
+anything keyed on the id or on the start.
 
 **No number fixes it.** A run for a different species list cuts the same parent
 at different measures, so any ordinal, within the table or within the parent,
@@ -196,18 +197,55 @@ names a different stretch, and changing either assignment site would not help
 the original row and keeps its id and its start, so a parent's first row starts
 at the same measure in two runs that cut it differently. What identifies a
 sub-segment across runs is its extent, `(linear_feature_id,
-downstream_route_measure, upstream_route_measure)`, which the streams table holds
-and the habitat and `near_river` rows do not yet. Carrying both measures on those
-rows, and matching on them, is the second pull request of #322's move.
+downstream_route_measure, upstream_route_measure)`.
+
+**So habitat and `near_river` rows carry both measures** when the streams table
+holds the parent and both, and where both tables of a match carry all three,
+`.frs_key_match()` and `.frs_near_river_sql()` equate those and the group, and
+not `id_segment`. The measures are copied `double precision` to `double
+precision`, so `=` is exact; a target whose measure columns have another type is
+refused. Measured 2026-12-24 on the same two runs, with each reader set to change
+every bull trout row it matches (`repro_300_readers_before.csv`,
+`repro_300_readers_after.csv`): `frs_cluster()`, `frs_habitat_overlay()` with a
+bridge, `frs_order_child()` and `frs_habitat_connect()` each changed
+
+| the row's own segment, in the second run | rows | changed before | changed after |
+|---|---|---|---|
+| still there, whatever its id (`same_extent`) | 287 | 124 | 287 |
+| gone; its id names one with the same start (`start_only`) | 67 | 67 | 0 |
+| gone otherwise (`gone`) | 510 | 0 | 0 |
+
+The 163 rows gained are segments both runs cut alike and numbered differently:
+the id missed them.
+
+What the match on the extent does not reach:
+
+- **A table without the measures** is matched as before, on the id. That is
+  link's persist tables, a network with no `linear_feature_id`, and any table no
+  run has written since the release that added them.
+- **An older habitat table** gains the columns on its next write. Rows that write
+  does not replace hold NULL measures, so nothing in fresh matches them until
+  their ground and species are classified again; the run that adds the columns
+  says how many. Their extent is not backfilled, because only the streams table
+  they were written from knows it, and a run overwrites that.
+- **Species discovery and progress counts are by parent**, not by extent.
+  `frs_cluster(species = NULL)` still finds a species present only as leftover
+  rows, and acts on the ones whose extent is a current segment's; the counts it
+  prints include rows no read matches.
+- **A streams table must have both measures on every row and no repeated extent.**
+  `frs_habitat_classify()` and `frs_near_river()` refuse one that does not. On
+  the databases audited, 177 streams tables link numbered (59,579,161 rows) and 3
+  fresh numbered (22,059 rows) held none of either
+  (`data-raw/logs/habitat_key_322/*_extent_summary.csv`).
 
 A shared instance holds few such rows: 0 leftover rows in 236 habitat and
 `near_river` tables paired by name with their streams table on three databases
 (`data-raw/logs/habitat_key_322/*_pairs_summary.csv`), since link drops its
 working habitat table on every run.
 
-## The unique key fresh enforces (#322)
+## The unique keys fresh enforces (#322)
 
-Since #322, the three tables fresh writes carry a unique index, built on the
+Since #322, the three tables fresh writes carry unique indexes, built on the
 first write to a table that has no unique index or primary key of its own:
 
 | table | carries `linear_feature_id` | a network without it |
@@ -215,6 +253,11 @@ first write to a table that has no unique index or primary key of its own:
 | `to_streams` | `(linear_feature_id, id_segment)` | `(id_segment, watershed_group_code)` |
 | habitat, long format | `(linear_feature_id, id_segment, species_code)` | `(id_segment, watershed_group_code, species_code)` |
 | `<to>_near_river` | `(linear_feature_id, id_segment, measure, threshold, distance_max)` | `(id_segment, watershed_group_code, measure, threshold, distance_max)` |
+
+A table that carries the extent gets a second index beside the first, on
+`(linear_feature_id, downstream_route_measure, upstream_route_measure)` plus the
+same extra columns, since that is what a match on the extent needs to be unique.
+A table keyed by the first pull request gains the second index on its next write.
 
 It rests on one property of the writers: **within one parent segment and one
 value of the table's extra key columns, every row comes from one job**, because
@@ -232,8 +275,8 @@ can equal the other's base `linear_feature_id` (the 81 of 275 above), so valid
 data violates it. On the 432 tables audited on three databases on 2026-12-04, no
 table held a duplicate under either key, and none held a NULL in a key column.
 
-A table its owner already keyed keeps that key alone: link's persist tables carry
-their primary key, and fresh builds no index on a table link maintains. A table
+A table its owner already keyed keeps its own key and gets neither: link's persist
+tables carry their primary key, and fresh builds no index on a table link maintains. A table
 that already holds duplicate keys is refused on every write, with the query that
 lists them. A row with a NULL in a key column is not constrained (#353 records one
 way fresh writes such rows).

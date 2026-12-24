@@ -9,6 +9,9 @@
   `origin/main`'s code, the rest the green-before list), then green. One commit holds both, so
   no commit on the branch has a failing suite. The mutation sweep follows.
 
+- Phase 5 (docs, NEWS, issue bodies #300 and #322) done while the mutation sweep and the link
+  comparison ran; the lint comparison is left for after the last code change.
+
 ### Resume into a fresh session
 
 ## Session 2026-12-24 (UTC)

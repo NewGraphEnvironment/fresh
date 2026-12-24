@@ -4,7 +4,7 @@
 #
 #   Rscript data-raw/habitat_leftover_repro_322.R [out_dir] [label]
 #
-# Two frs_habitat() runs over the Richfield Creek subtree, each with its own
+# Two frs_habitat() runs over the Burton Creek subtree, each with its own
 # label (so each keeps its own working streams table), into ONE shared
 # to_habitat, with to_streams = NULL: the first for coho and bull trout, the
 # second for coho alone. Their access thresholds differ in

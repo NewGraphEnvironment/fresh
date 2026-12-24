@@ -120,6 +120,7 @@
 #' WHERE <habitat>.id_segment = s.id_segment
 #'   AND <habitat>.watershed_group_code = s.watershed_group_code
 #'   AND <habitat>.linear_feature_id = s.linear_feature_id  -- both carry it
+#'   -- both also carry the two route measures: those replace id_segment
 #'   AND <habitat>.species_code = '<species>'
 #'   AND <habitat>.accessible = TRUE
 #'   AND <habitat>.<label> IS NOT TRUE
@@ -138,7 +139,11 @@
 #' Both tables must carry `watershed_group_code`: `id_segment` is at most
 #' unique within a watershed group, so the join matches both, and a shared
 #' `habitat` table holding other groups' rows (as `fresh.streams_habitat`
-#' does) leaves those rows alone. The count returned and the verbose lines
+#' does) leaves those rows alone. Where both also carry `linear_feature_id`
+#' and the two route measures, the join is on those in place of
+#' `id_segment`, and a row `species` kept from an earlier cut of the stream
+#' is left alone too, while one the current run did not write but whose
+#' extent is a current segment's is updated. The count returned and the verbose lines
 #' cover the groups present in `table`, not the whole habitat table.
 #'
 #' @param conn DBI connection.

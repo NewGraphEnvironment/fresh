@@ -1,3 +1,11 @@
+# fresh (development version)
+
+- A habitat row that a species kept from an earlier run can no longer be read as a different stretch of stream ([#300](https://github.com/NewGraphEnvironment/fresh/issues/300), [#322](https://github.com/NewGraphEnvironment/fresh/issues/322)). Two runs that share a habitat table but classify different species can cut the same stream at different places, and matching on `id_segment` took one run's segment for another's. The tables `frs_habitat_classify()` and `frs_near_river()` write now carry their segment's `downstream_route_measure` and `upstream_route_measure`, and `frs_cluster()`, `frs_habitat_connect()`, `frs_habitat_overlay()`, `frs_order_child()` and `near_river` rules match on those and `linear_feature_id` wherever both tables carry them. Tables without them, such as a network with no `linear_feature_id`, are matched on `id_segment` as before.
+    - Each table fresh keys gains a second unique index, on the parent segment and both measures.
+    - A habitat table from an earlier release gains the two columns on its next write. Rows that write does not replace are matched to no segment until their ground and species are classified again, and a message gives their count.
+    - Now refused, before anything is written: a streams table with a missing measure, or with two segments of one parent at the same measures; a streams table without the measures written into a habitat or `near_river` table that has them; and `frs_habitat_overlay()` without `bridge` when `by` holds `id_segment` but not the measures both tables carry.
+    - `frs_habitat_predicates()` gains `near_river_extent`, `FALSE` by default, which returns the text it returned before.
+
 # fresh 0.63.1
 
 - `docker compose run --rm loader --bcfishobs` loads fish observations into a local fwapg again. It ran a Makefile that bcfishobs no longer has, so it stopped after the fwapg load ([#334](https://github.com/NewGraphEnvironment/fresh/issues/334)). A new flag, `--bcfishobs-only`, adds or replaces the observations in a database that is already loaded, and an unknown argument is refused. Read them from `bcfishobs.observations`.

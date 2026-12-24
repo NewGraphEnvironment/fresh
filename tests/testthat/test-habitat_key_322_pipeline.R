@@ -4,7 +4,7 @@
 # over real Freshwater Atlas rows; the unit-level tests are in
 # test-habitat_key_322.R.
 
-# The Richfield Creek subtree the frs_habitat() tests use (464 segments).
+# The Burton Creek subtree the frs_habitat() tests use (464 segments).
 k322p_aoi <- "wscode_ltree <@ '100.190442.999098.995997.058910.432966'::ltree"
 
 k322p_unique <- function(conn, tbl) {

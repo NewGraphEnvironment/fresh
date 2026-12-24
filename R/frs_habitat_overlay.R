@@ -51,6 +51,9 @@
 #'   to.id_segment = bridge.id_segment
 #'   AND to.watershed_group_code = bridge.watershed_group_code
 #'   AND to.linear_feature_id = bridge.linear_feature_id   -- when both carry it
+#'   -- when both also carry the two route measures, in place of id_segment:
+#'   --   to.downstream_route_measure = bridge.downstream_route_measure
+#'   --   AND to.upstream_route_measure = bridge.upstream_route_measure
 #'   AND bridge.<by[1]> = from.<by[1]>
 #'   AND <the range rule, range_mode>
 #'   ```
@@ -158,7 +161,7 @@
 #'   from = "ws.user_habitat_classification",
 #'   to   = "ws.streams_habitat_keyed")
 #'
-#' # Bridged join (target is fresh.streams_habitat, keyed by id_segment):
+#' # Bridged join (target is fresh.streams_habitat, which has no blue line):
 #' frs_habitat_overlay(conn,
 #'   from   = "ws.user_habitat_classification",
 #'   to     = "fresh.streams_habitat",

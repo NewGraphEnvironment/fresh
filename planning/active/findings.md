@@ -288,3 +288,19 @@ habitat row's id onward, now carries the streams row's.
   others (0 before).
 - fresh's `CLAUDE.md` is 42 KB above the marker; design records there could move to
   `research/`. Not part of this branch.
+
+## Phase 5: sentences on how a row meets its segment, each with a verdict (2026-12-24)
+
+Rewritten: `frs_habitat_classify()` (`table`, `to`, `overwrite`, the view example),
+`frs_near_river()` (`to`), `frs_habitat_predicates()` (`near_river_extent`),
+`frs_habitat_overlay()` (both join modes, the bridged example), `frs_cluster()` (`habitat`,
+`connect_extra`), `frs_order_child()` (the SQL shown, the paragraph on both tables),
+`frs_habitat()` (`to_streams`' indexes, `to_habitat`), `frs_network_segment()` (the example's
+comment), `frs_break_apply()` (`segment_id`: rows classified before a break match nothing).
+Read and still true: `frs_feature_index()` and `frs_network_features()`, which join streams
+tables, not habitat rows.
+
+The creek: `100.190442.999098.995997.058910.432966` is Burton Creek (ADMS), corrected in the
+four files. `frs_habitat()`'s custom-area example labelled the South Thompson River's code
+`richfield`; now `south_thompson`. Left: `frs_classify()` and `frs_aggregate()`, whose blue line
+360788426 is Richfield Creek (BULK).
