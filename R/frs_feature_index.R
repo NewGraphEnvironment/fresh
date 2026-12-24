@@ -133,9 +133,9 @@ frs_feature_index <- function(conn, segments, features,
   } else {
     feat_from <- .frs_feature_codes_from(features, feat_where, cols_carry)
     # The codes are written out once here (the cast, kept in place by the
-    # OFFSET). Carried as they are, the longer ones (about one in six in BULK)
-    # are pointers into the network table's TOAST storage, read again for every
-    # segment and feature pair: 4 to 5 times slower on that group.
+    # OFFSET). Carried as they are, about one in six in BULK is a pointer into
+    # the network table's TOAST storage, read again for every segment and
+    # feature pair: 4 to 5 times slower on that group.
     feat_sql <- sprintf("SELECT b.*, l.wscode_ltree::text::ltree AS wscode_ltree,
               l.localcode_ltree::text::ltree AS localcode_ltree
        FROM %s

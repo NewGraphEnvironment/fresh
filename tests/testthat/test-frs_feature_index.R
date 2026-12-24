@@ -507,9 +507,8 @@ test_that("a feature on a segment with no local code is counted, and kept to its
 })
 
 test_that("looked-up codes are written out once, not carried as pointers", {
-  # A long code carried as it is from the network table is read from TOAST
-  # storage again for every segment and feature pair, 4 to 5 times slower on
-  # BULK. The answer is the same either way, so only the statement can show it
+  # The answer is the same either way, only slower, so only the statement can
+  # show it; the reason is beside the cast in frs_feature_index()
   skip_if_no_conn()
   conn <- frs_db_conn()
   on.exit(DBI::dbDisconnect(conn))

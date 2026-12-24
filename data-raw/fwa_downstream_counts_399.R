@@ -1,7 +1,6 @@
-# Re-derive the counts research/fwa_downstream_walk.md gives (#399), so the
-# next re-verification of that file is a rerun of this script.
+# Re-derive counts research/fwa_downstream_walk.md gives (#399).
 #
-# Each section writes one row per count: the value the file held on
+# Each section writes one row per count it derives: the value the file held on
 # 2026-12-24, the value measured now, and the database image it was taken on.
 #
 #   body      the installed FWA_Downstream() (its 11-argument body, saved
