@@ -1,13 +1,15 @@
 section	name	file	measured	image	measured_utc
-bulk	segments	32472	32472	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:31:01Z
-bulk	rows with no local code	2426	2426	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:31:01Z
-bulk	of those, main-flow rows not on a placeholder	0	0	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:31:01Z
-bulk	edge 1100 rows with no local code	238	238	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:31:01Z
-bulk	edge 1100 rows	358	358	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:31:01Z
-bulk	edge 1450 rows on side lines	574	574	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:31:01Z
-bulk	edge 1450 rows	1624	1624	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:31:01Z
-bulk	connectors (1400, 1450) with a waterbody_key		3227	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:31:01Z
-bulk	of those, over 1 m outside their polygon	0	0	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:31:01Z
-bulk	of those, with no polygon	0	0	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:31:01Z
-bulk	longest jump from a tributary to its first row below, km	17.8	1.2	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:31:01Z
-bulk	that jump: from, to (linear_feature_id)		17012253, 17012154	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:31:01Z
+bulk	segments	32472	32472	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:46:35Z
+bulk	rows with no local code	2426	2426	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:46:35Z
+bulk	of those, main-flow rows not on a placeholder	0	0	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:46:35Z
+bulk	edge 1100 rows with no local code	238	238	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:46:35Z
+bulk	edge 1100 rows	358	358	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:46:35Z
+bulk	edge 1450 rows on side lines	574	574	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:46:35Z
+bulk	edge 1450 rows	1624	1624	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:46:35Z
+bulk	connectors (1400, 1450) with a waterbody_key		3227	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:46:35Z
+bulk	of those, over 1 m outside their polygon	0	0	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:46:35Z
+bulk	of those, with no polygon	0	0	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:46:35Z
+bulk	longest jump to the first row below, km: main lines with a local code	17.8	1.2 (17012253 to 17012154)	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:46:35Z
+bulk	the same, side lines with a local code		1.8 (17060163 to 17062878)	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:46:35Z
+bulk	the same, rows with no local code		123.7 (17098087 to 17010921)	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:46:35Z
+bulk	of those, the one nearest 17.8 km		17.7 (17021746 to 17010112)	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:46:35Z

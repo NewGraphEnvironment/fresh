@@ -186,28 +186,33 @@ section_bulk <- function() {
     FROM (SELECT (SELECT ST_Length(ST_Difference(s.geom, ST_Union(p.geom)))
                   FROM %s p WHERE p.waterbody_key = s.waterbody_key) AS l
           FROM fwd_open s) d", .frs_near_river_polygons())
-  # From the bottom row of each main-flow line, the first row the walk returns
-  # on another line (deepest ancestor code, then highest measure), and the
-  # straight distance to it
+  # From the bottom row of each line, and the bottom one with no local code, the
+  # first row the walk returns on another line (deepest ancestor code, then
+  # highest measure), and the straight distance to it
   x("CREATE INDEX ON %s (wscode_ltree, downstream_route_measure)", tbl)
-  jump <- q("
-    SELECT * FROM (
-      SELECT DISTINCT ON (o.linear_feature_id) o.linear_feature_id, e.entry,
-             ST_Distance(ST_StartPoint(o.geom), e.geom) AS m
-      FROM (SELECT DISTINCT ON (blue_line_key) * FROM %1$s
-            WHERE blue_line_key = watershed_key AND localcode_ltree IS NOT NULL
-            ORDER BY blue_line_key, downstream_route_measure) o
-      CROSS JOIN generate_series(1, nlevel(o.wscode_ltree)) k
-      CROSS JOIN LATERAL (
-        SELECT t.linear_feature_id AS entry, t.geom FROM %1$s t
-        WHERE t.wscode_ltree = subpath(o.wscode_ltree, 0, k)
-          AND t.blue_line_key = t.watershed_key AND t.blue_line_key <> o.blue_line_key
-          AND %2$s(o.blue_line_key, o.downstream_route_measure, o.wscode_ltree,
-                   o.localcode_ltree, t.blue_line_key, t.downstream_route_measure,
-                   t.wscode_ltree, t.localcode_ltree)
-        ORDER BY t.downstream_route_measure DESC LIMIT 1) e
-      ORDER BY o.linear_feature_id, k DESC) j
-    ORDER BY m DESC LIMIT 1", tbl, down)
+  jumps <- q("
+    SELECT DISTINCT ON (o.linear_feature_id) o.linear_feature_id, e.entry,
+           o.localcode_ltree IS NOT NULL AS coded,
+           o.blue_line_key = o.watershed_key AS main,
+           ST_Distance(ST_StartPoint(o.geom), e.geom) AS m
+    FROM (SELECT DISTINCT ON (blue_line_key, localcode_ltree IS NULL) * FROM %1$s
+          WHERE NOT wscode_ltree <@ '999'::ltree
+          ORDER BY blue_line_key, localcode_ltree IS NULL, downstream_route_measure) o
+    CROSS JOIN generate_series(1, nlevel(o.wscode_ltree)) k
+    CROSS JOIN LATERAL (
+      SELECT t.linear_feature_id AS entry, t.geom FROM %1$s t
+      WHERE t.wscode_ltree = subpath(o.wscode_ltree, 0, k)
+        AND t.blue_line_key = t.watershed_key AND t.blue_line_key <> o.blue_line_key
+        AND %2$s(o.blue_line_key, o.downstream_route_measure, o.wscode_ltree,
+                 o.localcode_ltree, t.blue_line_key, t.downstream_route_measure,
+                 t.wscode_ltree, t.localcode_ltree)
+      ORDER BY t.downstream_route_measure DESC LIMIT 1) e
+    ORDER BY o.linear_feature_id, k DESC", tbl, down)
+  longest <- function(d) {
+    d <- d[which.max(d$m), ]
+    sprintf("%.1f (%s to %s)", d$m / 1000, d$linear_feature_id, d$entry)
+  }
+  no_code <- jumps[!jumps$coded, ]
   rbind(
     row("segments", 32472, r$segments),
     row("rows with no local code", 2426, r$nocode),
@@ -219,10 +224,12 @@ section_bulk <- function() {
     row("connectors (1400, 1450) with a waterbody_key", "", r$conn_wbk),
     row("of those, over 1 m outside their polygon", 0, outside$over_1m),
     row("of those, with no polygon", 0, outside$no_polygon),
-    row("longest jump from a tributary to its first row below, km", 17.8,
-        sprintf("%.1f", jump$m / 1000)),
-    row("that jump: from, to (linear_feature_id)", "",
-        sprintf("%s, %s", jump$linear_feature_id, jump$entry))
+    row("longest jump to the first row below, km: main lines with a local code", 17.8,
+        longest(jumps[jumps$coded & jumps$main, ])),
+    row("the same, side lines with a local code", "", longest(jumps[jumps$coded & !jumps$main, ])),
+    row("the same, rows with no local code", "", longest(no_code)),
+    row("of those, the one nearest 17.8 km", "",
+        longest(no_code[which.min(abs(no_code$m - 17800)), ]))
   )
 }
 

@@ -100,3 +100,30 @@ No repo calls either function outside fresh, and link's modelling path does not 
 
 - The six sampled walks shorter than the reference are 24.4 m short (three) and 67.1 m short (three). The "14" in "14 to 67 m" is a value from the bank column of another row. The archived notes keep what they said
 - The 17.8 km jump, on a BULK table with no breaks. From the bottom row of each line, the straight distance to the first row the walk returns on another line is at most 1.2 km for main lines and 1.8 km for side lines, where the row has a local code. Rows with no local code jump up to 124 km, and one (17021746, edge 1100, no local code) jumps 17.7 km. No line has a gap over 50 m between its rows. So the figure most likely came from an origin with no local code, which `frs_near_river()` stopped walking from two commits after the figure was written. The October notes do not name the segment, so this is likely and not shown
+
+### Claim by evidence, `research/fwa_downstream_walk.md`
+
+"Counts" is `data-raw/logs/fwa_downstream_399/counts_<section>.tsv`, taken 2026-12-24. "October" is a figure kept at its date.
+
+| claim | evidence |
+|---|---|
+| an origin with no local code takes every ancestor's bottom row | counts, `body`: 2 of 2 on made-up codes |
+| 17012154 at 4,595 m taken from 2,760 m | counts, `body` |
+| nested local code taken as downstream; 1 in BULK, 2,013 in the province | counts, `body` and `province` |
+| 6 of 2,462 shorter, by 24 to 67 m | counts, `record` (read from the October CSV) |
+| `subltree()` truncates | counts, `body` |
+| 2,426 rows with no local code, all side lines or `999.*` | counts, `bulk` |
+| 238 of 358, and 50,280 of 83,642, edge 1100 | counts, `bulk` and `province` |
+| 574 of 1,624 edge 1450; connectors inside their polygon | counts, `bulk`: 0 of 3,227 over 1 m outside |
+| jumps of 1.2, 124 and 17.7 km | counts, `bulk` |
+| the old 17.8 km jump | October planning notes of #259, no segment named; not found again |
+| no blue line with two wscodes | counts, `province` |
+| 0 in CHWK, SAHD, UPET; 22 of 40,495; 1.00 M of 1.05 M | counts, `pairs`; `answer_pairs_skgt.tsv` agrees |
+| 77,961 and 314 rows; 14.8 M rows removed; 8 s, 7.6 s, 2.9 s | October planning notes of #272 |
+| the timing table; 0.07-0.15 s and 0.7 s | October, `data-raw/logs/network_features_272/walks.tsv` |
+| 1.1 to 15 times; 1.00 to 1.24 times; 41 s, 50 s; 180,313 | October, `data-raw/logs/network_features_exists_281/` |
+| 4,829,028 pairs, 37.9 of 45.3 s, 538,912 kB | October, plans in the same folder |
+| `fresh_default` rebuilt since October | SALR, anthropogenic view: 5,611 segments now, 6,183 then, old and new forms agreeing each time |
+| GEOS | 2026-11-24, `data-raw/logs/docker_rebuild_324/` |
+
+The 1.1 to 15 times ratio and the count of blue lines did not move, so `CLAUDE.md` is unchanged; nor did SKGT's pairs, so the test's header is too.

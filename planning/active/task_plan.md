@@ -72,16 +72,16 @@ The owner has nothing to decide.
 
 ## Phase 5: Batch 23, the research file (#399)
 
-- [ ] Before building: the backlog's members re-check for batch 23, as /planning-init step 4 gives it
-- [ ] Each section of `research/fwa_downstream_walk.md` opens with its own `**Verified:**` line: the date, the database image, and the script or record behind it. A section whose numbers have different dates gives its oldest first and then names what is newer (review 6). The header carries the oldest of all first
-- [ ] "14 to 67 m" becomes 24 to 67 m. "Prefiltering a walk by straight-line distance" holds no count: read it against `R/frs_near_river.R` as it is now
-- [ ] "Prefiltering the feature side": the SALR plan figures and the single-run timings beside them are named as resting on #272's archived planning notes, with their date
-- [ ] Timings: check `pg_stat_activity` and the machine's load. Idle: rerun both scripts in full, the `fn_ids` and `fn_exists` of SETN included, into the new log folder, and replace each table whole, segment and pair counts and the sentences that quote them included, never mixing two builds (review 1). Busy: every timing keeps its date, and the section says why. Never retime with another session on the server. Where October's timings stay, the section says that `fresh_default` has been rebuilt since
-- [ ] "Existence walks": say that `frs_network_features()` has read its results without sf since 2026-12-03, so the end-to-end times are of the earlier read, unless they were retaken
-- [ ] `CLAUDE.md` changes only if the 1.1-15x ratio or the count of blue lines with two wscodes moved; the header of `tests/testthat/test-frs_network_features-local.R` only if the SKGT count moved
-- [ ] `research/README.md`'s row for the file still describes it
-- [ ] Run the research-file check: it reads the header's first date and flags one over 60 days old, so timings kept at 2026-10-28 flag it from 2026-12-28. Whether or not it flags on the day, the pull request names each section that still holds an old date, and why (review 5)
-- [ ] A claim-by-evidence table in `findings.md`: every number the file gives, with the query, log or note behind it
+- [x] Before building: the backlog's members re-check for batch 23, as /planning-init step 4 gives it
+- [x] Each section of `research/fwa_downstream_walk.md` opens with its own `**Verified:**` line: the date, the database image, and the script or record behind it. A section whose numbers have different dates gives its oldest first and then names what is newer (review 6). The header carries the oldest of all first
+- [x] "14 to 67 m" becomes 24 to 67 m. "Prefiltering a walk by straight-line distance" holds no count: read it against `R/frs_near_river.R` as it is now
+- [x] "Prefiltering the feature side": the SALR plan figures and the single-run timings beside them are named as resting on #272's archived planning notes, with their date
+- [x] Timings: check `pg_stat_activity` and the machine's load. Idle: rerun both scripts in full, the `fn_ids` and `fn_exists` of SETN included, into the new log folder, and replace each table whole, segment and pair counts and the sentences that quote them included, never mixing two builds (review 1). Busy: every timing keeps its date, and the section says why. Never retime with another session on the server. Where October's timings stay, the section says that `fresh_default` has been rebuilt since
+- [x] "Existence walks": say that `frs_network_features()` has read its results without sf since 2026-12-03, so the end-to-end times are of the earlier read, unless they were retaken
+- [x] `CLAUDE.md` changes only if the 1.1-15x ratio or the count of blue lines with two wscodes moved; the header of `tests/testthat/test-frs_network_features-local.R` only if the SKGT count moved
+- [x] `research/README.md`'s row for the file still describes it
+- [x] Run the research-file check: it reads the header's first date and flags one over 60 days old, so timings kept at 2026-10-28 flag it from 2026-12-28. Whether or not it flags on the day, the pull request names each section that still holds an old date, and why (review 5)
+- [x] A claim-by-evidence table in `findings.md`: every number the file gives, with the query, log or note behind it
 
 ## Phase 6: Checks and the pull request
 
