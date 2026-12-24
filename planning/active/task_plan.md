@@ -51,12 +51,12 @@ The owner has nothing to decide.
 
 ## Phase 3: Batch 23, the two scripts read the walk again (#399)
 
-- [ ] Before building: the backlog's members re-check for batch 23, as /planning-init step 4 gives it
-- [ ] `data-raw/network_features_prefilter.R`: the new form's capture replaces `.frs_db_get()`. The old form keeps `frs_db_query()`, which the v0.44.0 source reads through. The header says which form reads through which
-- [ ] Same file: `NF272_ALLOW_OTHERS=1` skips the refusal on a busy server, for a smoke run only, worded as the other script's override is
-- [ ] `data-raw/network_features_exists.R`: the capture replaces `.frs_db_get()`
-- [ ] Prove each capture on SALR, the smallest walk, writing to its own subfolder of `data-raw/logs/fwa_downstream_399/`: the prefilter script with `NF272_VIEWS=barriers_anthropogenic_unified`, where the old form finishes in about a second, and the other with `NF281_FORMS=ids,distinct_sql,exists,fn_ids,fn_exists` on one view. Every form of a walk gives one digest. These rows prove the capture and are not timings
-- [ ] The October logs are unchanged (`git diff --stat data-raw/logs/network_features_272 data-raw/logs/network_features_exists_281` prints nothing)
+- [x] Before building: the backlog's members re-check for batch 23, as /planning-init step 4 gives it
+- [x] `data-raw/network_features_prefilter.R`: the new form's capture replaces `.frs_db_get()`. The old form keeps `frs_db_query()`, which the v0.44.0 source reads through. The header says which form reads through which
+- [x] Same file: `NF272_ALLOW_OTHERS=1` skips the refusal on a busy server, for a smoke run only, worded as the other script's override is
+- [x] `data-raw/network_features_exists.R`: the capture replaces `.frs_db_get()`
+- [x] Prove each capture on SALR, the smallest walk, writing to its own subfolder of `data-raw/logs/fwa_downstream_399/`: the prefilter script with `NF272_VIEWS=barriers_anthropogenic_unified`, where the old form finishes in about a second, and the other with `NF281_FORMS=ids,distinct_sql,exists,fn_ids,fn_exists` on one view. Every form of a walk gives one digest. These rows prove the capture and are not timings
+- [x] The October logs are unchanged (`git diff --stat data-raw/logs/network_features_272 data-raw/logs/network_features_exists_281` prints nothing)
 
 ## Phase 4: Batch 23, a kept query for each count (#399)
 

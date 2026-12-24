@@ -89,3 +89,8 @@ built on 2026-12-24 by the plan session: PLAN-GATE pass 403-backlog-move-19-the-
 - The statement text was frozen from the unchanged code first; every new test then failed on that code, the frozen one passed
 - `frs_feature_index()` looks the codes up, carries the row position, and refuses by name before the `DROP`. The checks are in `.frs_feature_index_check()`, the lookup in `.frs_feature_codes_from()`
 - The two help examples ran in sequence on VICT: 4,174 observations found, 521 of 2,147 segments have one upstream. Move 17 had not merged, so only this file's example changed
+
+## Phase 3, 2026-12-24 (beside Phase 2's sweep)
+
+- Both scripts capture `.frs_db_get()`; the prefilter script's old form still captures `frs_db_query()`
+- SALR, one view each: the prefilter script's four runs give one digest, the other's ten runs over five forms give one. The server was busy (`others_active` above 0), so the seconds in these two logs are not timings

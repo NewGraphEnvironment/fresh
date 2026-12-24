@@ -1,0 +1,11 @@
+wsg	features	form	rep	segments_out	seconds	timed_out	d_ids	others_active	measured_utc	n_pairs
+SALR	barriers_bt_access	ids	1	71	3.664	FALSE	ca50663c2af5ac1d960e6df73e57b172	6	2026-12-24T16:19:32Z	NA
+SALR	barriers_bt_access	distinct_sql	2	71	1.118	FALSE	ca50663c2af5ac1d960e6df73e57b172	5	2026-12-24T16:19:33Z	NA
+SALR	barriers_bt_access	exists	3	71	1.411	FALSE	ca50663c2af5ac1d960e6df73e57b172	4	2026-12-24T16:19:35Z	NA
+SALR	barriers_bt_access	fn_ids	4	71	3.389	FALSE	ca50663c2af5ac1d960e6df73e57b172	6	2026-12-24T16:19:38Z	NA
+SALR	barriers_bt_access	fn_exists	5	71	11.44	FALSE	ca50663c2af5ac1d960e6df73e57b172	5	2026-12-24T16:19:49Z	NA
+SALR	barriers_bt_access	fn_exists	6	71	9.761	FALSE	ca50663c2af5ac1d960e6df73e57b172	5	2026-12-24T16:19:59Z	NA
+SALR	barriers_bt_access	fn_ids	7	71	10.182	FALSE	ca50663c2af5ac1d960e6df73e57b172	5	2026-12-24T16:20:09Z	NA
+SALR	barriers_bt_access	exists	8	71	1.18	FALSE	ca50663c2af5ac1d960e6df73e57b172	3	2026-12-24T16:20:11Z	NA
+SALR	barriers_bt_access	distinct_sql	9	71	1.022	FALSE	ca50663c2af5ac1d960e6df73e57b172	5	2026-12-24T16:20:12Z	NA
+SALR	barriers_bt_access	ids	10	71	1.518	FALSE	ca50663c2af5ac1d960e6df73e57b172	4	2026-12-24T16:20:13Z	NA
