@@ -50,9 +50,10 @@ frs_near_river(
   Character. Schema-qualified output table, created if it does not
   exist, with columns `id_segment`, `watershed_group_code`, `measure`,
   `threshold`, `distance_max` and `dist_m`, plus `linear_feature_id`
-  when `table` carries it. A `near_river` rule reads only rows of its
-  own exact measure, threshold and distance, so build the table with the
-  pairs the rules carry
+  when `table` carries it, and the segment's `downstream_route_measure`
+  and `upstream_route_measure` when `table` carries those as well. A
+  `near_river` rule reads only rows of its own exact measure, threshold
+  and distance, so build the table with the pairs the rules carry
   ([`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md)
   does): a walk at a longer distance does not serve a rule with a
   shorter one. **Rows for the ground this walk covers are replaced on
@@ -63,7 +64,12 @@ frs_near_river(
   never put back. A table written by fresh 0.41.0 (with a
   `discharge_min` column and no `measure`), or one whose
   `linear_feature_id` disagrees with `table`'s, stops the call; drop it
-  and re-run, which rebuilds it from `table`.
+  and re-run, which rebuilds it from `table`. So does one that carries
+  the route measures when `table` does not. A table from an earlier
+  release, without them, gains them, and its rows for other ground hold
+  NULL there until that ground is walked again. A `table` that carries
+  the measures with a NULL in one, or with two segments of one parent at
+  the same measures, is refused before anything is written.
 
 - threshold:
 

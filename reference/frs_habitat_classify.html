@@ -85,12 +85,25 @@ row per segment x species.</p>
 <dd><p>Character. Schema-qualified segmented streams table
 (from <code><a href="frs_network_segment.html">frs_network_segment()</a></code>). <code>id_segment</code> must be unique within it:
 the habitat rows are keyed on it, and a repeated id would write two rows
-with one key.</p></dd>
+with one key. Where it carries <code>linear_feature_id</code>,
+<code>downstream_route_measure</code> and <code>upstream_route_measure</code>, both measures
+must be set on every row and no two rows may share all three, since
+later reads match a habitat row to its segment on them; a table that
+breaks either is refused before anything is written.</p></dd>
 
 
 <dt id="arg-to">to<a class="anchor" aria-label="anchor" href="#arg-to"></a></dt>
 <dd><p>Character. Schema-qualified output table for habitat
-classifications (e.g. <code>"fresh.streams_habitat"</code>).</p></dd>
+classifications (e.g. <code>"fresh.streams_habitat"</code>). One row per segment
+and species: <code>id_segment</code>, <code>watershed_group_code</code>, <code>species_code</code> and the
+five flags, plus <code>linear_feature_id</code> and the segment's
+<code>downstream_route_measure</code> and <code>upstream_route_measure</code> when <code>table</code>
+carries them. A <code>to</code> that has the measures refuses a <code>table</code> that does
+not. One written by an earlier release, without them, gains them: rows
+this call does not replace keep their flags, hold NULL measures, and are
+matched to no segment until their ground and species are classified
+again. The call that adds the columns gives their count in a message, or
+says that it could not take it.</p></dd>
 
 
 <dt id="arg-species">species<a class="anchor" aria-label="anchor" href="#arg-species"></a></dt>
@@ -177,17 +190,20 @@ the repair path for a group whose rows an earlier release removed. The
 any row still holds NULL for it, because such a row is one no partition
 delete can address. Re-running each watershed group with <code>wsg_code</code> set
 backfills them one group at a time. And a species' rows that no later
-custom-AOI run classifies are not removed by one, so they keep an
-<code>id_segment</code> from the numbering of the run that wrote them: within a
-parent segment they are ambiguous until a whole-group run (<code>wsg_code</code>
-set) of their group replaces every species' rows.</p>
+custom-AOI run classifies are not removed by one. They describe the
+segments of the run that wrote them: fresh reads such a row where a
+segment of <code>table</code> still has its parent and both measures, and leaves it
+alone otherwise. Its <code>id_segment</code> is from the older numbering, so a
+query of your own should join on <code>linear_feature_id</code> and both measures
+too.</p>
 <p><code>to</code> and <code>&lt;to&gt;_near_river</code> carry a unique index on
 <code>(linear_feature_id, id_segment)</code> plus <code>species_code</code> (or, on
 <code>&lt;to&gt;_near_river</code>, <code>measure</code>, <code>threshold</code> and <code>distance_max</code>), or on
 <code>(id_segment, watershed_group_code)</code> plus the same columns where <code>table</code>
-has no <code>linear_feature_id</code>, built on the first write to a table that has
-no unique index of its own. So <code>overwrite = FALSE</code> over ground the table
-already holds raises a duplicate-key error and writes nothing (a row
+has no <code>linear_feature_id</code>. Where the rows carry the measures there is a
+second, on <code>(linear_feature_id, downstream_route_measure, upstream_route_measure)</code> plus the same columns. They are built on the
+first write to a table that has no unique index on other columns. So
+<code>overwrite = FALSE</code> over ground the table already holds raises a duplicate-key error and writes nothing (a row
 with NULL in a key column is not constrained), and a
 table that already holds duplicate keys is refused, with the query that
 lists them, before anything is deleted.</p></dd>
@@ -295,20 +311,20 @@ is not found.</p>
 <span class="r-in"><span>  species <span class="op">=</span> <span class="st">"CO"</span>,</span></span>
 <span class="r-in"><span>  wsg_code <span class="op">=</span> <span class="st">"BULK"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Join geometry back for mapping. `id_segment` is at most unique WITHIN a</span></span></span>
-<span class="r-in"><span><span class="co"># watershed group, and on a shared table one group can hold rows from more</span></span></span>
-<span class="r-in"><span><span class="co"># than one job, so the key is (id_segment, watershed_group_code,</span></span></span>
-<span class="r-in"><span><span class="co"># linear_feature_id) — the parent segment is what separates two jobs' rows</span></span></span>
-<span class="r-in"><span><span class="co"># inside one group (fresh#218, fresh#293). Joining on id_segment alone</span></span></span>
-<span class="r-in"><span><span class="co"># multiplies rows by the number of groups sharing a value.</span></span></span>
+<span class="r-in"><span><span class="co"># Join geometry back for mapping, on the parent segment and both route</span></span></span>
+<span class="r-in"><span><span class="co"># measures: the stretch of stream each row was written for. `id_segment` is</span></span></span>
+<span class="r-in"><span><span class="co"># at most unique WITHIN a watershed group, so joining on it alone</span></span></span>
+<span class="r-in"><span><span class="co"># multiplies rows by the number of groups sharing a value, and a species'</span></span></span>
+<span class="r-in"><span><span class="co"># rows from an earlier run can hold the id of another stretch (fresh#218,</span></span></span>
+<span class="r-in"><span><span class="co"># fresh#300).</span></span></span>
 <span class="r-in"><span><span class="fu">DBI</span><span class="fu">::</span><span class="fu"><a href="https://dbi.r-dbi.org/reference/dbExecute.html" class="external-link">dbExecute</a></span><span class="op">(</span><span class="va">conn</span>, <span class="st">"</span></span></span>
 <span class="r-in"><span><span class="st">  CREATE OR REPLACE VIEW fresh.streams_co_vw AS</span></span></span>
 <span class="r-in"><span><span class="st">  SELECT s.*, h.accessible, h.spawning, h.rearing, h.lake_rearing, h.wetland_rearing</span></span></span>
 <span class="r-in"><span><span class="st">  FROM fresh.streams s</span></span></span>
 <span class="r-in"><span><span class="st">  JOIN fresh.streams_habitat h</span></span></span>
-<span class="r-in"><span><span class="st">    ON s.id_segment = h.id_segment</span></span></span>
-<span class="r-in"><span><span class="st">   AND s.watershed_group_code = h.watershed_group_code</span></span></span>
-<span class="r-in"><span><span class="st">   AND s.linear_feature_id = h.linear_feature_id</span></span></span>
+<span class="r-in"><span><span class="st">    ON s.linear_feature_id = h.linear_feature_id</span></span></span>
+<span class="r-in"><span><span class="st">   AND s.downstream_route_measure = h.downstream_route_measure</span></span></span>
+<span class="r-in"><span><span class="st">   AND s.upstream_route_measure = h.upstream_route_measure</span></span></span>
 <span class="r-in"><span><span class="st">  WHERE h.species_code = 'CO'"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Re-running is safe — existing rows for these species are replaced.</span></span></span>

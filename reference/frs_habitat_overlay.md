@@ -134,10 +134,13 @@ Shape-translation lives with the consumer.
 - **Direct (`bridge = NULL`)** — the `to` table has the join keys
   directly. SQL does `to.<by> = from.<by>` (point match). A `by` holding
   `id_segment` must also hold `watershed_group_code` when `to` carries
-  it, and `linear_feature_id` when both `to` and `from` carry it:
-  `id_segment` is at most unique within a watershed group, so the short
-  key would update every group holding the same id. Such a call is
-  refused. The default point join needs neither.
+  it, `linear_feature_id` when both `to` and `from` carry it, and
+  `downstream_route_measure` and `upstream_route_measure` when both
+  carry those: `id_segment` is at most unique within a watershed group,
+  so the short key would update every group holding the same id, and a
+  row kept from an earlier cut of a stream can hold the id of another
+  stretch. Such a call is refused. The default point join needs none of
+  them.
 
 - **Bridged (`bridge = "<segments_table>"`)** — the `to` table is keyed
   by `(id_segment, watershed_group_code)` (e.g. `fresh.streams_habitat`)
@@ -148,6 +151,9 @@ Shape-translation lives with the consumer.
       to.id_segment = bridge.id_segment
       AND to.watershed_group_code = bridge.watershed_group_code
       AND to.linear_feature_id = bridge.linear_feature_id   -- when both carry it
+      -- when both also carry the two route measures, in place of id_segment:
+      --   to.downstream_route_measure = bridge.downstream_route_measure
+      --   AND to.upstream_route_measure = bridge.upstream_route_measure
       AND bridge.<by[1]> = from.<by[1]>
       AND <the range rule, range_mode>
 
@@ -162,6 +168,12 @@ Shape-translation lives with the consumer.
   fresh#293 scoped the partition delete to the ground a job reinserts,
   one group can hold **two jobs'** rows with independently derived
   `id_segment` values, and the parent segment is what separates those.
+  Where `to` and `bridge` both carry `downstream_route_measure` and
+  `upstream_route_measure` as well, as tables
+  [`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md)
+  writes do, the match is on the parent segment and both measures
+  instead of `id_segment`, so a row left from an earlier cut of the
+  stream is not updated for another stretch.
 
 ### Range rules (`range_mode`, bridged only)
 
@@ -233,7 +245,7 @@ frs_habitat_overlay(conn,
   from = "ws.user_habitat_classification",
   to   = "ws.streams_habitat_keyed")
 
-# Bridged join (target is fresh.streams_habitat, keyed by id_segment):
+# Bridged join (target is fresh.streams_habitat, which has no blue line):
 frs_habitat_overlay(conn,
   from   = "ws.user_habitat_classification",
   to     = "fresh.streams_habitat",

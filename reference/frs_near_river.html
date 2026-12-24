@@ -101,7 +101,9 @@ itself when a rule asks; call it directly to inspect the distances.</p>
 <dd><p>Character. Schema-qualified output table, created if it does
 not exist, with columns <code>id_segment</code>, <code>watershed_group_code</code>,
 <code>measure</code>, <code>threshold</code>, <code>distance_max</code> and <code>dist_m</code>, plus
-<code>linear_feature_id</code> when <code>table</code> carries it. A <code>near_river</code>
+<code>linear_feature_id</code> when <code>table</code> carries it, and the segment's
+<code>downstream_route_measure</code> and <code>upstream_route_measure</code> when <code>table</code>
+carries those as well. A <code>near_river</code>
 rule reads only rows of its own exact measure, threshold and
 distance, so build the table with the pairs the rules carry
 (<code><a href="frs_habitat_classify.html">frs_habitat_classify()</a></code> does): a walk at a longer distance does
@@ -113,7 +115,12 @@ every group <code>table</code> mentioned was deleted whole, so a custom AOI remo
 rows it never put back. A table written by fresh 0.41.0 (with a
 <code>discharge_min</code> column and no <code>measure</code>), or one whose
 <code>linear_feature_id</code> disagrees with <code>table</code>'s, stops the call; drop it and
-re-run, which rebuilds it from <code>table</code>.</p></dd>
+re-run, which rebuilds it from <code>table</code>. So does one that carries the
+route measures when <code>table</code> does not. A table from an earlier release,
+without them, gains them, and its rows for other ground hold NULL there
+until that ground is walked again. A <code>table</code> that carries the measures
+with a NULL in one, or with two segments of one parent at the same
+measures, is refused before anything is written.</p></dd>
 
 
 <dt id="arg-threshold">threshold<a class="anchor" aria-label="anchor" href="#arg-threshold"></a></dt>

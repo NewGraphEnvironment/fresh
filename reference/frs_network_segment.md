@@ -177,9 +177,9 @@ frs_network_segment(conn, aoi = "BULK",
 
 # 3. Classify habitat — see frs_habitat_classify() for details.
 #    Writes to fresh.streams_habitat (long format, no geometry).
-#    (linear_feature_id, id_segment, watershed_group_code) links back to
-#    fresh.streams for mapping — id_segment is at most unique within a
-#    group (fresh#218, fresh#322).
+#    (linear_feature_id, downstream_route_measure,
+#    upstream_route_measure) links back to fresh.streams for mapping —
+#    id_segment is at most unique within a group (fresh#218, fresh#322).
 frs_habitat_classify(conn,
   table = "fresh.streams",
   to = "fresh.streams_habitat",

@@ -138,17 +138,19 @@ repairs it, the whole-group overwrite being self-healing — but a table
 that must also gain <code>linear_feature_id</code> is repaired one group at a time,
 and a custom-AOI run refuses a target still holding NULL-keyed rows from
 the groups not yet re-run.</p>
-<p>The table gets a unique index on <code>(linear_feature_id, id_segment)</code>, or
-<code>(id_segment, watershed_group_code)</code> without <code>linear_feature_id</code>, unless
-it already carries a unique index or primary key of its own. An existing
-table holding duplicate keys is refused before the run classifies, so the
+<p>The table gets a unique index on <code>(linear_feature_id, id_segment)</code> and
+one on <code>(linear_feature_id, downstream_route_measure, upstream_route_measure)</code>, or one on <code>(id_segment, watershed_group_code)</code>
+without <code>linear_feature_id</code>, unless it already carries a unique index or
+primary key on other columns. An existing table holding duplicate keys is refused before the run classifies, so the
 shared habitat tables are not rewritten first.</p></dd>
 
 
 <dt id="arg-to-habitat">to_habitat<a class="anchor" aria-label="anchor" href="#arg-to-habitat"></a></dt>
 <dd><p>Character or <code>NULL</code>. Schema-qualified table for
 habitat classifications. Long format: one row per segment x species.
-Carries a unique key as <code><a href="frs_habitat_classify.html">frs_habitat_classify()</a></code>'s <code>to</code> does.</p></dd>
+Has the columns and unique indexes of <code><a href="frs_habitat_classify.html">frs_habitat_classify()</a></code>'s <code>to</code>,
+and an existing table is treated as it says there, the message about
+rows without measures being given once, after the last job.</p></dd>
 
 
 <dt id="arg-break-sources">break_sources<a class="anchor" aria-label="anchor" href="#arg-break-sources"></a></dt>
@@ -392,7 +394,7 @@ passes the area test.</p>
 <span class="r-in"><span><span class="fu">frs_habitat</span><span class="op">(</span><span class="va">conn</span>,</span></span>
 <span class="r-in"><span>  aoi <span class="op">=</span> <span class="st">"wscode_ltree &lt;@ '100.190442.999098'::ltree"</span>,</span></span>
 <span class="r-in"><span>  species <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"BT"</span>, <span class="st">"CO"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  label <span class="op">=</span> <span class="st">"richfield"</span>,</span></span>
+<span class="r-in"><span>  label <span class="op">=</span> <span class="st">"south_thompson"</span>,</span></span>
 <span class="r-in"><span>  to_streams <span class="op">=</span> <span class="st">"fresh.streams"</span>,</span></span>
 <span class="r-in"><span>  to_habitat <span class="op">=</span> <span class="st">"fresh.streams_habitat"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>

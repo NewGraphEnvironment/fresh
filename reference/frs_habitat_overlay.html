@@ -184,10 +184,13 @@ overlay. Shape-translation lives with the consumer.</p>
 <ul><li><p><strong>Direct (<code>bridge = NULL</code>)</strong> — the <code>to</code> table has the join keys
 directly. SQL does <code>to.&lt;by&gt; = from.&lt;by&gt;</code> (point match). A <code>by</code>
 holding <code>id_segment</code> must also hold <code>watershed_group_code</code> when <code>to</code>
-carries it, and <code>linear_feature_id</code> when both <code>to</code> and <code>from</code> carry
-it: <code>id_segment</code> is at most unique within a watershed group, so the
-short key would update every group holding the same id. Such a call
-is refused. The default point join needs neither.</p></li>
+carries it, <code>linear_feature_id</code> when both <code>to</code> and <code>from</code> carry it,
+and <code>downstream_route_measure</code> and <code>upstream_route_measure</code> when both
+carry those: <code>id_segment</code> is at most unique within a watershed group,
+so the short key would update every group holding the same id, and a row
+kept from an earlier cut of a stream can hold the id of another
+stretch. Such a call is refused. The default point join needs none of
+them.</p></li>
 <li><p><strong>Bridged (<code>bridge = "&lt;segments_table&gt;"</code>)</strong> — the <code>to</code> table is
 keyed by <code>(id_segment, watershed_group_code)</code> (e.g.
 <code>fresh.streams_habitat</code>) and lacks the geographic keys in <code>by</code>. The
@@ -196,8 +199,11 @@ bridge table provides the link, with <code>id_segment</code>,
 <p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>to.id_segment <span class="ot">=</span> bridge.id_segment</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>AND to.watershed_group_code <span class="ot">=</span> bridge.watershed_group_code</span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>AND to.linear_feature_id <span class="ot">=</span> bridge.linear_feature_id   <span class="sc">--</span> when both carry it</span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>AND bridge.<span class="sc">&lt;</span>by[<span class="dv">1</span>]<span class="sc">&gt;</span> <span class="er">=</span> from.<span class="sc">&lt;</span>by[<span class="dv">1</span>]<span class="sc">&gt;</span></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>AND <span class="sc">&lt;</span>the range rule, range_mode<span class="sc">&gt;</span></span></code></pre><p></p></div>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="sc">--</span> when both also carry the two route measures, <span class="cf">in</span> place of id_segment<span class="sc">:</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="sc">--</span>   to.downstream_route_measure <span class="ot">=</span> bridge.downstream_route_measure</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="sc">--</span>   AND to.upstream_route_measure <span class="ot">=</span> bridge.upstream_route_measure</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>AND bridge.<span class="sc">&lt;</span>by[<span class="dv">1</span>]<span class="sc">&gt;</span> <span class="er">=</span> from.<span class="sc">&lt;</span>by[<span class="dv">1</span>]<span class="sc">&gt;</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>AND <span class="sc">&lt;</span>the range rule, range_mode<span class="sc">&gt;</span></span></code></pre><p></p></div>
 <p>A range rule, not a point match — covers the case where one
 <code>from</code> row's <code>[drm, urm]</code> range maps to multiple bridge segments
 (e.g. when other break sources fall inside the range). The join
@@ -208,7 +214,11 @@ groups' rows at the same <code>id_segment</code>, and they are left alone. It al
 matches <code>linear_feature_id</code> where both tables carry it: since fresh#293
 scoped the partition delete to the ground a job reinserts, one group can
 hold <strong>two jobs'</strong> rows with independently derived <code>id_segment</code> values,
-and the parent segment is what separates those.</p></li>
+and the parent segment is what separates those. Where <code>to</code> and <code>bridge</code>
+both carry <code>downstream_route_measure</code> and <code>upstream_route_measure</code> as
+well, as tables <code><a href="frs_habitat_classify.html">frs_habitat_classify()</a></code> writes do, the match is on the
+parent segment and both measures instead of <code>id_segment</code>, so a row left
+from an earlier cut of the stream is not updated for another stretch.</p></li>
 </ul></div>
 
 <div class="section">
@@ -279,7 +289,7 @@ cottonwood-polygon segmentations pinned to a hydrology network.</p>
 <span class="r-in"><span>  from <span class="op">=</span> <span class="st">"ws.user_habitat_classification"</span>,</span></span>
 <span class="r-in"><span>  to   <span class="op">=</span> <span class="st">"ws.streams_habitat_keyed"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Bridged join (target is fresh.streams_habitat, keyed by id_segment):</span></span></span>
+<span class="r-in"><span><span class="co"># Bridged join (target is fresh.streams_habitat, which has no blue line):</span></span></span>
 <span class="r-in"><span><span class="fu">frs_habitat_overlay</span><span class="op">(</span><span class="va">conn</span>,</span></span>
 <span class="r-in"><span>  from   <span class="op">=</span> <span class="st">"ws.user_habitat_classification"</span>,</span></span>
 <span class="r-in"><span>  to     <span class="op">=</span> <span class="st">"fresh.streams_habitat"</span>,</span></span>

@@ -107,19 +107,23 @@ frs_habitat(
   run refuses a target still holding NULL-keyed rows from the groups not
   yet re-run.
 
-  The table gets a unique index on `(linear_feature_id, id_segment)`, or
-  `(id_segment, watershed_group_code)` without `linear_feature_id`,
-  unless it already carries a unique index or primary key of its own. An
-  existing table holding duplicate keys is refused before the run
-  classifies, so the shared habitat tables are not rewritten first.
+  The table gets a unique index on `(linear_feature_id, id_segment)` and
+  one on
+  `(linear_feature_id, downstream_route_measure, upstream_route_measure)`,
+  or one on `(id_segment, watershed_group_code)` without
+  `linear_feature_id`, unless it already carries a unique index or
+  primary key on other columns. An existing table holding duplicate keys
+  is refused before the run classifies, so the shared habitat tables are
+  not rewritten first.
 
 - to_habitat:
 
   Character or `NULL`. Schema-qualified table for habitat
-  classifications. Long format: one row per segment x species. Carries a
-  unique key as
+  classifications. Long format: one row per segment x species. Has the
+  columns and unique indexes of
   [`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md)'s
-  `to` does.
+  `to`, and an existing table is treated as it says there, the message
+  about rows without measures being given once, after the last job.
 
 - break_sources:
 
@@ -382,7 +386,7 @@ frs_habitat(conn, "BULK",
 frs_habitat(conn,
   aoi = "wscode_ltree <@ '100.190442.999098'::ltree",
   species = c("BT", "CO"),
-  label = "richfield",
+  label = "south_thompson",
   to_streams = "fresh.streams",
   to_habitat = "fresh.streams_habitat")
 

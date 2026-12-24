@@ -45,16 +45,21 @@ frs_cluster(
   Character. Schema-qualified habitat table with boolean label columns
   (from
   [`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md)).
-  Must carry `watershed_group_code`: `id_segment` is at most unique
-  within a watershed group. Every join also matches `linear_feature_id`
-  where both tables carry it, because a shared habitat table can hold
-  **another job's rows for other ground in the same group** since
-  fresh#293 scoped the partition delete to the ground a job reinserts,
-  and the parent segment is what separates them. With the parent, a
-  shared table is safe — other rows are never read or cleared, and
-  `species = NULL` resolves only the species present on `table`'s own
-  ground (fresh#242, fresh#293). On a network with no
-  `linear_feature_id` the pair is the only key there is.
+  Must carry `watershed_group_code`. Where both tables carry
+  `linear_feature_id`, `downstream_route_measure` and
+  `upstream_route_measure`, as tables
+  [`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md)
+  writes do, a habitat row is matched to its segment on those and the
+  group, so a shared table is safe: rows for other ground, and rows a
+  species kept from an earlier cut of the same stream whose extent is no
+  current segment's, are neither read nor cleared (fresh#242, fresh#293,
+  fresh#300). Without the measures the match is on `id_segment`, the
+  group and `linear_feature_id` where both carry it, which leaves other
+  ground alone but can take a row kept from an earlier cut for another
+  stretch of the same parent. On a network with no `linear_feature_id`,
+  `id_segment` and the group are the only key there is. `species = NULL`
+  resolves the species present on `table`'s parent segments, one present
+  only in rows from an earlier cut included.
 
 - label_cluster:
 
@@ -98,7 +103,7 @@ frs_cluster(
 
   Character or `NULL`. Schema-qualified table of segments that count as
   `label_connect` TRUE for the cluster checks without being written into
-  it: one row per segment and species, with `id_segment`,
+  it: one row per segment and species, with `table`'s `id_segment`,
   `watershed_group_code`, `species_code`, and `linear_feature_id` where
   `habitat` and `table` both carry it.
   [`frs_habitat_connect()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_connect.md)

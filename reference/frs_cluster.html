@@ -84,15 +84,20 @@ and ltree columns (from <code><a href="frs_network_segment.html">frs_network_seg
 <dt id="arg-habitat">habitat<a class="anchor" aria-label="anchor" href="#arg-habitat"></a></dt>
 <dd><p>Character. Schema-qualified habitat table with boolean
 label columns (from <code><a href="frs_habitat_classify.html">frs_habitat_classify()</a></code>). Must carry
-<code>watershed_group_code</code>: <code>id_segment</code> is at most unique within a
-watershed group. Every join also matches <code>linear_feature_id</code> where both tables
-carry it, because a shared habitat table can hold <strong>another job's rows
-for other ground in the same group</strong> since fresh#293 scoped the partition
-delete to the ground a job reinserts, and the parent segment is what
-separates them. With the parent, a shared table is safe — other rows are
-never read or cleared, and <code>species = NULL</code> resolves only the species
-present on <code>table</code>'s own ground (fresh#242, fresh#293). On a network with
-no <code>linear_feature_id</code> the pair is the only key there is.</p></dd>
+<code>watershed_group_code</code>. Where both tables carry <code>linear_feature_id</code>,
+<code>downstream_route_measure</code> and <code>upstream_route_measure</code>, as tables
+<code><a href="frs_habitat_classify.html">frs_habitat_classify()</a></code> writes do, a habitat row is matched to its
+segment on those and the group, so a shared table is safe: rows for
+other ground, and rows a species kept from an earlier cut of the same
+stream whose extent is no current segment's, are neither read nor cleared
+(fresh#242, fresh#293, fresh#300).
+Without the measures the match is on <code>id_segment</code>, the group and
+<code>linear_feature_id</code> where both carry it, which leaves other ground alone
+but can take a row kept from an earlier cut for another stretch of the
+same parent. On a network with no <code>linear_feature_id</code>, <code>id_segment</code> and
+the group are the only key there is. <code>species = NULL</code> resolves the
+species present on <code>table</code>'s parent segments, one present only in rows
+from an earlier cut included.</p></dd>
 
 
 <dt id="arg-label-cluster">label_cluster<a class="anchor" aria-label="anchor" href="#arg-label-cluster"></a></dt>
@@ -141,7 +146,7 @@ Default <code>10</code>.</p></dd>
 <dd><p>Character or <code>NULL</code>. Schema-qualified table of
 segments that count as <code>label_connect</code> TRUE for the cluster checks
 without being written into it: one row per segment and species, with
-<code>id_segment</code>, <code>watershed_group_code</code>, <code>species_code</code>, and
+<code>table</code>'s <code>id_segment</code>, <code>watershed_group_code</code>, <code>species_code</code>, and
 <code>linear_feature_id</code> where <code>habitat</code> and <code>table</code> both carry it.
 <code><a href="frs_habitat_connect.html">frs_habitat_connect()</a></code> builds one from a known-habitat table, so known
 spawning keeps rearing connected to it while <code>spawning</code> stays modelled

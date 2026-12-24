@@ -1,5 +1,45 @@
 # Changelog
 
+## fresh (development version)
+
+- A habitat row that a species kept from an earlier run can no longer be
+  read as a different stretch of stream
+  ([\#300](https://github.com/NewGraphEnvironment/fresh/issues/300),
+  [\#322](https://github.com/NewGraphEnvironment/fresh/issues/322)). Two
+  runs that share a habitat table but classify different species can cut
+  the same stream at different places, and matching on `id_segment` took
+  one run’s segment for another’s. The tables
+  [`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md)
+  and
+  [`frs_near_river()`](https://newgraphenvironment.github.io/fresh/reference/frs_near_river.md)
+  write now carry their segment’s `downstream_route_measure` and
+  `upstream_route_measure`, and
+  [`frs_cluster()`](https://newgraphenvironment.github.io/fresh/reference/frs_cluster.md),
+  [`frs_habitat_connect()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_connect.md),
+  [`frs_habitat_overlay()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_overlay.md),
+  [`frs_order_child()`](https://newgraphenvironment.github.io/fresh/reference/frs_order_child.md)
+  and `near_river` rules match on those and `linear_feature_id` wherever
+  both tables carry them. Tables without them, such as a network with no
+  `linear_feature_id`, are matched on `id_segment` as before.
+  - A table that carries the parent segment and both measures gains a
+    second unique index, on those, unless its owner keyed it on other
+    columns.
+  - A habitat table from an earlier release gains the two columns on its
+    next write. Rows that write does not replace are matched to no
+    segment until their ground and species are classified again, and the
+    run that adds the columns gives their count in a message, or says it
+    could not take it.
+  - Now refused, before anything is written: a streams table with a
+    missing measure, or with two segments of one parent at the same
+    measures; a streams table without the measures written into a
+    habitat or `near_river` table that has them; and
+    [`frs_habitat_overlay()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_overlay.md)
+    without `bridge` when `by` holds `id_segment` but not the measures
+    both tables carry.
+  - [`frs_habitat_predicates()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_predicates.md)
+    gains `near_river_extent`, `FALSE` by default, which returns the
+    text it returned before.
+
 ## fresh 0.63.1
 
 - `docker compose run --rm loader --bcfishobs` loads fish observations

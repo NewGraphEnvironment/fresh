@@ -15,7 +15,8 @@ frs_habitat_predicates(
   sp_params,
   model = "cw",
   near_river_table = NULL,
-  near_river_lfid = NULL
+  near_river_lfid = NULL,
+  near_river_extent = FALSE
 )
 ```
 
@@ -62,6 +63,17 @@ frs_habitat_predicates(
   rows. `FALSE` builds exactly the predicate 0.53.0 built, and
   [`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md)
   passes `TRUE` when both tables carry the column.
+
+- near_river_extent:
+
+  Logical. Whether both tables also carry `downstream_route_measure` and
+  `upstream_route_measure`. `TRUE` matches a distance to a segment by
+  the parent segment and both measures instead of `id_segment`, so a row
+  walked for an earlier cut of the same stream is not read as another
+  stretch (fresh#322); it needs `near_river_lfid = TRUE`. Default
+  `FALSE`, the match on `id_segment`.
+  [`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md)
+  passes `TRUE` when both tables carry them.
 
 ## Value
 
