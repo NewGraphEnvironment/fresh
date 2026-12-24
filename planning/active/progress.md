@@ -143,7 +143,8 @@ mandate; the merge stays with me.
   fails read as none; it now says so, except in a caller's aborted transaction, which undoes the
   columns too, and each of its endings has a test. And `frs_cluster()`'s help said no row kept
   from an earlier cut is read, where one whose extent is still a segment's is.
-- Second sweep finished on 7d25028e: every site caught, the first pull request's 12 included.
+- Second sweep finished on 7d25028e: 74 of 75 sites caught, the first pull request's 12 included.
+  The one missed, `322x a target without the measures is not counted`, has a test since round 3.
   `data-raw/logs/habitat_key_322/mutation_sweep_results_extent.csv` holds both sweeps, each site
   with the tree it was last run on. Still to sweep: the three on `.frs_extent_waiting()`'s
   endings that round 3's fix added or moved.
@@ -151,3 +152,6 @@ mandate; the merge stays with me.
   03:46 UTC, findings to `review-round4.md`. The two link comparisons run in the background, with
   results to be copied into `data-raw/logs/habitat_key_322/`.
 - Round 3's file still needs the check for private text: GitHub's API limit was reached.
+- Round 4 (`review-round4.md`): one finding, inside round 3's fix. A count that fails in a
+  caller's own open transaction aborted it, and the caller's commit then undid the run without a
+  word. The count is taken under a savepoint now. No other one-time signal found.

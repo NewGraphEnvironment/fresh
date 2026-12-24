@@ -541,6 +541,26 @@ test_that("an older habitat table gains the columns, keeps its rows and says how
       if (grepl("count(*)", statement, fixed = TRUE)) stop("statement timeout")
       db_get(conn, statement, ...)
     }, .package = "DBI")
+
+  # In a caller's own transaction a count the server refuses undoes nothing:
+  # the caller's work and the run's are there after its commit.
+  older()
+  e322_drop(conn, "pg_temp.e322_mine")
+  DBI::dbBegin(conn)
+  DBI::dbExecute(conn, "CREATE TEMP TABLE e322_mine AS SELECT 1 AS a")
+  with_mocked_bindings(
+    expect_message(e322_classify(conn, to, species = "CO"),
+                   "could not be counted \\(.*division by zero"),
+    dbGetQuery = function(conn, statement, ...) {
+      if (grepl("count(*)::float8 AS n", statement, fixed = TRUE) &&
+            grepl("route_measure IS NULL", statement, fixed = TRUE)) {
+        statement <- "SELECT 1 / 0 AS n"
+      }
+      db_get(conn, statement, ...)
+    }, .package = "DBI")
+  DBI::dbCommit(conn)
+  expect_true(has_measures())
+  expect_identical(db_get(conn, "SELECT a FROM pg_temp.e322_mine")$a, 1L)
 })
 
 test_that("the extent pairs only where both tables carry all of it", {
