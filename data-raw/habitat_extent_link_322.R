@@ -15,9 +15,9 @@
 # no habitat table there, as a pipeline run finds it. Then:
 #   - every habitat row is compared between the two copies on
 #     (id_segment, species_code), and every near_river row on its own key;
-#   - the source's habitat and near_river tables, written by an older fresh,
-#     are copied over the branch's and classified again: a run resumed over
-#     tables from before the measures.
+#   - habitat and near_river tables written by an older fresh, the source's or
+#     else the main build's, are copied over the branch's and classified again:
+#     a run resumed over tables from before the measures.
 # Appends to <out_dir>/cost.csv (seconds per fresh call, per run) and
 # <out_dir>/link_same_input.csv (what the comparison counted). Neither names a
 # schema.
@@ -52,6 +52,14 @@ if (identical(args[1], "child")) {
   cfg <- get("lnk_config", ns_link)(a$config)
   loaded <- get("lnk_load_overrides", ns_link)(cfg)
   species <- readRDS(paste0(a$out, ".species"))
+  # A config can read subsurface flow barriers that an older run of link did
+  # not leave behind. link's own step builds them, in this arm's copy.
+  if ("subsurfaceflow" %in% cfg$pipeline$break_order &&
+        !DBI::dbExistsTable(conn, DBI::Id(schema = a$schema,
+          table = "barriers_subsurfaceflow"))) {
+    get(".lnk_pipeline_prep_natural", ns_link)(conn, a$group, cfg, loaded,
+                                               a$schema)
+  }
   said <- character()
   withCallingHandlers({
     get("lnk_pipeline_classify", ns_link)(conn, a$group, cfg, loaded,
@@ -99,7 +107,8 @@ copy <- function(t, s, from = a$src) {
 have <- ask("SELECT relname AS r FROM pg_class WHERE relkind = 'r'
              AND relnamespace = '%s'::regnamespace", a$src)$r
 inputs <- intersect(c("streams", "gradient_barriers_raw", "falls",
-  "barriers_definite", "barriers_subsurfaceflow", "crossings",
+  "barriers_definite", "barriers_definite_control",
+  "barriers_subsurfaceflow", "crossings",
   "barrier_overrides", "user_habitat_classification"), have)
 for (s in schemas) {
   run("CREATE SCHEMA %s", s)
@@ -162,10 +171,20 @@ same <- rbind(
           c("id_segment", "measure", "threshold", "distance_max")))
 
 # -- Resumed over an older fresh's tables ----------------------------------------
-older <- intersect(c("streams_habitat", "streams_habitat_near_river"), have)
+older <- c("streams_habitat", "streams_habitat_near_river")
+# The source's own tables, unless they are from before habitat rows carried the
+# parent segment: every fresh refuses those, main too, so there the tables the
+# main build has just written are the older ones.
+from <- if ("linear_feature_id" %in% cols_of(paste0(a$src, ".streams_habitat"))) {
+  a$src
+} else {
+  schemas[["main"]]
+}
 for (t in older) {
   run("DROP TABLE IF EXISTS %s.%s", schemas[["branch"]], t)
-  copy(t, schemas[["branch"]])
+  if (ask("SELECT to_regclass('%s.%s') IS NOT NULL AS b", from, t)$b) {
+    copy(t, schemas[["branch"]], from)
+  }
 }
 stopifnot(!"upstream_route_measure" %in%
             cols_of(paste0(schemas[["branch"]], ".streams_habitat")))

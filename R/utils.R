@@ -2103,14 +2103,17 @@ frs_sql_num <- function(x) {
 #' @noRd
 .frs_extent_waiting <- function(conn, to) {
   where <- paste(.frs_extent_cols()[-1], "IS NULL", collapse = " OR ")
-  # Every statement below reports to this one handler. Two refusals are
-  # expected and kept quiet: a savepoint outside a transaction, where a failed
-  # count undoes nothing, and anything in an aborted one.
+  # Every statement below reports to this one handler, which keeps the first
+  # failure. Until there is a savepoint two refusals are expected and kept
+  # quiet: a savepoint outside a transaction, where a failed count undoes
+  # nothing, and anything in an aborted one. A server that words them in
+  # another language is quoted instead.
   failed <- NULL
+  saved <- FALSE
   note <- function(value) function(e) {
-    if (!grepl("transaction (blocks|is aborted)", conditionMessage(e))) {
-      failed <<- conditionMessage(e)
-    }
+    said <- conditionMessage(e)
+    expected <- !saved && grepl("transaction (blocks|is aborted)", said)
+    if (is.null(failed) && !expected) failed <<- trimws(said)
     value
   }
   saved <- tryCatch({
@@ -2130,18 +2133,19 @@ frs_sql_num <- function(x) {
       }
       DBI::dbExecute(conn, "RELEASE SAVEPOINT frs_extent_waiting")
     }, error = note(NULL))
-  } else if (n > 0) {
-    # Only the savepoint failed: the count stands.
-    failed <- NULL
   }
   if (n > 0 || !is.null(failed)) {
-    how_many <- if (is.null(failed)) {
-      sprintf("%s row(s) in it still hold none, and nothing",
-              format(n, big.mark = ",", scientific = FALSE))
+    how_many <- if (n > 0) {
+      # A count can follow a lost connection, on the session opened next.
+      sprintf("%s row(s) in it still hold none%s, and nothing",
+              format(n, big.mark = ",", scientific = FALSE),
+              if (is.null(failed)) "" else sprintf(paste0(
+                " (the server also said: %s; a transaction open at the time ",
+                "may be lost)"), failed))
     } else {
       sprintf(paste0("Rows in it may still hold none; they could not be ",
         "counted (%s). Count them with:\n  SELECT count(*) FROM %s WHERE %s\n",
-        "Nothing"), trimws(failed), to, where)
+        "Nothing"), failed, to, where)
     }
     said <- sprintf(paste0(
       "%s was written before habitat rows carried their segment's route ",

@@ -331,3 +331,15 @@ four files. `frs_habitat()`'s custom-area example labelled the South Thompson Ri
   the branch at af42ad3e, before the review's fixes: 1,796 tests and 8,332 expectations on each
   side, 0 failing, 10 skipped, every row identical. The branch side is to be run again on the
   final code.
+- **link's classify and connect on both builds, one input** (`data-raw/habitat_extent_link_322.R`,
+  branch at cdc2d117). MORR under `default`: 202,076 habitat rows and 4,626 `near_river` rows, none
+  unpaired and none different; a run resumed over the older tables gives the same rows, 0 without
+  measures, no message. Seconds, run in the order main, branch, branch, main: 148.6, 136.1, 129.4,
+  148.3 in all; classify 39.4, 41.0, 37.9, 35.0, inside main's own spread; connect 109.1, 94.9,
+  91.3, 113.2. No step is slower than the spread.
+- The first try at BULK under `bcfishpass` stopped on the `main` side: the config reads
+  `barriers_subsurfaceflow`, which that stored run of link had not built. The script now has
+  link's own step build it, in both copies.
+- **Lint**, per file, linter and source line against `main`: 2,028 there, 2,246 here. What the
+  branch adds is indentation and brace style, which the package carries already, and one
+  `object_usage_linter` on a shared test helper that lintr does not see.

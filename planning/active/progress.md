@@ -160,3 +160,14 @@ mandate; the merge stays with me.
   connection lost at the savepoint went unsaid). All its statements now report to one handler,
   which keeps only the two expected refusals quiet. Round 6 runs the same enumeration again.
 - Still to sweep, once the timings are done: the eight sites on `.frs_extent_waiting()`.
+- Round 6 (`review-round6.md`): three findings on `.frs_extent_waiting()`. The test for a lost
+  connection could not fail, a loss was dropped where rows were counted on the next session, and
+  a server not in English was misread. The test now names the connection's own error on two tables
+  that outlive the session; the count and the failure are both said; the quiet refusals apply only
+  until there is a savepoint. The reviewer's model of the server run on the new function, 121,792
+  calls and 3,836 distinct paths: none raises, none undoes work in silence or with a bare count.
+  What stays quiet is a failed count outside a transaction whose text holds one of the two expected
+  phrases; what is said needlessly needs a real fault, or a server that words them in another language.
+- `data-raw/habitat_extent_link_322.R` builds the subsurface flow barriers a config reads, and
+  takes main's tables as the older ones where the stored ones predate the parent segment, which
+  `main` refuses as well. Lint went over 75 s of the first BULK timing, so it is run again.

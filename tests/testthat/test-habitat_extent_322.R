@@ -564,14 +564,26 @@ test_that("an older habitat table gains the columns, keeps its rows and says how
 
   # A connection lost inside a caller's transaction is said: the next statement
   # opens a new session, on which the caller's commit succeeds.
-  lost <- frs_db_conn()
-  on.exit(suppressWarnings(DBI::dbDisconnect(lost)), add = TRUE)
-  pid <- db_get(lost, "SELECT pg_backend_pid() AS pid")$pid
-  DBI::dbBegin(lost)
-  DBI::dbExecute(lost, "CREATE TEMP TABLE e322_lost (linear_feature_id bigint)")
-  db_get(conn, sprintf("SELECT pg_terminate_backend(%d)", pid))
-  expect_message(.frs_extent_waiting(lost, "pg_temp.e322_lost"),
-                 "could not be counted")
+  # Both tables are there on the new session too: one that never had the
+  # measures, and one with a row waiting.
+  waits <- frs_test_tbl("e322_waits")
+  on.exit(DBI::dbExecute(conn, sprintf("DROP TABLE IF EXISTS %s", waits)),
+          add = TRUE, after = FALSE)
+  DBI::dbExecute(conn, sprintf("CREATE TABLE %s AS SELECT 1 AS id_segment,
+    NULL::float8 AS downstream_route_measure,
+    NULL::float8 AS upstream_route_measure", waits))
+  on_lost <- function(tbl) {
+    lost <- frs_db_conn()
+    on.exit(suppressWarnings(DBI::dbDisconnect(lost)))
+    pid <- db_get(lost, "SELECT pg_backend_pid() AS pid")$pid
+    DBI::dbBegin(lost)
+    db_get(conn, sprintf("SELECT pg_terminate_backend(%d)", pid))
+    Sys.sleep(0.2)
+    .frs_extent_waiting(lost, tbl)
+  }
+  expect_message(on_lost("pg_catalog.pg_am"),
+                 "could not be counted \\(.*terminating connection")
+  expect_message(on_lost(waits), "1 row.*terminating connection")
 })
 
 test_that("the extent pairs only where both tables carry all of it", {
