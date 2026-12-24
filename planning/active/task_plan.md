@@ -19,16 +19,12 @@ Mechanism, settled while planning (2026-12-24), each with its reason:
 - **#402 is not built here.** `frs_feature_index()` fails on the table `frs_feature_find()` writes, because that table has no watershed codes (found while planning, filed). This move corrects the id column its example names; the example still fails until #402.
 - **Bump: minor.** A call that was accepted is now an error.
 
-## Open decisions
+## Answered by the owner
 
-1. **Is a warning in the docker README enough for #389, or should each checkout also get its own database name?** Today two checkouts of fresh share one project name and one container name, so a command typed in the second one acts on the first one's database.
-   - (a) Recommended: the README and the compose file's header say so, and give the safe way to run a command. Nothing is renamed, and nothing in live data changes. Someone who has not read it can still make the mistake.
-   - (b) also give each checkout its own name, through a new command people run in place of `docker compose`. The mistake becomes unlikely for anyone who uses that command, and a plain `docker compose` still makes it. Each existing database has to be stopped once under its old name and started under the new one. Its data stays, and going back to the old name undoes it. Scripts in link and other repos stop working until they use the new name. This move still lands the README, and the renaming becomes its own issue, because those scripts must change first.
-   If not answered: the build does (a).
-2. **Can you open the connection to the second database for the build?** It is the one you chose for the last rebuild of the subbasin vignette, and your local machine notes say how to reach it. It holds the roads, forest service roads and railway on the map. It refused connections when this plan was written (2026-12-24).
-   - (a) Recommended: open it before the build starts. The vignette's map then shows the current fish observations, 21 of coho at 15 places where it now shows 27 at 8. The build only reads from that database.
-   - (b) build without it. The help pages and examples are corrected now. The vignette and its map stay exactly as they are, and their update becomes its own issue, which can be done any time later.
-   If not answered: the build tries the connection, and does (b) if it is still closed.
+From #398, "Answered at the plan gate, 2026-12-24":
+
+- **1. The docker README's warning is enough for #389: (a).** The README and the compose file's header say that two checkouts share one project and one container, and give the safe way to run a command. Nothing is renamed.
+- **2. The connection to the second database: (a), opened before the build.** Phase 3 checks it first. If it is closed, ask rather than fall to (b).
 
 ## Phase 1: Batch 19, `frs_break_find()` refuses `threshold` with `classes` (#394)
 
@@ -54,7 +50,7 @@ Mechanism, settled while planning (2026-12-24), each with its reason:
 ## Phase 3: Batch 19, the subbasin vignette's script, bundle and text (#390)
 
 - [ ] Before building: the backlog's members re-check for batch 19, as /planning-init step 4 gives it
-- [ ] Check the second database first: the three road and railway tables each hold a row. If it refuses, open decision 2 (b) applies: change nothing in this phase, file the whole phase as its own issue naming move 17 (placed nowhere in `planning/backlog.md`), and go to Phase 4. #390 then closes with a pointer to that issue, and `NEWS.md` says nothing of the map
+- [ ] Check the second database first: the three road and railway tables each hold a row. If it refuses, ask the owner to open it (decision 2 is (a)). Only if they then choose to go without: change nothing in this phase, file the whole phase as its own issue naming move 17 (placed nowhere in `planning/backlog.md`), and go to Phase 4. #390 then closes with a pointer to that issue, and `NEWS.md` says nothing of the map
 - [ ] `data-raw/vignette_subbasin_query.R`: `tbl_obs` is `bcfishobs.observations`, and the `frs_network()` call passes a specification with `wscode_col = "wscode"`, `localcode_col = "localcode"` and the named `cols`; the header names the table
 - [ ] `vignettes/subbasin-query.Rmd`: the call it shows readers is the script's, specification included, with one line on why the code columns are named; one sentence says a later edition of the source changes the observations
 - [ ] Take the old bundle from git into the scratchpad. Run the script with both databases set, then compare element by element: everything but `result$fish_obs` is `identical()` to the old bundle, or the difference is explained in `findings.md`
@@ -71,7 +67,6 @@ Mechanism, settled while planning (2026-12-24), each with its reason:
 - [ ] The same section gives the safe ways: run Compose from the checkout that started the database (with the `docker inspect` line that prints which one, from the container's `com.docker.compose.project.working_dir` label), or set every export of "A second instance" first. The project name alone is not enough, because the container name and port are still the first one's
 - [ ] "Restart after stop" and "Managing data" point to it in a line each, since those hold the `up` and `down` a reader copies. `docker/docker-compose.yml`'s header says it in a sentence
 - [ ] Check with `docker compose config` alone, in both checkouts, that the project, container, image, data directory and clone paths are what the section says. The override file is read from `docker/.gitignore`, since neither checkout here has one. Never `up`, `run` or `down`
-- [ ] If the owner chose (b) in open decision 1: file the renaming as its own issue, naming move 17 and the scripts that use the name. Place it nowhere in `planning/backlog.md`
 
 ## Phase 5: Checks and the pull request
 
