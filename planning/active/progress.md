@@ -6,7 +6,7 @@
 - Created branch `403-backlog-move-19-the-feature-index-on-the` off origin/main
 - Scaffolded PWF baseline from issue #403 with the drafted phases
 - Plan review folded in (nine findings, no blocker)
-- Next: parked 2026-12-24; paste the block under ### Resume into a fresh session
+- Next: the plan gate passed; the build goes on in this session
 
 ### Resume
 
@@ -81,3 +81,5 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+built on 2026-12-24 by the plan session: PLAN-GATE pass 403-backlog-move-19-the-feature-index-on-the base=main sha=63284382126454da193cc9733b859c1e04887df7 n=403
