@@ -28,13 +28,13 @@ From #398, "Answered at the plan gate, 2026-12-24":
 
 ## Phase 1: Batch 19, `frs_break_find()` refuses `threshold` with `classes` (#394)
 
-- [ ] Before building: the backlog's members re-check for batch 19, as /planning-init step 4 gives it
-- [ ] Read link's `frs_break_find()` calls again at its `origin/main`: none gives both arguments
-- [ ] Tests first in `tests/testthat/test-frs_break.R`: a call with both raises an error naming both arguments, and sends no statement (the mocked `.frs_db_execute()` log is empty, so `to` is not dropped). Each argument alone still builds its own statement
-- [ ] `R/frs_break.R`: the check beside "threshold or classes is required"; the `classes` help says to give one or the other and that both is an error; the comment in `.frs_break_find_attribute()` that calls `threshold` with `classes` a fallback is corrected
-- [ ] `devtools::document()`: `man/frs_break_find.Rd` changes and `man/frs_break.Rd` does not
-- [ ] `test-sql_baseline_85.R` passes unedited: the statements for either argument alone are the same text
-- [ ] Remove the check and see the new test fail, then restore it
+- [x] Before building: the backlog's members re-check for batch 19, as /planning-init step 4 gives it
+- [x] Read link's `frs_break_find()` calls again at its `origin/main`: none gives both arguments
+- [x] Tests first in `tests/testthat/test-frs_break.R`: a call with both raises an error naming both arguments, and sends no statement (the mocked `.frs_db_execute()` log is empty, so `to` is not dropped). Each argument alone still builds its own statement
+- [x] `R/frs_break.R`: the check beside "threshold or classes is required"; the `classes` help says to give one or the other and that both is an error; the comment in `.frs_break_find_attribute()` that calls `threshold` with `classes` a fallback is corrected
+- [x] `devtools::document()`: `man/frs_break_find.Rd` changes and `man/frs_break.Rd` does not
+- [x] `test-sql_baseline_85.R` passes unedited: the statements for either argument alone are the same text
+- [x] Remove the check and see the new test fail, then restore it
 
 ## Phase 2: Batch 19, every example and preset reads `bcfishobs.observations` (#390)
 

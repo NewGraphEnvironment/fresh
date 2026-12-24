@@ -47,8 +47,8 @@ short steep sections were filtered out.}
 \item{classes}{Named numeric vector or \code{NULL}. Gradient class lower
 bounds for multi-class detection (matching bcfishpass v0.5.0).
 Names are class labels (used in \code{gradient_class} column), values
-are lower gradient bounds. When provided, \code{threshold} is ignored
-and all classes are detected in one pass.
+are lower gradient bounds. All classes are detected in one pass.
+Give either \code{classes} or \code{threshold}: giving both is an error.
 Example: \code{c("5" = 0.05, "7" = 0.07, "15" = 0.15, "25" = 0.25)}.}
 
 \item{blk_filter}{Logical. If \code{TRUE} (default), only sample main

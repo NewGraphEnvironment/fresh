@@ -29,8 +29,8 @@
 #' @param classes Named numeric vector or `NULL`. Gradient class lower
 #'   bounds for multi-class detection (matching bcfishpass v0.5.0).
 #'   Names are class labels (used in `gradient_class` column), values
-#'   are lower gradient bounds. When provided, `threshold` is ignored
-#'   and all classes are detected in one pass.
+#'   are lower gradient bounds. All classes are detected in one pass.
+#'   Give either `classes` or `threshold`: giving both is an error.
 #'   Example: `c("5" = 0.05, "7" = 0.07, "15" = 0.15, "25" = 0.25)`.
 #' @param blk_filter Logical. If `TRUE` (default), only sample main
 #'   flow lines (`blue_line_key = watershed_key`). Matches bcfishpass.
@@ -116,6 +116,9 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
   if (is.null(threshold) && is.null(classes)) {
     stop("threshold or classes is required", call. = FALSE)
   }
+  if (!is.null(threshold) && !is.null(classes)) {
+    stop("give threshold or classes, not both", call. = FALSE)
+  }
   .frs_flag_required(exits, "exits")
 
   if (overwrite) {
@@ -141,8 +144,8 @@ frs_break_find <- function(conn, table, to = .frs_working("breaks"),
 #' detection catches transitions WITHIN a steep section (e.g. where
 #' gradient jumps from 15% to 25%), which boolean above/below misses.
 #'
-#' When `threshold` is provided (legacy single-threshold mode), falls
-#' back to boolean detection for backward compatibility.
+#' `threshold` selects boolean detection instead (legacy single-threshold
+#' mode). [frs_break_find()] refuses a call that gives both.
 #'
 #' @param conn DBI connection.
 #' @param table Working streams table (for BLK list).

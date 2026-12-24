@@ -14,6 +14,36 @@ test_that("frs_break_find requires threshold or classes", {
   )
 })
 
+test_that("frs_break_find refuses threshold with classes, before any SQL", {
+  # Given both, the class path was skipped and one threshold's breaks came
+  # back in place of the classes asked for (#394)
+  sql_log <- character(0)
+  local_mocked_bindings(
+    .frs_db_execute = function(conn, sql) {
+      sql_log <<- c(sql_log, sql)
+      0L
+    }
+  )
+  find <- function(...) {
+    frs_break_find("mock", "working.streams", attribute = "gradient", ...)
+  }
+  classes <- c("5" = 0.05, "15" = 0.15)
+
+  expect_error(find(threshold = 0.05, classes = classes),
+               "threshold or classes, not both")
+  # `to` is not dropped by a refused call
+  expect_length(sql_log, 0)
+
+  # Either alone still builds its own statement
+  find(threshold = 0.05)
+  expect_length(sql_log, 2)
+  expect_match(sql_log[2], "gradient > 0.05", fixed = TRUE)
+  expect_no_match(sql_log[2], "gradient_class", fixed = TRUE)
+  find(classes = classes)
+  expect_length(sql_log, 4)
+  expect_match(sql_log[4], "WHEN gradient >= 0.15 THEN 15", fixed = TRUE)
+})
+
 test_that("frs_break_find validates identifiers", {
   expect_error(
     frs_break_find("mock", "DROP TABLE foo",
