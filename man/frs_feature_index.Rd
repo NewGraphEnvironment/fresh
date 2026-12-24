@@ -29,9 +29,10 @@ anything is written.}
 (from \code{\link[=frs_feature_find]{frs_feature_find()}}), which is only read. When it carries neither
 \code{wscode_ltree} nor \code{localcode_ltree}, as \code{\link[=frs_feature_find]{frs_feature_find()}} writes it,
 each feature takes the codes of the stream segment it lies on. A feature
-that lies on none (one past the top of its line, say) is matched on its
-own blue line only, and a message counts them. A table with one of the
-two columns is refused.}
+that lies on no segment (one past the top of its line, say), or on one
+with no local code (many side channels), is matched on its own blue line
+only, and a message counts both. A table with one of the two columns is
+refused.}
 
 \item{direction}{Character. \code{"downstream"} (features between segment
 and ocean) or \code{"upstream"} (features above segment). Default

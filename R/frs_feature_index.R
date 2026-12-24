@@ -23,9 +23,10 @@
 #'   (from [frs_feature_find()]), which is only read. When it carries neither
 #'   `wscode_ltree` nor `localcode_ltree`, as [frs_feature_find()] writes it,
 #'   each feature takes the codes of the stream segment it lies on. A feature
-#'   that lies on none (one past the top of its line, say) is matched on its
-#'   own blue line only, and a message counts them. A table with one of the
-#'   two columns is refused.
+#'   that lies on no segment (one past the top of its line, say), or on one
+#'   with no local code (many side channels), is matched on its own blue line
+#'   only, and a message counts both. A table with one of the two columns is
+#'   refused.
 #' @param direction Character. `"downstream"` (features between segment
 #'   and ocean) or `"upstream"` (features above segment). Default
 #'   `"downstream"`.
@@ -132,21 +133,24 @@ frs_feature_index <- function(conn, segments, features,
   } else {
     feat_from <- .frs_feature_codes_from(features, feat_where, cols_carry)
     # The codes are written out once here (the cast, kept in place by the
-    # OFFSET). Carried as they are, each is a pointer into the network
-    # table's TOAST storage, read again for every segment and feature pair:
-    # about 5 times slower on a watershed group.
+    # OFFSET). Carried as they are, the longer ones (about one in six in BULK)
+    # are pointers into the network table's TOAST storage, read again for every
+    # segment and feature pair: 4 to 5 times slower on that group.
     feat_sql <- sprintf("SELECT b.*, l.wscode_ltree::text::ltree AS wscode_ltree,
               l.localcode_ltree::text::ltree AS localcode_ltree
        FROM %s
        OFFSET 0", feat_from)
     n <- .frs_db_get(conn, sprintf(
       "SELECT count(*)::int AS features,
-              count(*) FILTER (WHERE l.linear_feature_id IS NULL)::int AS off
+              count(*) FILTER (WHERE l.linear_feature_id IS NULL)::int AS off,
+              count(*) FILTER (WHERE l.linear_feature_id IS NOT NULL
+                AND (l.wscode_ltree IS NULL OR l.localcode_ltree IS NULL))::int AS uncoded
        FROM %s", feat_from))
-    if (n$off > 0L) {
+    if (n$off + n$uncoded > 0L) {
       message(sprintf(
-        "%d of %d features lie on no stream segment: matched on their own blue line only",
-        n$off, n$features))
+        paste("%d of %d features are matched on their own blue line only:",
+              "%d on no stream segment, %d on one with no local code"),
+        n$off + n$uncoded, n$features, n$off, n$uncoded))
     }
   }
 

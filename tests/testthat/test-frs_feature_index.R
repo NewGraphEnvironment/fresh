@@ -282,7 +282,7 @@ test_that("frs_feature_index works on the table frs_feature_find writes", {
     expect_message(
       frs_feature_index(conn, "pg_temp.fi_net", "pg_temp.fi_found",
                         direction = d, to = "pg_temp.fi_out", verbose = FALSE),
-      sprintf("^1 of %d features lie on no stream segment", length(made)))
+      sprintf("^1 of %d features .* 1 on no stream segment, 0 on one with", length(made)))
     want <- .fi_expected(conn, d)
     got <- .fi_pairs(conn, d)
     expect_identical(got, want[c("id", "pid")])
@@ -337,7 +337,7 @@ test_that("a label filter is applied before the codes are looked up", {
                       direction = "upstream", col_feature_id = "pid",
                       label_filter = where, to = "pg_temp.fi_out",
                       verbose = FALSE),
-    sprintf("^1 of %d features lie on no stream segment", n))
+    sprintf("^1 of %d features .* 1 on no stream segment, 0 on one with", n))
   expect_identical(.fi_pairs(conn, "upstream"),
                    .fi_expected(conn, "upstream", paste0("t.", where))[c("id", "pid")])
 
@@ -346,7 +346,7 @@ test_that("a label filter is applied before the codes are looked up", {
     frs_feature_index(conn, "pg_temp.fi_net", "pg_temp.fi_points",
                       col_feature_id = "pid", label_filter = "pid <> 'past'",
                       to = "pg_temp.fi_out", verbose = FALSE),
-    message = "lie on no stream segment")
+    message = "own blue line only")
 })
 
 test_that("rows whose codes are NULL match on their own line only, with no lookup", {
@@ -362,7 +362,7 @@ test_that("rows whose codes are NULL match on their own line only, with no looku
     frs_feature_index(conn, "pg_temp.fi_net", "pg_temp.fi_nullcodes",
                       direction = "upstream", col_feature_id = "pid",
                       to = "pg_temp.fi_out", verbose = FALSE),
-    message = "lie on no stream segment")
+    message = "own blue line only")
   want <- .fi_expected(conn, "upstream", "t.blue_line_key = s.blue_line_key")
   expect_gt(nrow(want), 0)
   expect_identical(.fi_pairs(conn, "upstream"), want[c("id", "pid")])
@@ -463,10 +463,53 @@ test_that("the id column is matched the way unquoted SQL resolves it", {
   expect_equal(got$f, c("20,21", NA, "10"))
 })
 
+test_that("a feature on a segment with no local code is counted, and kept to its line", {
+  skip_if_no_conn()
+  skip_if_no_schema("whse_basemapping")
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  .fi_real(conn)
+  # A BULK side channel with no local code, and the lines sharing its wscode
+  DBI::dbExecute(conn, "
+    CREATE TEMP TABLE fi_side AS
+    SELECT blue_line_key, wscode_ltree,
+           (downstream_route_measure + upstream_route_measure) / 2
+             AS downstream_route_measure
+    FROM whse_basemapping.fwa_stream_networks_sp
+    WHERE watershed_group_code = 'BULK' AND edge_type = 1100
+      AND localcode_ltree IS NULL AND wscode_ltree IS NOT NULL
+    ORDER BY linear_feature_id LIMIT 1")
+  DBI::dbExecute(conn, "
+    CREATE TEMP TABLE fi_side_net AS
+    SELECT linear_feature_id AS id_segment, n.*
+    FROM whse_basemapping.fwa_stream_networks_sp n
+    WHERE wscode_ltree = (SELECT wscode_ltree FROM fi_side)
+      AND watershed_group_code = 'BULK'")
+  DBI::dbExecute(conn, "
+    INSERT INTO fi_points SELECT 'side', blue_line_key, downstream_route_measure
+    FROM fi_side")
+  expect_message(
+    frs_feature_index(conn, "pg_temp.fi_side_net", "pg_temp.fi_points",
+                      direction = "upstream", col_feature_id = "pid",
+                      label_filter = "pid IN ('side', 'past', 'gap')",
+                      to = "pg_temp.fi_out", verbose = FALSE),
+    "^2 of 3 features .* 1 on no stream segment, 1 on one with no local code")
+  lines <- DBI::dbGetQuery(conn, "
+    SELECT count(DISTINCT s.blue_line_key)::int AS all_lines,
+           count(DISTINCT s.blue_line_key) FILTER (
+             WHERE 'side' = ANY (o.features_upstr))::int AS matched,
+           bool_and(s.blue_line_key = (SELECT blue_line_key FROM fi_side)) FILTER (
+             WHERE 'side' = ANY (o.features_upstr)) AS own
+    FROM fi_side_net s JOIN fi_out o USING (id_segment)")
+  expect_gt(lines$all_lines, 1L)
+  expect_identical(lines$matched, 1L)
+  expect_true(lines$own)
+})
+
 test_that("looked-up codes are written out once, not carried as pointers", {
-  # A code carried as it is from the network table is read from TOAST storage
-  # again for every segment and feature pair, about 5 times slower on BULK. The
-  # answer is the same either way, so only the statement can show it
+  # A long code carried as it is from the network table is read from TOAST
+  # storage again for every segment and feature pair, 4 to 5 times slower on
+  # BULK. The answer is the same either way, so only the statement can show it
   skip_if_no_conn()
   conn <- frs_db_conn()
   on.exit(DBI::dbDisconnect(conn))

@@ -9,3 +9,9 @@ SALR	barriers_bt_access	fn_ids	7	71	10.182	FALSE	ca50663c2af5ac1d960e6df73e57b17
 SALR	barriers_bt_access	exists	8	71	1.18	FALSE	ca50663c2af5ac1d960e6df73e57b172	3	2026-12-24T16:20:11Z	NA
 SALR	barriers_bt_access	distinct_sql	9	71	1.022	FALSE	ca50663c2af5ac1d960e6df73e57b172	5	2026-12-24T16:20:12Z	NA
 SALR	barriers_bt_access	ids	10	71	1.518	FALSE	ca50663c2af5ac1d960e6df73e57b172	4	2026-12-24T16:20:13Z	NA
+SALR	barriers_bt_access	ids	1	71	0.852	FALSE	ca50663c2af5ac1d960e6df73e57b172	0	2026-12-24T17:09:49Z	NA
+SALR	barriers_bt_access	exists_sql	2	71	0.813	FALSE	ca50663c2af5ac1d960e6df73e57b172	0	2026-12-24T17:09:49Z	NA
+SALR	barriers_bt_access	ids_arrays	3	71	0.804	FALSE	ca50663c2af5ac1d960e6df73e57b172	0	2026-12-24T17:09:50Z	105
+SALR	barriers_bt_access	ids_arrays	4	71	0.795	FALSE	ca50663c2af5ac1d960e6df73e57b172	0	2026-12-24T17:09:51Z	105
+SALR	barriers_bt_access	exists_sql	5	71	0.81	FALSE	ca50663c2af5ac1d960e6df73e57b172	0	2026-12-24T17:09:52Z	NA
+SALR	barriers_bt_access	ids	6	71	0.794	FALSE	ca50663c2af5ac1d960e6df73e57b172	0	2026-12-24T17:09:53Z	NA

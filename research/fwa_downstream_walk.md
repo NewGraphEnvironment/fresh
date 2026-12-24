@@ -1,12 +1,12 @@
 # Walking FWA downstream: what `FWA_Downstream()` and the working table give a walk
 
-**Verified:** 2026-10-21 (the 2,462 sampled walks, read again from their log and not walked again), 2026-10-28 (the timings of "Prefiltering the feature side") and 2026-10-29 (those of "Existence walks"); GEOS 2026-11-24; everything else 2026-12-24. Each section gives its own date and source · **Database:** local fwapg, PostgreSQL 17.5, PostGIS 3.5.2, GEOS 3.9.0 · **Issues:** #259, #272, #281, #302, #324, #399 · **Counts from:** `data-raw/fwa_downstream_counts_399.R`, one row per count beside the value this file gave before, in `data-raw/logs/fwa_downstream_399/`. Rerun it to verify the file again.
+**Verified:** 2026-10-21 to 2026-12-24; each section says which of its figures were taken when, and from what · **Database:** local fwapg, PostgreSQL 17.5, PostGIS 3.5.2, GEOS 3.9.0 · **Issues:** #259, #272, #281, #302, #324, #399 · **Counts from:** `data-raw/fwa_downstream_counts_399.R`, one row per count beside the value this file gave before, in `data-raw/logs/fwa_downstream_399/`. Rerun it to verify the file again.
 
 A downstream walk that joins rows with `FWA_Downstream()` and sorts them `wscode_ltree DESC, downstream_route_measure DESC` reads as one contiguous chain from the origin. It is not one, in five ways. `frs_near_river()` handles each; any new walk should too.
 
 ## `FWA_Downstream()` (11-argument body)
 
-**Verified:** 2026-12-24, sections `body`, `province` and `record` of the counts script; the installed body is saved as `fwa_downstream_body.sql` in the same folder. `frs_near_river()`, `frs_network_features()` and `frs_wsg_drainage()` call the 10-argument form, which passes its one feature measure twice to the 11-argument one, so all of this holds for both. The 4-argument form, codes only, is another function with its own body: it has no blue line and no measure to test, and can differ from these on a side channel. `frs_feature_index()`, `frs_aggregate()` and `frs_network_downstream()` are among its callers, and this section does not describe it.
+**Verified:** 2026-12-24, sections `body`, `province` and `record` of the counts script; the installed body is saved as `fwa_downstream_body.sql` in the same folder. Where fresh passes blue lines and measures as well as codes it calls the 10-argument form, which passes its one feature measure twice to the 11-argument one, so all of this holds for both. Where it passes codes alone, as `frs_feature_index()` does, it calls the 4-argument form. That is another function with its own body: it has no blue line and no measure to test, and can differ from these on a side channel. This section does not describe it.
 
 - **Its `wscode_b = localcode_b AND wscode_a != wscode_b` branch never reads the origin's local code.** An origin with no local code is joined to the bottom row of every ancestor line, skipping the network between. Start a walk only from rows with a local code.
 - **Its local-code branch does not require a different blue line.** A row on the origin's own line whose local code is out of step with its measure is accepted though it lies upstream (BULK segment 17012154: measure 4,595 m, above an origin at 2,760 m). On one line, let the measure decide.
@@ -16,11 +16,11 @@ A downstream walk that joins rows with `FWA_Downstream()` and sorts them `wscode
 
 ## What the working table holds
 
-**Verified:** 2026-12-24, sections `bulk` and `province` of the counts script, on a BULK table `frs_network_segment()` built with no breaks (32,472 segments). The 17.8 km jump is the exception, below.
+**Verified:** 2026-12-24, sections `bulk` and `province` of the counts script, on a BULK table `frs_network_segment()` built with no breaks (32,472 segments). An older jump of 17.8 km was not found again (below).
 
 - **`frs_network_segment()` keeps side-line rows with no local code and drops main-flow ones.** BULK: 2,426 rows with no local code, all side lines or `999.*` placeholders. Side channels: 238 of 358 edge-1100 rows in BULK, 50,280 of 83,642 province-wide (raw FWA).
 - **About a third of connectors are side lines** (BULK: 574 of 1,624 edge 1450), which a main-flow walk drops; the path jumps from a tributary's mouth to the river's centreline. All BULK connector rows lie wholly inside the polygon whose `waterbody_key` they carry.
-- **A group's table can leave and re-enter a river's course**, so a path jumps across a stretch outside the group. Gaps between consecutive path rows must be counted, not ignored. In BULK the longest jump from a main line with a local code to its first row below is 1.2 km. The 17.8 km jump this file used to give comes from #259's planning notes of October 2026, which do not name the segment, and it was not found again. It most likely started at a row with no local code: those jump up to 124 km here, one of them 17.7 km, because the function skips the network between (above).
+- **A group's table can leave and re-enter a river's course**, so a path jumps across a stretch outside the group. Gaps between consecutive path rows must be counted, not ignored. In BULK the longest jump from a main line with a local code to its first row below is 1.2 km. This file used to give a 17.8 km jump in BULK. #259's planning notes put it down to a stretch outside the group and name no segment, and no such jump was found on this table. A walk started from a row with no local code is another possible cause, not shown: those jump up to 124 km here, because the function skips the network between (above), and `frs_near_river()` stopped starting from them after the figure was written.
 - **A tributary can meet its parent part-way along a row.** Count only the part of that row below the meeting point (`ST_LineLocatePoint()`).
 
 ## Prefiltering a walk by straight-line distance
@@ -103,7 +103,7 @@ The per-side code columns are parameters. `blue_line_key`, `downstream_route_mea
 
 ## Existence walks
 
-**Verified:** 2026-10-29 for every timing, plan figure and segment count, from `data-raw/network_features_exists.R` (`data-raw/logs/network_features_exists_281/`). None was taken again on 2026-12-24, for the reasons the section above gives. On that day the repaired script's five forms gave one answer (SALR, bull trout view). `frs_network_features()` has read its results without sf since 0.58.0 (#244), so the end-to-end times below are of the earlier read.
+**Verified:** 2026-10-29 for every timing, plan figure and segment count, from `data-raw/network_features_exists.R` (`data-raw/logs/network_features_exists_281/`). None was taken again on 2026-12-24, for the reasons the section above gives. On that day seven of the repaired script's eight forms gave one answer (SALR, bull trout view); the eighth, `exists_base_sql`, was not run. `frs_network_features()` has read its results without sf since 0.58.0 (#244), so the end-to-end times below are of the earlier read.
 
 `frs_network_features(result = "exists")` answers whether a segment has any feature
 downstream (or upstream) without building the arrays. It is the array walk's own join,
