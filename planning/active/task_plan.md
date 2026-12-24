@@ -86,7 +86,7 @@ The owner has nothing to decide.
 ## Phase 6: Checks and the pull request
 
 - [ ] fresh's suite on the local fwapg, split by file into groups that run at once (each run has its own table names), failures and skips compared with `main`
-- [ ] link's suite against fresh `main` and against this branch, each fresh in its own temporary library, compared test by test. Link calls neither function (read 2026-12-24), so no difference is expected
+- [x] link's suite against fresh `main` and against this branch, each fresh in its own temporary library, compared test by test. Link calls neither function (read 2026-12-24), so no difference is expected
 - [ ] `lintr` compared with `main` per file and linter; `pkgdown::check_pkgdown()`; `devtools::check()`
 - [ ] `/code-check branch`, three rounds or more
 - [ ] `git merge origin/main`, then `/planning-archive`, then `/gh-pr-push` with `Bump: patch`, `Closes #403`, `Closes #402` and `Closes #399`
