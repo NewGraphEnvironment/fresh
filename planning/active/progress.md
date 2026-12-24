@@ -111,3 +111,9 @@ built on 2026-12-24 by the plan session: PLAN-GATE pass 403-backlog-move-19-the-
 
 - `research/fwa_downstream_walk.md`: each section carries its date and source. 14 m became 24 m, and the 17.8 km jump is named as not found again. Every other count held
 - Timings keep October's dates: the server was busy. The research check reads the header's 2026-10-28 and flags the file from 2026-12-28
+
+## Phase 6, 2026-12-24
+
+- fresh's suite on the local fwapg, in four parts beside `main`'s four: 999 tests against 991, no failure on either side, the same 7 skips and one file that skips whole. The only differences are the 8 new tests
+- `devtools::check()` without tests: 0 errors, 0 warnings, 0 notes. `pkgdown::check_pkgdown()` finds no problem. The new lints in package files are all hanging indents, a kind `main` already carries
+- `/code-check branch` round 1: 3 findings, all fixed. The looked-up codes were pointers into TOAST storage, read again for each pair, so a group-sized run was about 5 times slower; written out once, BULK takes 1.1 to 1.4 times what a table carrying the codes takes, and no array differs in either direction. The research file now names which overload it describes and dates the October sample

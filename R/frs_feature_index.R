@@ -131,8 +131,14 @@ frs_feature_index <- function(conn, segments, features,
     feat_sql <- sprintf("SELECT %s FROM %s%s", cols_carry, features, feat_where)
   } else {
     feat_from <- .frs_feature_codes_from(features, feat_where, cols_carry)
-    feat_sql <- sprintf("SELECT b.*, l.wscode_ltree, l.localcode_ltree
-       FROM %s", feat_from)
+    # The codes are written out once here (the cast, kept in place by the
+    # OFFSET). Carried as they are, each is a pointer into the network
+    # table's TOAST storage, read again for every segment and feature pair:
+    # about 5 times slower on a watershed group.
+    feat_sql <- sprintf("SELECT b.*, l.wscode_ltree::text::ltree AS wscode_ltree,
+              l.localcode_ltree::text::ltree AS localcode_ltree
+       FROM %s
+       OFFSET 0", feat_from)
     n <- .frs_db_get(conn, sprintf(
       "SELECT count(*)::int AS features,
               count(*) FILTER (WHERE l.linear_feature_id IS NULL)::int AS off

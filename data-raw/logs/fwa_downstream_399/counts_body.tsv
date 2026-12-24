@@ -1,7 +1,8 @@
 section	name	file	measured	image	measured_utc
-body	the 10-argument form calls the 11-argument one with one measure twice		2	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:26:45Z
-body	ancestor bottom rows taken from an origin with no local code, of 2	2	2	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:26:45Z
-body	BULK row 17012154: its measure	4595	4595	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:26:45Z
-body	BULK row 17012154: taken from the origin at 2,760 m, below it	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:26:45Z
-body	a main-flow row nested under the origin's code, above the confluence, is taken	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:26:45Z
-body	subltree('1.2.3', 0, 9)	1.2.3	1.2.3	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:26:45Z
+body	the 10-argument form calls the 11-argument one with one measure twice		2	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T17:03:31Z
+body	codes 1.2, 1.2.5.1 against 1.2, 1.2.5 on another line: 10-argument form, 4-argument form		TRUE FALSE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T17:03:31Z
+body	ancestor bottom rows taken from an origin with no local code, of 2	2	2	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T17:03:31Z
+body	BULK row 17012154: its measure	4595	4595	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T17:03:31Z
+body	BULK row 17012154: taken from the origin at 2,760 m, below it	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T17:03:31Z
+body	a main-flow row nested under the origin's code, above the confluence, is taken	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T17:03:31Z
+body	subltree('1.2.3', 0, 9)	1.2.3	1.2.3	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T17:03:31Z

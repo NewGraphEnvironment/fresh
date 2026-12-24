@@ -119,9 +119,16 @@ section_body <- function() {
   nested <- q("
     SELECT %1$s(1, 100, '1.2.3'::ltree, '1.2.3.5'::ltree,
                 2, 900, '1.2'::ltree, '1.2.3.1'::ltree) AS taken", down)$taken
+  # One pair of codes on two blue lines, through the form that takes only codes
+  forms <- q("
+    SELECT %1$s(1, 100, '1.2'::ltree, '1.2.5.1'::ltree,
+                2, 0, '1.2'::ltree, '1.2.5'::ltree) AS measures,
+           %1$s('1.2'::ltree, '1.2.5.1'::ltree, '1.2'::ltree, '1.2.5'::ltree) AS codes", down)
   data.frame(rbind(
     row("the 10-argument form calls the 11-argument one with one measure twice", "",
         lengths(regmatches(src$def[2], gregexpr("downstream_route_measure_a,", src$def[2])))),
+    row("codes 1.2, 1.2.5.1 against 1.2, 1.2.5 on another line: 10-argument form, 4-argument form",
+        "", paste(forms$measures, forms$codes)),
     row("ancestor bottom rows taken from an origin with no local code, of 2", 2, null_origin),
     row("BULK row 17012154: its measure", 4595, round(above$row_m)),
     row("BULK row 17012154: taken from the origin at 2,760 m, below it", TRUE, above$taken),

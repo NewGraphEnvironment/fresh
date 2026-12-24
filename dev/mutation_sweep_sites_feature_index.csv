@@ -19,3 +19,5 @@
 "feature codes top is the next start","R/frs_feature_index.R","coalesce(lead(downstream_route_measure) OVER (","1","substitute","coalesce(NULL::float8, lead(NULL::float8) OVER (",".frs_feature_codes_from"
 "feature codes top of the last segment","R/frs_feature_index.R","                         upstream_route_measure) AS top_measure","1","substitute","                         'Infinity'::float8) AS top_measure",".frs_feature_codes_from"
 "feature codes filter inside","R/frs_feature_index.R","""(SELECT %1$s FROM %2$s%3$s) b","1","substitute","""(SELECT %1$s FROM %2$s) b",".frs_feature_codes_from"
+"feature_index writes the looked-up codes out","R/frs_feature_index.R","l.wscode_ltree::text::ltree AS wscode_ltree","1","substitute","l.wscode_ltree","frs_feature_index"
+"feature_index keeps the cast in place","R/frs_feature_index.R","       OFFSET 0","1","substitute","","frs_feature_index"

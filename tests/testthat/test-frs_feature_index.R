@@ -462,3 +462,29 @@ test_that("the id column is matched the way unquoted SQL resolves it", {
   got <- .fi_read(conn, "pg_temp.fi_dnstr", "features_dnstr")
   expect_equal(got$f, c("20,21", NA, "10"))
 })
+
+test_that("looked-up codes are written out once, not carried as pointers", {
+  # A code carried as it is from the network table is read from TOAST storage
+  # again for every segment and feature pair, about 5 times slower on BULK. The
+  # answer is the same either way, so only the statement can show it
+  skip_if_no_conn()
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  .fi_real(conn)
+  log <- character()
+  testthat::with_mocked_bindings(
+    suppressMessages(frs_feature_index(
+      conn, "pg_temp.fi_net", "pg_temp.fi_points", col_feature_id = "pid",
+      to = "pg_temp.fi_out", verbose = FALSE)),
+    .frs_db_execute = function(conn, sql) {
+      log <<- c(log, sql)
+      DBI::dbExecute(conn, sql)
+    },
+    .package = "fresh"
+  )
+  sql <- log[startsWith(log, "CREATE TABLE")]
+  expect_length(sql, 1L)
+  expect_match(sql, "l.wscode_ltree::text::ltree", fixed = TRUE)
+  expect_match(sql, "l.localcode_ltree::text::ltree", fixed = TRUE)
+  expect_match(sql, "OFFSET 0\\s*\\) f ON")
+})
