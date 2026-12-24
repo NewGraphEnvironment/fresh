@@ -23,11 +23,10 @@
 #     whse_forest_tenure.ften_road_section_lines_svw,
 #     whse_basemapping.gba_railway_tracks_sp), and fish observations placed
 #     on the network by bcfishobs (bcfishobs.observations; docker/'s loader
-#     adds them with --bcfishobs). Each is read from the
-#     first database when it has it, and otherwise from one named by
-#     LAYERS_PGHOST, LAYERS_PGPORT, LAYERS_PGDATABASE, LAYERS_PGUSER and
-#     LAYERS_PGPASSWORD, which also needs the FWA stream network to place
-#     the observations.
+#     adds them with --bcfishobs). Each is read from the first database when
+#     it has it, and otherwise from one named by LAYERS_PGHOST, LAYERS_PGPORT,
+#     LAYERS_PGDATABASE, LAYERS_PGUSER and LAYERS_PGPASSWORD, which also needs
+#     the FWA stream network to place the observations.
 #
 # The bundle is rewritten only when its content changed.
 
@@ -110,11 +109,13 @@ tryCatch({
   result$fish_obs <- frs_network(conn_obs, blk, drm_byman,
     upstream_measure = drm_ailport,
     tables = list(
-      fish_obs = list(table = tbl_obs,
+      fish_obs = list(
+        table = tbl_obs,
         cols = c("observation_key", "species_code", "observation_date",
                  "life_stage", "activity", "blue_line_key",
                  "downstream_route_measure", "watershed_group_code", "geom"),
-        wscode_col = "wscode", localcode_col = "localcode")
+        wscode_col = "wscode", localcode_col = "localcode"
+      )
     )
   )
   for (k in names(result)) {

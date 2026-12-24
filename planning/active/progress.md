@@ -80,3 +80,12 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-24
+
+- Resumed from the park. Only `planning/backlog.md` had moved on `main`, and it changes no phase. Recorded the owner's two answers (ed8b0294)
+- Phase 1 (#394): 060c476a
+- Phase 2 (#390, examples and preset): 6f57963c
+- Phase 4 (#389), built while the second database was closed: 96759c7c
+- Phase 3 (#390, vignette and bundle): the commit "Subbasin vignette reads bcfishobs.observations"
+- Phase 5: suites compared, `NEWS.md` written; next `/code-check branch`

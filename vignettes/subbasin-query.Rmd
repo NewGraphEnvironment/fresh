@@ -93,11 +93,13 @@ result <- frs_network(conn, blk, drm_byman, upstream_measure = drm_ailport,
 result$fish_obs <- frs_network(conn_obs, blk, drm_byman,
   upstream_measure = drm_ailport,
   tables = list(
-    fish_obs = list(table = "bcfishobs.observations",
+    fish_obs = list(
+      table = "bcfishobs.observations",
       cols = c("observation_key", "species_code", "observation_date",
                "life_stage", "activity", "blue_line_key",
                "downstream_route_measure", "watershed_group_code", "geom"),
-      wscode_col = "wscode", localcode_col = "localcode")
+      wscode_col = "wscode", localcode_col = "localcode"
+    )
   )
 )
 ```

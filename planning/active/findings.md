@@ -87,3 +87,14 @@ Any check uses `docker compose config`, which starts nothing. Never run `up`, `r
 
 
 
+
+## Measured in the build (2026-12-24)
+
+- **Bundle, old against new:** every element `identical()` except `result$fish_obs`: 117 to 172 rows, coho rows 27 to 21, distinct coho places 8 to 15 with 7 shared. A second run printed `unchanged`.
+- **Second database:** it refused connections when the build started and was opened by the owner. All three road and railway tables held rows, and they gave the same roads, forest service roads and railway as before.
+- **Corrected examples, on session temp tables for the Bulkley group:** `frs_feature_find()` wrote 3,889 rows with 3,889 ids; `frs_break_validate()` took 2,524 breaks to 2,473 (coho or chinook) and to 2,430 (5 or more since 1990). `frs_feature_index()` on the first still fails (#402).
+- **#394:** the new test failed on the code without the check (the call was accepted and dropped `to`), and passes with it.
+- **link's suite (94bc8293), fresh `main` against the branch:** 1,822 tests each, same names. One differed: an error on the `main` side only, a fixed-name schema dropped under it by another run on the same database. That file and the two that share a schema name were run again, one side after the other: 336 expectations each, none failing.
+- **fresh's suite:** 990 tests on `main`, 991 on the branch (the new one), none failing, the same 7 skipped.
+- **lintr:** 2,028 on `main`, 2,027 on the branch.
+- link's `main` no longer lists any fresh internal, on either side of the comparison. That is what move 18 (#387) waits on, once released.

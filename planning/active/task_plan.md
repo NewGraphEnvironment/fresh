@@ -49,16 +49,16 @@ From #398, "Answered at the plan gate, 2026-12-24":
 
 ## Phase 3: Batch 19, the subbasin vignette's script, bundle and text (#390)
 
-- [ ] Before building: the backlog's members re-check for batch 19, as /planning-init step 4 gives it
-- [ ] Check the second database first: the three road and railway tables each hold a row. If it refuses, ask the owner to open it (decision 2 is (a)). Only if they then choose to go without: change nothing in this phase, file the whole phase as its own issue naming move 17 (placed nowhere in `planning/backlog.md`), and go to Phase 4. #390 then closes with a pointer to that issue, and `NEWS.md` says nothing of the map
-- [ ] `data-raw/vignette_subbasin_query.R`: `tbl_obs` is `bcfishobs.observations`, and the `frs_network()` call passes a specification with `wscode_col = "wscode"`, `localcode_col = "localcode"` and the named `cols`; the header names the table
-- [ ] `vignettes/subbasin-query.Rmd`: the call it shows readers is the script's, specification included, with one line on why the code columns are named; one sentence says a later edition of the source changes the observations
-- [ ] Take the old bundle from git into the scratchpad. Run the script with both databases set, then compare element by element: everything but `result$fish_obs` is `identical()` to the old bundle, or the difference is explained in `findings.md`
-- [ ] Record the observations old against new: rows, coho rows, and distinct coho positions (planning read 117 to 172, 27 to 21, and 8 to 15 with 7 shared)
-- [ ] Commit the bundle, then run the script again: it prints `unchanged` and git is clean
-- [ ] Install the branch into a scratch library, knit the vignette from it, read its counts against the bundle, and look at the map: the coho triangles show, and none covers the legend or the inset
-- [ ] `CLAUDE.md`, "Vignette data": the script reads `bcfishobs.observations`, which a `docker/` database holds when loaded with `--bcfishobs`; only the road and railway layers need the second database
-- [ ] `git grep -n obsrvtn_events -- R man tests vignettes 'data-raw/*.R' CLAUDE.md` finds nothing
+- [x] Before building: the backlog's members re-check for batch 19, as /planning-init step 4 gives it
+- [x] Check the second database first: the three road and railway tables each hold a row. If it refuses, ask the owner to open it (decision 2 is (a)). Only if they then choose to go without: change nothing in this phase, file the whole phase as its own issue naming move 17 (placed nowhere in `planning/backlog.md`), and go to Phase 4. #390 then closes with a pointer to that issue, and `NEWS.md` says nothing of the map
+- [x] `data-raw/vignette_subbasin_query.R`: `tbl_obs` is `bcfishobs.observations`, and the `frs_network()` call passes a specification with `wscode_col = "wscode"`, `localcode_col = "localcode"` and the named `cols`; the header names the table
+- [x] `vignettes/subbasin-query.Rmd`: the call it shows readers is the script's, specification included, with one line on why the code columns are named; one sentence says a later edition of the source changes the observations
+- [x] Take the old bundle from git into the scratchpad. Run the script with both databases set, then compare element by element: everything but `result$fish_obs` is `identical()` to the old bundle, or the difference is explained in `findings.md`
+- [x] Record the observations old against new: rows, coho rows, and distinct coho positions (planning read 117 to 172, 27 to 21, and 8 to 15 with 7 shared)
+- [x] Commit the bundle, then run the script again: it prints `unchanged` and git is clean
+- [x] Install the branch into a scratch library, knit the vignette from it, read its counts against the bundle, and look at the map: the coho triangles show, and none covers the legend or the inset
+- [x] `CLAUDE.md`, "Vignette data": the script reads `bcfishobs.observations`, which a `docker/` database holds when loaded with `--bcfishobs`; only the road and railway layers need the second database
+- [x] `git grep -n obsrvtn_events -- R man tests vignettes 'data-raw/*.R' CLAUDE.md` finds nothing
 
 ## Phase 4: Batch 20, a second checkout's `docker compose` (#389)
 
@@ -70,9 +70,9 @@ From #398, "Answered at the plan gate, 2026-12-24":
 
 ## Phase 5: Checks and the pull request
 
-- [ ] `NEWS.md` under `# fresh (development version)`: the refusal; the examples' observations table; `frs_network()` given the old view by name returns all its columns, since its preset is gone; what changed on the map; the README
-- [ ] link's suite against fresh `main` and against this branch, each fresh in its own temporary library, on the local fwapg, compared test by test. One run after the other if link's live tests write fixed table names
-- [ ] fresh's suite on the local fwapg, split by file into groups that run at once (each run has its own table names); failures and skips compared with `main`
+- [x] `NEWS.md` under `# fresh (development version)`: the refusal; the examples' observations table; `frs_network()` given the old view by name returns all its columns, since its preset is gone; what changed on the map; the README
+- [x] link's suite against fresh `main` and against this branch, each fresh in its own temporary library, on the local fwapg, compared test by test. One run after the other if link's live tests write fixed table names
+- [x] fresh's suite on the local fwapg, split by file into groups that run at once (each run has its own table names); failures and skips compared with `main`
 - [ ] `lintr` compared with `main` per file and linter; `pkgdown::check_pkgdown()`; `devtools::check()`
 - [ ] `/code-check branch`, three rounds or more
 - [ ] `/planning-archive`, then `/gh-pr-push` with `Bump: minor`, `Closes #398`, `Closes #394`, `Closes #389` and `Closes #390`; if Phase 3 was split off, the body names the issue that carries it
