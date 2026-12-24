@@ -343,3 +343,18 @@ four files. `frs_habitat()`'s custom-area example labelled the South Thompson Ri
 - **Lint**, per file, linter and source line against `main`: 2,028 there, 2,246 here. What the
   branch adds is indentation and brace style, which the package carries already, and one
   `object_usage_linter` on a shared test helper that lintr does not see.
+- BULK under `bcfishpass` (sockeye, and the known-spawning trigger passed): 300,013 habitat rows,
+  none unpaired and none different; resumed over an older table, the same rows, 0 without
+  measures, no message. Seconds, main, branch, branch, main: 75.6, 81.7, 82.9, 76.0 in all;
+  classify 41.3, 47.2, 48.9, 43.0; connect 34.1, 34.2, 33.7, 32.7. **Classify is slower on the
+  branch by more than the spread** (48.0 against 42.1, spread under 2). A first set of runs, with
+  a lint run beside them, gave 45.0 against 41.3.
+- **Where it goes.** Every statement of classify timed on BULK, each arm twice, in seconds: the
+  matching `CREATE TABLE`s are 31.9 on main and 31.9 on the branch; the habitat inserts are 3.3 on
+  main, 5.8 on the branch, 3.6 on the branch without the index on the extent. So it is that index,
+  kept while 300,013 rows go in, and not the wider match. On a temp table of the same rows: 4.3
+  with the id key alone, 7.2 with both, 6.5 with both and each insert sorted, 6.0 with the second
+  built after the last insert.
+- MORR with and without the index on the extent, branch only: connect 97.2 and 103.6 s with it,
+  93.4 and 92.6 without, so the 15 s the branch gains there on `main` come from the match, not
+  from the index. Classify 58.6 and 39.0 with it, 38.3 and 36.2 without; the 58.6 is an outlier.

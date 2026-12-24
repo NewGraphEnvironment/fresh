@@ -170,4 +170,5 @@ mandate; the merge stays with me.
   phrases; what is said needlessly needs a real fault, or a server that words them in another language.
 - `data-raw/habitat_extent_link_322.R` builds the subsurface flow barriers a config reads, and
   takes main's tables as the older ones where the stored ones predate the parent segment, which
-  `main` refuses as well. Lint went over 75 s of the first BULK timing, so it is run again.
+  `main` refuses as well. A lint run
+  overlapped the first BULK timings, so they are taken again.

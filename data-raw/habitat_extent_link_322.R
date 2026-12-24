@@ -15,9 +15,10 @@
 # no habitat table there, as a pipeline run finds it. Then:
 #   - every habitat row is compared between the two copies on
 #     (id_segment, species_code), and every near_river row on its own key;
-#   - habitat and near_river tables written by an older fresh, the source's or
-#     else the main build's, are copied over the branch's and classified again:
-#     a run resumed over tables from before the measures.
+#   - a habitat table written by an older fresh, the source's or else the main
+#     build's, is copied over the branch's and classified again: a run resumed
+#     over a table from before the measures. (The older near_river table is
+#     copied with it, but link drops that one before it classifies.)
 # Appends to <out_dir>/cost.csv (seconds per fresh call, per run) and
 # <out_dir>/link_same_input.csv (what the comparison counted). Neither names a
 # schema.
