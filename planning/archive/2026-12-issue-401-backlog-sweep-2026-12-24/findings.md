@@ -44,7 +44,7 @@ Start it with `/planning-init <this issue> park review`.
 
 ## Measured while planning, 2026-12-24
 
-- `origin/main` was at ac86f09c (v0.63.1). `backlog_moves.sh unplaced` named #399, #401 and #402.
+- `origin/main` was at ac86f09c (v0.63.1). the unplaced check named #399, #401 and #402.
 - #402, on a local fwapg with session temp tables: joining a features table that has the finder's columns stops with `column f.wscode_ltree does not exist`.
 - The same query's other path, for a features table with no id column, stops with `column f.ctid does not exist`: `f` is `(SELECT * FROM <features>)`, and a subquery does not carry `ctid`. No test reaches it: the fixture has a `feature_id`.
 - Of 4,332 rows of `bcfishobs.observations` in ADMS and BULK, 0 fall outside every segment under the default lookup rule (`measure >= downstream_route_measure AND measure < upstream_route_measure`).
