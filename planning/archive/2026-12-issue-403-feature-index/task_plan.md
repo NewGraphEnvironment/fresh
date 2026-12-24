@@ -89,13 +89,13 @@ The owner has nothing to decide.
 - [x] link's suite against fresh `main` and against this branch, each fresh in its own temporary library, compared test by test. Link calls neither function (read 2026-12-24), so no difference is expected
 - [x] `lintr` compared with `main` per file and linter; `pkgdown::check_pkgdown()`; `devtools::check()`
 - [x] `/code-check branch`, three rounds or more
-- [ ] `git merge origin/main`, then `/planning-archive`, then `/gh-pr-push` with `Bump: patch`, `Closes #403`, `Closes #402` and `Closes #399`
+- [x] `git merge origin/main`, then `/planning-archive`, then `/gh-pr-push` with `Bump: patch`, `Closes #403`, `Closes #402` and `Closes #399`
 
 ## Validation
 
 - [x] Tests pass
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 Proof of each change: #402 by tests that fail without each guard (the sweep) and by the frozen statement; #399 by one kept query or named record per number, and by one digest per walk across the forms of each script.

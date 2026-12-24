@@ -32,7 +32,7 @@ Then read planning/active/task_plan.md, findings.md, progress.md and review-plan
 The gate decisions, the measurements and the Plan-agent review are already folded in:
 do not re-plan and do not re-ask them.
 The Plan review ran before the park: do not run it again at this resume. This replaces
-the review planning.md item 3 runs beside Phase 1 (item 3 of "The Workflow" in soul's
+the review planning.md item 3 runs beside Phase 1 (item 3 of "The Workflow" in the shared
 conventions/planning.md, which a CLAUDE.md carries only as an index). Check only what moved: each file a
 git diff line above printed changed on origin/main since the park, so re-read it against
 the phase that edits it and correct the plan where the code moved.
@@ -123,3 +123,4 @@ built on 2026-12-24 by the plan session: PLAN-GATE pass 403-backlog-move-19-the-
 - On the code after round 2: fresh's suite against the local fwapg, 1,001 tests on the branch and 991 on `main`, no failure on either side, 7 skips each, the ten new tests the only difference; the package check (tests left out, run above) 0 errors, 0 warnings, 0 notes; pkgdown's check clean; the mutation sweep catches all 23 sites
 - Round 3, an enumeration of every claim the branch wrote or changed: 120 claims, 113 true, 5 false, 2 unsupported, no fault in the code. The seven sit in five findings, all in comments and the research file, and four of the five hit text an earlier round had changed. Each was cut back to what its source shows rather than reworded: which codes are pointers, which argument the 10-argument form doubles, connector rows with no waterbody key, which image GEOS 3.9.0 is, and what a rerun of the counts script verifies
 - Round 4, over round 3's fixes and every other copy of the facts they state: 34 claims, 26 true, 7 false, 1 true but for a number; 3 findings, no fault in the code. All three are a number measured on one set and written over a wider one: a third of connectors (true of edge type 1450 alone, and in `frs_near_river()`'s help since before this branch), a count of 3,229 the script does not derive, and 4 to 5 times slower (1.7 to 2.3 times on a table `frs_network_segment()` writes). Each number was taken out or tied to its own set, in every copy. That closes the enumeration: 154 claims listed over rounds 3 and 4, and each false or unsupported one cut
+- Review verdict recorded at 5a5db9c; `origin/main` had not moved, so there was nothing to merge. New lints on the branch are hanging indents and names lintr cannot resolve in the counts script, both kinds `main` has. Archived; the pull request follows
