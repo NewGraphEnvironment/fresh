@@ -39,12 +39,13 @@ No repo calls either function outside fresh, and link's modelling path does not 
 
 - Both scripts capture the walk's SQL by replacing `frs_db_query()`, which `frs_network_features()` no longer reads through. Move the capture first, for the new form only: the old form runs the v0.44.0 source, which still does.
 - A count with no kept query gets one in the new script: the Bulkley and province-wide counts, and the answer pairs of CHWK, SAHD, UPET and UTRE. The script takes the 2,426 and the 238 itself, because `data-raw/near_river_check.R` writes over its October record.
+- The plan figures for SALR under "Prefiltering the feature side" (77,961 rows estimated, about 314 returned, 14.8 M removed) and the single-run timings beside them are in no script or log: they rest on #272's archived planning notes, are named as that, and keep their date.
 - The 6 of 2,462 cannot have a query: its reference walk is not kept in this repo. It rests on the kept log, keeps its date, and is corrected from it.
-- Both `network_features` scripts append to their old logs by default; set `NF272_OUT` and `NF281_OUT` to the new folder.
+- Both `network_features` scripts append to their old logs by default; set `NF272_OUT` and `NF281_OUT` each to its own subfolder of the new folder, since both write a `walks.tsv`, with different columns.
 - A timing is re-taken only on an idle server, checked in `pg_stat_activity`; otherwise it keeps its old date, which is a valid outcome.
 - Each number says which database image it was taken on. Move 13 (#358) is not waited on: moving the image changes no count of codes. The two geometric statements (the connectors inside their polygons, the 17.8 km gap) carry their image.
 
-**Done when:** every section has its own `**Verified:**` date, the oldest first in the header; each count has a kept query or is named as resting on the kept log; each script's new capture is proved by a run of one small group in which the forms agree (the prefilter script gains the same override for a busy server the other has), and the full default run is made only when the timings are retaken; the research-file check no longer flags the file, or the section still holding an old date is named with its reason.
+**Done when:** every section has its own `**Verified:**` date, the oldest first in the header; each count has a kept query or is named as resting on the kept log or the archived notes; each script's new capture is proved by a run of one small group in which the forms agree (the prefilter script gains the same override for a busy server the other has), and the full default run is made only when the timings are retaken; the research-file check no longer flags the file, or the section still holding an old date is named with its reason.
 
 | issue | title |
 |---|---|
