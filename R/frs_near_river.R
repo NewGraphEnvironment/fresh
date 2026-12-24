@@ -22,8 +22,8 @@
 #'   polygon as a connector (FWA edge types 1400 and 1450) to the
 #'   centreline. A connector belongs to the tributary, so it is never a
 #'   target, and the connector inside the target's polygon (same
-#'   `waterbody_key`) is left out of the distance. FWA draws about a
-#'   third of connectors as side lines, which the walk does not follow;
+#'   `waterbody_key`) is left out of the distance. FWA draws some
+#'   connectors as side lines, which the walk does not follow;
 #'   the walk then jumps from the tributary's mouth to the centreline, and
 #'   that jump is left out too. A connector inside a polygon the walk only
 #'   passes through, because that river is too small, stays in the
@@ -539,8 +539,8 @@ frs_near_river <- function(conn, table, to, threshold, distance_max,
 #' is zero and every row is walked whole; where a tributary meets its
 #' parent part-way along a row, only the part below the confluence
 #' counts. A jump is a stretch
-#' the table does not hold: a side-line connector (FWA draws about a
-#' third of connectors as side lines, which the main-flow filter drops),
+#' the table does not hold: a side-line connector (FWA draws some
+#' connectors as side lines, which the main-flow filter drops),
 #' a side channel, or the river beyond the group's boundary. Counting
 #' it keeps a path that leaves the table and re-enters from reading
 #' short.

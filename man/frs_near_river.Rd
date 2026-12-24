@@ -98,8 +98,8 @@ tributary meets a river drawn as a polygon, its line crosses the
 polygon as a connector (FWA edge types 1400 and 1450) to the
 centreline. A connector belongs to the tributary, so it is never a
 target, and the connector inside the target's polygon (same
-\code{waterbody_key}) is left out of the distance. FWA draws about a
-third of connectors as side lines, which the walk does not follow;
+\code{waterbody_key}) is left out of the distance. FWA draws some
+connectors as side lines, which the walk does not follow;
 the walk then jumps from the tributary's mouth to the centreline, and
 that jump is left out too. A connector inside a polygon the walk only
 passes through, because that river is too small, stays in the
