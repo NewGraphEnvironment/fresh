@@ -26,13 +26,13 @@ test_that("a subset delete carries the extra predicate and a whole-group delete 
 })
 
 test_that("the key-match predicate adds linear_feature_id only when asked", {
-  with_lfid <- .frs_key_match("h", "s", TRUE)
+  with_lfid <- .frs_key_match("h", "s", TRUE, FALSE)
   expect_match(with_lfid, "h.id_segment = s.id_segment", fixed = TRUE)
   expect_match(with_lfid, "h.watershed_group_code = s.watershed_group_code",
                fixed = TRUE)
   expect_match(with_lfid, "h.linear_feature_id = s.linear_feature_id",
                fixed = TRUE)
-  without <- .frs_key_match("h", "s", FALSE)
+  without <- .frs_key_match("h", "s", FALSE, FALSE)
   expect_match(without, "h.id_segment = s.id_segment", fixed = TRUE)
   expect_false(grepl("linear_feature_id", without, fixed = TRUE))
 })
@@ -791,8 +791,8 @@ test_that("no habitat-to-streams join is left spelled inline", {
     # .frs_key_match().
     .frs_bucket_connected = 2L,
     # c.id_segment = su.id_segment, two CTEs of one statement; and
-    # q.id_segment = h.id_segment, where `h` is already pinned to a row of
-    # `table` by the key, so id_segment alone is exact there.
+    # q.id_segment = <h or s>.id_segment, where `h` is already pinned to a row
+    # of `table` by the key, so id_segment alone is exact there.
     .frs_connected_waterbody = 2L,
     # n.id_segment = s.id_segment, which carries the parent segment too when
     # `lfid` is TRUE — the one site where the short key is an option rather
@@ -907,6 +907,29 @@ test_that("no habitat key is built with the parent segment switched off", {
   # take them.
   expect_identical(length(calls), 20L)
   expect_true(all(from_pair_test))
+
+  # The same for the extent (fresh#322): the symbol each function sets from
+  # .frs_extent_pair(). One call says FALSE, .frs_cluster_extra()'s, whose two
+  # sides both hold the working streams table's ids.
+  from_extent_test <- vapply(calls, function(e) {
+    a <- as.list(e)[-1]
+    length(a) == 4 && identical(a[[4]], quote(extent))
+  }, logical(1))
+  expect_identical(vapply(calls[!from_extent_test], deparse1, character(1)),
+                   '.frs_key_match("x", row, lfid, FALSE)')
+  setters <- Filter(function(nm) {
+    f <- get(nm, envir = ns)
+    is.function(f) && nm != ".frs_key_match" &&
+      any(vapply(key_calls(body(f)), function(e) {
+        identical(as.list(e)[[5]], quote(extent))
+      }, logical(1)))
+  }, ls(ns, all.names = TRUE))
+  sets <- vapply(setters, function(nm) {
+    grepl("extent <- .frs_extent_pair(conn, ",
+          paste(deparse(get(nm, envir = ns)), collapse = "\n"), fixed = TRUE)
+  }, logical(1))
+  expect_length(setters, 8)
+  expect_identical(names(sets)[!sets], character(0))
 })
 
 test_that("every exported reader of group-keyed habitat rows refuses a NULL group", {

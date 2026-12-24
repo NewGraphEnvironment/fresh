@@ -114,17 +114,17 @@ test_that("with the option unset, frs_habitat() writes to working", {
 
 test_that("two workers write two groups into one shared habitat table", {
   # fresh#322: two jobs writing one shared habitat table, each ensuring its
-  # unique key. Runs the INSTALLED fresh, as the test above does; see there
+  # unique keys. Runs the INSTALLED fresh, as the test above does; see there
   # for the install-and-run recipe.
   skip_if_not(.frs_db_available(), "DB not available")
   skip_if_not_installed("mirai")
   mirai::daemons(1)
   has_branch <- tryCatch({
-    m <- mirai::mirai(exists(".frs_break_exit_sql", asNamespace("fresh")))
+    m <- mirai::mirai(exists(".frs_extent_pair", asNamespace("fresh")))
     isTRUE(m[])
   }, error = function(e) FALSE)
   mirai::daemons(0)
-  skip_if_not(has_branch, "a mirai daemon loads an installed fresh without #85")
+  skip_if_not(has_branch, "a mirai daemon loads an installed fresh without the extent key of #322")
 
   conn <- frs_db_conn()
   on.exit(DBI::dbDisconnect(conn))
@@ -144,9 +144,14 @@ test_that("two workers write two groups into one shared habitat table", {
   got <- DBI::dbGetQuery(conn, sprintf(
     "SELECT count(DISTINCT watershed_group_code)::int AS g FROM %s", hab))$g
   expect_identical(got, 2L)
-  # The unique key fresh#322 adds is in place on the shared table.
+  # The two unique keys of fresh#322 are in place on the shared table, and
+  # every row of both jobs carries its extent.
   key <- DBI::dbGetQuery(conn, sprintf(
     "SELECT count(*)::int AS n FROM pg_index i
       WHERE i.indrelid = to_regclass('%s') AND i.indisunique", hab))$n
-  expect_identical(key, 1L)
+  expect_identical(key, 2L)
+  expect_identical(DBI::dbGetQuery(conn, sprintf(
+    "SELECT count(*)::int AS n FROM %s WHERE downstream_route_measure IS NULL
+       OR upstream_route_measure IS NULL OR linear_feature_id IS NULL",
+    hab))$n, 0L)
 })

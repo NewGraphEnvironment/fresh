@@ -5,7 +5,11 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `322-backlog-move-5-id-segment-identity-at-as` off origin/main
 - Scaffolded PWF baseline from issue #322 with the drafted phases
-- Next: parked 2026-12-23; paste the block under ### Resume into a fresh session
+- Next: parked 2026-12-23; paste the block under - Phases 2 and 3 (tests, then the code): written red first (21 of 33 tests failing on
+  `origin/main`'s code, the rest the green-before list), then green. One commit holds both, so
+  no commit on the branch has a failing suite. The mutation sweep follows.
+
+### Resume into a fresh session
 
 ## Session 2026-12-24 (UTC)
 

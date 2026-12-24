@@ -78,7 +78,9 @@
 #' @param to Character. Schema-qualified output table, created if it does
 #'   not exist, with columns `id_segment`, `watershed_group_code`,
 #'   `measure`, `threshold`, `distance_max` and `dist_m`, plus
-#'   `linear_feature_id` when `table` carries it. A `near_river`
+#'   `linear_feature_id` when `table` carries it, and the segment's
+#'   `downstream_route_measure` and `upstream_route_measure` when `table`
+#'   carries those as well. A `near_river`
 #'   rule reads only rows of its own exact measure, threshold and
 #'   distance, so build the table with the pairs the rules carry
 #'   ([frs_habitat_classify()] does): a walk at a longer distance does
@@ -90,7 +92,12 @@
 #'   rows it never put back. A table written by fresh 0.41.0 (with a
 #'   `discharge_min` column and no `measure`), or one whose
 #'   `linear_feature_id` disagrees with `table`'s, stops the call; drop it and
-#'   re-run, which rebuilds it from `table`.
+#'   re-run, which rebuilds it from `table`. So does one that carries the
+#'   route measures when `table` does not. A table from an earlier release,
+#'   without them, gains them, and its rows for other ground hold NULL there
+#'   until that ground is walked again. A `table` that carries the measures
+#'   with a NULL in one, or with two segments of one parent at the same
+#'   measures, is refused before anything is written.
 #' @param threshold Numeric vector. River sizes to find, each finite and
 #'   above zero, in the measure's unit: m3/s for `"discharge"`, m for
 #'   `"channel_width"`, an order for `"stream_order"`.
@@ -176,7 +183,10 @@ frs_near_river <- function(conn, table, to, threshold, distance_max,
            GROUP BY waterbody_key, blue_line_key, watershed_key) x", table))
   conn_max <- lens$on_path + lens$side
 
-  lfid <- .frs_near_river_table(conn, table, to)
+  shape <- .frs_near_river_table(conn, table, to)
+  lfid <- shape$lfid
+  cols_seg <- c(if (lfid) "linear_feature_id",
+                if (shape$extent) .frs_extent_cols()[-1])
   # Only the ground this walk will write back. Deleting every group the table
   # mentions removes rows for ground outside the job, which a custom AOI never
   # puts back (fresh#293); the group delete is right only where the job holds
@@ -250,8 +260,8 @@ frs_near_river <- function(conn, table, to, threshold, distance_max,
     .frs_db_execute(conn, sprintf("DROP TABLE IF EXISTS %s", walk_tbl))
     .frs_db_execute(conn, .frs_near_river_walk_sql(
       table, walk_tbl, q, d, conn_max, entry_max = lens$side, col = col))
-    # The parent segment comes from the streams table rather than through the
-    # walk: `origin_id` is an id_segment, unique within the working table, so
+    # The parent segment and the measures come from the streams table rather
+    # than through the walk: `origin_id` is an id_segment, unique within the working table, so
     # the join is exact on it alone and `.frs_near_river_walk_sql()` keeps the
     # signature its other callers use positionally. Not also on
     # `watershed_group_code`: id_segment alone is exact within one working
@@ -262,8 +272,8 @@ frs_near_river <- function(conn, table, to, threshold, distance_max,
        SELECT w.origin_id, w.watershed_group_code%s, %s, w.threshold,
          %s::double precision, w.dist_m
        FROM %s w%s", to,
-      if (lfid) ", linear_feature_id" else "",
-      if (lfid) ", s.linear_feature_id" else "",
+      paste0(", ", cols_seg, recycle0 = TRUE, collapse = ""),
+      paste0(", s.", cols_seg, recycle0 = TRUE, collapse = ""),
       .frs_quote_string(measure[i]), .frs_sql_num(d), walk_tbl,
       if (lfid) sprintf("
        JOIN %s s ON s.id_segment = w.origin_id", table) else ""))
@@ -365,6 +375,7 @@ frs_near_river <- function(conn, table, to, threshold, distance_max,
   .frs_wsg_code_check(conn, table, wsg_code)
   .frs_group_required(conn, table)
   .frs_near_river_check_shape(conn, table, to)
+  .frs_extent_required(conn, table)
   # Before the delete, not after it: a guard that raises once the partition
   # has been removed has already lost the rows it exists to protect, and the
   # walk never writes them back (fresh#293 review, round 1). The target may
@@ -439,17 +450,25 @@ frs_near_river <- function(conn, table, to, threshold, distance_max,
 #' with the streams table's. A table carrying the column while the streams
 #' table does not, or the reverse, has no key both sides share, and falling
 #' back to `id_segment` is the key fresh#282 measured wrong (fresh#293).
+#' [.frs_extent_fit()] refuses the same mismatch in the route measures, except
+#' that a table without them, written by an earlier release, is given them.
 #'
 #' Writes nothing, so [frs_habitat_classify()] can run it before its first
 #' write. `to_regclass()` resolves `to` the way the later statements will.
 #'
-#' @return `TRUE` when the walk should carry `linear_feature_id`, invisibly.
+#' @return List: `lfid`, whether the walk should carry `linear_feature_id`,
+#'   and `extent`, whether it should carry the route measures too.
 #' @noRd
 .frs_near_river_check_shape <- function(conn, table, to) {
   .frs_validate_identifier(to, "output table")
   lfid <- "linear_feature_id" %in% .frs_cols_of(conn, table)
   have <- .frs_cols_of(conn, to)
-  if (length(have) == 0) return(invisible(lfid))
+  remedy <- sprintf(
+    "drop %s and re-run (it is rebuilt from the streams table)", to)
+  if (length(have) == 0) {
+    return(invisible(list(lfid = lfid, extent = .frs_extent_fit(
+      conn, table, to, remedy))))
+  }
   if (!all(c("measure", "threshold") %in% have)) {
     stop(sprintf(paste0(
       "%s has no measure / threshold columns: it was written by fresh ",
@@ -464,16 +483,18 @@ frs_near_river <- function(conn, table, to, threshold, distance_max,
       "rebuilt from the streams table)."),
       if (lfid) table else to, lacking, to, to), call. = FALSE)
   }
-  invisible(lfid)
+  invisible(list(lfid = lfid,
+                 extent = .frs_extent_fit(conn, table, to, remedy)))
 }
 
 
 #' Create the near_river output table, refusing a shape it cannot write
 #'
-#' @return `TRUE` when the table carries `linear_feature_id`, invisibly.
+#' @return [.frs_near_river_check_shape()]'s, invisibly.
 #' @noRd
 .frs_near_river_table <- function(conn, table, to) {
-  lfid <- .frs_near_river_check_shape(conn, table, to)
+  shape <- .frs_near_river_check_shape(conn, table, to)
+  lfid <- shape$lfid
   .frs_db_execute(conn, sprintf(
     "CREATE TABLE IF NOT EXISTS %s (
        id_segment integer,%s
@@ -499,10 +520,11 @@ frs_near_river <- function(conn, table, to, threshold, distance_max,
       "CREATE INDEX IF NOT EXISTS %s_lfid_idx ON %s (linear_feature_id)",
       to_name, to))
   }
-  # The unique key (fresh#322). The plain index above has the same columns
+  if (shape$extent) .frs_extent_add(conn, table, to)
+  # The unique keys (fresh#322). The plain index above has the same columns
   # on a network with no linear_feature_id; only a unique one counts.
   .frs_unique_key_ensure(conn, to, c("measure", "threshold", "distance_max"))
-  invisible(lfid)
+  invisible(shape)
 }
 
 

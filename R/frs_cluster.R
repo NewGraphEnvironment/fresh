@@ -281,7 +281,13 @@ frs_cluster <- function(conn, table, habitat,
   # and the cluster rows carry the parent segment so the write-back can pin on
   # it too.
   lfid <- .frs_lfid_pair(conn, habitat, table)
-  lfid_col <- if (lfid) "\n         s.linear_feature_id," else ""
+  extent <- .frs_extent_pair(conn, habitat, table)
+  # On the extent the cluster rows carry the segment's own id and measures,
+  # not the habitat row's id, which another run may have given it.
+  seg <- if (extent) "s" else "h"
+  lfid_col <- paste0(
+    if (lfid) "\n         s.linear_feature_id," else "",
+    if (extent) "\n         s.upstream_route_measure," else "")
   # Known spawning (fresh#189): a second branch over the same upstream test,
   # taking the streams rows the extra table names. Absent, the text is
   # unchanged.
@@ -296,7 +302,7 @@ frs_cluster <- function(conn, table, habitat,
   sql <- sprintf(
     "WITH clustering AS (
        SELECT
-         h.id_segment,
+         %s.id_segment,
          s.watershed_group_code,%s
          ST_ClusterDBSCAN(s.geom, 1, 1) OVER () AS cluster_id,
          s.wscode_ltree,
@@ -339,12 +345,12 @@ frs_cluster <- function(conn, table, habitat,
      WHERE %s
        AND h.species_code = %s
        AND c.cluster_id NOT IN (SELECT cluster_id FROM valid_clusters)",
-    lfid_col, habitat, table, .frs_key_match("h", "s", lfid),
+    seg, lfid_col, habitat, table, .frs_key_match("h", "s", lfid, extent),
     sp_quoted, label_cluster,
     habitat, sp_quoted, label_connect, table,
-    .frs_key_match("h2", "st", lfid),
+    .frs_key_match("h2", "st", lfid, extent),
     .frs_cluster_up_pred(conf_m, 9), up_extra,
-    habitat, label_cluster, .frs_key_match("h", "c", lfid), sp_quoted)
+    habitat, label_cluster, .frs_key_match("h", "c", lfid, extent), sp_quoted)
 
   .frs_db_execute(conn, sql)
 }
@@ -367,7 +373,13 @@ frs_cluster <- function(conn, table, habitat,
   bg <- .frs_sql_num(bridge_gradient)
   bd <- .frs_sql_num(bridge_distance)
   lfid <- .frs_lfid_pair(conn, habitat, table)
-  lfid_col <- if (lfid) "\n         s.linear_feature_id," else ""
+  extent <- .frs_extent_pair(conn, habitat, table)
+  # On the extent the cluster rows carry the segment's own id and measures,
+  # not the habitat row's id, which another run may have given it.
+  seg <- if (extent) "s" else "h"
+  lfid_col <- paste0(
+    if (lfid) "\n         s.linear_feature_id," else "",
+    if (extent) "\n         s.upstream_route_measure," else "")
   # Known spawning (fresh#189) counts as a connection on the traced segment
   # too: an EXISTS on the streams rows, so no row is multiplied. Absent, the
   # text is unchanged.
@@ -382,7 +394,7 @@ frs_cluster <- function(conn, table, habitat,
   sql <- sprintf(
     "WITH clustering AS (
        SELECT
-         h.id_segment,
+         %s.id_segment,
          s.watershed_group_code,%s
          ST_ClusterDBSCAN(s.geom, 1, 1) OVER () AS cluster_id,
          s.wscode_ltree,
@@ -474,13 +486,13 @@ frs_cluster <- function(conn, table, habitat,
      WHERE %s
        AND h.species_code = %s
        AND c.cluster_id NOT IN (SELECT cluster_id FROM valid_clusters)",
-    lfid_col, habitat, table, .frs_key_match("h", "s", lfid),
+    seg, lfid_col, habitat, table, .frs_key_match("h", "s", lfid, extent),
     sp_quoted, label_cluster,
-    dn_open, table, habitat, .frs_key_match("h2", "s", lfid),
+    dn_open, table, habitat, .frs_key_match("h2", "s", lfid, extent),
     sp_quoted, label_connect, dn_close,
     bd,
     bg,
-    habitat, label_cluster, .frs_key_match("h", "c", lfid), sp_quoted)
+    habitat, label_cluster, .frs_key_match("h", "c", lfid, extent), sp_quoted)
 
   .frs_db_execute(conn, sql)
 }
@@ -514,6 +526,7 @@ frs_cluster <- function(conn, table, habitat,
   bg <- .frs_sql_num(bridge_gradient)
   bd <- .frs_sql_num(bridge_distance)
   lfid <- .frs_lfid_pair(conn, habitat, table)
+  extent <- .frs_extent_pair(conn, habitat, table)
 
   # Known spawning (fresh#189) at each place label_connect is read: phase 2's
   # upstream test (only with connect_extra_upstream), phase 3's traced
@@ -532,8 +545,11 @@ frs_cluster <- function(conn, table, habitat,
     "\n           OR ", .frs_cluster_extra(connect_extra, "st", sp_quoted,
                                              lfid), ")")
   p1_extra <- if (!has_extra) "" else paste0(
-    "\n       AND NOT ", .frs_cluster_extra(connect_extra, "h", sp_quoted,
-                                             lfid))
+    "\n       AND NOT ",
+    # The extra table names streams rows by id. On the extent the cluster row
+    # has that id; the habitat row may hold another.
+    .frs_cluster_extra(connect_extra, if (extent) "c" else "h", sp_quoted,
+                       lfid))
 
   tmp_clusters <- sprintf("pg_temp.frs_clusters_%s",
     gsub("[^a-z0-9]", "", tolower(species)))
@@ -562,7 +578,7 @@ frs_cluster <- function(conn, table, habitat,
   .frs_db_execute(conn, sprintf(
     "CREATE TEMP TABLE %s AS
      SELECT
-       h.id_segment,
+       %s.id_segment,
        s.watershed_group_code,%s
        ST_ClusterDBSCAN(s.geom, 1, 1) OVER () AS cluster_id,
        s.wscode_ltree,
@@ -573,8 +589,10 @@ frs_cluster <- function(conn, table, habitat,
      INNER JOIN %s s ON %s
      WHERE h.species_code = %s
        AND h.%s IS TRUE",
-    tmp_clusters, if (lfid) "\n       s.linear_feature_id," else "",
-    habitat, table, .frs_key_match("h", "s", lfid),
+    tmp_clusters, if (extent) "s" else "h",
+    paste0(if (lfid) "\n       s.linear_feature_id," else "",
+           if (extent) "\n       s.upstream_route_measure," else ""),
+    habitat, table, .frs_key_match("h", "s", lfid, extent),
     sp_quoted, label_cluster))
 
   .frs_db_execute(conn, sprintf(
@@ -599,7 +617,7 @@ frs_cluster <- function(conn, table, habitat,
 %s%s",
     tmp_clusters,
     habitat, sp_quoted, label_connect, table,
-    .frs_key_match("h2", "st", lfid),
+    .frs_key_match("h2", "st", lfid, extent),
     .frs_cluster_up_pred(conf_m, 7), p2_extra)
 
   valid_phase2 <- DBI::dbGetQuery(conn, sql_phase2)$cluster_id
@@ -671,7 +689,7 @@ frs_cluster <- function(conn, table, habitat,
      WHERE b.rn IS NULL OR b.rn > a.rn",
     tmp_clusters,
     p3_open, label_connect, p3_close,
-    table, habitat, .frs_key_match("h2", "st", lfid), sp_quoted,
+    table, habitat, .frs_key_match("h2", "st", lfid, extent), sp_quoted,
     bd,
     bg)
 
@@ -700,7 +718,7 @@ frs_cluster <- function(conn, table, habitat,
        AND h.species_code = %s
        AND h.%s IS NOT TRUE%s
        %s",
-    habitat, label_cluster, tmp_clusters, .frs_key_match("h", "c", lfid),
+    habitat, label_cluster, tmp_clusters, .frs_key_match("h", "c", lfid, extent),
     sp_quoted, label_connect, p1_extra,
     valid_clause))
 
@@ -742,17 +760,19 @@ frs_cluster <- function(conn, table, habitat,
 #' Whether a row is named by the connect_extra table
 #'
 #' An `EXISTS` on the extra table for `species`, matched to the row aliased
-#' `row` on the habitat key (fresh#189). Never a join: phase 3 of
+#' `row` on the id key (fresh#189): its rows are written from the streams
+#' table, so the ids on both sides are that table's. Never a join: phase 3 of
 #' `.frs_cluster_both()` sums `length_metre` over its traced rows, and a joined
 #' table with two rows for one segment would count that segment twice
 #' (fresh#242).
 #'
 #' @param extra Character. The extra table.
-#' @param row Character. Alias of a streams or habitat row in the statement.
+#' @param row Character. Alias of a row in the statement that holds the
+#'   streams table's id.
 #' @param sp_quoted Character. The species code, quoted.
 #' @param lfid Logical. Whether the match carries `linear_feature_id`.
 #' @noRd
 .frs_cluster_extra <- function(extra, row, sp_quoted, lfid) {
   sprintf("EXISTS (SELECT 1 FROM %s x WHERE %s AND x.species_code = %s)",
-          extra, .frs_key_match("x", row, lfid), sp_quoted)
+          extra, .frs_key_match("x", row, lfid, FALSE), sp_quoted)
 }

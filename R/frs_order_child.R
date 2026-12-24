@@ -295,6 +295,7 @@ frs_order_child <- function(conn,
   # group, so the match goes through .frs_key_match(), which adds the parent
   # segment where both tables carry it, and the counts use the same key.
   lfid <- .frs_lfid_pair(conn, habitat, table)
+  extent <- .frs_extent_pair(conn, habitat, table)
   part <- .frs_wsg_in(table, if (lfid) "linear_feature_id" else
                                "watershed_group_code")
   sql <- sprintf(
@@ -315,7 +316,7 @@ frs_order_child <- function(conn,
        %s %s %s %s %s",
     table,
     habitat, label,
-    .frs_key_match("h", "s", lfid),
+    .frs_key_match("h", "s", lfid, extent),
     sp_quoted,
     label,
     pom,

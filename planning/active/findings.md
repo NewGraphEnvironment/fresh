@@ -260,3 +260,31 @@ habitat row's id onward, now carries the streams row's.
   `s.id_segment` on the extent arm.
 - The fixtures `pg_temp.nr_streams` and `pg_temp.bkt_streams` carry no
   `upstream_route_measure`, so today's tests stay on the id arm. Phase 2's fixtures add it.
+
+## Phases 2 and 3, as built (2026-12-24)
+
+- The leftover fixture is generated, not hand-written: 40 segments, eight seeds, one habitat
+  table holding rows for current segments, rows sharing a segment's id and start with another
+  end, and rows at an extent no segment has. Every one of the 12 reader calls misread it on
+  `origin/main` in at least 2 of the 8 seeds; on the branch none does. One test runs them all
+  and names the reader and seed, and a second reads the statements each sends for a habitat
+  alias's `id_segment`.
+- The key helpers: `.frs_unique_key_cols()` keeps its return and `.frs_unique_keys()` lists the
+  id key and the extent key, since tests pin the first.
+- Two mechanism choices made while building: a target whose measure columns have another type
+  than the source's is refused (a measure kept in fewer digits equals no segment's), and a
+  target that carries the parent and either measure refuses a source lacking part of the
+  extent, on the whole-group path too.
+- The older-row message counts what still holds NULL once the run is over, so a run that
+  rewrites every row says nothing. It is sent as the call ends even when the call fails, since
+  only the run that adds the columns knows they are new.
+- The frozen SQL of #323 caught one fault: with no parent column the cluster statements became
+  zero-length (`paste0(NULL, NULL)` is `character(0)`). Fixed, and each reader is now run on a
+  table with no parent.
+- link's `main` at b3b2dacd differs from the 750690a8 the plan read in `DESCRIPTION` and one
+  test file only, so the plan's link findings hold.
+- After-number for #300, `repro_300_readers_after.csv`: each of the four readers changes 0 of
+  the 67 same-start rows (67 before), 287 of 287 same-extent rows (124 before) and 0 of 510
+  others (0 before).
+- fresh's `CLAUDE.md` is 42 KB above the marker; design records there could move to
+  `research/`. Not part of this branch.

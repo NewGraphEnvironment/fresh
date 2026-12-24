@@ -1627,8 +1627,8 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
 #' never sets them. `habitat` may hold other watershed groups' rows, and
 #' since fresh#293 other jobs' rows for other ground in the same group (a
 #' shared `to_habitat`): every join is built by `.frs_key_match()`, which
-#' matches `watershed_group_code` and, where both tables carry it, the parent
-#' segment, so neither is read or cleared.
+#' matches `watershed_group_code` and, where both tables carry them, the
+#' parent segment and the two route measures, so neither is read or cleared.
 #'
 #' @param column Character. `"lake_rearing"` or `"wetland_rearing"`.
 #' @param distance_max Numeric. Network distance cap in metres.
@@ -1646,7 +1646,8 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
   # derived id_segments. Every match against it goes through the one builder,
   # and the counts go through the same key.
   lfid <- .frs_lfid_pair(conn, habitat, table)
-  key <- .frs_key_match("h", "s", lfid)
+  extent <- .frs_extent_pair(conn, habitat, table)
+  key <- .frs_key_match("h", "s", lfid, extent)
   part <- .frs_wsg_in(table, if (lfid) "linear_feature_id" else
                                "watershed_group_code")
   sfx <- paste0(tolower(species), "_", column)
@@ -1801,8 +1802,9 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
   sp_quoted <- .frs_quote_string(species)
   dist_m <- .frs_sql_num(max_distance)
   lfid <- .frs_lfid_pair(conn, habitat, table)
-  key <- .frs_key_match("h", "s", lfid)
-  key_r <- .frs_key_match("hr", "r", lfid)
+  extent <- .frs_extent_pair(conn, habitat, table)
+  key <- .frs_key_match("h", "s", lfid, extent)
+  key_r <- .frs_key_match("hr", "r", lfid, extent)
   part <- .frs_wsg_in(table, if (lfid) "linear_feature_id" else
                                "watershed_group_code")
 
@@ -2073,7 +2075,8 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
   area_clause <- if (is.null(waterbody_ha_min)) "" else
     sprintf("lp.area_ha >= %s AND ", .frs_sql_num(waterbody_ha_min))
   lfid <- .frs_lfid_pair(conn, habitat, table)
-  key <- .frs_key_match("h", "s", lfid)
+  extent <- .frs_extent_pair(conn, habitat, table)
+  key <- .frs_key_match("h", "s", lfid, extent)
   part <- .frs_wsg_in(table, if (lfid) "linear_feature_id" else
                                "watershed_group_code")
 
@@ -2107,7 +2110,7 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
      WHERE hr.species_code = %s AND hr.rearing IS TRUE
      ORDER BY s2.waterbody_key, s2.wscode_ltree, s2.localcode_ltree,
              s2.downstream_route_measure",
-    table, habitat, .frs_key_match("hr", "s2", lfid), sp_quoted)
+    table, habitat, .frs_key_match("hr", "s2", lfid, extent), sp_quoted)
 
   .frs_trace_downstream(conn, table, origins_sql, lfid_tbl,
                          distance_max, bridge_gradient)
@@ -2149,8 +2152,8 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
              OR (r.blue_line_key = s3.blue_line_key
                  AND s3.downstream_route_measure >= r.downstream_route_measure))
      )",
-    table, habitat, .frs_key_match("hr", "s2", lfid), sp_quoted,
-    table, habitat, .frs_key_match("hs", "s3", lfid), sp_quoted)
+    table, habitat, .frs_key_match("hr", "s2", lfid, extent), sp_quoted,
+    table, habitat, .frs_key_match("hs", "s3", lfid, extent), sp_quoted)
 
   if (lake_adjacent) {
     # Build EXISTS clause that checks all waterbody polygon tables
@@ -2204,15 +2207,16 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
   # id_segment collision required (fresh#242). `NOT EXISTS` on id_segment
   # alone is exact once `h` is pinned to a row of `table`, since id_segment is
   # unique there; it drops `NOT IN`'s fail-open behaviour on a NULL id, which
-  # qual_tbl cannot hold (every id in it comes from `table`).
+  # qual_tbl cannot hold (every id in it comes from `table`). On the extent
+  # the id is the streams row's, since `h` may hold another run's.
   .frs_db_execute(conn, sprintf(
     "UPDATE %s h SET spawning = FALSE
      FROM %s s
      WHERE %s
        AND h.species_code = %s AND h.spawning IS TRUE
        AND NOT EXISTS (
-         SELECT 1 FROM %s q WHERE q.id_segment = h.id_segment)",
-    habitat, table, key, sp_quoted, qual_tbl))
+         SELECT 1 FROM %s q WHERE q.id_segment = %s.id_segment)",
+    habitat, table, key, sp_quoted, qual_tbl, if (extent) "s" else "h"))
 
   # Phase 3: Additive — promote accessible segments in the downstream
   # trace that meet spawn_connected thresholds but failed standard

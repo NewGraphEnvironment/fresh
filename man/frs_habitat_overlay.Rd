@@ -110,10 +110,13 @@ overlay. Shape-translation lives with the consumer.
 \item \strong{Direct (\code{bridge = NULL})} — the \code{to} table has the join keys
 directly. SQL does \verb{to.<by> = from.<by>} (point match). A \code{by}
 holding \code{id_segment} must also hold \code{watershed_group_code} when \code{to}
-carries it, and \code{linear_feature_id} when both \code{to} and \code{from} carry
-it: \code{id_segment} is at most unique within a watershed group, so the
-short key would update every group holding the same id. Such a call
-is refused. The default point join needs neither.
+carries it, \code{linear_feature_id} when both \code{to} and \code{from} carry it,
+and \code{downstream_route_measure} and \code{upstream_route_measure} when both
+carry those: \code{id_segment} is at most unique within a watershed group,
+so the short key would update every group holding the same id, and a row
+kept from an earlier cut of a stream can hold the id of another
+stretch. Such a call is refused. The default point join needs none of
+them.
 \item \strong{Bridged (\code{bridge = "<segments_table>"})} — the \code{to} table is
 keyed by \verb{(id_segment, watershed_group_code)} (e.g.
 \code{fresh.streams_habitat}) and lacks the geographic keys in \code{by}. The
@@ -137,7 +140,11 @@ groups' rows at the same \code{id_segment}, and they are left alone. It also
 matches \code{linear_feature_id} where both tables carry it: since fresh#293
 scoped the partition delete to the ground a job reinserts, one group can
 hold \strong{two jobs'} rows with independently derived \code{id_segment} values,
-and the parent segment is what separates those.
+and the parent segment is what separates those. Where \code{to} and \code{bridge}
+both carry \code{downstream_route_measure} and \code{upstream_route_measure} as
+well, as tables \code{\link[=frs_habitat_classify]{frs_habitat_classify()}} writes do, the match is on the
+parent segment and both measures instead of \code{id_segment}, so a row left
+from an earlier cut of the stream is not updated for another stretch.
 }
 }
 

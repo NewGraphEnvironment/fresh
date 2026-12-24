@@ -98,6 +98,11 @@
 #' unconditionally would make [.frs_persist_delete_key()]'s one-sided-mismatch
 #' error fire for every such network (fresh#293 review, B2).
 #'
+#' The two route measures follow the same rule: added when the source carries
+#' the whole extent ([.frs_extent_cols()]), typed as the source's. A source
+#' whose extents do not identify its segments, and a target that cannot hold
+#' them, are refused before the target is created or altered.
+#'
 #' [.frs_persist_columns()] is deliberately not used: it aligns the target to
 #' *all* of the source's columns, and a habitat table is a projection of the
 #' streams table, so it would `ALTER` `geom` and `gradient` onto it.
@@ -109,8 +114,10 @@
 #' @param overwrite Logical. When `FALSE` no delete runs, so the NULL-key
 #'   guard has nothing to refuse.
 #' @return List with `key` (the delete key), `lfid` (whether both tables carry
-#'   `linear_feature_id`), and `cols_to` / `cols_from`, the column lists the
-#'   key was chosen from. The caller builds its `DELETE` from those rather
+#'   `linear_feature_id`), `extent` (whether the rows carry the measures too),
+#'   `extent_added` (whether this call added them to a table that already
+#'   existed), and `cols_to` / `cols_from`, the column lists the key was
+#'   chosen from. The caller builds its `DELETE` from those rather
 #'   than reading the two tables again: the guard that ran here and the
 #'   statement that runs later would otherwise rest on two separate reads,
 #'   which is the drift [.frs_persist_delete_key()]'s roxygen warns about.
@@ -121,6 +128,10 @@
   .frs_validate_identifier(to, "output table")
   cols_from <- .frs_cols_of(conn, table)
   lfid <- "linear_feature_id" %in% cols_from
+  extent <- .frs_extent_fit(conn, table, to, sprintf(
+    "write to another table than %s", to))
+  .frs_extent_required(conn, table)
+  existed <- length(.frs_cols_of(conn, to)) > 0
 
   # The habitat flags classify writes. One vector for the CREATE and for
   # the migration below, so a flag added later reaches both (#222).
@@ -173,13 +184,16 @@
       to_name, to))
   }
 
+  extent_added <- extent && .frs_extent_add(conn, table, to)
+
   key <- .frs_persist_delete_key(to, table, wsg_code, cols_to, cols_from)
   if (overwrite) .frs_null_key_guard(conn, to, key, cols_added)
-  # The unique key (fresh#322): after the NULL-key guard, so a legacy target
+  # The unique keys (fresh#322): after the NULL-key guard, so a legacy target
   # sees that guard's message, and outside `if (overwrite)`, so an append is
   # held to it too. Autocommitted, before the overwrite's transaction opens.
   .frs_unique_key_ensure(conn, to, "species_code")
   list(key = key, lfid = lfid && "linear_feature_id" %in% cols_to,
+       extent = extent, extent_added = extent_added && existed,
        cols_to = cols_to, cols_from = cols_from)
 }
 
@@ -436,10 +450,9 @@ frs_sql_num <- function(x) {
 #'   the size parts (`channel_width`, `mad`, inherited or explicit)
 #'   become `(<size> OR EXISTS (<near_river_table row of that measure,
 #'   threshold and distance>))`. A rule with no size part gets the EXISTS
-#'   alone only from its own mapping. The EXISTS reads only
-#'   `s.id_segment` and `s.watershed_group_code`, never `s.mad_m3s` or
-#'   `s.channel_width` (link's validator substitutes those two by
-#'   pattern). Without a pair the size parts are appended last, cw before
+#'   alone only from its own mapping. The EXISTS reads only the key columns
+#'   of `s`, never `s.mad_m3s` or `s.channel_width` (link's validator
+#'   substitutes those two by pattern). Without a pair the size parts are appended last, cw before
 #'   mad, joined with `" AND "`, exactly as before (#259).
 #' @param csv_thresholds Named list with `gradient = c(min, max)`,
 #'   `channel_width = c(min, max)` and/or `mad_m3s = c(min, max)`, and
@@ -451,15 +464,16 @@ frs_sql_num <- function(x) {
 #' @param near_river_table Character or `NULL`. Schema-qualified table
 #'   written by [frs_near_river()]. Required when the rule carries
 #'   `near_river`.
-#' @param near_river_lfid Logical. Passed to [.frs_near_river_sql()]; see
-#'   there for why a shared table needs the parent segment in the match.
+#' @param near_river_lfid,near_river_extent Logical. Passed to
+#'   [.frs_near_river_sql()]; see there for what each matches on.
 #' @return Character. A parenthesized SQL predicate.
 #'   Returns `"(TRUE)"` if the rule has no predicates and no
 #'   thresholds to inherit (a wide-open rule).
 #' @noRd
 .frs_rule_to_sql <- function(rule, csv_thresholds = NULL,
                              near_river_table = NULL,
-                             near_river_lfid = FALSE) {
+                             near_river_lfid = FALSE,
+                             near_river_extent = FALSE) {
   parts <- character(0)
 
   # Use [[ ]] not $ to avoid partial matching: rule$edge_types
@@ -535,7 +549,8 @@ frs_sql_num <- function(x) {
     parts <- c(parts, size_parts)
   } else {
     near_sql <- .frs_near_river_sql(nr, near_river_table,
-                                    lfid = near_river_lfid)
+                                    lfid = near_river_lfid,
+                                    extent = near_river_extent)
     parts <- c(parts, if (length(size_parts) == 0) near_sql else
       sprintf("(%s OR %s)", paste(size_parts, collapse = " AND "), near_sql))
   }
@@ -656,9 +671,13 @@ frs_sql_num <- function(x) {
 #'   on a distance measured for a different segment (fresh#293). `FALSE`
 #'   builds exactly the predicate fresh 0.53.0 built, so a caller that does
 #'   not pass it is unaffected.
+#' @param extent Logical. Whether both also carry the two route measures, in
+#'   which case the match is on the extent instead of `id_segment`, as
+#'   [.frs_key_match()]'s is.
 #' @return Character SQL.
 #' @noRd
-.frs_near_river_sql <- function(nr, near_river_table, lfid = FALSE) {
+.frs_near_river_sql <- function(nr, near_river_table, lfid = FALSE,
+                                extent = FALSE) {
   nr <- .frs_near_river_normalize(nr)
   if (is.null(near_river_table)) {
     stop(paste0(
@@ -667,13 +686,23 @@ frs_sql_num <- function(x) {
       "and passes it"), call. = FALSE)
   }
   .frs_validate_identifier(near_river_table, "near_river_table")
+  segment <- if (extent) {
+    paste(sprintf("n.%s = s.%s", .frs_extent_cols(), .frs_extent_cols()),
+          collapse = " AND ")
+  } else {
+    "n.id_segment = s.id_segment"
+  }
   sprintf(paste0(
-    "EXISTS (SELECT 1 FROM %s n WHERE n.id_segment = s.id_segment ",
+    "EXISTS (SELECT 1 FROM %s n WHERE %s ",
     "AND n.watershed_group_code = s.watershed_group_code ",
     "%sAND n.measure = %s AND n.threshold = %s AND n.distance_max = %s ",
     "AND n.dist_m <= %s)"),
-    near_river_table,
-    if (lfid) "AND n.linear_feature_id = s.linear_feature_id " else "",
+    near_river_table, segment,
+    if (lfid && !extent) {
+      "AND n.linear_feature_id = s.linear_feature_id "
+    } else {
+      ""
+    },
     .frs_quote_string(nr[["measure"]]),
     .frs_sql_num(nr[["threshold"]]),
     .frs_sql_num(nr[["distance_max"]]),
@@ -689,19 +718,21 @@ frs_sql_num <- function(x) {
 #' @param rules List of rule lists. Empty list → `"FALSE"`.
 #' @param csv_thresholds Same as for [.frs_rule_to_sql()].
 #' @param near_river_table Same as for [.frs_rule_to_sql()].
-#' @param near_river_lfid Same as for [.frs_rule_to_sql()].
+#' @param near_river_lfid,near_river_extent Same as for [.frs_rule_to_sql()].
 #' @return Character. A parenthesized SQL predicate, or `"FALSE"`.
 #' @noRd
 .frs_rules_to_sql <- function(rules, csv_thresholds = NULL,
                               near_river_table = NULL,
-                              near_river_lfid = FALSE) {
+                              near_river_lfid = FALSE,
+                              near_river_extent = FALSE) {
   if (is.null(rules) || length(rules) == 0) {
     return("FALSE")
   }
   rule_sqls <- vapply(rules, .frs_rule_to_sql, character(1),
                       csv_thresholds = csv_thresholds,
                       near_river_table = near_river_table,
-                      near_river_lfid = near_river_lfid)
+                      near_river_lfid = near_river_lfid,
+                      near_river_extent = near_river_extent)
   paste0("(", paste(rule_sqls, collapse = " OR "), ")")
 }
 
@@ -1565,6 +1596,27 @@ frs_sql_num <- function(x) {
 }
 
 
+#' Every unique key fresh enforces on a table it writes
+#'
+#' The key on the id, and where the table carries the extent, a key on that
+#' (fresh#322). Neither stands in for the other. The id key refuses a second
+#' append of one job's ground even where the ground was cut elsewhere between
+#' the two; the extent key refuses one stretch of stream held twice under two
+#' ids, which the id key admits, and is the index the matches on the extent
+#' use.
+#'
+#' @inheritParams .frs_unique_key_cols
+#' @return List of character vectors, the id key first.
+#' @noRd
+.frs_unique_keys <- function(cols, extra = character()) {
+  keys <- list(.frs_unique_key_cols(cols, extra))
+  if (all(.frs_extent_cols() %in% cols)) {
+    keys <- c(keys, list(c(.frs_extent_cols(), extra)))
+  }
+  keys
+}
+
+
 #' Unique indexes and primary keys of a table, by their columns
 #'
 #' Read from `pg_index`, never by name: an index name is truncated at 63
@@ -1591,7 +1643,7 @@ frs_sql_num <- function(x) {
 }
 
 
-#' Ensure a table fresh writes carries a unique key, refusing duplicates
+#' Ensure a table fresh writes carries its unique keys, refusing duplicates
 #'
 #' Called by each writer before its overwrite transaction opens, and by
 #' [frs_habitat()]'s job bodies on an existing `to_streams` before they
@@ -1600,28 +1652,30 @@ frs_sql_num <- function(x) {
 #'
 #' 1. A connection that is not a `DBIConnection` (the mocks the unit tests
 #'    use) has no table to look at: return.
-#' 2. Any unique index or primary key already on the table: return, with no
-#'    DDL. Ours from an earlier run, or one its owner made -- link's persist
-#'    tables carry a primary key on `(id_segment, watershed_group_code)`, and
-#'    a table constrained by its owner keeps that owner's key alone (#322,
-#'    gate decision 3). Read first because `CREATE INDEX IF NOT EXISTS` takes
-#'    its SHARE lock before it looks, and that conflicts with another job's
-#'    open write.
-#' 3. A key column the table lacks (one a later `ALTER` adds): return. Its
-#'    rows will hold NULL there, which a unique index does not constrain.
-#' 4. Count duplicate key groups among rows with no NULL key column, and
-#'    refuse if there are any, before anything is deleted. A count, not a
-#'    failed `CREATE`, so a caller's open transaction is not aborted and the
-#'    refusal arrives as itself. Rows with a NULL key column are left out:
-#'    they are the staged backfill [.frs_null_key_guard()] describes, and the
-#'    index would not constrain them either.
-#' 5. Create the index, under a name that carries a hash of the table's oid
-#'    and qualified name, so two long names truncated alike cannot collide,
-#'    and neither can a table recreated under the name of one renamed away
-#'    (an index keeps its name through a rename). No `IF NOT EXISTS`: a clash
-#'    then raises rather than skipping silently. If the create raises --
-#'    another connection built it first -- read `pg_index` again and accept
-#'    the index that is there; otherwise re-raise.
+#' 2. A unique index or primary key on the table that is not one of its keys
+#'    here ([.frs_unique_keys()]): return, with no DDL. Its owner made it --
+#'    link's persist tables carry a primary key on `(id_segment,
+#'    watershed_group_code)` -- and a table constrained by its owner keeps
+#'    that owner's key alone (#322, gate decision 3).
+#' 3. Leave out each key the table already has, and each naming a column it
+#'    lacks (one a later `ALTER` adds). A table keyed by an earlier release
+#'    keeps that index and gains the other. Looked up rather than left to
+#'    `CREATE INDEX IF NOT EXISTS`, which takes its SHARE lock before it
+#'    looks, and that conflicts with another job's open write.
+#' 4. For every key left, count duplicate groups among rows with no NULL key
+#'    column, and refuse if there are any, before an index is built or
+#'    anything is deleted. A count, not a failed `CREATE`, so a caller's open
+#'    transaction is not aborted and the refusal arrives as itself. Rows with
+#'    a NULL key column are left out: they are the staged backfill
+#'    [.frs_null_key_guard()] describes, or rows from before the measures
+#'    ([.frs_extent_add()]), and the index would not constrain them either.
+#' 5. Create each index, under a name that carries a hash of the table's oid
+#'    and qualified name and the key, so two long names truncated alike cannot
+#'    collide, nor a table's two keys, nor a table recreated under the name of
+#'    one renamed away (an index keeps its name through a rename). No `IF NOT
+#'    EXISTS`: a clash then raises rather than skipping silently. If the
+#'    create raises -- another connection built it first -- read `pg_index`
+#'    again and accept that key if it is there; otherwise re-raise.
 #'
 #' @param conn A [DBI::DBIConnection-class] object.
 #' @param to Character. Schema-qualified table.
@@ -1631,7 +1685,7 @@ frs_sql_num <- function(x) {
 #'   beside `to`'s own. [frs_habitat()] passes the working table's, so a
 #'   `to_streams` that has not yet gained `linear_feature_id` is not keyed on
 #'   the pair: the key then names a column `to` lacks, and step 3 returns.
-#' @return The key columns, invisibly, or `stop()`.
+#' @return The keys, invisibly, or `stop()`.
 #' @noRd
 .frs_unique_key_ensure <- function(conn, to, extra = character(),
                                    cols = NULL) {
@@ -1639,14 +1693,53 @@ frs_sql_num <- function(x) {
   .frs_validate_identifier(to, "table")
   cols_to <- .frs_cols_of(conn, to)
   if (length(cols_to) == 0) return(invisible(NULL))
-  key <- .frs_unique_key_cols(unique(c(cols, cols_to)), extra)
+  keys <- .frs_unique_keys(unique(c(cols, cols_to)), extra)
 
-  if (length(.frs_unique_indexes(conn, to)) > 0) return(invisible(key))
-  if (!all(key %in% cols_to)) return(invisible(key))
+  among <- function(key, set) any(vapply(set, setequal, logical(1), key))
+  found <- .frs_unique_indexes(conn, to)
+  if (!all(vapply(found, among, logical(1), keys))) return(invisible(keys))
+  todo <- Filter(function(k) !among(k, found) && all(k %in% cols_to), keys)
 
-  key_q <- vapply(key, function(k) {
+  quoted <- lapply(todo, function(key) vapply(key, function(k) {
     as.character(DBI::dbQuoteIdentifier(conn, k))
-  }, character(1))
+  }, character(1)))
+  for (key_q in quoted) .frs_unique_key_check(conn, to, key_q)
+
+  for (i in seq_along(todo)) {
+    key_sql <- paste(quoted[[i]], collapse = ", ")
+    q <- DBI::dbGetQuery(conn, sprintf(
+      "SELECT c.relname AS rel,
+         md5(c.oid::text || '.' || n.nspname || '.' || c.relname || '.' || %s)
+           AS h
+       FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+       WHERE c.oid = to_regclass(%s)",
+      .frs_quote_string(paste(todo[[i]], collapse = ",")),
+      .frs_quote_string(to)))
+    idx <- paste0(substr(q$rel, 1, 40), "_uk_", substr(q$h, 1, 12))
+    tryCatch(
+      .frs_db_execute(conn, sprintf(
+        "CREATE UNIQUE INDEX %s ON %s (%s)",
+        DBI::dbQuoteIdentifier(conn, idx), to, key_sql)),
+      error = function(e) {
+        now <- tryCatch(.frs_unique_indexes(conn, to),
+                        error = function(e2) list())
+        if (!among(todo[[i]], now)) stop(e)
+      })
+  }
+  invisible(keys)
+}
+
+
+#' Refuse a table that holds one key twice
+#'
+#' Step 4 of [.frs_unique_key_ensure()].
+#'
+#' @param conn A [DBI::DBIConnection-class] object.
+#' @param to Character. Schema-qualified table.
+#' @param key_q Character vector. The key's columns, quoted as identifiers.
+#' @return NULL invisibly, or `stop()`.
+#' @noRd
+.frs_unique_key_check <- function(conn, to, key_q) {
   key_sql <- paste(key_q, collapse = ", ")
   not_null <- paste(key_q, "IS NOT NULL", collapse = " AND ")
   list_sql <- sprintf(
@@ -1662,23 +1755,7 @@ frs_sql_num <- function(x) {
       "re-run."), to, format(n_dup, big.mark = ","), key_sql, list_sql, to),
       call. = FALSE)
   }
-
-  q <- DBI::dbGetQuery(conn, sprintf(
-    "SELECT n.nspname AS sch, c.relname AS rel,
-       md5(c.oid::text || '.' || n.nspname || '.' || c.relname) AS h
-     FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-     WHERE c.oid = to_regclass(%s)", .frs_quote_string(to)))
-  idx <- paste0(substr(q$rel, 1, 40), "_uk_", substr(q$h, 1, 12))
-  tryCatch(
-    .frs_db_execute(conn, sprintf(
-      "CREATE UNIQUE INDEX %s ON %s (%s)",
-      DBI::dbQuoteIdentifier(conn, idx), to, key_sql)),
-    error = function(e) {
-      found <- tryCatch(.frs_unique_indexes(conn, to),
-                        error = function(e2) list())
-      if (length(found) == 0) stop(e)
-    })
-  invisible(key)
+  invisible(NULL)
 }
 
 
@@ -1850,6 +1927,174 @@ frs_sql_num <- function(x) {
 }
 
 
+#' The columns that say which stretch of stream a row is
+#'
+#' The parent segment and both route measures, the measures last. Unique on a
+#' streams table: 0 of 59.6 million rows shared one, and none held a NULL
+#' (`research/id_segment_identity.md`).
+#'
+#' @return Character vector.
+#' @noRd
+.frs_extent_cols <- function() {
+  c("linear_feature_id", "downstream_route_measure", "upstream_route_measure")
+}
+
+
+#' Do both tables carry the extent
+#'
+#' As [.frs_lfid_pair()] is for the parent: a match on the extent needs all
+#' three columns on both sides, and anything less is matched on the id.
+#'
+#' @inheritParams .frs_lfid_pair
+#' @return Logical scalar.
+#' @noRd
+.frs_extent_pair <- function(conn, a, b) {
+  all(.frs_extent_cols() %in% .frs_cols_of(conn, a)) &&
+    all(.frs_extent_cols() %in% .frs_cols_of(conn, b))
+}
+
+
+#' Whether rows written from a streams table will carry its extent
+#'
+#' Refuses a target the extent cannot be kept on, reading only columns, never
+#' rows:
+#'
+#' - a target that carries the parent and a measure while `table` lacks part
+#'   of the extent. Its rows would be written with NULL measures and then
+#'   matched on the id beside rows matched on the extent.
+#' - a target whose measure columns have another type than `table`'s. A
+#'   measure stored in fewer digits equals no segment's.
+#'
+#' @param conn A [DBI::DBIConnection-class] object.
+#' @param table Character. The working streams table.
+#' @param to Character. The habitat or `near_river` table, which may not
+#'   exist yet.
+#' @param remedy Character. What to do about `to`, for the message.
+#' @return `TRUE` when `table` carries the extent, or `stop()`.
+#' @noRd
+.frs_extent_fit <- function(conn, table, to, remedy) {
+  cols <- .frs_extent_cols()
+  measures <- cols[-1]
+  lacks <- setdiff(cols, .frs_cols_of(conn, table))
+  have <- .frs_cols_of(conn, to)
+  on_to <- intersect(measures, have)
+  if (length(lacks) > 0) {
+    if (length(on_to) > 0 && cols[1] %in% have) {
+      stop(sprintf(paste0(
+        "%s carries %s and %s has no %s, so the rows it writes there could ",
+        "not say which stretch of stream they describe. Add %s to %s, or %s."),
+        to, paste(on_to, collapse = " and "), table,
+        paste(lacks, collapse = " and "), paste(lacks, collapse = " and "),
+        table, remedy), call. = FALSE)
+    }
+    return(FALSE)
+  }
+  if (length(on_to) > 0) {
+    from <- .frs_col_types_of(conn, table)
+    into <- .frs_col_types_of(conn, to)
+    from <- from$type[match(on_to, from$col)]
+    into <- into$type[match(on_to, into$col)]
+    bad <- from != into
+    if (any(bad)) {
+      stop(sprintf(paste0(
+        "%s stores %s where %s has %s, so a measure copied into it would not ",
+        "equal the segment's. Change the column, or %s."), to,
+        paste(on_to[bad], into[bad], collapse = ", "), table,
+        paste(unique(from[bad]), collapse = ", "), remedy), call. = FALSE)
+    }
+  }
+  TRUE
+}
+
+
+#' Refuse a streams table whose extents do not identify its segments
+#'
+#' A NULL measure matches nothing, and two segments with one extent would
+#' each take the other's habitat rows. Nothing to check on a table that does
+#' not carry the extent.
+#'
+#' @param conn A [DBI::DBIConnection-class] object.
+#' @param table Character. The working streams table.
+#' @return NULL invisibly, or `stop()`.
+#' @noRd
+.frs_extent_required <- function(conn, table) {
+  cols <- .frs_extent_cols()
+  if (!inherits(conn, "DBIConnection") ||
+      !all(cols %in% .frs_cols_of(conn, table))) {
+    return(invisible(NULL))
+  }
+  key <- paste(cols, collapse = ", ")
+  is_null <- paste(cols[-1], "IS NULL", collapse = " OR ")
+  bad <- DBI::dbGetQuery(conn, sprintf(
+    "SELECT EXISTS (SELECT 1 FROM %s WHERE %s) AS is_null,
+       EXISTS (SELECT 1 FROM %s GROUP BY %s HAVING count(*) > 1) AS twice",
+    table, is_null, table, key))
+  if (isTRUE(bad$is_null)) {
+    stop(sprintf(paste0(
+      "%s holds rows with NULL in %s, so no habitat row could be matched to ",
+      "them. List them with:\n  SELECT * FROM %s WHERE %s"),
+      table, paste(cols[-1], collapse = " or "), table, is_null),
+      call. = FALSE)
+  }
+  if (isTRUE(bad$twice)) {
+    stop(sprintf(paste0(
+      "%s holds more than one row with the same %s, so a habitat row could ",
+      "not say which it describes. List them with:\n  ",
+      "SELECT %s, count(*) FROM %s GROUP BY %s HAVING count(*) > 1"),
+      table, key, key, table, key), call. = FALSE)
+  }
+  invisible(NULL)
+}
+
+
+#' Give a habitat or `near_river` table the two measures, typed as the source's
+#'
+#' For a new table and for one an earlier release wrote alike. Rows already
+#' there read NULL, which no match on the extent finds, until they are written
+#' again.
+#'
+#' @param conn A [DBI::DBIConnection-class] object.
+#' @param table Character. The working streams table, which carries both.
+#' @param to Character. The table to add them to.
+#' @return `TRUE` when a column was added, invisibly.
+#' @noRd
+.frs_extent_add <- function(conn, table, to) {
+  types <- .frs_col_types_of(conn, table)
+  new <- setdiff(.frs_extent_cols()[-1], .frs_cols_of(conn, to))
+  if (length(new) > 0) {
+    .frs_db_execute(conn, sprintf("ALTER TABLE %s %s", to,
+      paste("ADD COLUMN IF NOT EXISTS", new, types$type[match(new, types$col)],
+            collapse = ", ")))
+  }
+  invisible(length(new) > 0)
+}
+
+
+#' Say how many rows of an older habitat table wait to be classified again
+#'
+#' Run once, as the run that added the measures ends (fresh#322, gate
+#' decision 5). Never stops a run: the rows are kept, and nothing reads them.
+#'
+#' @param conn A [DBI::DBIConnection-class] object.
+#' @param to Character. The habitat table.
+#' @return NULL invisibly.
+#' @noRd
+.frs_extent_waiting <- function(conn, to) {
+  n <- tryCatch(DBI::dbGetQuery(conn, sprintf(
+    "SELECT count(*)::float8 AS n FROM %s WHERE %s", to,
+    paste(.frs_extent_cols()[-1], "IS NULL", collapse = " OR ")))$n,
+    error = function(e) 0)
+  if (n > 0) {
+    message(sprintf(paste0(
+      "%s was written before habitat rows carried their segment's route ",
+      "measures. %s row(s) in it still hold none, and nothing in fresh ",
+      "matches them to a segment until their ground and species are ",
+      "classified again."), to, format(n, big.mark = ",", scientific = FALSE)))
+  }
+  invisible(NULL)
+}
+
+
 #' The join predicate matching a habitat-style row to its stream segment
 #'
 #' `(id_segment, watershed_group_code)` was a sound key on a shared habitat or
@@ -1867,14 +2112,31 @@ frs_sql_num <- function(x) {
 #' that still spells one inline.
 #'
 #' @param hab,streams Character. The two table aliases in the statement.
+#' Where both tables carry the two route measures as well, the match is on the
+#' **extent**: the parent and both measures, in place of `id_segment`
+#' (fresh#322, fresh#300). An id says which piece of a parent a row was
+#' written for only until another run breaks that parent elsewhere; the
+#' measures say it whatever run wrote the row. A row left from an earlier cut
+#' then matches the segment it describes, if there still is one, and nothing
+#' otherwise. Measures are compared exactly: a habitat row's are copied from
+#' the segment's, so equal segments have equal bits.
+#'
 #' @param lfid Logical. Whether both tables carry `linear_feature_id`. A
 #'   network that is not the Freshwater Atlas has only `id_segment`.
+#' @param extent Logical. Whether both carry the whole extent
+#'   ([.frs_extent_pair()]). No default: a site that left it out would match
+#'   on the id with nothing to show for it.
 #' @return Character scalar: a SQL conjunction, no leading or trailing `AND`.
 #' @noRd
-.frs_key_match <- function(hab, streams, lfid) {
-  stopifnot(is.logical(lfid), length(lfid) == 1, !is.na(lfid))
-  parts <- c("id_segment", "watershed_group_code",
-             if (lfid) "linear_feature_id")
+.frs_key_match <- function(hab, streams, lfid, extent) {
+  stopifnot(is.logical(lfid), length(lfid) == 1, !is.na(lfid),
+            is.logical(extent), length(extent) == 1, !is.na(extent),
+            lfid || !extent)
+  parts <- if (extent) {
+    c(.frs_extent_cols(), "watershed_group_code")
+  } else {
+    c("id_segment", "watershed_group_code", if (lfid) "linear_feature_id")
+  }
   paste(sprintf("%s.%s = %s.%s", hab, parts, streams, parts),
         collapse = "\n       AND ")
 }
