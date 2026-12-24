@@ -44,10 +44,10 @@ The owner has nothing to decide.
 
 ## Phase 2: Batch 22, prove each guard
 
-- [ ] Before building: the backlog's members re-check for batch 22, as /planning-init step 4 gives it
-- [ ] `dev/mutation_sweep_sites_feature_index.csv`: the five present sites still resolve; add one for each new guard: the lookup itself, the segment's top (`upstream_route_measure` in place of the next start), the filter before the join, the carried `ctid`, each refusal, the refusals before the `DROP`, and the count. A site in the new internal names that function in `within`
-- [ ] Run the sweep for this one test file: every site caught, none skipped. One sweep at a time on the database, as its header says
-- [ ] `NEWS.md`, under `# fresh (development version)`: one bullet
+- [x] Before building: the backlog's members re-check for batch 22, as /planning-init step 4 gives it
+- [x] `dev/mutation_sweep_sites_feature_index.csv`: the five present sites still resolve; add one for each new guard: the lookup itself, the segment's top (`upstream_route_measure` in place of the next start), the filter before the join, the carried `ctid`, each refusal, the refusals before the `DROP`, and the count. A site in the new internal names that function in `within`
+- [x] Run the sweep for this one test file: every site caught, none skipped. One sweep at a time on the database, as its header says
+- [x] `NEWS.md`, under `# fresh (development version)`: one bullet
 
 ## Phase 3: Batch 23, the two scripts read the walk again (#399)
 

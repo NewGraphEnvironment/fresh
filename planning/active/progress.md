@@ -94,3 +94,7 @@ built on 2026-12-24 by the plan session: PLAN-GATE pass 403-backlog-move-19-the-
 
 - Both scripts capture `.frs_db_get()`; the prefilter script's old form still captures `frs_db_query()`
 - SALR, one view each: the prefilter script's four runs give one digest, the other's ten runs over five forms give one. The server was busy (`others_active` above 0), so the seconds in these two logs are not timings
+
+## Phase 2, 2026-12-24
+
+- Mutation sweep of `test-frs_feature_index.R`: 20 sites (5 old, 15 new), every one caught, none skipped, both baselines clean
