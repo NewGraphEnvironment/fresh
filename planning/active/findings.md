@@ -242,3 +242,21 @@ habitat row's id onward, now carries the streams row's.
 
 20 `.frs_key_match()` calls: 19 take `extent`, one (`.frs_cluster_extra()`) a literal
 `FALSE`.
+
+### Notes carried into the next phases
+
+- Two fwapg databases were reachable and idle on 2026-12-24. Both hold the ADMS, BULK,
+  KISP, KOTL and MORR stream rows, so Phase 4's large group can be built on either.
+- link's `main` was at b3b2dacd on 2026-12-24 (the plan read 750690a8), with fresh still
+  pinned at v0.61.3. Phase 4 lists what it reaches from the newer commit.
+- link's habitat joins (`lnk_compare_run()`, `lnk_compare_rollup()`) name their columns and
+  join on `id_segment`, so two more columns on a habitat table reach none of them. Its
+  validator calls `frs_habitat_predicates()` with `near_river_table` and `near_river_lfid`
+  only, so `near_river_extent` must keep a default.
+- `R/frs_cluster.R` on the extent arm: each intermediate selects `s.id_segment` in place of
+  `h.id_segment` and adds `s.upstream_route_measure`; the phase 1 `connect_extra` protection
+  in `.frs_cluster_both()` matches on the intermediate's alias, not on `h`.
+- `.frs_connected_waterbody()`: the `q.id_segment = h.id_segment` test becomes
+  `s.id_segment` on the extent arm.
+- The fixtures `pg_temp.nr_streams` and `pg_temp.bkt_streams` carry no
+  `upstream_route_measure`, so today's tests stay on the id arm. Phase 2's fixtures add it.
