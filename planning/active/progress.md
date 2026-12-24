@@ -119,3 +119,8 @@ mandate; the merge stays with me.
   runs twice at once.
 - Lints against main: 200 more, all `indentation_linter` or `brace_linter`, but for two
   `object_usage_linter` on test helpers.
+- Round 1's five findings fixed. The measures are added to a habitat table only once nothing in
+  the target's checks can refuse it; `frs_habitat()` counts the waiting rows once, after its last
+  job, on one worker or several; an index's `INCLUDE` columns are not read as its key; the audit
+  script knows both keys; NEWS, CLAUDE.md and the docs say which tables get what. The two-worker
+  test passes on an installed copy, not skipped.

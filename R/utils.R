@@ -184,14 +184,19 @@
       to_name, to))
   }
 
-  extent_added <- extent && .frs_extent_add(conn, table, to)
-
   key <- .frs_persist_delete_key(to, table, wsg_code, cols_to, cols_from)
   if (overwrite) .frs_null_key_guard(conn, to, key, cols_added)
   # The unique keys (fresh#322): after the NULL-key guard, so a legacy target
   # sees that guard's message, and outside `if (overwrite)`, so an append is
   # held to it too. Autocommitted, before the overwrite's transaction opens.
   .frs_unique_key_ensure(conn, to, "species_code")
+
+  # The measures last, once nothing here can refuse the target any more: only
+  # the call that adds them says how many rows still wait for theirs, and a
+  # refusal after the ALTER would leave no later call to say it. Then the key
+  # on the extent, which the call above could not build without them.
+  extent_added <- extent && .frs_extent_add(conn, table, to)
+  if (extent_added) .frs_unique_key_ensure(conn, to, "species_code")
   list(key = key, lfid = lfid && "linear_feature_id" %in% cols_to,
        extent = extent, extent_added = extent_added && existed,
        cols_to = cols_to, cols_from = cols_from)
@@ -1622,7 +1627,8 @@ frs_sql_num <- function(x) {
 #' Read from `pg_index`, never by name: an index name is truncated at 63
 #' bytes, so two tables can share one, and a table may carry its owner's key
 #' under any name. Only an index that constrains every row counts: valid,
-#' with no predicate and no expression column.
+#' with no predicate and no expression column. A column an index only
+#' `INCLUDE`s is not part of what it keeps unique, so it is left out.
 #'
 #' @param conn A [DBI::DBIConnection-class] object.
 #' @param to Character. Table name.
@@ -1633,6 +1639,7 @@ frs_sql_num <- function(x) {
     "SELECT array_to_string(ARRAY(
        SELECT a.attname FROM unnest(i.indkey) WITH ORDINALITY k(attnum, ord)
        JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum
+       WHERE k.ord <= i.indnkeyatts
        ORDER BY k.ord), ',') AS cols
      FROM pg_index i
      WHERE i.indrelid = to_regclass(%s)
@@ -1652,11 +1659,12 @@ frs_sql_num <- function(x) {
 #'
 #' 1. A connection that is not a `DBIConnection` (the mocks the unit tests
 #'    use) has no table to look at: return.
-#' 2. A unique index or primary key on the table that is not one of its keys
-#'    here ([.frs_unique_keys()]): return, with no DDL. Its owner made it --
-#'    link's persist tables carry a primary key on `(id_segment,
+#' 2. A unique index or primary key on the table whose columns are not one of
+#'    its keys here ([.frs_unique_keys()]): return, with no DDL. Its owner
+#'    made it -- link's persist tables carry a primary key on `(id_segment,
 #'    watershed_group_code)` -- and a table constrained by its owner keeps
-#'    that owner's key alone (#322, gate decision 3).
+#'    that owner's key alone (#322, gate decision 3). One on the same columns
+#'    as a key here is that key, whoever made it.
 #' 3. Leave out each key the table already has, and each naming a column it
 #'    lacks (one a later `ALTER` adds). A table keyed by an earlier release
 #'    keeps that index and gains the other. Looked up rather than left to
@@ -2075,23 +2083,44 @@ frs_sql_num <- function(x) {
 #' Run once, as the run that added the measures ends (fresh#322, gate
 #' decision 5). Never stops a run: the rows are kept, and nothing reads them.
 #'
+#' The message has its own class, because one [frs_habitat()] run is many
+#' [frs_habitat_classify()] calls: it drops theirs, each counted while later
+#' jobs still had rows to rewrite, and counts once itself.
+#'
 #' @param conn A [DBI::DBIConnection-class] object.
 #' @param to Character. The habitat table.
 #' @return NULL invisibly.
 #' @noRd
 .frs_extent_waiting <- function(conn, to) {
+  # A run that failed before the ALTER has nothing to count, and naming a
+  # column that is not there would abort a caller's open transaction.
+  if (.frs_extent_older(conn, to)) return(invisible(NULL))
   n <- tryCatch(DBI::dbGetQuery(conn, sprintf(
     "SELECT count(*)::float8 AS n FROM %s WHERE %s", to,
     paste(.frs_extent_cols()[-1], "IS NULL", collapse = " OR ")))$n,
     error = function(e) 0)
   if (n > 0) {
-    message(sprintf(paste0(
+    said <- sprintf(paste0(
       "%s was written before habitat rows carried their segment's route ",
       "measures. %s row(s) in it still hold none, and nothing in fresh ",
       "matches them to a segment until their ground and species are ",
-      "classified again."), to, format(n, big.mark = ",", scientific = FALSE)))
+      "classified again.\n"), to, format(n, big.mark = ",", scientific = FALSE))
+    message(structure(class = c("frs_extent_waiting", "message", "condition"),
+                      list(message = said, call = NULL)))
   }
   invisible(NULL)
+}
+
+
+#' Is this a habitat table from before rows carried the measures
+#'
+#' @param conn A [DBI::DBIConnection-class] object.
+#' @param to Character. The habitat table, which may not exist.
+#' @return Logical scalar; `FALSE` for a table that does not exist.
+#' @noRd
+.frs_extent_older <- function(conn, to) {
+  cols <- .frs_cols_of(conn, to)
+  length(cols) > 0 && !all(.frs_extent_cols()[-1] %in% cols)
 }
 
 

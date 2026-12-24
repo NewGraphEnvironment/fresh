@@ -49,7 +49,7 @@
 #'   not. One written by an earlier release, without them, gains them: rows
 #'   this call does not replace keep their flags, hold NULL measures, and are
 #'   matched to no segment until their ground and species are classified
-#'   again. A message gives their count.
+#'   again. The call that adds the columns gives their count in a message.
 #' @param species Character vector. Species codes to classify
 #'   (e.g. `c("CO", "BT")`). A code given twice is classified once.
 #' @param params Named list from [frs_params()]. Default reads from
@@ -124,8 +124,8 @@
 #'   has no `linear_feature_id`. Where the rows carry the measures there is a
 #'   second, on `(linear_feature_id, downstream_route_measure,
 #'   upstream_route_measure)` plus the same columns. They are built on the
-#'   first write to a table that has no unique index of its own. So `overwrite = FALSE` over ground the table
-#'   already holds raises a duplicate-key error and writes nothing (a row
+#'   first write to a table that has no unique index on other columns. So
+#'   `overwrite = FALSE` over ground the table already holds raises a duplicate-key error and writes nothing (a row
 #'   with NULL in a key column is not constrained), and a
 #'   table that already holds duplicate keys is refused, with the query that
 #'   lists them, before anything is deleted.
@@ -313,8 +313,8 @@ frs_habitat_classify <- function(conn, table, to,
   # refused only after that write (fresh#293 review, O2).
   .frs_group_required(conn, table)
   tgt <- .frs_habitat_target(conn, table, to, wsg_code, overwrite)
-  # As the call ends, whether or not it succeeds: this is the only run that
-  # knows the columns are new.
+  # As the call ends, whether or not it succeeds from here: this is the only
+  # call that knows the columns are new.
   if (tgt$extent_added) on.exit(.frs_extent_waiting(conn, to), add = TRUE)
 
   # Ensure input tables are indexed — critical when called directly

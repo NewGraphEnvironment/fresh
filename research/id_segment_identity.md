@@ -246,7 +246,7 @@ working habitat table on every run.
 ## The unique keys fresh enforces (#322)
 
 Since #322, the three tables fresh writes carry unique indexes, built on the
-first write to a table that has no unique index or primary key of its own:
+first write to a table that has no unique index or primary key on other columns:
 
 | table | carries `linear_feature_id` | a network without it |
 |---|---|---|
@@ -275,7 +275,7 @@ can equal the other's base `linear_feature_id` (the 81 of 275 above), so valid
 data violates it. On the 432 tables audited on three databases on 2026-12-04, no
 table held a duplicate under either key, and none held a NULL in a key column.
 
-A table its owner already keyed keeps its own key and gets neither: link's persist
+A table its owner keyed on other columns keeps that key and gets neither: link's persist
 tables carry their primary key, and fresh builds no index on a table link maintains. A table
 that already holds duplicate keys is refused on every write, with the query that
 lists them. A row with a NULL in a key column is not constrained (#353 records one

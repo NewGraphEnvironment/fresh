@@ -83,14 +83,14 @@ the groups not yet re-run.
 The table gets a unique index on \verb{(linear_feature_id, id_segment)} and
 one on \verb{(linear_feature_id, downstream_route_measure, upstream_route_measure)}, or one on \verb{(id_segment, watershed_group_code)}
 without \code{linear_feature_id}, unless it already carries a unique index or
-primary key of its own. An existing
-table holding duplicate keys is refused before the run classifies, so the
+primary key on other columns. An existing table holding duplicate keys is refused before the run classifies, so the
 shared habitat tables are not rewritten first.}
 
 \item{to_habitat}{Character or \code{NULL}. Schema-qualified table for
 habitat classifications. Long format: one row per segment x species.
 Has the columns and unique indexes of \code{\link[=frs_habitat_classify]{frs_habitat_classify()}}'s \code{to},
-and an existing table is treated as it says there.}
+and an existing table is treated as it says there, the message about
+rows without measures being given once, after the last job.}
 
 \item{break_sources}{List of additional break source specs (falls,
 crossings, etc.), or \code{NULL}. Gradient access barriers are generated

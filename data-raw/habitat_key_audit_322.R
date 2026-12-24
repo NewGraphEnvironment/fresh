@@ -137,6 +137,7 @@ uidx <- DBI::dbGetQuery(conn, "
     array_to_string(ARRAY(
       SELECT a.attname FROM unnest(i.indkey) WITH ORDINALITY k(attnum, ord)
       JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum
+      WHERE k.ord <= i.indnkeyatts
       ORDER BY k.ord), ',') AS cols
   FROM pg_index i
   WHERE i.indisunique AND i.indisvalid AND i.indpred IS NULL
@@ -186,10 +187,15 @@ old_rows <- lapply(which(cand$shape != "streams"), function(i) {
   q <- qid(cand$sch[i], cand$tbl[i])
   cc <- cols_of(cand$sch[i], cand$tbl[i])$col
   u <- uidx$cols[uidx$oid == cand$oid[i]]
-  ours <- c(if (cand$has_lfid[i]) c("linear_feature_id", "id_segment") else
-              c("id_segment", "watershed_group_code"),
-            extra_of(cand$shape[i]))
-  owner <- any(!vapply(strsplit(u, ","), setequal, logical(1), ours))
+  # fresh's own keys: the one on the id, and the one on the extent
+  ours <- lapply(list(
+    if (cand$has_lfid[i]) c("linear_feature_id", "id_segment") else
+      c("id_segment", "watershed_group_code"),
+    c("linear_feature_id", "downstream_route_measure",
+      "upstream_route_measure")), c, extra_of(cand$shape[i]))
+  owner <- !all(vapply(strsplit(u, ","), function(k) {
+    any(vapply(ours, setequal, logical(1), k))
+  }, logical(1)))
   n <- DBI::dbGetQuery(conn, sprintf(
     "SELECT count(*)::double precision AS n FROM %s", q))$n
   data.frame(shape = cand$shape[i], has_lfid = cand$has_lfid[i],

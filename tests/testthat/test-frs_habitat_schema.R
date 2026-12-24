@@ -112,6 +112,61 @@ test_that("with the option unset, frs_habitat() writes to working", {
   expect_identical(n, 1L)
 })
 
+# Two subtrees in two watershed groups: one AOI, two jobs.
+two_group_aoi <- sprintf("(%s OR wscode_ltree <@ '%s'::ltree)", burton_aoi,
+                         "100.190442.999098.995997.088471.347746")
+two_groups <- function(conn) {
+  DBI::dbGetQuery(conn, paste(
+    "SELECT DISTINCT watershed_group_code AS w",
+    "FROM whse_basemapping.fwa_stream_networks_sp WHERE", two_group_aoi))$w
+}
+
+# Make `hab` a table from before rows carried the measures, holding three rows
+# of a species the next run does not classify.
+habitat_older <- function(conn, hab) {
+  DBI::dbExecute(conn, sprintf("DELETE FROM %s WHERE species_code = 'BT'", hab))
+  DBI::dbExecute(conn, sprintf(
+    "INSERT INTO %1$s SELECT (jsonb_populate_record(t,
+       '{\"species_code\": \"BT\"}')).* FROM %1$s t
+     WHERE ctid = ANY(ARRAY(SELECT ctid FROM %1$s
+       ORDER BY linear_feature_id, id_segment LIMIT 3))", hab))
+  DBI::dbExecute(conn, sprintf("ALTER TABLE %s
+    DROP COLUMN downstream_route_measure, DROP COLUMN upstream_route_measure",
+    hab))
+}
+
+# Every message a call raises, as text.
+messages_of <- function(expr) {
+  said <- character()
+  withCallingHandlers(expr, message = function(m) {
+    said <<- c(said, conditionMessage(m))
+    invokeRestart("muffleMessage")
+  })
+  said
+}
+
+test_that("a run of several jobs counts the rows left without measures once", {
+  # fresh#322: each job rewrites its own group, so a count taken as the first
+  # one ends would hold the second group's rows too.
+  skip_if_not(.frs_db_available(), "DB not available")
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  DBI::dbExecute(conn, "SET client_min_messages = warning")
+  schema <- local_frs_test_schema()
+  groups <- two_groups(conn)
+  skip_if_not(length(groups) == 2L, "the two subtrees are not two groups here")
+  hab <- paste0(schema, ".hab_older")
+  run <- function() {
+    frs_habitat(conn, wsg = groups, aoi = two_group_aoi, species = "CO",
+                to_streams = NULL, to_habitat = hab, verbose = FALSE)
+  }
+  expect_length(messages_of(run()), 0)
+  habitat_older(conn, hab)
+  said <- messages_of(run())
+  expect_length(said, 1)
+  expect_match(said, "3 row(s) in it", fixed = TRUE)
+})
+
 test_that("two workers write two groups into one shared habitat table", {
   # fresh#322: two jobs writing one shared habitat table, each ensuring its
   # unique keys. Runs the INSTALLED fresh, as the test above does; see there
@@ -129,17 +184,16 @@ test_that("two workers write two groups into one shared habitat table", {
   conn <- frs_db_conn()
   on.exit(DBI::dbDisconnect(conn))
   schema <- local_frs_test_schema()
-  shul <- "100.190442.999098.995997.088471.347746"
-  aoi <- sprintf("(%s OR wscode_ltree <@ '%s'::ltree)", burton_aoi, shul)
-  groups <- DBI::dbGetQuery(conn, paste(
-    "SELECT DISTINCT watershed_group_code AS w",
-    "FROM whse_basemapping.fwa_stream_networks_sp WHERE", aoi))$w
+  groups <- two_groups(conn)
   skip_if_not(length(groups) == 2L, "the two subtrees are not two groups here")
   hab <- paste0(schema, ".hab_shared")
 
-  res <- frs_habitat(conn, wsg = groups, aoi = aoi, species = "CO",
-                     to_streams = NULL, to_habitat = hab, workers = 2,
-                     password = Sys.getenv("PGPASSWORD"), verbose = FALSE)
+  run <- function() {
+    frs_habitat(conn, wsg = groups, aoi = two_group_aoi, species = "CO",
+                to_streams = NULL, to_habitat = hab, workers = 2,
+                password = Sys.getenv("PGPASSWORD"), verbose = FALSE)
+  }
+  res <- run()
   expect_gt(sum(res$n_segments), 0L)
   got <- DBI::dbGetQuery(conn, sprintf(
     "SELECT count(DISTINCT watershed_group_code)::int AS g FROM %s", hab))$g
@@ -154,4 +208,12 @@ test_that("two workers write two groups into one shared habitat table", {
     "SELECT count(*)::int AS n FROM %s WHERE downstream_route_measure IS NULL
        OR upstream_route_measure IS NULL OR linear_feature_id IS NULL",
     hab))$n, 0L)
+
+  # What a worker says reaches nobody, so the run counts the rows left
+  # without measures itself.
+  DBI::dbExecute(conn, "SET client_min_messages = warning")
+  habitat_older(conn, hab)
+  said <- messages_of(run())
+  expect_length(said, 1)
+  expect_match(said, "3 row(s) in it", fixed = TRUE)
 })

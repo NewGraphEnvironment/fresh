@@ -252,16 +252,27 @@ test_that("a table its owner keyed gains neither index", {
   conn <- frs_db_conn()
   on.exit(DBI::dbDisconnect(conn))
   e322_nr_streams(conn)
-  e322_drop(conn, "pg_temp.e322_own")
-  e322_classify(conn, "pg_temp.e322_own")
-  for (idx in names(e322_keys(conn, "pg_temp.e322_own"))) {
-    DBI::dbExecute(conn, sprintf("DROP INDEX %s", idx))
+  unkeyed <- function() {
+    e322_drop(conn, "pg_temp.e322_own")
+    e322_classify(conn, "pg_temp.e322_own")
+    for (idx in names(e322_keys(conn, "pg_temp.e322_own"))) {
+      DBI::dbExecute(conn, sprintf("DROP INDEX %s", idx))
+    }
   }
+  unkeyed()
   DBI::dbExecute(conn, "ALTER TABLE pg_temp.e322_own
     ADD PRIMARY KEY (id_segment, watershed_group_code, species_code)")
   e322_classify(conn, "pg_temp.e322_own")
   expect_identical(unname(e322_keys(conn, "pg_temp.e322_own")),
     list(sort(c("id_segment", "watershed_group_code", "species_code"))))
+
+  # A column an index only INCLUDEs is not part of the owner's key, though
+  # with it the columns would be the ones fresh's key has.
+  unkeyed()
+  DBI::dbExecute(conn, "CREATE UNIQUE INDEX ON pg_temp.e322_own
+    (id_segment, species_code) INCLUDE (linear_feature_id)")
+  e322_classify(conn, "pg_temp.e322_own")
+  expect_length(e322_keys(conn, "pg_temp.e322_own"), 1)
 })
 
 test_that("two connections ensuring both keys: no second DDL, and only this key ends a race", {
@@ -467,6 +478,27 @@ test_that("an older habitat table gains the columns, keeps its rows and says how
   expect_no_message(e322_classify(conn, to, species = c("CH", "CO")))
   expect_length(null_sp(), 0)
   expect_identical(e322_n(conn, to), 2L * n_seg)
+
+  # A call refused over what the table holds has not used up the message: it
+  # leaves the table without the columns, for the next call to add.
+  older()
+  has_measures <- function() {
+    "downstream_route_measure" %in% .frs_cols_of(conn, to)
+  }
+  for (idx in names(e322_keys(conn, to))) {
+    DBI::dbExecute(conn, sprintf("DROP INDEX %s", idx))
+  }
+  DBI::dbExecute(conn, "INSERT INTO pg_temp.e322_old
+    SELECT * FROM pg_temp.e322_old WHERE species_code = 'CO'
+    ORDER BY linear_feature_id, id_segment LIMIT 1")
+  expect_error(e322_classify(conn, to, species = "CO"), "share one key")
+  expect_false(has_measures())
+  DBI::dbExecute(conn, "DELETE FROM pg_temp.e322_old WHERE species_code = 'CO'")
+  expect_message(e322_classify(conn, to, species = "CO"),
+                 sprintf("%d row", n_seg))
+  expect_true(has_measures())
+  # Both keys are there, though the first look came before the columns.
+  expect_length(e322_keys(conn, to), 2)
 })
 
 test_that("near_river rows for other ground wait in an older table", {

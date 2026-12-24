@@ -41,7 +41,7 @@ carries them. A \code{to} that has the measures refuses a \code{table} that does
 not. One written by an earlier release, without them, gains them: rows
 this call does not replace keep their flags, hold NULL measures, and are
 matched to no segment until their ground and species are classified
-again. A message gives their count.}
+again. The call that adds the columns gives their count in a message.}
 
 \item{species}{Character vector. Species codes to classify
 (e.g. \code{c("CO", "BT")}). A code given twice is classified once.}
@@ -124,8 +124,8 @@ too.
 \verb{(id_segment, watershed_group_code)} plus the same columns where \code{table}
 has no \code{linear_feature_id}. Where the rows carry the measures there is a
 second, on \verb{(linear_feature_id, downstream_route_measure, upstream_route_measure)} plus the same columns. They are built on the
-first write to a table that has no unique index of its own. So \code{overwrite = FALSE} over ground the table
-already holds raises a duplicate-key error and writes nothing (a row
+first write to a table that has no unique index on other columns. So
+\code{overwrite = FALSE} over ground the table already holds raises a duplicate-key error and writes nothing (a row
 with NULL in a key column is not constrained), and a
 table that already holds duplicate keys is refused, with the query that
 lists them, before anything is deleted.}

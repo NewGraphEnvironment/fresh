@@ -56,3 +56,6 @@
 "322x index name carries key","R/utils.R","c.relname || '.' || %s)","1","substitute","c.relname || '.' || left(%s, 0))",".frs_unique_key_ensure"
 "322x duplicate check runs","R/utils.R","  for (key_q in quoted) .frs_unique_key_check(conn, to, key_q)","1","substitute","",".frs_unique_key_ensure"
 "322x direct overlay names measures","R/frs_habitat_overlay.R","        !all(measures %in% by)) {","1","substitute","        FALSE) {","frs_habitat_overlay"
+"322x measures added after the refusals","R/utils.R","  key <- .frs_persist_delete_key(to, table, wsg_code, cols_to, cols_from)","1","substitute","  if (extent) .frs_extent_add(conn, table, to); key <- .frs_persist_delete_key(to, table, wsg_code, cols_to, cols_from)",".frs_habitat_target"
+"322x extent key follows the measures","R/utils.R","  if (extent_added) .frs_unique_key_ensure(conn, to, ""species_code"")","1","substitute","",".frs_habitat_target"
+"322x INCLUDE columns are not key columns","R/utils.R","       WHERE k.ord <= i.indnkeyatts","1","substitute","",".frs_unique_indexes"

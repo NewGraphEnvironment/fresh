@@ -81,13 +81,13 @@
 #'   one on `(linear_feature_id, downstream_route_measure,
 #'   upstream_route_measure)`, or one on `(id_segment, watershed_group_code)`
 #'   without `linear_feature_id`, unless it already carries a unique index or
-#'   primary key of its own. An existing
-#'   table holding duplicate keys is refused before the run classifies, so the
+#'   primary key on other columns. An existing table holding duplicate keys is refused before the run classifies, so the
 #'   shared habitat tables are not rewritten first.
 #' @param to_habitat Character or `NULL`. Schema-qualified table for
 #'   habitat classifications. Long format: one row per segment x species.
 #'   Has the columns and unique indexes of [frs_habitat_classify()]'s `to`,
-#'   and an existing table is treated as it says there.
+#'   and an existing table is treated as it says there, the message about
+#'   rows without measures being given once, after the last job.
 #' @param break_sources List of additional break source specs (falls,
 #'   crossings, etc.), or `NULL`. Gradient access barriers are generated
 #'   automatically from species parameters.
@@ -640,6 +640,17 @@ frs_habitat <- function(conn, wsg = NULL,
                stringsAsFactors = FALSE)
   }
 
+  # A habitat table from before rows carried the measures gains them from
+  # whichever job reaches it first. How many rows are left without is only
+  # known after the last one, and a message raised on a worker reaches nobody,
+  # so the count is taken here, once, whether or not the run succeeds
+  # (fresh#322).
+  older <- Filter(function(tbl) .frs_extent_older(conn, tbl),
+    if (!is.null(to_habitat)) to_habitat else
+      vapply(wsg_specs, function(spec) paste0(spec$streams_tbl, "_habitat"),
+             character(1)))
+  on.exit(for (tbl in older) .frs_extent_waiting(conn, tbl), add = TRUE)
+
   # -- Run jobs ---------------------------------------------------------------
   if (use_parallel) {
     if (verbose) cat("\nRunning ", length(wsg_specs), " job(s) on ",
@@ -805,7 +816,7 @@ frs_habitat <- function(conn, wsg = NULL,
     }
   } else {
     result_list <- lapply(wsg_specs, function(spec) {
-      res <- .run_job(spec, conn_params = NULL,
+      res <- withCallingHandlers(.run_job(spec, conn_params = NULL,
         break_sources = break_sources,
         breaks_gradient = breaks_gradient,
         breaks_gradient_exits = breaks_gradient_exits,
@@ -814,7 +825,8 @@ frs_habitat <- function(conn, wsg = NULL,
         params = params, params_fresh = params_fresh,
         params_method = params_method,
         to_streams = to_streams, to_habitat = to_habitat, to_barriers = to_barriers,
-        verbose = verbose)
+        verbose = verbose),
+        frs_extent_waiting = function(m) invokeRestart("muffleMessage"))
       if (verbose) {
         cat("  ", res$label, ": ", res$n_segments, " segs, ",
             res$n_species, " spp, ", round(res$elapsed_s, 1), "s\n", sep = "")
