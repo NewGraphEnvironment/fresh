@@ -155,3 +155,8 @@ mandate; the merge stays with me.
 - Round 4 (`review-round4.md`): one finding, inside round 3's fix. A count that fails in a
   caller's own open transaction aborted it, and the caller's commit then undid the run without a
   word. The count is taken under a savepoint now. No other one-time signal found.
+- Round 5 (`review-round5.md`), the closing enumeration: 951 runs over the transaction, table,
+  failure and caller states of `.frs_extent_waiting()`; one finding, inside round 4's fix (a
+  connection lost at the savepoint went unsaid). All its statements now report to one handler,
+  which keeps only the two expected refusals quiet. Round 6 runs the same enumeration again.
+- Still to sweep, once the timings are done: the eight sites on `.frs_extent_waiting()`.

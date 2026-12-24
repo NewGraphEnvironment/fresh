@@ -2084,12 +2084,14 @@ frs_sql_num <- function(x) {
 #' four ways it can end: the measures were never added, or no row waits, and it
 #' says nothing; rows wait, and it says how many; the count itself fails (a
 #' `statement_timeout`, a lost connection), and it says that, since silence
-#' would read as none. The one failure it keeps to itself is a caller's aborted
-#' transaction, which takes the `ALTER` back with it. In a caller's transaction
-#' that is still good, the count is taken under a savepoint, so that its failure
-#' does not abort the transaction and undo the run at the caller's commit. Every
-#' query is inside a `tryCatch()`: this runs from `on.exit()`, where an error
-#' would replace the one being reported.
+#' would read as none. A caller's aborted transaction is not said: it takes the
+#' `ALTER` back with it. In a caller's transaction that is still good, the count
+#' is taken under a savepoint, so that its failure does not abort the
+#' transaction and undo the run at the caller's commit. A connection lost there
+#' is said too, because RPostgres raises that once and then opens a new session,
+#' on which the caller's commit succeeds with nothing to commit. Every query is
+#' inside a `tryCatch()`: this runs from `on.exit()`, where an error would
+#' replace the one being reported.
 #'
 #' The message has its own class, because one [frs_habitat()] run is many
 #' [frs_habitat_classify()] calls: it drops theirs, each counted while later
@@ -2101,31 +2103,36 @@ frs_sql_num <- function(x) {
 #' @noRd
 .frs_extent_waiting <- function(conn, to) {
   where <- paste(.frs_extent_cols()[-1], "IS NULL", collapse = " OR ")
+  # Every statement below reports to this one handler. Two refusals are
+  # expected and kept quiet: a savepoint outside a transaction, where a failed
+  # count undoes nothing, and anything in an aborted one.
   failed <- NULL
-  # Refused outside a transaction, where a failed count undoes nothing, and in
-  # an aborted one, where the count is refused too.
+  note <- function(value) function(e) {
+    if (!grepl("transaction (blocks|is aborted)", conditionMessage(e))) {
+      failed <<- conditionMessage(e)
+    }
+    value
+  }
   saved <- tryCatch({
     DBI::dbExecute(conn, "SAVEPOINT frs_extent_waiting")
     TRUE
-  }, error = function(e) FALSE)
+  }, error = note(FALSE))
   n <- tryCatch(
     # Still without the measures: naming a column that is not there would abort
     # a caller's open transaction.
     if (.frs_extent_older(conn, to)) 0 else DBI::dbGetQuery(conn, sprintf(
       "SELECT count(*)::float8 AS n FROM %s WHERE %s", to, where))$n,
-    error = function(e) {
-      if (!grepl("transaction is aborted", conditionMessage(e), fixed = TRUE)) {
-        failed <<- conditionMessage(e)
-      }
-      0
-    })
+    error = note(0))
   if (saved) {
     tryCatch({
       if (!is.null(failed)) {
         DBI::dbExecute(conn, "ROLLBACK TO SAVEPOINT frs_extent_waiting")
       }
       DBI::dbExecute(conn, "RELEASE SAVEPOINT frs_extent_waiting")
-    }, error = function(e) NULL)
+    }, error = note(NULL))
+  } else if (n > 0) {
+    # Only the savepoint failed: the count stands.
+    failed <- NULL
   }
   if (n > 0 || !is.null(failed)) {
     how_many <- if (is.null(failed)) {

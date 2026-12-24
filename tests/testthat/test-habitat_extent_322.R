@@ -561,6 +561,17 @@ test_that("an older habitat table gains the columns, keeps its rows and says how
   DBI::dbCommit(conn)
   expect_true(has_measures())
   expect_identical(db_get(conn, "SELECT a FROM pg_temp.e322_mine")$a, 1L)
+
+  # A connection lost inside a caller's transaction is said: the next statement
+  # opens a new session, on which the caller's commit succeeds.
+  lost <- frs_db_conn()
+  on.exit(suppressWarnings(DBI::dbDisconnect(lost)), add = TRUE)
+  pid <- db_get(lost, "SELECT pg_backend_pid() AS pid")$pid
+  DBI::dbBegin(lost)
+  DBI::dbExecute(lost, "CREATE TEMP TABLE e322_lost (linear_feature_id bigint)")
+  db_get(conn, sprintf("SELECT pg_terminate_backend(%d)", pid))
+  expect_message(.frs_extent_waiting(lost, "pg_temp.e322_lost"),
+                 "could not be counted")
 })
 
 test_that("the extent pairs only where both tables carry all of it", {
