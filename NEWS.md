@@ -1,4 +1,4 @@
-# fresh (development version)
+# fresh 0.64.0
 
 - A habitat row that a species kept from an earlier run can no longer be read as a different stretch of stream ([#300](https://github.com/NewGraphEnvironment/fresh/issues/300), [#322](https://github.com/NewGraphEnvironment/fresh/issues/322)). Two runs that share a habitat table but classify different species can cut the same stream at different places, and matching on `id_segment` took one run's segment for another's. The tables `frs_habitat_classify()` and `frs_near_river()` write now carry their segment's `downstream_route_measure` and `upstream_route_measure`, and `frs_cluster()`, `frs_habitat_connect()`, `frs_habitat_overlay()`, `frs_order_child()` and `near_river` rules match on those and `linear_feature_id` wherever both tables carry them. Tables without them, such as a network with no `linear_feature_id`, are matched on `id_segment` as before.
     - A table that carries the parent segment and both measures gains a second unique index, on those, unless its owner keyed it on other columns.
