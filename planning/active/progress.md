@@ -139,3 +139,7 @@ mandate; the merge stays with me.
 - Left after it: link's suite compared, `data-raw/habitat_extent_link_322.R` on two groups and
   `data-raw/habitat_key_cost_322.R` on a quiet database, the full suite, the verdict, the archive,
   the pull request.
+- Round 3 (`review-round3.md`), the enumeration: two findings. A count of waiting rows that itself
+  fails read as none; it now says so, except in a caller's aborted transaction, which undoes the
+  columns too, and each of its endings has a test. And `frs_cluster()`'s help said no row kept
+  from an earlier cut is read, where one whose extent is still a segment's is.

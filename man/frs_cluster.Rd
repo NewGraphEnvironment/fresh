@@ -34,7 +34,8 @@ label columns (from \code{\link[=frs_habitat_classify]{frs_habitat_classify()}})
 \code{\link[=frs_habitat_classify]{frs_habitat_classify()}} writes do, a habitat row is matched to its
 segment on those and the group, so a shared table is safe: rows for
 other ground, and rows a species kept from an earlier cut of the same
-stream, are neither read nor cleared (fresh#242, fresh#293, fresh#300).
+stream whose extent is no current segment's, are neither read nor cleared
+(fresh#242, fresh#293, fresh#300).
 Without the measures the match is on \code{id_segment}, the group and
 \code{linear_feature_id} where both carry it, which leaves other ground alone
 but can take a row kept from an earlier cut for another stretch of the

@@ -41,7 +41,8 @@ carries them. A \code{to} that has the measures refuses a \code{table} that does
 not. One written by an earlier release, without them, gains them: rows
 this call does not replace keep their flags, hold NULL measures, and are
 matched to no segment until their ground and species are classified
-again. The call that adds the columns gives their count in a message.}
+again. The call that adds the columns gives their count in a message, or
+says that it could not take it.}
 
 \item{species}{Character vector. Species codes to classify
 (e.g. \code{c("CO", "BT")}). A code given twice is classified once.}

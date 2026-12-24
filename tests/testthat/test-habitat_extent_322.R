@@ -522,8 +522,25 @@ test_that("an older habitat table gains the columns, keeps its rows and says how
   DBI::dbExecute(conn, "ALTER TABLE pg_temp.e322_old
     ADD CHECK (species_code <> 'CO') NOT VALID")
   DBI::dbBegin(conn)
-  expect_error(e322_classify(conn, to, species = "CO"), "check constraint")
+  expect_no_message(
+    expect_error(e322_classify(conn, to, species = "CO"), "check constraint"))
   DBI::dbRollback(conn)
+
+  # A count that fails is said, not read as none.
+  older()
+  expect_no_message(.frs_extent_waiting(conn, to))
+  DBI::dbExecute(conn, "ALTER TABLE pg_temp.e322_old
+    ADD COLUMN downstream_route_measure float8,
+    ADD COLUMN upstream_route_measure float8")
+  expect_message(.frs_extent_waiting(conn, to), sprintf("%d row", 2L * n_seg))
+  db_get <- DBI::dbGetQuery
+  with_mocked_bindings(
+    expect_message(.frs_extent_waiting(conn, to),
+                   "could not be counted \\(statement timeout\\)"),
+    dbGetQuery = function(conn, statement, ...) {
+      if (grepl("count(*)", statement, fixed = TRUE)) stop("statement timeout")
+      db_get(conn, statement, ...)
+    }, .package = "DBI")
 })
 
 test_that("the extent pairs only where both tables carry all of it", {

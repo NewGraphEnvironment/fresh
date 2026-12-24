@@ -226,7 +226,7 @@ What the match on the extent does not reach:
 - **An older habitat table** gains the columns on its next write. Rows that write
   does not replace hold NULL measures, so nothing in fresh matches them until
   their ground and species are classified again; the run that adds the columns
-  says how many. Their extent is not backfilled, because only the streams table
+  says how many, or that it could not count them. Their extent is not backfilled, because only the streams table
   they were written from knows it, and a run overwrites that.
 - **Species discovery and progress counts are by parent**, not by extent.
   `frs_cluster(species = NULL)` still finds a species present only as leftover

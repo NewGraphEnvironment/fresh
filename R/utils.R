@@ -2080,11 +2080,14 @@ frs_sql_num <- function(x) {
 #' decision 5). Never stops a run: the rows are kept, and nothing reads them.
 #'
 #' A caller asks [.frs_extent_older()] before anything can add the measures and
-#' registers this at once, so nothing that fails between the `ALTER` and the
-#' end of the run can lose the count: no later run would know to give it. It
-#' says nothing where the measures were never added. Every query is inside the
-#' `tryCatch()`: this runs from `on.exit()`, where an error, such as the one a
-#' caller's aborted transaction raises, would replace the one being reported.
+#' registers this at once, because no later run will know to say it. There are
+#' four ways it can end: the measures were never added, or no row waits, and it
+#' says nothing; rows wait, and it says how many; the count itself fails (a
+#' `statement_timeout`, a lost connection), and it says that, since silence
+#' would read as none. The one failure it keeps to itself is a caller's aborted
+#' transaction, which takes the `ALTER` back with it. Every query is inside the
+#' `tryCatch()`: this runs from `on.exit()`, where an error would replace the
+#' one being reported.
 #'
 #' The message has its own class, because one [frs_habitat()] run is many
 #' [frs_habitat_classify()] calls: it drops theirs, each counted while later
@@ -2095,19 +2098,32 @@ frs_sql_num <- function(x) {
 #' @return NULL invisibly.
 #' @noRd
 .frs_extent_waiting <- function(conn, to) {
+  where <- paste(.frs_extent_cols()[-1], "IS NULL", collapse = " OR ")
+  failed <- NULL
   n <- tryCatch(
     # Still without the measures: naming a column that is not there would abort
     # a caller's open transaction.
     if (.frs_extent_older(conn, to)) 0 else DBI::dbGetQuery(conn, sprintf(
-      "SELECT count(*)::float8 AS n FROM %s WHERE %s", to,
-      paste(.frs_extent_cols()[-1], "IS NULL", collapse = " OR ")))$n,
-    error = function(e) 0)
-  if (n > 0) {
+      "SELECT count(*)::float8 AS n FROM %s WHERE %s", to, where))$n,
+    error = function(e) {
+      if (!grepl("transaction is aborted", conditionMessage(e), fixed = TRUE)) {
+        failed <<- conditionMessage(e)
+      }
+      0
+    })
+  if (n > 0 || !is.null(failed)) {
+    how_many <- if (is.null(failed)) {
+      sprintf("%s row(s) in it still hold none, and nothing",
+              format(n, big.mark = ",", scientific = FALSE))
+    } else {
+      sprintf(paste0("Rows in it may still hold none; they could not be ",
+        "counted (%s). Count them with:\n  SELECT count(*) FROM %s WHERE %s\n",
+        "Nothing"), trimws(failed), to, where)
+    }
     said <- sprintf(paste0(
       "%s was written before habitat rows carried their segment's route ",
-      "measures. %s row(s) in it still hold none, and nothing in fresh ",
-      "matches them to a segment until their ground and species are ",
-      "classified again.\n"), to, format(n, big.mark = ",", scientific = FALSE))
+      "measures. %s in fresh matches such a row to a segment until its ground ",
+      "and species are classified again.\n"), to, how_many)
     message(structure(class = c("frs_extent_waiting", "message", "condition"),
                       list(message = said, call = NULL)))
   }
