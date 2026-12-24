@@ -327,3 +327,7 @@ four files. `frs_habitat()`'s custom-area example labelled the South Thompson Ri
   `expect_no_message()` needs `SET client_min_messages = warning` first. And
   `paste0(if (FALSE) "a", if (FALSE) "b")` is `character(0)`, which makes `sprintf()` return a
   zero-length statement: a SQL fragment built from optional `if` pieces needs `else ""` on each.
+- **link's suite** (link `main` b3b2dacd, 106 files, local fwapg), fresh `main` ac86f09c against
+  the branch at af42ad3e, before the review's fixes: 1,796 tests and 8,332 expectations on each
+  side, 0 failing, 10 skipped, every row identical. The branch side is to be run again on the
+  final code.
