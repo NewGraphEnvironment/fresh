@@ -645,10 +645,16 @@ test_that("no reader's statement matches a habitat row on its id", {
   pat <- "\\b(h|h2|hr|hs)[.]id_segment\\b"
   expect_match("ON h2.id_segment = st.id_segment", pat, perl = TRUE)
   e322_build(conn, 1)
-  for (nm in names(e322_readers())) {
+  # The downstream check traces the real network, so it finds nothing here;
+  # the statement is what this test reads.
+  readers <- c(e322_readers(), cluster_downstream = function(conn) {
+    frs_cluster(conn, "pg_temp.e322_streams", "pg_temp.e322_habitat",
+                species = "BT", direction = "downstream", verbose = FALSE)
+  })
+  for (nm in names(readers)) {
     e322_reset(conn)
     sent <- character()
-    e322_readers()[[nm]](conn)
+    readers[[nm]](conn)
     expect_gt(length(sent), 0)
     expect_identical(grep(pat, sent, value = TRUE, perl = TRUE), character(),
                      info = nm)
