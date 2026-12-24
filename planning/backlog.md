@@ -33,7 +33,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | - [x] 2 | #319 | 3: rules loading and persist validators (5 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/331 | A | 1 | opus |
 | - [x] 3 | #320 | 4, 5: frs_habitat() job plumbing, frs_db_query read path (6 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/347 | A | 1, 2, 4, 7 | opus |
 | - [x] 4 | #321 | 9: docs, naming and research re-verification (7 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/343 | B | 1, 7 | sonnet |
-| - [ ] 5 | #322 | 2: id_segment identity at assignment (2 issues) | open | A | 1, 3, 4, 6 | fable then opus |
+| - [x] 5 | #322 | 2: id_segment identity at assignment (2 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/405 | A | 1, 3, 4, 6 | fable then opus |
 | - [x] 6 | #323 | 6: bcfishpass parity (4 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/350 | A | 1, 2, 3 | fable then opus |
 | - [x] 7 | #324 | 7: docker image and loader rebuild (5 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/337 | D | — | opus |
 | - [x] 8 | #325 | 8: gradient breaks (2 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/395 | A | 1, 3 | fable then opus |
@@ -91,7 +91,7 @@ Tracks are separate efforts, not moves, each worked across several repos from it
 
 ### 2. id_segment identity at assignment
 
-- [ ] Carried by move 5, #322
+- [x] Carried by move 5, #322 (merged in https://github.com/NewGraphEnvironment/fresh/pull/405)
 
 **Touches:** `R/utils.R`, `R/frs_break.R`, `R/frs_network_segment.R`, `R/frs_habitat_classify.R`, `R/frs_habitat_overlay.R`, `R/frs_near_river.R`, `R/frs_habitat.R`, `R/frs_cluster.R`, `R/frs_order_child.R`, `research/id_segment_identity.md`, a new `data-raw/id_segment_audit_300.R`, `data-raw/habitat_audit_293.R`, `CLAUDE.md`
 
