@@ -1,0 +1,6 @@
+"group","config","tbl","n_main","n_branch","n_unpaired","n_differ","compared","n_no_measure","n_message"
+"MORR","default","streams_habitat",202076,202076,0,0,"linear_feature_id watershed_group_code accessible spawning rearing lake_rearing wetland_rearing",NA,NA
+"MORR","default","streams_habitat_near_river",4626,4626,0,0,"linear_feature_id watershed_group_code dist_m",NA,NA
+"MORR","default","streams_habitat, resumed over an older table",202076,202076,0,0,"linear_feature_id watershed_group_code accessible spawning rearing lake_rearing wetland_rearing",0,0
+"BULK","bcfishpass","streams_habitat",300013,300013,0,0,"linear_feature_id watershed_group_code accessible spawning rearing lake_rearing wetland_rearing",NA,NA
+"BULK","bcfishpass","streams_habitat, resumed over an older table",300013,300013,0,0,"linear_feature_id watershed_group_code accessible spawning rearing lake_rearing wetland_rearing",0,0

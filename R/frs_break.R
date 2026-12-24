@@ -632,7 +632,10 @@ frs_break_validate <- function(conn, breaks, evidence_table,
 #'   `"segmented_stream_id"` for bcfishpass tables. The original row keeps
 #'   its id and its start; each new row takes `max(segment_id) +
 #'   row_number()` over `table`, so new ids are unique within `table` only,
-#'   and can equal an id another table holds.
+#'   and can equal an id another table holds. Habitat rows classified before
+#'   a break describe the segments as they were: fresh matches a habitat row
+#'   to its segment on both route measures, so the rows of a segment this
+#'   call splits match nothing until it is classified again.
 #' @param measure_precision Integer. Decimal places break measures are
 #'   rounded to before splitting; breaks that round to the same position
 #'   collapse into one. Default `0` (whole metres, matching bcfishpass).

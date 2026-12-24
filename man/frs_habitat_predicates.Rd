@@ -8,7 +8,8 @@ frs_habitat_predicates(
   sp_params,
   model = "cw",
   near_river_table = NULL,
-  near_river_lfid = NULL
+  near_river_lfid = NULL,
+  near_river_extent = FALSE
 )
 }
 \arguments{
@@ -39,6 +40,13 @@ a default would hand a caller re-deriving the predicate 0.53.0's short
 key by omission while the table it reads has begun holding two jobs'
 rows. \code{FALSE} builds exactly the predicate 0.53.0 built, and
 \code{\link[=frs_habitat_classify]{frs_habitat_classify()}} passes \code{TRUE} when both tables carry the column.}
+
+\item{near_river_extent}{Logical. Whether both tables also carry
+\code{downstream_route_measure} and \code{upstream_route_measure}. \code{TRUE} matches a
+distance to a segment by the parent segment and both measures instead of
+\code{id_segment}, so a row walked for an earlier cut of the same stream is
+not read as another stretch (fresh#322); it needs \code{near_river_lfid = TRUE}. Default \code{FALSE}, the match on \code{id_segment}.
+\code{\link[=frs_habitat_classify]{frs_habitat_classify()}} passes \code{TRUE} when both tables carry them.}
 }
 \value{
 A named list with four character scalars: \code{spawn}, \code{rear},

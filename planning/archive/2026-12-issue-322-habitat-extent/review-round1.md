@@ -1,0 +1,48 @@
+# Code-check round 1
+
+## Checklist read
+
+- `code-check-infra.md`: in full.
+- `code-check.md`: the prose of all 14 H3s under Mechanisms (table rows skipped), plus "Documentation Staleness", "Test the cold/create path of idempotent code, not just the warm no-op", "An assertion that matches an interpolated value cannot see the claim around it", "Do not edit files a long test run is reading", "An ordered dispatch makes severity ordering load-bearing, and nothing enforces it". 20 of 39 headings not read.
+- `code-check-r.md`: the sections on `paste()` with a zero-length argument, a database driver's value, a value compared as `::text`, `sprintf("%g", x)` into SQL, verifying a float-formatting fix, an `information_schema` lookup, Postgres row order, `deparse(body(f))`, testthat's `error` against `failed`, `skip_if_not()`, `tryCatch(warning = )`, a `function(...)` mock, `expect_message()`'s return value, nested `tryCatch()` handlers, `on.exit()` at a script's top level, a `data-raw/` script loading the source tree, `$` partial matching, cross-function normalization, `system2(stdout = TRUE)`. 118 of 137 headings not read. In the first eight, lines past 900 characters were cut.
+- `code-check-spatial.md`: "FWA `upstream_route_measure` misses the next segment's start", "A name is not a key: `GNIS_NAME` matches features all over BC", "FWA lookup area follows watershed codes, so side channels get the river's", "A relation between FWA watershed codes is not a place". 99 of 103 not read. Lines past 900 characters were cut.
+- `code-check-shell.md`: "A verification command can be shadowed by a shell function or alias", "Quoting". 75 of 77 not read. Lines past 600 characters were cut.
+
+## Tokens against what the guarded code reads
+
+| token | computed from | what it does not cover |
+|---|---|---|
+| index name hash (`.frs_unique_key_ensure()`) | the table's schema and name, and the key's columns | nothing the guard relies on: whether an index exists is decided by columns re-read from the catalog, not by the name |
+| column sets from `.frs_unique_indexes()`, compared with `setequal()` | `indkey` of valid, non-partial, non-expression unique indexes | who made the index, and whether a column is a key column or only an `INCLUDE` column (finding 3). Column order and `NULLS NOT DISTINCT` are not covered either; neither changes a result here |
+| `.frs_extent_pair()` | whether both tables hold the three column names | column types and NULL measures. The two writers check both (`.frs_extent_fit()`, `.frs_extent_required()`); a reader called on its own does not, and then matches nothing |
+| `extent_added` | whether the measure columns were absent when this call began | whether older rows still wait. It is FALSE after a refused call, and is per call rather than per run (findings 1 and 2) |
+| `.frs_extent_required()` | NULL in either measure; rows sharing all three columns | a NULL `linear_feature_id` with both measures set. Probed: such a table is accepted and its habitat rows are written, and `=` on the parent then matches none of them. The id match already equated the parent, so this is no worse than `origin/main` |
+| `owner_key` in the audit script | one key, the id key | the second key this branch adds (finding 4) |
+
+## Findings
+
+- **[severity: fragile]** R/utils.R:187 and R/frs_habitat_classify.R:318 — the count of waiting older rows is lost for good when the call that adds the measures is then refused. `.frs_extent_add()` commits its `ALTER`; `.frs_null_key_guard()` or `.frs_unique_key_ensure()` can stop after it, inside `.frs_habitat_target()`. `tgt` is never returned, so the `on.exit()` at line 318 is never registered, and the next call finds the columns present and says nothing. Probed twice on temp tables: (a) an older table with no `linear_feature_id`, holding two groups: a custom-area call is refused, then a whole-group call succeeds with no message while the other group's row holds NULL measures; (b) an older table holding duplicate keys: refused, duplicates removed, the next call succeeds with no message and an older row still NULL. Both are the paths the refusal messages send a user down, and those rows are now read by nothing. It contradicts "a message gives their count" (NEWS.md:5, R/frs_habitat_classify.R:52), "the run that adds the columns says how many" (research/id_segment_identity.md:229), and the comment at line 316 ("whether or not it succeeds").
+  - **Rule:** code-check.md "A proxy is not the property"
+
+- **[severity: fragile]** R/frs_habitat.R:647 with R/utils.R `.frs_extent_waiting()` — `frs_habitat()` does not give the count its docs promise. With `workers > 1` the count is a `message()` raised in a mirai daemon, and nothing relays it. Probed: a daemon's `message()` did not reach the caller, whose job returned normally. So a parallel run over an older `to_habitat` leaves rows no reader matches and says nothing. With several sequential jobs the count is wrong the other way: it is taken as the first job's classify ends. Probed with two groups: the first job reported 1 waiting row, which the second job rewrote, leaving 0. `to_habitat`'s doc (R/frs_habitat.R:90) says an existing table "is treated as it says there", and planning/active/findings.md:278 says the message counts "once the run is over, so a run that rewrites every row says nothing".
+  - **Rule:** code-check.md "A fix lands in one of two callers that share a harness"
+
+- **[severity: fragile]** R/utils.R, `.frs_unique_key_ensure()` with `.frs_unique_indexes()` — an owner's keyed table is not always left alone. The test is a column set, so an owner's unique index is taken for fresh's when its columns equal either of fresh's keys, and when an `INCLUDE` column completes the set. Probed on a habitat table carrying the extent: with an owner's `(id_segment, species_code) INCLUDE (linear_feature_id)`, which is not fresh's key, fresh built its extent index on the table; the same with an owner's `(id_segment, linear_feature_id, species_code)`, and with an owner's extent key it built the id index. `origin/main` builds nothing on a table with any unique index. The docs say it still does not: "A table its owner already keyed keeps its own key and gets neither" (research/id_segment_identity.md), "unless it already carries a unique index or primary key of its own" (`frs_habitat()` `to_streams`). link's persist tables are not affected: their keys hold `watershed_group_code`, and `(id_segment, watershed_group_code, species_code)` was probed and left alone.
+  - **Rule:** code-check.md "A proxy is not the property"
+
+- **[severity: fragile]** data-raw/habitat_key_audit_322.R:192 — `owner_key` compares each unique index with the id key only, so a habitat or `near_river` table fresh keys on this branch, which carries both indexes, reads `owner_key = TRUE`. Probed on a new table `frs_habitat_classify()` wrote: the script's expression returned TRUE. The committed summaries are right, since no table held measures when they were taken, but a rerun after this release files fresh's own tables under an owner's key, against the script's header ("no unique index or primary key, or fresh's own alone").
+  - **Rule:** code-check.md "One fact derived twice"
+
+- **[severity: fragile]** CLAUDE.md, the bullet "On a shared habitat or `near_river` table the pair is not enough either", and NEWS.md:4 — two quantifiers the code does not support. CLAUDE.md: "fresh writes both measures on every habitat and `near_river` row"; NEWS: "Each table fresh keys gains a second unique index". Both hold only where the streams table carries `linear_feature_id` and both measures. Without them `.frs_extent_fit()` returns FALSE, the rows get no measures and `.frs_unique_keys()` gives the id key alone, as the neighbouring CLAUDE.md bullet and the NEWS entry's first paragraph say.
+  - **Rule:** code-check.md "A guard's scope, escape hatches, and remedies"
+
+## Notes, not findings
+
+- The id arm: the readers' SQL is unchanged (`test-sql_baseline_323.R` passes). The `INSERT` in `frs_habitat_classify()` for a table with the parent and no measures differs from `origin/main` by one trailing space after `s.linear_feature_id,`. No effect, but "byte-identical" in task_plan.md holds for the readers the baseline covers, not for that statement.
+- planning/active/progress.md:8: a later entry was inserted in the middle of the 2026-12-23 session's "Next:" line, so the "Resume into a fresh session" heading is now empty and its block sits under the next session.
+- Numbers walked to their files and found right: 177 link-numbered tables and 59,579,161 rows, 3 fresh-numbered and 22,059 (the two `*_extent_summary.csv`); 127 habitat tables (75 without the parent), 75 and 25 `near_river` tables; 287, 67 and 510 rows with 124/67/0 before and 287/0/0 after, for all four readers (the two `repro_300_readers_*.csv`). The three creek and river names were checked against the stream network by watershed code.
+- link: its working tables carry both measures as double precision, it calls the overlay with a bridge, and its persist tables carry no measures on their habitat rows, so they stay on the id match. No break found by reading. link's own suite and pipeline were not run.
+- Tests run one file at a time: `habitat_extent_322` (23), `habitat_partition_293` (25), `sql_baseline_323` (2), `habitat_key_322` (16): 0 failed, 0 errors, 0 skipped. `habitat_key_322_pipeline` and `frs_habitat_schema` were not run.
+- Private text: the added lines were searched for IP addresses, home paths, email addresses, passwords, ssh and tunnel mentions and port numbers. Nothing found.
+
+index, diff and changed files read from file

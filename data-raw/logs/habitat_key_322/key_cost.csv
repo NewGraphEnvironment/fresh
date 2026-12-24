@@ -1,0 +1,7 @@
+"measure","arm","n_rows","seconds"
+"classify","A",296310,10.296
+"classify","B",296310,8.153
+"classify","B",296310,6.195
+"classify","A",296310,10.001
+"ensure_wait","A",NA,0.00900000000000034
+"build","A",1008055,6.75300000000004
