@@ -129,3 +129,13 @@ mandate; the merge stays with me.
   as in `frs_habitat()`, and every query it makes is inside its `tryCatch()`, so a failure after
   the `ALTER` still gives the count and an aborted transaction still reports its own error. A
   test for `.frs_extent_pair()` closes the sweep's fourth uncaught site.
+- First sweep finished: 57 sites on the tree at 1397b05e, 53 caught, 4 not (three in the
+  downstream-only cluster, one in `.frs_extent_pair()`), each with a test since. A second sweep
+  runs on a snapshot of 7d25028e: those four, every site the review's fixes touched, the first
+  pull request's 12, and two on `frs_habitat()`'s count. Combine both into
+  `data-raw/logs/habitat_key_322/` when it ends.
+- Round 3 is an enumeration (three tables: writes that commit on their own, handlers, sentences),
+  findings to `review-round3.md`, spawned 2026-12-24 03:31 UTC, deadline 120 minutes.
+- Left after it: link's suite compared, `data-raw/habitat_extent_link_322.R` on two groups and
+  `data-raw/habitat_key_cost_322.R` on a quiet database, the full suite, the verdict, the archive,
+  the pull request.
