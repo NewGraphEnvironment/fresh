@@ -1,6 +1,6 @@
 # Changelog
 
-## fresh (development version)
+## fresh 0.64.0
 
 - A habitat row that a species kept from an earlier run can no longer be
   read as a different stretch of stream

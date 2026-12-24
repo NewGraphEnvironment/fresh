@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fresh</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.63.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.64.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,7 +38,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="fresh-development-version">fresh (development version)<a class="anchor" aria-label="anchor" href="#fresh-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.64.0" id="fresh-0640">fresh 0.64.0<a class="anchor" aria-label="anchor" href="#fresh-0640"></a></h2>
 <ul><li>A habitat row that a species kept from an earlier run can no longer be read as a different stretch of stream (<a href="https://github.com/NewGraphEnvironment/fresh/issues/300" class="external-link">#300</a>, <a href="https://github.com/NewGraphEnvironment/fresh/issues/322" class="external-link">#322</a>). Two runs that share a habitat table but classify different species can cut the same stream at different places, and matching on <code>id_segment</code> took one run’s segment for another’s. The tables <code><a href="../reference/frs_habitat_classify.html">frs_habitat_classify()</a></code> and <code><a href="../reference/frs_near_river.html">frs_near_river()</a></code> write now carry their segment’s <code>downstream_route_measure</code> and <code>upstream_route_measure</code>, and <code><a href="../reference/frs_cluster.html">frs_cluster()</a></code>, <code><a href="../reference/frs_habitat_connect.html">frs_habitat_connect()</a></code>, <code><a href="../reference/frs_habitat_overlay.html">frs_habitat_overlay()</a></code>, <code><a href="../reference/frs_order_child.html">frs_order_child()</a></code> and <code>near_river</code> rules match on those and <code>linear_feature_id</code> wherever both tables carry them. Tables without them, such as a network with no <code>linear_feature_id</code>, are matched on <code>id_segment</code> as before.
 <ul><li>A table that carries the parent segment and both measures gains a second unique index, on those, unless its owner keyed it on other columns.</li>
 <li>A habitat table from an earlier release gains the two columns on its next write. Rows that write does not replace are matched to no segment until their ground and species are classified again, and the run that adds the columns gives their count in a message, or says it could not take it.</li>
