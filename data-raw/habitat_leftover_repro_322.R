@@ -2,7 +2,7 @@
 # Reproduce fresh#300 on tables current code builds, and count what a
 # leftover row's id_segment names afterwards.
 #
-#   Rscript data-raw/habitat_leftover_repro_322.R [out_dir]
+#   Rscript data-raw/habitat_leftover_repro_322.R [out_dir] [label]
 #
 # Two frs_habitat() runs over the Richfield Creek subtree, each with its own
 # label (so each keeps its own working streams table), into ONE shared
@@ -24,12 +24,29 @@
 #   full          a current segment has it, with both measures equal
 #
 # Writes <out_dir>/repro_300.csv (committed: no schema names, only counts).
+#
+# Then it asks what each reader does with those rows, the way a caller meets
+# them: frs_cluster(species = NULL), frs_habitat_overlay() with a bridge,
+# frs_order_child() and frs_habitat_connect(), each against the second run's
+# streams table, on its own copy of the habitat table set up so that the
+# reader changes every bull trout row it matches to a segment. A changed row
+# is therefore a matched row. The rows are classed by the segment each was
+# written for (its measures in the first run's streams table):
+#   same_extent   the second run holds that very segment, whatever its id
+#   start_only    as above
+#   gone          neither: no current segment is that stretch, and none has
+#                 its id with the same start
+# Writes <out_dir>/repro_300_readers_<label>.csv, label "before" (default) on
+# the code before the extent match and "after" on the code with it.
+#
 # Its tables are dropped at the end.
 
 suppressMessages(pkgload::load_all(quiet = TRUE))
 
 args <- commandArgs(trailingOnly = TRUE)
 out_dir <- if (length(args) >= 1) args[[1]] else "data-raw/logs/habitat_key_322"
+label <- if (length(args) >= 2) args[[2]] else "before"
+stopifnot(label %in% c("before", "after"))
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 conn <- frs_db_conn()
@@ -88,3 +105,95 @@ res$n_co_rows <- DBI::dbGetQuery(conn, sprintf(
   "SELECT count(*)::int AS n FROM %s WHERE species_code = 'CO'", hab))$n
 print(res)
 utils::write.csv(res, file.path(out_dir, "repro_300.csv"), row.names = FALSE)
+
+# -- The premises of a match on the extent ------------------------------------
+ext <- c("linear_feature_id", "downstream_route_measure",
+         "upstream_route_measure")
+for (s in c(s1, s2)) {
+  p <- DBI::dbGetQuery(conn, sprintf(
+    "SELECT count(*)::int AS n, count(DISTINCT (%s))::int AS n_ext,
+       count(*) FILTER (WHERE downstream_route_measure IS NULL
+         OR upstream_route_measure IS NULL)::int AS n_null,
+       min(pg_typeof(downstream_route_measure)::text) AS t_ds,
+       min(pg_typeof(upstream_route_measure)::text) AS t_us FROM %s",
+    paste(ext, collapse = ", "), s))
+  print(p)
+  stopifnot(p$n == p$n_ext, p$n_null == 0,
+            p$t_ds == "double precision", p$t_us == "double precision")
+}
+
+# -- What each reader changes --------------------------------------------------
+# The class of every leftover row, by the segment it was written for.
+cls <- .frs_working(paste0("cls_", run_id))
+invisible(DBI::dbExecute(conn, sprintf(
+  "CREATE TABLE %s AS
+   SELECT a.linear_feature_id, a.id_segment,
+     CASE WHEN EXISTS (SELECT 1 FROM %s b
+            WHERE b.linear_feature_id = a.linear_feature_id
+              AND b.downstream_route_measure = a.downstream_route_measure
+              AND b.upstream_route_measure = a.upstream_route_measure)
+          THEN 'same_extent'
+          WHEN EXISTS (SELECT 1 FROM %s b
+            WHERE b.linear_feature_id = a.linear_feature_id
+              AND b.id_segment = a.id_segment
+              AND b.downstream_route_measure = a.downstream_route_measure)
+          THEN 'start_only' ELSE 'gone' END AS cls
+   FROM %s a", cls, s2, s2, s1)))
+
+# The streams table as each reader needs it to act on every segment: an
+# order-1 direct child of a large river, for frs_order_child().
+s2x <- .frs_working(paste0("s2x_", run_id))
+invisible(DBI::dbExecute(conn, sprintf("CREATE TABLE %s AS SELECT * FROM %s",
+                                       s2x, s2)))
+for (col in setdiff(c("stream_order", "stream_order_parent"),
+                    .frs_cols_of(conn, s2x))) {
+  DBI::dbExecute(conn, sprintf("ALTER TABLE %s ADD COLUMN %s integer", s2x, col))
+}
+invisible(DBI::dbExecute(conn, sprintf(
+  "UPDATE %s SET stream_order = 1, stream_order_parent = 9", s2x)))
+known <- .frs_working(paste0("known_", run_id))
+invisible(DBI::dbExecute(conn, sprintf(
+  "CREATE TABLE %s AS SELECT blue_line_key, downstream_route_measure,
+     upstream_route_measure, 'BT'::text AS species_code, TRUE AS spawning
+   FROM %s", known, s2)))
+
+params <- frs_params(csv = system.file("extdata",
+  "parameters_habitat_thresholds.csv", package = "fresh"))
+params_fresh <- utils::read.csv(system.file("extdata", "parameters_fresh.csv",
+  package = "fresh"), stringsAsFactors = FALSE)
+readers <- list(
+  # Rearing everywhere and no spawning: every cluster is disconnected, so a
+  # matched row loses its rearing.
+  cluster = list(set = "spawning = FALSE, rearing = TRUE", col = "rearing",
+    run = function(h) frs_cluster(conn, s2x, h, species = NULL,
+                                  verbose = FALSE)),
+  overlay = list(set = "spawning = FALSE, rearing = FALSE", col = "spawning",
+    run = function(h) frs_habitat_overlay(conn, from = known, to = h,
+      bridge = s2x, habitat_types = "spawning", verbose = FALSE)),
+  order_child = list(set = "accessible = TRUE, rearing = FALSE",
+    col = "rearing",
+    run = function(h) frs_order_child(conn, s2x, h, species = "BT",
+                                      verbose = FALSE)),
+  connect = list(set = "spawning = FALSE, rearing = TRUE", col = "rearing",
+    run = function(h) frs_habitat_connect(conn, s2x, h, species = "BT",
+      params = params, params_fresh = params_fresh, verbose = FALSE)))
+out <- lapply(names(readers), function(nm) {
+  r <- readers[[nm]]
+  h <- .frs_working(paste0("h_", nm, "_", run_id))
+  DBI::dbExecute(conn, sprintf("CREATE TABLE %s AS SELECT * FROM %s", h, hab))
+  DBI::dbExecute(conn, sprintf("UPDATE %s SET %s", h, r$set))
+  was <- DBI::dbGetQuery(conn, sprintf(
+    "SELECT bool_and(%s) AS b FROM %s WHERE species_code = 'BT'", r$col, h))$b
+  r$run(h)
+  n <- DBI::dbGetQuery(conn, sprintf(
+    "SELECT c.cls, count(*)::int AS n_rows,
+       count(*) FILTER (WHERE h.%s IS DISTINCT FROM %s)::int AS n_changed
+     FROM %s h JOIN %s c USING (linear_feature_id, id_segment)
+     WHERE h.species_code = 'BT' GROUP BY 1 ORDER BY 1", r$col,
+    if (was) "TRUE" else "FALSE", h, cls))
+  cbind(reader = nm, n)
+})
+out <- do.call(rbind, out)
+print(out)
+utils::write.csv(out, file.path(out_dir,
+  sprintf("repro_300_readers_%s.csv", label)), row.names = FALSE)

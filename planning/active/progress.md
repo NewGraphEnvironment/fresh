@@ -7,6 +7,11 @@
 - Scaffolded PWF baseline from issue #322 with the drafted phases
 - Next: parked 2026-12-23; paste the block under ### Resume into a fresh session
 
+## Session 2026-12-24 (UTC)
+
+- Resumed; merged `origin/main` (v0.63.1); decisions 5 (a) and 6 (a) read from the issue body and recorded; members re-check: #300 free
+- Phase 1 done: premises hold on 182 streams tables; before-number for #300 taken; site table in `findings.md`
+
 ### Resume
 
 ```

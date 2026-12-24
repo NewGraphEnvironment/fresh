@@ -3,13 +3,15 @@
 # describes, on every streams-, habitat- and near_river-shaped table one
 # database holds.
 #
-#   Rscript data-raw/habitat_key_audit_322.R [out_dir] [db_label]
+#   Rscript data-raw/habitat_key_audit_322.R [out_dir] [db_label] [extent]
+#
+# With `extent` as the third argument only Part 4 runs.
 #
 # Connects through frs_db_conn() (set PG* first to aim it elsewhere), and
 # writes into out_dir (default data-raw/logs/habitat_key_322/), each file
 # prefixed with db_label (default "db") so two databases' runs sit side by
-# side. **Only the files ending in _summary.csv, _pairs_summary.csv and
-# _order.csv are committed.** The per-table files name every schema on the
+# side. **Only the files ending in _summary.csv, _pairs_summary.csv,
+# _extent_summary.csv and _order.csv are committed.** The per-table files name every schema on the
 # instance, and this is a public repository; the summaries carry every number
 # the findings cite, and this script re-derives the detail on demand.
 #
@@ -43,6 +45,16 @@
 # downstream_route_measure) order within each group, as link's
 # row_number() assigns it -- the correction research/id_segment_identity.md
 # makes to "written by an earlier pipeline".
+#
+# Part 4 (<label>_extent.csv, <label>_extent_summary.csv): the premises of a
+# match on the extent (linear_feature_id, downstream_route_measure,
+# upstream_route_measure). Per streams-shaped table carrying the three
+# columns: rows with a NULL in either measure, groups of rows sharing one
+# extent, and whether both measures are double precision. A table with either
+# defect cannot be classified into a table keyed on the extent. Beside it, the
+# habitat- and near_river-shaped tables that hold rows and carry no unique
+# index or primary key, or fresh's own alone: the older tables a run gives the
+# two measure columns to.
 
 suppressMessages(pkgload::load_all(quiet = TRUE))
 
@@ -50,6 +62,7 @@ args <- commandArgs(trailingOnly = TRUE)
 out_dir <- if (length(args) >= 1) args[[1]] else "data-raw/logs/habitat_key_322"
 db_label <- if (length(args) >= 2) args[[2]] else "db"
 if (!grepl("^[a-z0-9_]+$", db_label)) stop("db_label: lower case, digits, _")
+extent_only <- length(args) >= 3 && identical(args[[3]], "extent")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 out <- function(name) file.path(out_dir, paste0(db_label, "_", name))
 
@@ -128,6 +141,86 @@ uidx <- DBI::dbGetQuery(conn, "
   FROM pg_index i
   WHERE i.indisunique AND i.indisvalid AND i.indpred IS NULL
     AND i.indexprs IS NULL")
+
+# -- Part 4 ------------------------------------------------------------------
+# First in the file because it stands alone: with `extent` nothing below runs.
+cols_of <- function(sch, tbl) {
+  DBI::dbGetQuery(conn, sprintf(
+    "SELECT a.attname AS col, format_type(a.atttypid, NULL) AS type
+     FROM pg_attribute a WHERE a.attrelid = to_regclass(%s)
+       AND a.attnum > 0 AND NOT a.attisdropped",
+    .frs_quote_string(as.character(qid(sch, tbl)))))
+}
+numbered_by <- function(q, has_lfid) {
+  if (!has_lfid) return("no_lfid")
+  n <- DBI::dbGetQuery(conn, sprintf(
+    "SELECT count(*)::double precision AS n,
+            bool_or(id_segment::bigint = linear_feature_id) AS f FROM %s", q))
+  if (n$n == 0) "empty" else if (isTRUE(n$f)) "fresh" else "link"
+}
+ext_rows <- lapply(which(cand$shape == "streams"), function(i) {
+  q <- qid(cand$sch[i], cand$tbl[i])
+  cc <- cols_of(cand$sch[i], cand$tbl[i])
+  need <- c("linear_feature_id", "downstream_route_measure",
+            "upstream_route_measure")
+  has <- all(need %in% cc$col)
+  d <- data.frame(table = as.character(q), has_extent = has,
+                  numbered_by = numbered_by(q, cand$has_lfid[i]),
+                  n_rows = NA_real_, n_null = NA_real_, dup_groups = NA_real_,
+                  dbl = NA)
+  if (!has) return(d)
+  r <- DBI::dbGetQuery(conn, sprintf(
+    "SELECT count(*)::double precision AS n_rows,
+       count(*) FILTER (WHERE downstream_route_measure IS NULL
+         OR upstream_route_measure IS NULL)::double precision AS n_null
+     FROM %s", q))
+  d$n_rows <- r$n_rows
+  d$n_null <- r$n_null
+  d$dup_groups <- dup_count(q, need)$n_groups
+  d$dbl <- all(cc$type[match(need[-1], cc$col)] == "double precision")
+  d
+})
+ext <- do.call(rbind, ext_rows)
+utils::write.csv(ext, out("extent.csv"), row.names = FALSE)
+old_rows <- lapply(which(cand$shape != "streams"), function(i) {
+  q <- qid(cand$sch[i], cand$tbl[i])
+  cc <- cols_of(cand$sch[i], cand$tbl[i])$col
+  u <- uidx$cols[uidx$oid == cand$oid[i]]
+  ours <- c(if (cand$has_lfid[i]) c("linear_feature_id", "id_segment") else
+              c("id_segment", "watershed_group_code"),
+            extra_of(cand$shape[i]))
+  owner <- any(!vapply(strsplit(u, ","), setequal, logical(1), ours))
+  n <- DBI::dbGetQuery(conn, sprintf(
+    "SELECT count(*)::double precision AS n FROM %s", q))$n
+  data.frame(shape = cand$shape[i], has_lfid = cand$has_lfid[i],
+             has_measures = all(c("downstream_route_measure",
+                                  "upstream_route_measure") %in% cc),
+             owner_key = owner, n_rows = n)
+})
+old <- do.call(rbind, old_rows)
+ext_sum <- rbind(
+  do.call(rbind, lapply(split(ext, list(ext$has_extent, ext$numbered_by),
+                              drop = TRUE), function(d) data.frame(
+    shape = "streams", has_lfid = d$numbered_by[1] != "no_lfid",
+    has_measures = d$has_extent[1], numbered_by = d$numbered_by[1],
+    owner_key = NA, n_tables = nrow(d), n_rows = sum(d$n_rows),
+    n_rows_null_measure = sum(d$n_null), dup_extent_groups = sum(d$dup_groups),
+    n_tables_not_double = sum(!d$dbl)))),
+  if (!is.null(old)) {
+    old <- old[old$n_rows > 0, , drop = FALSE]
+    do.call(rbind, lapply(split(old, list(old$shape, old$has_lfid,
+      old$has_measures, old$owner_key), drop = TRUE), function(d) data.frame(
+        shape = d$shape[1], has_lfid = d$has_lfid[1],
+        has_measures = d$has_measures[1], numbered_by = NA,
+        owner_key = d$owner_key[1], n_tables = nrow(d), n_rows = sum(d$n_rows),
+        n_rows_null_measure = NA, dup_extent_groups = NA,
+        n_tables_not_double = NA)))
+  })
+rownames(ext_sum) <- NULL
+utils::write.csv(ext_sum, out("extent_summary.csv"), row.names = FALSE)
+cat("\nPart 4, the extent key's premises, and the older tables:\n")
+print(ext_sum)
+if (extent_only) quit(save = "no")
 
 # -- Part 1 ------------------------------------------------------------------
 rows <- vector("list", nrow(cand))

@@ -153,3 +153,92 @@ corrected in the notes above, each probed against the code:
   points (`frs_col_generate()`), before classify; link changes nothing between classify
   and persist.
 - An open pull request changes `tests/testthat/helper-db.R`.
+
+## Phase 1: measured, 2026-12-24 UTC (`R/` as on `origin/main` at 1b938350, v0.63.1)
+
+What moved on `main` since the park: `tests/testthat/helper-db.R` changed only the fwapg
+gate helpers, and `NEWS.md`, `CLAUDE.md`, `research/README.md` and `planning/backlog.md`
+gained other work's text. Nothing a phase here edits in code moved; the plan stands.
+
+### The premises hold (local fwapg, and a second fwapg the session reaches)
+
+`data-raw/habitat_key_audit_322.R <out> <label> extent`; files `*_extent_summary.csv`.
+
+| streams-shaped tables | tables | rows | NULL measure | repeated extents | not double precision |
+|---|---|---|---|---|---|
+| numbered by link | 177 | 59,579,161 | 0 | 0 | 0 |
+| numbered by fresh | 3 | 22,059 | 0 | 0 | 0 |
+| empty | 2 | 0 | | | |
+
+So the refusal of a streams table with either defect stops no link run on what these
+databases hold, and the stop condition is not met. The working tables of the two
+reproduction runs (864 and 464 segments) hold too.
+
+Tables decision 5 is about, those with rows and no key of an owner's: 127 habitat tables
+(75 without the parent segment) and 75 `near_river` tables; 25 `near_river` tables carry an
+owner's key. None holds route measures. The third database of the first pull request was
+not read.
+
+### The before-number for #300 (`repro_300_readers_before.csv`)
+
+864 leftover bull trout rows, read against the second run's 464 segments. Each reader ran
+on its own copy, set up so that it changes every row it matches.
+
+| rows, by the segment each was written for | rows | changed by each of the four readers |
+|---|---|---|
+| same start, other end (`start_only`) | 67 | 67 |
+| that very segment exists now (`same_extent`) | 287 | 124 |
+| no current segment is that stretch (`gone`) | 510 | 0 |
+
+The four are `frs_cluster(species = NULL)`, `frs_habitat_overlay()` with a bridge,
+`frs_order_child()` and `frs_habitat_connect()`. All four misread all 67, so the live test
+can be written against any of them. The 163 other `same_extent` rows describe a current
+segment under another run's id and are read by nothing today; the first pull request
+counted them among its 673 `no_match` rows.
+
+### Finding 6, confirmed
+
+One parent cut at 400 m, then a second append cut at 700 m, ids as fresh gives them: the id
+key refuses the append, the extent key alone admits both rows (4 rows for one parent). Both
+indexes together refuse it.
+
+### The creek
+
+`100.190442.999098.995997.058910.432966` is Burton Creek, ADMS, and `400.431358.773280` is
+Richfield Creek, BULK, read from `whse_basemapping.fwa_stream_networks_sp`.
+
+### The site table
+
+Parsed from the namespace. Verdicts: (1) habitat to streams, takes the extent arm; (2)
+habitat to an intermediate, which on the extent arm carries both measures and the streams
+id; (3) stays on id, both sides from the working streams table in one call; (4) carried a
+habitat row's id onward, now carries the streams row's.
+
+| site | verdict |
+|---|---|
+| `.frs_cluster_upstream()` `h`-`s`, `h2`-`st` | 1 |
+| `.frs_cluster_upstream()` write-back `h`-`c` | 2; the CTE selected `h.id_segment` (4) |
+| `.frs_cluster_downstream()` `h`-`s`, `h2`-`s` | 1 |
+| `.frs_cluster_downstream()` write-back `h`-`c` | 2; the CTE selected `h.id_segment` (4) |
+| `.frs_cluster_both()` `h`-`s`, `h2`-`st` twice | 1 |
+| `.frs_cluster_both()` write-back `h`-`c` | 2; the temp table selected `h.id_segment` (4) |
+| `.frs_cluster_extra()` on `st` / `s` (4 callers) | 3: rows built from the streams table |
+| `.frs_cluster_extra()` on `h` (phase 1 protection) | 4: matched to `c`'s streams id on the extent arm |
+| `.frs_bucket_connected()` `h`-`s` | 1 |
+| `.frs_bucket_connected()` two joins to the trace | 3 |
+| `.frs_distance_filter()` `h`-`s`, `hr`-`r` | 1 |
+| `.frs_connected_waterbody()` `h`-`s`, `hr`-`s2` twice, `hs`-`s3` | 1 |
+| `.frs_connected_waterbody()` `c`-`su` | 3: two CTEs of streams ids |
+| `.frs_connected_waterbody()` `q`-`h` | 4: `q` holds streams ids, so it is matched to `s` |
+| `frs_habitat_overlay()` bridge `h`-`s` | 1 |
+| `frs_habitat_overlay()` direct mode | refused as decision 6 says |
+| `frs_order_child()` `h`-`s` | 1 |
+| `.frs_near_river_sql()` `n`-`s` | 1, by its own `extent` argument |
+| `frs_habitat_classify()` `s`-`a`, `frs_near_river()` `s`-`w` | 3 |
+| `.frs_known_segments()` | 3: writes streams ids, joins on none |
+| species discovery in `frs_cluster()` | scoped by parent, unchanged |
+| species discovery in `frs_habitat_overlay()` | the whole table, unchanged |
+| the `.frs_wsg_in()` counts | scoped by parent, unchanged |
+
+20 `.frs_key_match()` calls: 19 take `extent`, one (`.frs_cluster_extra()`) a literal
+`FALSE`.

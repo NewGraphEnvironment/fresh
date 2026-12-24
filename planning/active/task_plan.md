@@ -138,7 +138,7 @@ backlog pass adds. Move 10 shares `R/` files and waits on this move.
 
 No plan gate ran in this pane: the plan was drafted for the coordinator's plan gate.
 These are mechanism choices made by the planning session on 2026-12-23, each with its
-reason. The choices that are the owner's are under `## Open decisions`.
+reason. The owner's answers are above.
 
 - **The extent arm is chosen from the tables, like the parent arm.** A new
   `.frs_extent_pair(conn, a, b)` beside `.frs_lfid_pair()`: TRUE only when both tables
@@ -204,25 +204,20 @@ reason. The choices that are the owner's are under `## Open decisions`.
   its own temporary library (the method is in
   `planning/archive/2026-11-issue-318-watershed-group-keying/README.md`).
 
-### How the open decisions are numbered and answered
+### Answered by the owner at the plan gate, 2026-12-24 (issue #322 body)
 
-The two decisions under the next heading are numbered 5 and 6, continuing the move's
-own: decisions 1 to 4 were answered on 2026-12-03 and are recorded above. An answer to 5
-or 6 is one written into the issue body in a `### Answered at the plan gate` subsection
-dated 2026-12-23 or later. The subsection dated 2026-12-03 answers 1 to 4 and nothing
-here. Decision 6 came from the plan review.
+Read at the resume, 2026-12-24 UTC; the issue's author association is OWNER.
 
-## Open decisions
-
-5. **A habitat table written before this release has no route measures on its rows. What happens to those rows once a new run writes to that table?** The run adds the two columns; the older rows hold nothing in them. Under every option a table no new run writes to is read by id, as today, and your own SQL joining on `id_segment` is unaffected. Filling the older rows' measures from a streams table by id is not offered: it would write the misreading into the row.
-   - (a) Recommended: the older rows stay in the table and are matched to no segment until a run classifies their ground and species again, or their whole group. So one run over a small area into a shared older table leaves every older row for all other ground unread by the cluster, connectivity, order-child and bridged overlay steps, with no error, until each area is run again; the run that adds the columns prints how many rows that is. No run is refused and nothing is deleted. It can be undone: dropping the two columns returns the table to the match by id.
-   - (b) the way release 0.54.0 added the parent segment: a whole-group run rewrites its group, and a run over a custom area is refused, with the count and the remedy, while any row in the table has no measures. Older rows of groups not yet re-run are unread in the meantime, as in (a). A link run resumed on a working table an older fresh wrote is refused too, until that table is dropped. Nothing is deleted, and dropping the two columns undoes it.
-   - (c) the older rows keep being read by id until none are left, and the table switches to the new match by itself after that. No run is refused and every row stays readable, but one species nobody classifies again keeps the whole table on the old match, so #300 stays open for older tables until a whole-group run or a drop. Nothing is deleted.
-   If not answered: the build follows (a).
-6. **`frs_habitat_overlay()` without a bridge joins your own table to the habitat table on the columns you name in `by`. When both tables carry the route measures and `by` joins on `id_segment` without them, refuse the call or leave it?** The same question was yours for the parent segment in move 1, and the answer then was to refuse.
-   - (a) Recommended: refuse, as for the parent segment. Such a call stops with a message naming the two columns to add to `by`, where today it runs; no table is changed by the refusal, and a caller whose table has no measures is not affected. Every read fresh makes then matches on the extent, as decided on 2026-12-03.
-   - (b) leave it and say so in the documentation. The call keeps running, and in this one mode a leftover row can still be updated as a different stretch than the one it describes. A row updated that way stays so until its ground is classified again.
-   If not answered: the build refuses, as (a).
+5. **A habitat table written before this release has no route measures on its rows: (a).**
+   The run that writes to it adds the two columns. The older rows stay in the table and
+   are matched to no segment until a run classifies their ground and species again, or
+   their whole group. The run that adds the columns prints how many rows that is. No run
+   is refused and nothing is deleted; dropping the two columns returns the table to the
+   match by id. A table no new run writes to is read by id, as today.
+6. **`frs_habitat_overlay()` without a bridge: (a), refuse.** When both tables carry the
+   route measures and `by` joins on `id_segment` without them, the call stops with a
+   message naming the two columns to add to `by`. A caller whose table has no measures is
+   not affected.
 
 ## Phase 1: Measure
 
@@ -235,13 +230,13 @@ What the plan review changed: the site table gained its fourth verdict; the befo
 timings moved to Phase 4, where both arms run interleaved in one session; the NULL and
 duplicate counts became a stop condition.
 
-- [ ] Before building: the backlog's members re-check for batch 2, as /planning-init step 4 gives it, skipping 218
-- [ ] Read the owner's answers to decisions 5 and 6: the issue body's last `### Answered at the plan gate` subsection, **only if it is dated 2026-12-23 or later**. Record them under "Decided at the gate" and take each answered one out of `## Open decisions` (the last one out takes the heading with it). An unanswered one follows its `If not answered:` line, and the pull request body says so.
-- [ ] The site table. Parse the namespace, do not grep (`CLAUDE.md`, "Numbers in SQL text": a grep missed 14 sites once). List all 20 `.frs_key_match()` calls, the six inline `id_segment` joins the enumeration test allows, `.frs_near_river_sql()`, `.frs_known_segments()`, `.frs_cluster_extra()` and each of its callers, species discovery in `frs_cluster()` and `frs_habitat_overlay()`, the `.frs_wsg_in()` counts, and every statement that selects a habitat alias's `id_segment` or joins on one. Give each one of four verdicts in `findings.md`: (1) habitat row to streams row, takes the extent arm; (2) habitat row to an intermediate, the intermediate carries both measures and the streams id; (3) stays on id, both sides built from the working streams table in one call; (4) carried a habitat row's id onward, now carries the streams row's. Phases 2 and 3 work from this table.
-- [ ] The premises, on a working streams table `frs_habitat()` builds over the test subtree and on one shaped as link builds them (ids 1..n, a unique index on `id_segment`): 0 rows with a NULL in either measure; 0 duplicate `(linear_feature_id, downstream_route_measure, upstream_route_measure)`; both measures `double precision`. Extend `data-raw/habitat_key_audit_322.R` to count the same two things on every streams-shaped table the connection reaches, split as its summary already splits them by who numbered the table, and to count the habitat tables that have rows and no unique key of an owner's (the tables decision 5 is about). Counts by shape, no schema names. **Any NULL measure or duplicate extent on a table link numbered stops the phase**: the refusal under "Mechanism choices" would then stop a link run, and that goes under `## Open decisions` with the counts.
-- [ ] Exact equality: in `data-raw/habitat_leftover_repro_322.R`'s two runs, every habitat row of the second run joins exactly one row of its own streams table on the extent with `=`, and the 124 leftover rows the first pull request counted as matching both measures still do.
-- [ ] The before-number for #300, on `origin/main`'s code: extend `data-raw/habitat_leftover_repro_322.R` to record what each reader does with the leftover bull trout rows against the second run's streams table: how many of the 67 same-start rows `frs_cluster(species = NULL)`, `frs_habitat_overlay()` with a bridge (its `from` built so that it would set a flag on those segments), `frs_order_child()` and `frs_habitat_connect()` read or change. Written to `repro_300_readers.csv`. A reader that changes none of the 67 here cannot make Phase 2's live test fail; note which, so that test is written against the readers that do.
-- [ ] Finding 6: on a `pg_temp` fixture numbered as fresh numbers, a second `overwrite = FALSE` append of one parent cut at another measure is refused under the id key; record how many rows the extent key alone would admit.
+- [x] Before building: the backlog's members re-check for batch 2, as /planning-init step 4 gives it, skipping 218
+- [x] Read the owner's answers to decisions 5 and 6: the issue body's last `### Answered at the plan gate` subsection, **only if it is dated 2026-12-23 or later**. Record them under "Decided at the gate" and take each answered one out of `## Open decisions` (the last one out takes the heading with it). An unanswered one follows its `If not answered:` line, and the pull request body says so.
+- [x] The site table. Parse the namespace, do not grep (`CLAUDE.md`, "Numbers in SQL text": a grep missed 14 sites once). List all 20 `.frs_key_match()` calls, the six inline `id_segment` joins the enumeration test allows, `.frs_near_river_sql()`, `.frs_known_segments()`, `.frs_cluster_extra()` and each of its callers, species discovery in `frs_cluster()` and `frs_habitat_overlay()`, the `.frs_wsg_in()` counts, and every statement that selects a habitat alias's `id_segment` or joins on one. Give each one of four verdicts in `findings.md`: (1) habitat row to streams row, takes the extent arm; (2) habitat row to an intermediate, the intermediate carries both measures and the streams id; (3) stays on id, both sides built from the working streams table in one call; (4) carried a habitat row's id onward, now carries the streams row's. Phases 2 and 3 work from this table.
+- [x] The premises, on a working streams table `frs_habitat()` builds over the test subtree and on one shaped as link builds them (ids 1..n, a unique index on `id_segment`): 0 rows with a NULL in either measure; 0 duplicate `(linear_feature_id, downstream_route_measure, upstream_route_measure)`; both measures `double precision`. Extend `data-raw/habitat_key_audit_322.R` to count the same two things on every streams-shaped table the connection reaches, split as its summary already splits them by who numbered the table, and to count the habitat tables that have rows and no unique key of an owner's (the tables decision 5 is about). Counts by shape, no schema names. **Any NULL measure or duplicate extent on a table link numbered stops the phase**: the refusal under "Mechanism choices" would then stop a link run, and that goes under `## Open decisions` with the counts.
+- [x] Exact equality: in `data-raw/habitat_leftover_repro_322.R`'s two runs, every habitat row of the second run joins exactly one row of its own streams table on the extent with `=`, and the 124 leftover rows the first pull request counted as matching both measures still do.
+- [x] The before-number for #300, on `origin/main`'s code: extend `data-raw/habitat_leftover_repro_322.R` to record what each reader does with the leftover bull trout rows against the second run's streams table: how many of the 67 same-start rows `frs_cluster(species = NULL)`, `frs_habitat_overlay()` with a bridge (its `from` built so that it would set a flag on those segments), `frs_order_child()` and `frs_habitat_connect()` read or change. Written to `repro_300_readers.csv`. A reader that changes none of the 67 here cannot make Phase 2's live test fail; note which, so that test is written against the readers that do.
+- [x] Finding 6: on a `pg_temp` fixture numbered as fresh numbers, a second `overwrite = FALSE` append of one parent cut at another measure is refused under the id key; record how many rows the extent key alone would admit.
 
 ## Phase 2: Tests first
 

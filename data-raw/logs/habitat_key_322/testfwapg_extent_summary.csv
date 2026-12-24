@@ -1,0 +1,7 @@
+"shape","has_lfid","has_measures","numbered_by","owner_key","n_tables","n_rows","n_rows_null_measure","dup_extent_groups","n_tables_not_double"
+"streams",TRUE,TRUE,"empty",NA,2,0,0,0,0
+"streams",TRUE,TRUE,"fresh",NA,3,22059,0,0,0
+"streams",TRUE,TRUE,"link",NA,24,28753304,0,0,0
+"habitat",FALSE,FALSE,NA,FALSE,1,464,NA,NA,NA
+"near_river",FALSE,FALSE,NA,FALSE,4,1723285,NA,NA,NA
+"habitat",TRUE,FALSE,NA,FALSE,1,1,NA,NA,NA
