@@ -86,3 +86,17 @@ No repo calls either function outside fresh, and link's modelling path does not 
 |---|---|
 | #399 | Re-verify research/fwa_downstream_walk.md |
 
+
+## Build findings, 2026-12-24
+
+### The feature index (#402)
+
+- The test file went from 6 failures on unchanged code to none with the lookup; the frozen statement passes on both
+- `expect_no_message()` also catches PostgreSQL's NOTICEs from `DROP TABLE IF EXISTS`, so a test for silence names the message text
+- A test of a gap between two segments needs a gap where a tributary joins. Two sides with different local codes are not enough: then no other line's answer depends on which side is taken
+- Not filed, outside #402: `frs_feature_index()` with `to` equal to `features` or `segments` and `overwrite = TRUE` drops its own input. `frs_feature_find()` guards against that and the index does not
+
+### The downstream walk's record (#399)
+
+- The six sampled walks shorter than the reference are 24.4 m short (three) and 67.1 m short (three). The "14" in "14 to 67 m" is a value from the bank column of another row. The archived notes keep what they said
+- The 17.8 km jump, on a BULK table with no breaks. From the bottom row of each line, the straight distance to the first row the walk returns on another line is at most 1.2 km for main lines and 1.8 km for side lines, where the row has a local code. Rows with no local code jump up to 124 km, and one (17021746, edge 1100, no local code) jumps 17.7 km. No line has a gap over 50 m between its rows. So the figure most likely came from an origin with no local code, which `frs_near_river()` stopped walking from two commits after the figure was written. The October notes do not name the segment, so this is likely and not shown

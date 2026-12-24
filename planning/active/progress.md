@@ -103,8 +103,7 @@ built on 2026-12-24 by the plan session: PLAN-GATE pass 403-backlog-move-19-the-
 
 - `data-raw/fwa_downstream_counts_399.R` is written and every section has run; its `counts_*.tsv` files, `fwa_downstream_body.sql` and `answer_pairs_skgt.tsv` are in `data-raw/logs/fwa_downstream_399/`
 - Every count reproduces but one. SKGT, the control, equals the older script's rerun (22 of 40,495); CHWK 0 of 124,530, SAHD 0 of 81,393, UPET 0 of 68,248, UTRE 1,001,493 of 1,050,859
-- **The 17.8 km jump does not reproduce.** The longest jump from a main-flow line with a local code to its first row below is 1.2 km (17012253 to 17012154), and no main line misses more than 100 m between rows. The figure was recorded in commit 7320a212, before ac298967 stopped rows with no local code from starting a walk, and such an origin skips the network between. That is a likely source and is not shown: a probe of those origins was slow on a busy server
-- Left in this phase: settle or drop that probe, and then name the October notes as the figure's source, as the plan says; add nothing else
+- **The 17.8 km jump does not reproduce.** The longest jump from a main-flow line with a local code to its first row below is 1.2 km (17012253 to 17012154), and no main line misses more than 100 m between rows. The figure was recorded in commit 7320a212, before ac298967 stopped rows with no local code from starting a walk, and such an origin skips the network between. The probe of those origins supports it (`findings.md`): with a local code no jump passes 1.8 km, without one they reach 124 km
 - Then Phase 5 (the research file), Phase 6 (suites, lint, check, `/code-check branch`, archive, PR)
 - The server was busy all session (load 70 to 165), so no timing was retaken: every timing keeps its October date
 - To run tests against the local database, set `PG*` inside R before connecting: a user `.Renviron` can name another one
