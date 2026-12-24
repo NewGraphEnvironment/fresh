@@ -14,6 +14,9 @@
 - Filed move 19 as #403; edited #402's body
 - No row waits on a pull request
 
+- Pass committed (1105e13f)
+- `/code-check branch`: three rounds. Round 1, one finding: batch 22's acceptance list contradicted its lookup rule. Round 2, two findings in batch 23: one output folder for two scripts whose columns differ, and figures no script or log holds. Round 3 clean. All three fixed in `planning/backlog.md`, `umbrella_19.md` and #403's body
+
 ### Resume
 
 ```
