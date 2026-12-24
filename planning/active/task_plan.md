@@ -62,11 +62,11 @@ From #398, "Answered at the plan gate, 2026-12-24":
 
 ## Phase 4: Batch 20, a second checkout's `docker compose` (#389)
 
-- [ ] Before building: the backlog's members re-check for batch 20, as /planning-init step 4 gives it
-- [ ] `docker/README.md`, a section "A second checkout" before "A second instance": every checkout's `docker/` gives Compose the same project name and container name, so a bare command from a worktree or a second clone acts on the database the first checkout started. What differs, without a word: the second checkout has no `docker/.env`, so the default image is used, and no `docker-compose.override.yml` if the first has one (both are gitignored); `./postgres-data` is its own, empty directory; and the fwapg and bcfishobs clones are looked for beside it
-- [ ] The same section gives the safe ways: run Compose from the checkout that started the database (with the `docker inspect` line that prints which one, from the container's `com.docker.compose.project.working_dir` label), or set every export of "A second instance" first. The project name alone is not enough, because the container name and port are still the first one's
-- [ ] "Restart after stop" and "Managing data" point to it in a line each, since those hold the `up` and `down` a reader copies. `docker/docker-compose.yml`'s header says it in a sentence
-- [ ] Check with `docker compose config` alone, in both checkouts, that the project, container, image, data directory and clone paths are what the section says. The override file is read from `docker/.gitignore`, since neither checkout here has one. Never `up`, `run` or `down`
+- [x] Before building: the backlog's members re-check for batch 20, as /planning-init step 4 gives it
+- [x] `docker/README.md`, a section "A second checkout" before "A second instance": every checkout's `docker/` gives Compose the same project name and container name, so a bare command from a worktree or a second clone acts on the database the first checkout started. What differs, without a word: the second checkout has no `docker/.env`, so the default image is used, and no `docker-compose.override.yml` if the first has one (both are gitignored); `./postgres-data` is its own, empty directory; and the fwapg and bcfishobs clones are looked for beside it
+- [x] The same section gives the safe ways: run Compose from the checkout that started the database (with the `docker inspect` line that prints which one, from the container's `com.docker.compose.project.working_dir` label), or set every export of "A second instance" first. The project name alone is not enough, because the container name and port are still the first one's
+- [x] "Restart after stop" and "Managing data" point to it in a line each, since those hold the `up` and `down` a reader copies. `docker/docker-compose.yml`'s header says it in a sentence
+- [x] Check with `docker compose config` alone, in both checkouts, that the project, container, image, data directory and clone paths are what the section says. The override file is read from `docker/.gitignore`, since neither checkout here has one. Never `up`, `run` or `down`
 
 ## Phase 5: Checks and the pull request
 

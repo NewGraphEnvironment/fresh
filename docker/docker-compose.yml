@@ -9,6 +9,11 @@
 #   docker compose down                       # stop
 #   docker compose down -v                    # stop + delete data
 #
+# Run these from the checkout that started the database. Every checkout of
+# fresh gives Compose the same project and container name, so a bare command
+# from a worktree or a second clone acts on that database (README, "A second
+# checkout").
+#
 # Connect from R:
 #   conn <- DBI::dbConnect(RPostgres::Postgres(),
 #     host = "localhost", port = 5432,

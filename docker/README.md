@@ -28,7 +28,7 @@ docker compose run --rm loader --bcfishobs-only
 
 ## Restart after stop (data already loaded)
 
-(A second instance: see "A second instance"; the `fresh-db` below is the first.)
+(A second instance: see "A second instance"; the `fresh-db` below is the first. In a git worktree or a second clone of fresh, read "A second checkout" before running `docker compose`.)
 
 If `postgres-data/` is already populated from a previous run, **don't re-run the loader** — just start the DB:
 
@@ -91,7 +91,25 @@ frs_habitat(conn, "ADMS", falls = "working.falls")
 
 ## Ports
 
-The database listens on 5432 unless `FRESH_DB_PORT` says otherwise (next section).
+The database listens on 5432 unless `FRESH_DB_PORT` says otherwise (see "A second instance").
+
+## A second checkout
+
+Every checkout of fresh, a git worktree or a second clone, gives Compose the same project name (`docker`, after this directory) and the same container name (`fresh-db`). So a bare `docker compose` command typed in a second checkout acts on the database the first one started: `down` stops and removes its container, and `up` can replace that container with one made from the second checkout's settings. Those differ, and nothing says so:
+
+- there is no `docker/.env` or `docker-compose.override.yml` in a new checkout (both are gitignored), so the image is this file's default, whatever image the first checkout names;
+- `./postgres-data` is the second checkout's own, and starts empty;
+- the fwapg and bcfishobs clones are looked for beside the second checkout.
+
+To work on the database that is already there, run Compose from the checkout that started it. This prints that checkout's `docker/` directory:
+
+```bash
+docker inspect -f '{{ index .Config.Labels "com.docker.compose.project.working_dir" }}' fresh-db
+```
+
+To start another database from the second checkout, set every export in "A second instance" first. `COMPOSE_PROJECT_NAME` alone is not enough: the container name and the port are still the first database's.
+
+`docker compose config` prints the project, container, image and directories a command would use, and starts nothing.
 
 ## A second instance
 
@@ -141,7 +159,7 @@ Running `--bcfishobs-only` again replaces what is there: it empties and reloads 
 
 ## Managing data
 
-In a shell holding a second instance's exports, use that section's commands instead: here `rm -rf postgres-data` deletes the first instance's data.
+In a shell holding a second instance's exports, use that section's commands instead: here `rm -rf postgres-data` deletes the first instance's data. In a second checkout, `docker compose down` removes the first checkout's container ("A second checkout").
 
 ```bash
 # Stop container (data persists in postgres-data/)
