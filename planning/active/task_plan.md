@@ -306,7 +306,7 @@ statement change sits behind the flag.
 - [x] `R/utils.R` and `R/frs_habitat_predicates.R`: `.frs_near_river_sql(extent =)`, threaded through `.frs_rule_to_sql()` and its callers from `frs_habitat_predicates(near_river_extent = FALSE)`: type-checked when given, never required.
 - [x] The readers, site by site from Phase 1's table: `R/frs_cluster.R`, the connectivity passes in `R/frs_habitat.R`, `R/frs_habitat_overlay.R` (bridge mode, and direct mode as decision 6 settles), `R/frs_order_child.R`. Each resolves `extent` once beside `lfid` and passes it. **Every change to a statement's text sits behind `extent`**, so the id arm sends what it sends today (finding 8): an intermediate gains its measure and streams-id columns only on the extent arm. Species discovery and the progress counts keep their scope by parent.
 - [x] `devtools::document()`; `pkgdown::check_pkgdown()` (no export is added; one gains an argument).
-- [ ] Prove each guard fires with `dev/mutation_sweep.R` and new site lists `dev/mutation_sweep_sites_habitat_extent_322.csv` (one per test file that reaches a site, as the first pull request did): the extent arm at each reader site, each intermediate's carried columns, each writer's two columns, the test in `.frs_extent_pair()`, each ensure call and its this-key test, both refusals, the default of `near_river_extent`. Every site is caught by a test, or the gap is closed. The table goes in `findings.md`.
+- [x] Prove each guard fires with `dev/mutation_sweep.R` and new site lists `dev/mutation_sweep_sites_habitat_extent_322.csv` (one per test file that reaches a site, as the first pull request did): the extent arm at each reader site, each intermediate's carried columns, each writer's two columns, the test in `.frs_extent_pair()`, each ensure call and its this-key test, both refusals, the default of `near_river_extent`. Every site is caught by a test, or the gap is closed. The table goes in `findings.md`.
 - [x] `/code-check` left to the branch review in Phase 6.
 
 ## Phase 4: link is unchanged
@@ -318,13 +318,13 @@ What the plan review changed: the comparison's input is named; `near_river` rows
 compared on their own key; the timings run both arms interleaved here and reach the
 lake-adjacent statement.
 
-- [ ] Before building: the backlog's members re-check for batch 2, as /planning-init step 4 gives it, skipping 218
-- [ ] List every fresh function link reaches: its exported calls (`lnk_preflight_fresh()` lists them), the internals it takes through `getFromNamespace()` (`tests/testthat/link_internals.R`), and what those call. Diff each against `origin/main` and name the ones that changed. No formal is removed or reordered; `frs_habitat_predicates()` gains one at the end with a default.
-- [ ] Same input, two codes. The input is a copy of one watershed group's working tables as link leaves them before it classifies (`streams`, its breaks table, `barrier_overrides`, the known-habitat table), taken from a link working schema where the session reaches one; otherwise built with fresh: a group segmented by `frs_network_segment()`, renumbered 1..n in `(blue_line_key, downstream_route_measure)` order with a unique index on `id_segment`, its breaks table beside it, and `barrier_overrides` and a known-habitat table sampled from its own rows. The findings say which it was. On two copies of it, run link's sequence with link's arguments as `lnk_pipeline_classify()` and `lnk_pipeline_connect()` pass them (`known` included, the one path to the `connect_extra` statement), once from a worktree of `origin/main` and once from the branch, each loaded from its own tree. Every habitat flag identical row by row on `(id_segment, species_code)`, and every `near_river` distance on `(id_segment, measure, threshold, distance_max)`, or the difference explained. One large group, not only the test subtree.
-- [ ] A run resumed at its classify step on tables an older fresh wrote (the habitat table present, with rows and no measure columns): completes under decision 5 (a), with every row carrying measures afterwards and no message.
-- [ ] The timings, in this one session, on that input and on a second group with sockeye or kokanee and a large lake, so the lake-adjacent spawning statement runs (the one release 0.61.3 sped up; two more equality columns lower its row estimate): each step of link's sequence from the two trees, run A B B A, `pg_stat_activity` idle first. Extend `data-raw/habitat_key_cost_322.R`, which the first pull request committed and never ran, and write `cost.csv`. A step slower on the branch by more than the spread between its two runs is reported in the pull request body with its plan (`EXPLAIN (ANALYZE, BUFFERS)`); one that an index on the extent does not bring back goes under `## Open decisions` and the phase stops there, and so does a second index that costs more than the spread (decision 1 above).
-- [ ] link's test suite against fresh `main` and against this branch, each from its own temporary library holding link's `main`, compared test by test. Every status and pass count identical, or the difference explained.
-- [ ] Not run, and said so in the pull request: a full link pipeline per watershed group, which needs link's provincial persist schema.
+- [x] Before building: the backlog's members re-check for batch 2, as /planning-init step 4 gives it, skipping 218
+- [x] List every fresh function link reaches: its exported calls (`lnk_preflight_fresh()` lists them), the internals it takes through `getFromNamespace()` (`tests/testthat/link_internals.R`), and what those call. Diff each against `origin/main` and name the ones that changed. No formal is removed or reordered; `frs_habitat_predicates()` gains one at the end with a default.
+- [x] Same input, two codes. The input is a copy of one watershed group's working tables as link leaves them before it classifies (`streams`, its breaks table, `barrier_overrides`, the known-habitat table), taken from a link working schema where the session reaches one; otherwise built with fresh: a group segmented by `frs_network_segment()`, renumbered 1..n in `(blue_line_key, downstream_route_measure)` order with a unique index on `id_segment`, its breaks table beside it, and `barrier_overrides` and a known-habitat table sampled from its own rows. The findings say which it was. On two copies of it, run link's sequence with link's arguments as `lnk_pipeline_classify()` and `lnk_pipeline_connect()` pass them (`known` included, the one path to the `connect_extra` statement), once from a worktree of `origin/main` and once from the branch, each loaded from its own tree. Every habitat flag identical row by row on `(id_segment, species_code)`, and every `near_river` distance on `(id_segment, measure, threshold, distance_max)`, or the difference explained. One large group, not only the test subtree.
+- [x] A run resumed at its classify step on tables an older fresh wrote (the habitat table present, with rows and no measure columns): completes under decision 5 (a), with every row carrying measures afterwards and no message.
+- [x] The timings, in this one session, on that input and on a second group with sockeye or kokanee and a large lake, so the lake-adjacent spawning statement runs (the one release 0.61.3 sped up; two more equality columns lower its row estimate): each step of link's sequence from the two trees, run A B B A, `pg_stat_activity` idle first. Extend `data-raw/habitat_key_cost_322.R`, which the first pull request committed and never ran, and write `cost.csv`. A step slower on the branch by more than the spread between its two runs is reported in the pull request body with its plan (`EXPLAIN (ANALYZE, BUFFERS)`); one that an index on the extent does not bring back goes under `## Open decisions` and the phase stops there, and so does a second index that costs more than the spread (decision 1 above).
+- [x] link's test suite against fresh `main` and against this branch, each from its own temporary library holding link's `main`, compared test by test. Every status and pass count identical, or the difference explained.
+- [x] Not run, and said so in the pull request: a full link pipeline per watershed group, which needs link's provincial persist schema.
 
 ## Phase 5: Say what is true
 
@@ -340,18 +340,18 @@ subsections stay; the notes say what species discovery and the progress counts s
 - [x] The creek (finding 9): confirm the name of `100.190442.999098.995997.058910.432966` with one query of the Freshwater Atlas (`gnis_name`, and the watershed group), then correct the four files the issue lists, comments and the `richfield*` names in `tests/testthat/test-frs_habitat_schema.R` included, and #300's body. List every other "Richfield" in `R/`, `tests/`, `data-raw/` and `research/` beside the code it sits with, and leave the ones on the real Richfield Creek. Then take the "To fix with the second pull request" section out of #322's body.
 - [x] `NEWS.md`: one bullet under the development heading: what habitat and `near_river` rows now carry, what a read matches on and where it still matches on the id, the second unique index, what is now refused (a streams table with a NULL measure or a repeated extent, a one-sided table pair, and direct overlay as decision 6 settles), what happens to an older table's rows, and that a leftover row can no longer be read as another stretch. No version change; `Bump: minor` goes in the pull request body.
 - [x] Issue bodies, edited and not appended: #300 gains the before and after counts and says the extent match is in this move's second pull request; #322's body keeps every `### Answered at the plan gate` subsection. Neither says "shipped": the merge reconciles them.
-- [ ] `lintr::lint_package()` compared per file against a worktree of `origin/main`.
+- [x] `lintr::lint_package()` compared per file against a worktree of `origin/main`.
 
 ## Phase 6: Review, archive, pull request
 
 What the plan review changed: `origin/main` is merged before the final test run, since
 an open pull request changes `tests/testthat/helper-db.R`.
 
-- [ ] Before building: the backlog's members re-check for batch 2, as /planning-init step 4 gives it, skipping 218
-- [ ] `git fetch` and read what landed on `main` while the branch was built; merge `origin/main`, never rebase.
-- [ ] `devtools::test()` on the committed, merged tree, nothing edited while it runs; `NOT_CRAN=true` on any single-file re-run.
-- [ ] The two-worker test against an installed copy: `R CMD INSTALL --library=<lib> .`, then `testthat::test_file()` with `load_package = "installed"`, and the record says PASS, not SKIP.
-- [ ] `/code-check branch`, three rounds at least, ending on a list of every claim the branch writes with its evidence.
+- [x] Before building: the backlog's members re-check for batch 2, as /planning-init step 4 gives it, skipping 218
+- [x] `git fetch` and read what landed on `main` while the branch was built; merge `origin/main`, never rebase.
+- [x] `devtools::test()` on the committed, merged tree, nothing edited while it runs; `NOT_CRAN=true` on any single-file re-run.
+- [x] The two-worker test against an installed copy: `R CMD INSTALL --library=<lib> .`, then `testthat::test_file()` with `load_package = "installed"`, and the record says PASS, not SKIP.
+- [x] `/code-check branch`, three rounds at least, ending on a list of every claim the branch writes with its evidence.
 - [ ] `/planning-archive`, the README carrying `## Measurement` and `## Evidence` (`data-raw/logs/habitat_key_322/*`).
 - [ ] `/gh-pr-push`: the body closes #300 and the umbrella #322, says which of decisions 5 and 6 were answered and which followed their default, and carries `Bump: minor`.
 
@@ -363,9 +363,9 @@ an open pull request changes `tests/testthat/helper-db.R`.
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved:

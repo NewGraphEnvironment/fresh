@@ -364,3 +364,14 @@ four files. `frs_habitat()`'s custom-area example labelled the South Thompson Ri
   1,008,055 existing rows: 6.8 s.
 - **Mutation sweeps, final**: 81 sites, every one caught, none skipped. The last nine, on
   `.frs_extent_waiting()`, ran on the tree at d0a68915.
+- `EXPLAIN (ANALYZE, BUFFERS)` of the 300,013-row insert on a temp table: the scan is under 0.3 s in
+  every arm; the insert is 3.4 and 4.2 s with the id key alone (1.13 million buffer hits) and 6.3
+  and 6.2 s with the index on the extent as well (1.98 million).
+- **link's suite on the final code** (fresh at 13911b3a): 1,796 tests, 0 failing, 10 skipped, the
+  same as against `main`; internals the same. Of the functions link calls, only
+  `frs_habitat_predicates()` has a changed argument list, one more at the end with a default. A
+  side script of link's calls `.frs_rule_to_sql()` with one argument, which reads as before.
+- **fresh's full suite on the final code**, four parts at once with nothing edited: 1,016 tests, 0
+  failed, 0 errors, 10 skipped (4 in the fwapg gate and 1 migration trial, 2 that need
+  `bcfishpass`, 1 in the exits file, and the 2 worker tests, which pass against an installed copy:
+  5 tests, 0 skipped).

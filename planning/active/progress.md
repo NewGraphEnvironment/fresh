@@ -172,3 +172,7 @@ mandate; the merge stays with me.
   takes main's tables as the older ones where the stored ones predate the parent segment, which
   `main` refuses as well. A lint run
   overlapped the first BULK timings, so they are taken again.
+- Round 7 (`review-round7.md`), on round 6's fixes: the package code clean, one sentence in a
+  script's header narrowed. The review ends on the enumeration of `.frs_extent_waiting()`'s calls.
+- The owner kept the index on the extent (2026-12-24). `origin/main` merged at 13911b3a, planning
+  files only. The final runs are in `findings.md`.
