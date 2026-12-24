@@ -38,14 +38,14 @@ From #398, "Answered at the plan gate, 2026-12-24":
 
 ## Phase 2: Batch 19, every example and preset reads `bcfishobs.observations` (#390)
 
-- [ ] Before building: the backlog's members re-check for batch 19, as /planning-init step 4 gives it
-- [ ] `frs_break_validate()`'s two examples: the table name only
-- [ ] `frs_feature_find()`'s example: the table name, and `col_id = "observation_key"`
-- [ ] `frs_feature_index()`'s follow-on example: `col_feature_id = "feature_id"`, the column `frs_feature_find()` writes
-- [ ] `frs_default_cols()`: remove the `obsrvtn_events` entry. `tests/testthat/test-frs_network.R`: `bcfishobs.observations` in place of the old view, checked for `species_code` and `geom`
-- [ ] `tests/testthat/test-frs_break.R`: the two mocked `frs_break_validate()` tests name the new table
-- [ ] `devtools::document()`, then run the changed `frs_break_validate()` and `frs_feature_find()` examples on the local fwapg with session temp tables: each returns or removes rows
-- [ ] `git grep -n fiss_fish_obsrvtn_events` over `R/`, `man/`, `tests/`, `data-raw/*.R` and `vignettes/` finds only the vignette and its script, which Phase 3 changes
+- [x] Before building: the backlog's members re-check for batch 19, as /planning-init step 4 gives it
+- [x] `frs_break_validate()`'s two examples: the table name only
+- [x] `frs_feature_find()`'s example: the table name, and `col_id = "observation_key"`
+- [x] `frs_feature_index()`'s follow-on example: `col_feature_id = "feature_id"`, the column `frs_feature_find()` writes
+- [x] `frs_default_cols()`: remove the `obsrvtn_events` entry. `tests/testthat/test-frs_network.R`: `bcfishobs.observations` in place of the old view, checked for `species_code` and `geom`
+- [x] `tests/testthat/test-frs_break.R`: the two mocked `frs_break_validate()` tests name the new table
+- [x] `devtools::document()`, then run the changed `frs_break_validate()` and `frs_feature_find()` examples on the local fwapg with session temp tables: each returns or removes rows
+- [x] `git grep -n fiss_fish_obsrvtn_events` over `R/`, `man/`, `tests/`, `data-raw/*.R` and `vignettes/` finds only the vignette and its script, which Phase 3 changes
 
 ## Phase 3: Batch 19, the subbasin vignette's script, bundle and text (#390)
 

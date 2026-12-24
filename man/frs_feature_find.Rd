@@ -94,8 +94,8 @@ frs_feature_find(conn, "working.streams",
 
 # Fish observations
 frs_feature_find(conn, "working.streams",
-  points_table = "bcfishobs.fiss_fish_obsrvtn_events_vw",
-  col_id = "fish_observation_point_id",
+  points_table = "bcfishobs.observations",
+  col_id = "observation_key",
   label_col = "species_code",
   to = "working.features_fish_obs")
 

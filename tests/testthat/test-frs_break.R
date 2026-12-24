@@ -448,7 +448,7 @@ test_that("frs_break_validate builds SQL with where filter", {
   )
 
   frs_break_validate("mock", "working.breaks",
-                     evidence_table = "bcfishobs.fiss_fish_obsrvtn_events_vw",
+                     evidence_table = "bcfishobs.observations",
                      where = "e.species_code IN ('CO', 'CH')")
 
   expect_length(sql_log, 1)
@@ -466,7 +466,7 @@ test_that("frs_break_validate builds SQL without where filter", {
   )
 
   frs_break_validate("mock", "working.breaks",
-                     evidence_table = "bcfishobs.fiss_fish_obsrvtn_events_vw")
+                     evidence_table = "bcfishobs.observations")
 
   expect_match(sql_log[1], "DELETE FROM working.breaks")
   # The base SQL has "e.downstream_route_measure" for the upstream check,

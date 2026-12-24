@@ -73,7 +73,7 @@
 #'   segments = "fresh.streams",
 #'   features = "working.features_fish_obs",
 #'   direction = "upstream",
-#'   col_feature_id = "fish_observation_point_id",
+#'   col_feature_id = "feature_id",
 #'   to = "working.fish_obs_upstr")
 #'
 #' DBI::dbDisconnect(conn)
