@@ -304,3 +304,26 @@ The creek: `100.190442.999098.995997.058910.432966` is Burton Creek (ADMS), corr
 four files. `frs_habitat()`'s custom-area example labelled the South Thompson River's code
 `richfield`; now `south_thompson`. Left: `frs_classify()` and `frs_aggregate()`, whose blue line
 360788426 is Richfield Creek (BULK).
+
+## Phase 4 and 5: what was measured before the review's fixes (2026-12-24 UTC)
+
+- **What link reaches** (`data-raw/break_exits_85_link_reach.R`): 24 entry points; 146 functions
+  on main, 154 on the branch. Changed bodies: `.frs_bucket_connected`, `.frs_cluster_both`,
+  `.frs_cluster_downstream`, `.frs_cluster_extra`, `.frs_cluster_upstream`,
+  `.frs_connected_waterbody`, `.frs_distance_filter`, `.frs_habitat_target`, `.frs_key_match`,
+  `.frs_near_river_check`, `.frs_near_river_check_shape`, `.frs_near_river_sql`,
+  `.frs_near_river_table`, `.frs_rule_to_sql`, `.frs_rules_to_sql`, `.frs_unique_key_ensure`,
+  `frs_habitat_classify`, `frs_habitat_overlay`, `frs_habitat_predicates`, `frs_near_river`,
+  `frs_order_child`. Only on the branch: the eight new helpers. None only on main.
+- link's `default` config passes no known spawning to `frs_habitat_connect()`; its `bcfishpass`
+  config does, so that one is needed to reach the `connect_extra` statement.
+- Whole-sequence seconds on a busy database, main / branch / branch / main: 202, 208.7, 258.4,
+  215.4. Not a result: the runs shared the server with other work, and no rows were compared.
+- An older `near_river` table gains the measure columns with no message: rows for other ground
+  are read only by their own job's classify, which walks them again.
+- A target carrying the parent and either measure is refused by a whole-group source without the
+  parent. That covers part of #353; a target with the parent and no measures is still as #353 says.
+- Two things that cost a retry. RPostgres raises a server NOTICE as an R message, so a live
+  `expect_no_message()` needs `SET client_min_messages = warning` first. And
+  `paste0(if (FALSE) "a", if (FALSE) "b")` is `character(0)`, which makes `sprintf()` return a
+  zero-length statement: a SQL fragment built from optional `if` pieces needs `else ""` on each.
