@@ -82,32 +82,32 @@ public repo: the file and the umbrella body will be scanned before writing.
 
 ## Phase 1: Write the pass and check it (`/backlog-sweep` steps 0, 5 and 6)
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`). Write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there. Refuse when that section is missing or empty.
-- [ ] Step 5's re-list against the frozen set, applying each `GO-CLOSED`, `GO-NEW` and `GO-MERGED` as that step says. If move 5 or 17 has merged, bring `main` in first, and correct each sentence in the patch and `umbrella_19.md` that calls it open.
-- [ ] Apply the edits: `git apply --unidiff-zero planning/active/backlog_edits.patch`. If `planning/backlog.md` has moved since ac86f09c, make the same edits by hand. `#9901` stands in for move 19's umbrella until Phase 2.
-- [ ] Coverage check with `SWEEP_ISSUE=401`.
-- [ ] Step 6: copy `umbrella_19.md` to `$GD/umbrella_19.md` after the go stamp, set `UMBRELLAS=1`, and scan it with `planning/backlog.md`.
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`). Write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there. Refuse when that section is missing or empty.
+- [x] Step 5's re-list against the frozen set, applying each `GO-CLOSED`, `GO-NEW` and `GO-MERGED` as that step says. If move 5 or 17 has merged, bring `main` in first, and correct each sentence in the patch and `umbrella_19.md` that calls it open.
+- [x] Apply the edits: `git apply --unidiff-zero planning/active/backlog_edits.patch`. If `planning/backlog.md` has moved since ac86f09c, make the same edits by hand. `#9901` stands in for move 19's umbrella until Phase 2.
+- [x] Coverage check with `SWEEP_ISSUE=401`.
+- [x] Step 6: copy `umbrella_19.md` to `$GD/umbrella_19.md` after the go stamp, set `UMBRELLAS=1`, and scan it with `planning/backlog.md`.
 
 ## Phase 2: File what was agreed (`/backlog-sweep` step 7)
 
-- [ ] File move 19's umbrella, titled "Backlog move 19: the feature index on the finder's table, and the downstream walk's record re-verified", from the scanned body. Check that the member check reads #402 in batch 22 and #399 in batch 23.
-- [ ] Replace every `#9901` in `planning/backlog.md` with its number, and check none is left.
-- [ ] Draft #402's new body and run step 6's public scan over it, since it is public text. Then edit it through `gh issue edit 402 --body-file`: add the row-position failure with its error under "Problem", and under "Options" say that the first is chosen, with the reason in batch 22. Change nothing else.
-- [ ] The tick check on a copy (every open move), `lanes` (the pairs above, no `UNKNOWN`) and the model read.
-- [ ] No closure to comment.
+- [x] File move 19's umbrella, titled "Backlog move 19: the feature index on the finder's table, and the downstream walk's record re-verified", from the scanned body. Check that the member check reads #402 in batch 22 and #399 in batch 23.
+- [x] Replace every `#9901` in `planning/backlog.md` with its number, and check none is left.
+- [x] Draft #402's new body and run step 6's public scan over it, since it is public text. Then edit it through `gh issue edit 402 --body-file`: add the row-position failure with its error under "Problem", and under "Options" say that the first is chosen, with the reason in batch 22. Change nothing else.
+- [x] The tick check on a copy (every open move), `lanes` (the pairs above, no `UNKNOWN`) and the model read.
+- [x] No closure to comment.
 
 ## Phase 3: Commit, review, PR (`/backlog-sweep` step 8)
 
-- [ ] Step 8's `prwaits` / `unwait` block (no row waits on a pull request today, so it should print nothing).
-- [ ] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 1 move, 2 batches, 0 closures"). Run step 8's `git add`, `git commit` and scratch `rm -f` lines, not its `git push`: `/gh-pr-push` does the push, after the review.
+- [x] Step 8's `prwaits` / `unwait` block (no row waits on a pull request today, so it should print nothing).
+- [x] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 1 move, 2 batches, 0 closures"). Run step 8's `git add`, `git commit` and scratch `rm -f` lines, not its `git push`: `/gh-pr-push` does the push, after the review.
 - [ ] `/code-check` after the last edit to `planning/backlog.md`.
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #401` outside any code span and `Bump: none` (there are no agreed closures to add).
 
 ## Validation
 
-- [ ] Coverage check: all 30 frozen issues placed (#401 exempt)
-- [ ] Public scan clean over `planning/backlog.md` and the umbrella body
-- [ ] Every open move ticks cleanly on a copy
+- [x] Coverage check: all 30 frozen issues placed (#401 exempt)
+- [x] Public scan clean over `planning/backlog.md` and the umbrella body
+- [x] Every open move ticks cleanly on a copy
 - [ ] `/code-check` clean (once over the branch)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion

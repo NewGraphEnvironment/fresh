@@ -7,6 +7,13 @@
 - Scaffolded PWF baseline from issue #401 with the drafted phases
 - Next: parked 2026-12-24; paste the block under ### Resume into a fresh session
 
+## Session 2026-12-24, the build
+
+- Nothing on main moved since the park, and the re-list matched the frozen set (30 of 30)
+- Patch applied; coverage, public scan, tick check, `lanes` (the four pairs reported, no `UNKNOWN`) and the model read all pass
+- Filed move 19 as #403; edited #402's body
+- No row waits on a pull request
+
 ### Resume
 
 ```
