@@ -25,22 +25,22 @@ The owner has nothing to decide.
 
 ## Phase 1: Batch 22, the feature index on the table the finder writes (#402)
 
-- [ ] Before building: the backlog's members re-check for batch 22, as /planning-init step 4 gives it
-- [ ] Freeze the statement first: from the unchanged code, capture the `CREATE TABLE` text for a table with codes and an id, in both directions and with and without `label_filter`, by wrapping `.frs_db_execute()` with a pass-through, since the function also reads the database, and put it in the test file as literals. The test passes on the unchanged code
-- [ ] Tests in `tests/testthat/test-frs_feature_index.R`, failing first, all on session temp tables; those that need real segments copy a small group's rows (SKGT, VICT or LKEL, each under 7,000) and skip without `whse_basemapping`:
-  - [ ] `frs_feature_find()` then `frs_feature_index()`, downstream and upstream, with a feature on another blue line that only the codes can match. The expected arrays come from an independent join in the test, not from the function
-  - [ ] a feature in a gap between two segments takes the lower one's codes and is not counted. Real gaps exist (27 over 1 mm in VICT, 46 in SKGT, 72 in LKEL); the test takes a gap whose two sides have different local codes (VICT 11, SKGT 36, LKEL 40) and asserts that they differ, since on the others the upper segment gives the same answer (review 3)
-  - [ ] a feature past the top of its line is counted in the message and matched on its own line only
-  - [ ] the lookup gives the segment codes `.frs_enrich_breaks(parent = TRUE)` gives a copy of the same features, the gap one included
-  - [ ] `label_filter = "blue_line_key = ..."` works with the lookup, and the count is of the filtered features
-  - [ ] a table with no id column returns arrays, with codes and without them
-  - [ ] refused by name, each with an existing `to` left in place: an absent column the caller named (the default name written out included), a view with no id column, a table with one of the two codes, a table others inherit from with no id column, and a table whose only id column is a quoted `"Feature_ID"`
-  - [ ] a refusal inside an open transaction leaves the transaction usable
-  - [ ] the features table has the same columns after the call as before
-  - [ ] rows whose codes are NULL in a table that has the columns still match on their own line only, with no lookup and no message
-- [ ] `R/frs_feature_index.R`: the column read, the refusals, the lookup, the count, the carried `ctid`; remove `.frs_table_has_col_quick()`
-- [ ] Help: `features` says the codes are looked up when both are absent, and what is refused; `col_feature_id` says what row position is; the return value says what the message counts. `devtools::document()`; only `man/frs_feature_index.Rd` changes
-- [ ] Run the two help examples in sequence, `frs_feature_find()` on `bcfishobs.observations` with `col_id = "observation_key"` and then `frs_feature_index()` on what it wrote, with `col_feature_id = "feature_id"`, on temp tables. If move 17 (#398) has not merged, correct the name in this file's example only; if it has, bring `main` in first. This file's example ships as it ran; the finder's half is move 17's to correct (review 8)
+- [x] Before building: the backlog's members re-check for batch 22, as /planning-init step 4 gives it
+- [x] Freeze the statement first: from the unchanged code, capture the `CREATE TABLE` text for a table with codes and an id, in both directions and with and without `label_filter`, by wrapping `.frs_db_execute()` with a pass-through, since the function also reads the database, and put it in the test file as literals. The test passes on the unchanged code
+- [x] Tests in `tests/testthat/test-frs_feature_index.R`, failing first, all on session temp tables; those that need real segments copy a small group's rows (SKGT, VICT or LKEL, each under 7,000) and skip without `whse_basemapping`:
+  - [x] `frs_feature_find()` then `frs_feature_index()`, downstream and upstream, with a feature on another blue line that only the codes can match. The expected arrays come from an independent join in the test, not from the function
+  - [x] a feature in a gap between two segments takes the lower one's codes and is not counted. Real gaps exist (27 over 1 mm in VICT, 46 in SKGT, 72 in LKEL); the test takes a gap whose two sides have different local codes (VICT 11, SKGT 36, LKEL 40) and asserts that they differ, since on the others the upper segment gives the same answer (review 3)
+  - [x] a feature past the top of its line is counted in the message and matched on its own line only
+  - [x] the lookup gives the segment codes `.frs_enrich_breaks(parent = TRUE)` gives a copy of the same features, the gap one included
+  - [x] `label_filter = "blue_line_key = ..."` works with the lookup, and the count is of the filtered features
+  - [x] a table with no id column returns arrays, with codes and without them
+  - [x] refused by name, each with an existing `to` left in place: an absent column the caller named (the default name written out included), a view with no id column, a table with one of the two codes, a table others inherit from with no id column, and a table whose only id column is a quoted `"Feature_ID"`
+  - [x] a refusal inside an open transaction leaves the transaction usable
+  - [x] the features table has the same columns after the call as before
+  - [x] rows whose codes are NULL in a table that has the columns still match on their own line only, with no lookup and no message
+- [x] `R/frs_feature_index.R`: the column read, the refusals, the lookup, the count, the carried `ctid`; remove `.frs_table_has_col_quick()`
+- [x] Help: `features` says the codes are looked up when both are absent, and what is refused; `col_feature_id` says what row position is; the return value says what the message counts. `devtools::document()`; only `man/frs_feature_index.Rd` changes
+- [x] Run the two help examples in sequence, `frs_feature_find()` on `bcfishobs.observations` with `col_id = "observation_key"` and then `frs_feature_index()` on what it wrote, with `col_feature_id = "feature_id"`, on temp tables. If move 17 (#398) has not merged, correct the name in this file's example only; if it has, bring `main` in first. This file's example ships as it ran; the finder's half is move 17's to correct (review 8)
 
 ## Phase 2: Batch 22, prove each guard
 

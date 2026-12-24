@@ -83,3 +83,9 @@ mandate; the merge stays with me.
 ```
 
 built on 2026-12-24 by the plan session: PLAN-GATE pass 403-backlog-move-19-the-feature-index-on-the base=main sha=63284382126454da193cc9733b859c1e04887df7 n=403
+
+## Phase 1, 2026-12-24
+
+- The statement text was frozen from the unchanged code first; every new test then failed on that code, the frozen one passed
+- `frs_feature_index()` looks the codes up, carries the row position, and refuses by name before the `DROP`. The checks are in `.frs_feature_index_check()`, the lookup in `.frs_feature_codes_from()`
+- The two help examples ran in sequence on VICT: 4,174 observations found, 521 of 2,147 segments have one upstream. Move 17 had not merged, so only this file's example changed

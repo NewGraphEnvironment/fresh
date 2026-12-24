@@ -1,3 +1,7 @@
+# fresh (development version)
+
+- `frs_feature_index()` works on the table `frs_feature_find()` writes ([#402](https://github.com/NewGraphEnvironment/fresh/issues/402)). That table has no watershed codes, and the call stopped with a database error; it now takes each feature's codes from the stream segment the feature lies on, without changing the table, and a message counts the features that lie on none. A features table with no ID column is indexed by row position, as the help said. A column you name in `col_feature_id` that the table lacks, a view with no ID column, and a table with one of the two codes are each refused by name, before an existing output table is dropped. A table that carries the codes and an ID gives the output it always has.
+
 # fresh 0.63.1
 
 - `docker compose run --rm loader --bcfishobs` loads fish observations into a local fwapg again. It ran a Makefile that bcfishobs no longer has, so it stopped after the fwapg load ([#334](https://github.com/NewGraphEnvironment/fresh/issues/334)). A new flag, `--bcfishobs-only`, adds or replaces the observations in a database that is already loaded, and an unknown argument is refused. Read them from `bcfishobs.observations`.
