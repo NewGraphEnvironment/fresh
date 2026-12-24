@@ -173,7 +173,7 @@ Two things that fix only became safe once the reads changed with it:
   target gets the column only when the source has it, and the `id_segment`
   branch stays reachable for the rest.
 
-## Leftover rows, and the match on the extent (#300, #322)
+## Leftover rows, and the match on the extent
 
 A species' rows that no later custom-AOI run classifies are not removed by one,
 because a custom-AOI delete is scoped to the species it writes. Those rows keep
@@ -243,7 +243,7 @@ A shared instance holds few such rows: 0 leftover rows in 236 habitat and
 (`data-raw/logs/habitat_key_322/*_pairs_summary.csv`), since link drops its
 working habitat table on every run.
 
-## The unique keys fresh enforces (#322)
+## The unique keys fresh enforces
 
 Since #322, the three tables fresh writes carry unique indexes, built on the
 first write to a table that has no unique index or primary key on other columns:
