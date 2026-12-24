@@ -352,7 +352,7 @@ an open pull request changes `tests/testthat/helper-db.R`.
 - [x] `devtools::test()` on the committed, merged tree, nothing edited while it runs; `NOT_CRAN=true` on any single-file re-run.
 - [x] The two-worker test against an installed copy: `R CMD INSTALL --library=<lib> .`, then `testthat::test_file()` with `load_package = "installed"`, and the record says PASS, not SKIP.
 - [x] `/code-check branch`, three rounds at least, ending on a list of every claim the branch writes with its evidence.
-- [ ] `/planning-archive`, the README carrying `## Measurement` and `## Evidence` (`data-raw/logs/habitat_key_322/*`).
+- [x] `/planning-archive`, the README carrying `## Measurement` and `## Evidence` (`data-raw/logs/habitat_key_322/*`).
 - [ ] `/gh-pr-push`: the body closes #300 and the umbrella #322, says which of decisions 5 and 6 were answered and which followed their default, and carries `Bump: minor`.
 
 ## Owed at the end (reported, done after merge)
@@ -366,7 +366,7 @@ an open pull request changes `tests/testthat/helper-db.R`.
 - [x] Tests pass
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
