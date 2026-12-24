@@ -5,14 +5,7 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `322-backlog-move-5-id-segment-identity-at-as` off origin/main
 - Scaffolded PWF baseline from issue #322 with the drafted phases
-- Next: parked 2026-12-23; paste the block under - Phases 2 and 3 (tests, then the code): written red first (21 of 33 tests failing on
-  `origin/main`'s code, the rest the green-before list), then green. One commit holds both, so
-  no commit on the branch has a failing suite. The mutation sweep follows.
-
-- Phase 5 (docs, NEWS, issue bodies #300 and #322) done while the mutation sweep and the link
-  comparison ran; the lint comparison is left for after the last code change.
-
-### Resume into a fresh session
+- Next: parked 2026-12-23; paste the block under ### Resume into a fresh session
 
 ## Session 2026-12-24 (UTC)
 
@@ -97,3 +90,32 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+
+## Build, 2026-12-24 (UTC)
+
+- Phases 2 and 3 (tests, then the code): written red first (21 of 33 tests failing on
+  `origin/main`'s code, the rest the green-before list), then green. One commit holds both, so
+  no commit on the branch has a failing suite. The mutation sweep follows.
+
+- Phase 5 (docs, NEWS, issue bodies #300 and #322) done while the mutation sweep and the link
+  comparison ran; the lint comparison is left for after the last code change.
+- origin/main merged (the backlog pass, no package file).
+- `/code-check branch`, round 1 (`review-round1.md`): five findings, all fragile, none fixed yet.
+  What to do with each: (1) count waiting rows whenever the table holds NULL measures after a
+  refused add, or run the refusals before the `ALTER`; (2) `frs_habitat()` counts once, itself,
+  after its last job, and its classify calls stay quiet; (3) an owner's index counts as fresh's
+  only by fresh's own name and columns, key columns alone; (4) the audit script's `owner_key`
+  knows both keys; (5) NEWS and CLAUDE.md say "where the streams table carries them".
+- Mutation sweep, `dev/mutation_sweep_sites_habitat_extent_322.csv`, 57 sites, running on the
+  tree at 1397b05e. Three sites uncaught there, all in the downstream-only cluster (the h-s and
+  h-c joins, the id its rows carry); the statement test now covers that direction (70342bca).
+  Those three, and every site a review fix touches, are to be swept again.
+- `data-raw/habitat_extent_link_322.R`, one group with link's `default` config, on a busy
+  database: 202 and 215 s on main, 209 and 258 s on the branch; it stopped in its summary step
+  (fixed), before the row comparison. To run: one group with `default`, one large group with
+  `bcfishpass`, whose config passes known spawning.
+- link's suite against both freshes is running, the two halves of its files crossed so no file
+  runs twice at once.
+- Lints against main: 200 more, all `indentation_linter` or `brace_linter`, but for two
+  `object_usage_linter` on test helpers.

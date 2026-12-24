@@ -135,10 +135,8 @@ for (arm in c("main", "branch", "branch", "main")) {
     seconds = round(c(r$secs, sum(r$secs)), 2), busy = busy))
   cat(arm, round(sum(r$secs), 1), "s; known spawning passed:", r$known, "\n")
 }
-print(stats::reshape(transform(cost, run = stats::ave(seconds, call, arm,
-  FUN = seq_along), k = NULL)[c("call", "arm", "run", "seconds")] |>
-  transform(arm = paste0(arm, run), run = NULL),
-  idvar = "call", timevar = "arm", direction = "wide"), row.names = FALSE)
+cost$run <- stats::ave(cost$seconds, cost$call, cost$arm, FUN = seq_along)
+print(stats::xtabs(seconds ~ call + paste0(arm, run), cost))
 
 # -- The same rows? -------------------------------------------------------------
 compare <- function(t, key) {
