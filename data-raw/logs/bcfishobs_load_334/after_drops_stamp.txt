@@ -1,0 +1,7 @@
+launched: 2026-12-22T19:39:15Z
+flag: --bcfishobs-only
+fresh: 836e8e6ea58a02e6596304bc4d581730db489a33
+fwapg: 7e4327b5c34d885535955de1f37df8797cd45340
+bcfishobs: dd9a5e5d2ddc5c6e838739a166af638e942149f4
+db: POSTGIS="3.6.1 f533623" [EXTENSION] PGSQL="170" GEOS="3.13.1-CAPI-1.19.2" PROJ="9.6.0 NETWORK_ENABLED=OFF URL_ENDPOINT=https://cdn.proj.org USER_WRITABLE_DIRECTORY=/var/lib/postgresql/.local/share/proj DATABASE_PATH=/usr/share/proj/proj.db" (compiled against PROJ 9.6.0) LIBXML="2.9.14" LIBJSON="0.18" LIBPROTOBUF="1.5.1" WAGYU="0.5.0 (Internal)" TOPOLOGY
+finished: 2026-12-22T19:52:22Z

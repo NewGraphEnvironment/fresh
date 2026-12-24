@@ -221,7 +221,7 @@ fails in a way nobody can reproduce. So a live test never writes a fixed
   and drop the ones no running suite owns.
 - A live test of `frs_habitat(workers > 1)` runs the **installed** fresh: the
   mirai job body calls `library(fresh)`, so a daemon never sees `load_all()`.
-  Such a test probes a daemon for the branch's code and skips without it; run
+  Such a test probes a daemon for the newest function or argument the job body needs and skips without it, since an older install fails on an unknown argument instead; run
   it from `devtools::check()`, or `R CMD INSTALL --library=<lib> .` and
   `R_LIBS=<lib> Rscript -e 'testthat::test_file("tests/testthat/<file>", package = "fresh", load_package = "installed")'`.
 - A `FRESH_FWAPG_TRIAL` run (below) holds locks on fwapg's functions for the
@@ -249,17 +249,27 @@ against a migration no database has yet:
 ```bash
 # absolute paths — testthat runs from tests/testthat. Several files are
 # separated by .Platform$path.sep (":" here) and applied in the order given.
-M=~/Projects/repo/fwapg/db/migrations
-export FRESH_FWAPG_TRIAL="$M/202610131654__watershedatmeasure_drop_exbc.sql:$M/202610240132__indexpoint_tiebreak.sql"
+F=~/Projects/repo/fwapg; D=$(mktemp -d); git -C $F fetch -q origin
+W=202610131654__watershedatmeasure_drop_exbc.sql H=202610240132__indexpoint_tiebreak.sql
+git -C $F show origin/newgraph:db/migrations/$W > $D/$W
+git -C $F show origin/indexpoint-tiebreak:db/migrations/$H > $D/$H
+export FRESH_FWAPG_TRIAL="$D/$W:$D/$H"
 Rscript -e 'devtools::test(filter = "frs_fwapg_gate")'
 ```
 
-Without `FRESH_FWAPG_TRIAL` the gated tests **skip**, naming the migration.
-`FRESH_FWAPG_CURRENT=true` says the database should already have it: then a
-stale one does not skip — the assertions run and fail, and so does the gate test
-in `test-frs_fwapg_gate.R`, which reads committed state on its own direct
+The gate has two keys, one per fwapg fix, because a database can have the watershed fix without the head case (#336):
+
+- **Head case** (`frs_fwapg_head_current()`): `fwa_locatealong()` places a measure at a stream's head. It comes with fwapg#41's rework, on branch `indexpoint-tiebreak`. `newgraph` carries a migration of the **same filename** that replaces `fwa_indexpoint()` alone, so a path into a checkout can name the wrong one: write the file out of the branch, as above.
+- **Watershed** (`frs_fwapg_watershed_current()`): `fwa_watershedatmeasure()` does not raise the `line_interpolate_point` error that comes from `fwa_upstreambordercrossings()`. `newgraph`'s `drop_exbc` migration removes that call, and the rework keeps it and clamps its fraction. The same error can also come from `fwa_slicewatershedatpoint()`, where a measure is farther above its segment's start than the segment's `length_metre`; only the rework clamps that one, and this key does not cover it.
+
+A gated test **skips** without its fix, saying what is missing.
+`FRESH_FWAPG_CURRENT=true` says the database should already have both: then a test
+whose fix is absent runs and fails, and so does that fix's gate test in
+`test-frs_fwapg_gate.R`, which reads committed state on its own direct
 connection (never a trial's) so neither an unreachable database nor a
-rolled-back trial can turn the suite green.
+rolled-back trial can turn the suite green. On a database `docker/load.sh`
+builds from `newgraph`, it reports the watershed fix present and the head case
+**failing**, which is true of it.
 
 **One trial at a time per database.** A migration's DDL takes
 `AccessExclusiveLock` on every function it replaces, held for the whole of the
@@ -323,6 +333,14 @@ Small durable technical reference for internal behavior worth remembering.
 - `.frs_snap_guards()` excludes **only** edge type 1425 (subsurface flow). 1410 (network connector) is real wetland connectivity — NOT excluded (#52)
 - `frs_point_snap(exclude_edge_types = ...)` exposes this as a parameter (default 1425; NULL = no edge-type exclusion, placeholder and unmapped segments are still never candidates)
 - Placeholder / unmapped segments are never returned by `fwa_upstream` / `fwa_downstream` anyway (ltree traversal excludes them)
+
+### Gradient breaks (`frs_break_find()`)
+
+- A gradient is taken at each vertex the finder samples (`blk_filter` in `?frs_break_find`), over the `distance` metres (100) upstream of it, and consecutive vertices of one class form an island. The break is the island's lowest measure: its downstream end, where a fish moving upstream meets it. That is bcfishpass's rule, and it is the default.
+- `exits = TRUE` (#85; `breaks_gradient_exits` in `frs_habitat()`) also writes the first sampled vertex above a steep **run** that is not steep. A run is a maximal stretch of steep vertices and may hold several class islands; a change of class inside it is already a break. A run that reaches the last sampled vertex of its stream has no exit.
+- An exit is a place to split, not a barrier: `label = 'gradient_exit'`, `gradient_class = 0`. `frs_habitat_classify()` never blocks on it, and `.frs_persist_barriers()` never writes it to `to_barriers`. `frs_classify(breaks = )`, `frs_break_validate()` and `frs_barriers_minimal()` read every row they are given as a barrier, so filter exits out first.
+- An exit can still take access away, never add it: `frs_break_apply()` does not split within 1 m of a segment's end, so a barrier there blocks nothing until a second split leaves a piece above it.
+- `frs_break_find()`'s and `frs_break()`'s default statements are frozen in `test-sql_baseline_85.R`, because link reads the finder's output. `frs_habitat()`'s label update and `to_barriers` insert skip exit rows in every run, which drops nothing when exits are off. Counts and habitat effects: `research/gradient_breaks.md`.
 
 ### Point snap (`frs_point_snap()`)
 
@@ -394,6 +412,10 @@ For full error context:
 Rscript -e 'devtools::test()' 2>&1 | grep -E "(ERROR:|FAIL )" -A 10 | head -25
 ```
 
+The default reporter words a failure differently in a plain shell and under a coding agent, so a
+grep for it can show only the count; for the detail use `devtools::test(reporter = "check")` and
+`grep -E -A 12 "── (Failure|Error)"`.
+
 **Why:** integration tests against remote DB can take 30-60s. Running once + grepping is much faster than running, seeing failures, running again.
 
 **How to apply:** use the combined pattern on every `devtools::test()` call.
@@ -420,7 +442,7 @@ All cached test/vignette data must be regenerable via a script in `data-raw/`. N
 - `habitat-pipeline`: `data-raw/vignette_habitat_pipeline.R`; `subbasin-query`: `data-raw/vignette_subbasin_query.R`; `fwa-network-query`: `data-raw/vignette_fwa_network_query.R`. Helpers they share (loading the bundled `falls.csv` / `crossings.csv` with network position, running `frs_habitat()` on an area) are in `data-raw/vignette_shared.R`.
 - A `rules-sync` PR (the weekly copy of link's sample rules YAML) fails R-CMD-check and pkgdown where a check pins the bundled rules' content: `habitat-pipeline`'s `params-check` chunk, `test-frs_params.R`'s bundled-rules test, and prose that names a rule. Fix them on that branch, list in its body what changes in the fallback, and merge before the next Thursday run, which force-pushes the branch back to link's file alone (#348). The `fwa-network-query` and `subbasin-query` bundles are `frs_habitat()` output on the bundled rules, so a sync makes them stale until rebuilt.
 - The habitat they show is fresh's own classification: falls from `falls.csv` block access (labelled `blocked`); crossings do not. No vignette reads a `bcfishpass.*` table; bcfishpass is named as the CSVs' source and the parity reference.
-- They run against a database fwapg built (`docker/`), except two things `subbasin-query` reads: the road, forest service road and railway layers, which a `docker/` database never holds, and fish observations, which it holds only when loaded with `--bcfishobs`. The script reads each from a second database named by `LAYERS_PG*` when the first lacks it.
+- They run against a database fwapg built (`docker/`), except two things `subbasin-query` reads: the road, forest service road and railway layers, which a `docker/` database never holds, and fish observations, which the script reads from `bcfishobs.fiss_fish_obsrvtn_events_vw`, a view bcfishobs no longer fills, so it is empty there even when loaded with `--bcfishobs` (the rows are in `bcfishobs.observations`; #390). The script reads each from a second database named by `LAYERS_PG*` when the first lacks it.
 - Each script rewrites a bundle only when its content changed, and sorts feature tables `frs_network()` returns in no fixed order, so a rerun on the same database leaves git clean.
 - Bookdown cross-refs (`\@ref`) don't work on the pkgdown site — don't use them in vignettes
 

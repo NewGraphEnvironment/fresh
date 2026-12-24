@@ -1,0 +1,8 @@
+committed  355995099 at 617.99587074835699: ERROR:  line_interpolate_point: 2nd arg isn't within [0,1]
+committed  359008581 at 53.592042438735149: ERROR:  line_interpolate_point: 2nd arg isn't within [0,1]
+committed  360238943 at 428.48655268557678: ERROR:  line_interpolate_point: 2nd arg isn't within [0,1]
+committed  356371237 at 468.75765610524121: ERROR:  line_interpolate_point: 2nd arg isn't within [0,1]
+rework     355995099 at 617.99587074835699: 1 row(s)
+rework     359008581 at 53.592042438735149: 1 row(s)
+rework     360238943 at 428.48655268557678: 1 row(s)
+rework     356371237 at 468.75765610524121: 1 row(s)

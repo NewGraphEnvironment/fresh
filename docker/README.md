@@ -20,9 +20,11 @@ docker compose up -d db
 # First run builds the loader image (~5 min), data load takes a while (~hours)
 docker compose run --rm loader
 
-# Optional: also load bcfishobs
-docker compose run --rm loader --bcfishobs
+# Optional: then add fish observations
+docker compose run --rm loader --bcfishobs-only
 ```
+
+`loader --bcfishobs` does both in one run, on an empty database. A database the loader has already filled takes `--bcfishobs-only`: stages 1-3 cannot run on it twice, because fwapg's `schema.sql` creates its schemas outright.
 
 ## Restart after stop (data already loaded)
 
@@ -127,7 +129,15 @@ A database built on the old image is not moved by changing this file alone: `up`
 | 1 | fwapg `db/schema.sql`, then `db/migrate.sh` | Extensions (PostGIS, ltree), schemas, tables, SQL functions; the database `search_path` (`public,whse_basemapping,usgs,hydrosheds`), which `schema.sql` does not carry; then every migration in `db/migrations/` (function fixes made since the snapshot), recorded in `fwapg.db_version` |
 | 2 | fwapg `load.sh` | Stream networks, lakes, wetlands, watersheds, channel width, discharge, precip lookups |
 | 3 | `inst/extdata/falls.csv` | 3,294 barrier falls → `working.falls` table |
-| 4 | bcfishobs (optional) | Fish observation events → `bcfishobs` schema |
+| 4 | bcfishobs (optional: `--bcfishobs`, `--bcfishobs-only`) | BC's fish observations → `whse_fish.fiss_fish_obsrvtn_pnt_sp`, its two lookups (`whse_fish.wdic_waterbodies`, `whse_fish.species_cd`), and the observations placed on the stream network → `bcfishobs.observations` |
+
+### Fish observations
+
+Read `bcfishobs.observations`. bcfishobs also creates `fiss_fish_obsrvtn_events`, `fiss_fish_obsrvtn_events_vw` and `fiss_fish_obsrvtn_unmatched`, which it no longer fills, so they stay empty.
+
+Stage 4 repeats the two load steps of bcfishobs's `process.sh` and never calls it, because that script goes on to publish the result to its own object storage.
+
+Running `--bcfishobs-only` again replaces what is there: it empties and reloads the source table, the two lookups and `bcfishobs.observations`, in whichever database it reaches, which is the first instance unless this shell holds a second one's exports. The source is refreshed upstream, so observations come and go. Some also move when the source has not changed: where two stream segments are equally near a point, bcfishobs keeps either one. Between two runs on one source (2026-12-22), 0.6% of 375,958 observations changed place, some by more than a kilometre, and six were in one run only. A run that fails partway leaves the old observations beside source and lookup tables that are newer, or empty, until a run finishes. The stage prints the row counts of the three input tables before matching and of `bcfishobs.observations` at the end, and exits non-zero if any is 0.
 
 ## Managing data
 

@@ -1,0 +1,3 @@
+"group","classes","n_classes","vertices","lines_tied","entries","exits","exit_positions","exits_cut","exits_within_1m","exits_outside_group","segments_base","segments_off","segments_on","under_5m_base","under_5m_off","under_5m_on","find_s_off","find_s_on","split_s_off","split_s_on"
+"BULK","link_4",4,837864,1,55985,7701,7701,7611,90,0,32472,83299,90910,103,578,667,5.25,8.18,4.41,5.17
+"BULK","link_10",10,837864,1,144657,6919,6919,6664,254,1,32472,165466,172130,103,1146,1225,5.9,9.75,7.48,7.18

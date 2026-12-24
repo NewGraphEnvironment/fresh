@@ -1,0 +1,26 @@
+# The fwapg gate in each state (#336), 2026-12-22, from gate_run.R. A FAIL here is the expected result.
+# live: the local database on 5432, neither fix. scratch: this build, fwapg newgraph 7e4327b, the watershed fix only.
+# plain: no variable set. current: FRESH_FWAPG_CURRENT=true. trial: FRESH_FWAPG_TRIAL with
+#   exbc = newgraph's 202610131654__watershedatmeasure_drop_exbc.sql
+#   rework = branch indexpoint-tiebreak's 202610240132__indexpoint_tiebreak.sql (a8d00b9)
+
+                     head case watershed head gate watershed gate
+live_plain                skip      skip      skip           skip
+live_current              FAIL      FAIL      FAIL           FAIL
+live_trial_exbc           skip      pass      skip           skip
+live_trial_rework         pass      pass      skip           skip
+live_trial_both           pass      pass      skip           skip
+scratch_plain             skip      pass      skip           skip
+scratch_current           FAIL      pass      FAIL           pass
+scratch_trial_rework      pass      pass      skip           skip
+                     real migrations         other
+live_plain                      skip 18 of 18 pass
+live_current                    skip 18 of 18 pass
+live_trial_exbc                 pass 18 of 18 pass
+live_trial_rework               pass 18 of 18 pass
+live_trial_both                 pass 18 of 18 pass
+scratch_plain                   skip 18 of 18 pass
+scratch_current                 skip 18 of 18 pass
+scratch_trial_rework            pass 18 of 18 pass
+
+# After the live trials the definitions of every whse_basemapping and postgisftw function were as before (md5).

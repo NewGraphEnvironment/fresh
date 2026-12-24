@@ -1,0 +1,207 @@
+Container fresh-db-357  Running
+=== fresh local DB loader ===
+  bcfishobs: /home/bcfishobs
+  database: postgresql://postgres:postgres@db:5432/fwapg
+
+--- Stage 4: bcfishobs ---
+CREATE SCHEMA
+2026-12-22 15:48:09,346:INFO:bcdata.wfs: Total features requested: 1
+2026-12-22 15:48:09,688:INFO:bcdata.wfs: https://openmaps.gov.bc.ca/geo/pub/wfs?service=WFS&version=2.0.0&request=GetFeature&typeName=WHSE_FISH.FISS_FISH_OBSRVTN_PNT_SP&outputFormat=json&SRSNAME=EPSG%3A3005&count=1
+2026-12-22 15:48:09,729:INFO:bcdata.database: Creating table whse_fish.fiss_fish_obsrvtn_pnt_sp
+  applying v0.2.0.sql
+BEGIN
+CREATE EXTENSION
+psql:/home/bcfishobs/db/v0.2.0.sql:3: NOTICE:  extension "intarray" already exists, skipping
+CREATE SCHEMA
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE VIEW
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMIT
+  applying v0.3.0.sql
+BEGIN
+CREATE EXTENSION
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMIT
+  applying v0.3.1.sql
+BEGIN
+DROP TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMIT
+  applying v0.3.2.sql
+ALTER TABLE
++ PSQL='psql postgresql://postgres:postgres@db:5432/fwapg -v ON_ERROR_STOP=1'
++ psql postgresql://postgres:postgres@db:5432/fwapg -v ON_ERROR_STOP=1 -c 'truncate whse_fish.wdic_waterbodies'
+TRUNCATE TABLE
++ psql postgresql://postgres:postgres@db:5432/fwapg -v ON_ERROR_STOP=1 -c '\copy whse_fish.wdic_waterbodies FROM PROGRAM '\''curl -s https://www.hillcrestgeo.ca/outgoing/public/whse_fish/whse_fish.wdic_waterbodies.csv.gz | gunzip'\'' delimiter '\'','\'' csv header'
+COPY 892376
++ psql postgresql://postgres:postgres@db:5432/fwapg -v ON_ERROR_STOP=1 -c 'truncate whse_fish.species_cd'
+TRUNCATE TABLE
++ psql postgresql://postgres:postgres@db:5432/fwapg -v ON_ERROR_STOP=1 -c '\copy whse_fish.species_cd FROM PROGRAM '\''curl -s https://raw.githubusercontent.com/smnorris/fishbc/master/data-raw/whse_fish_species_cd/whse_fish_species_cd.csv'\'' delimiter '\'','\'' csv header'
+COPY 192
+  whse_fish.fiss_fish_obsrvtn_pnt_sp: 382527 rows
+  whse_fish.species_cd: 192 rows
+  whse_fish.wdic_waterbodies: 892376 rows
+BEGIN
+psql:/home/bcfishobs/sql/process.sql:7: NOTICE:  table "obs" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+INSERT 0 382502
+psql:/home/bcfishobs/sql/process.sql:119: NOTICE:  table "obs_streams1500m" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+CREATE INDEX
+INSERT 0 0
+DROP TABLE
+psql:/home/bcfishobs/sql/process.sql:189: NOTICE:  table "obs_fwa" does not exist, skipping
+CREATE TABLE
+CREATE INDEX
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+TRUNCATE TABLE
+INSERT 0 0
+DROP TABLE
+DROP TABLE
+DROP TABLE
+COMMIT
+  bcfishobs.observations: 0 rows
+ERROR: bcfishobs.observations is empty after its load

@@ -1,0 +1,30 @@
+devtools::test() at 10caecbf, 2026-12-22, local docker fwapg, six shards: 970 tests outside the two files below, 3334 expectations, 0 failed, 0 errors, 6 skipped
+skipped:
+  test-frs_migration_trial.R: the real fwapg migrations pass the screen and apply as one transaction
+  test-frs_fwapg_gate.R: fwa_locatealong() resolves a measure at a stream's head
+  test-frs_fwapg_gate.R: fwa_watershedatmeasure() no longer errors where it used to
+  test-frs_fwapg_gate.R: FRESH_FWAPG_CURRENT=true means the database really is current
+  test-frs_params.R: frs_params reads bcfishpass parameter table
+  test-frs_params.R: frs_params ranges match DB values
+
+test-frs_habitat_schema.R and test-habitat_exits_85.R, from an installed build (their worker tests need one):
+                                                               test nb failed
+1 frs_habitat() in wsg mode writes its tables to the working schema  3      0
+2        frs_habitat() workers write to the caller's working schema  3      0
+3            with the option unset, frs_habitat() writes to working  1      0
+4        two workers write two groups into one shared habitat table  3      0
+  skipped error
+1   FALSE FALSE
+2   FALSE FALSE
+3   FALSE FALSE
+4   FALSE FALSE
+                                                                 test nb failed
+1                breaks_gradient_exits must be a single TRUE or FALSE  5      0
+2  both frs_habitat() paths pass exits on and leave their label alone  5      0
+3 exits split segments, are not barriers, and only ever narrow access 14      0
+4       a parallel run with exits gives the sequential run's segments  2      0
+  skipped error
+1   FALSE FALSE
+2   FALSE FALSE
+3   FALSE FALSE
+4   FALSE FALSE
