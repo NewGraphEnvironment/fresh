@@ -28,7 +28,9 @@ frs_near_river(
 \item{to}{Character. Schema-qualified output table, created if it does
 not exist, with columns \code{id_segment}, \code{watershed_group_code},
 \code{measure}, \code{threshold}, \code{distance_max} and \code{dist_m}, plus
-\code{linear_feature_id} when \code{table} carries it. A \code{near_river}
+\code{linear_feature_id} when \code{table} carries it, and the segment's
+\code{downstream_route_measure} and \code{upstream_route_measure} when \code{table}
+carries those as well. A \code{near_river}
 rule reads only rows of its own exact measure, threshold and
 distance, so build the table with the pairs the rules carry
 (\code{\link[=frs_habitat_classify]{frs_habitat_classify()}} does): a walk at a longer distance does
@@ -40,7 +42,12 @@ every group \code{table} mentioned was deleted whole, so a custom AOI removed
 rows it never put back. A table written by fresh 0.41.0 (with a
 \code{discharge_min} column and no \code{measure}), or one whose
 \code{linear_feature_id} disagrees with \code{table}'s, stops the call; drop it and
-re-run, which rebuilds it from \code{table}.}
+re-run, which rebuilds it from \code{table}. So does one that carries the
+route measures when \code{table} does not. A table from an earlier release,
+without them, gains them, and its rows for other ground hold NULL there
+until that ground is walked again. A \code{table} that carries the measures
+with a NULL in one, or with two segments of one parent at the same
+measures, is refused before anything is written.}
 
 \item{threshold}{Numeric vector. River sizes to find, each finite and
 above zero, in the measure's unit: m3/s for \code{"discharge"}, m for

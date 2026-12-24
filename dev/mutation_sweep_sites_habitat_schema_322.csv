@@ -1,0 +1,3 @@
+"label","file","pattern","occurrence","action","replacement","within"
+"322x a run counts once itself","R/frs_habitat.R","  on.exit(for (tbl in older) .frs_extent_waiting(conn, tbl), add = TRUE)","1","substitute","","frs_habitat"
+"322x a job's own count is dropped","R/frs_habitat.R","        frs_extent_waiting = function(m) invokeRestart(""muffleMessage""))","1","substitute","        frs_extent_waiting = function(m) NULL)","frs_habitat"

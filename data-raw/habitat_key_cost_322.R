@@ -1,17 +1,17 @@
 #!/usr/bin/env Rscript
-# What the unique key fresh#322 adds costs, on tables shaped as link builds
+# What the two unique keys fresh#322 adds cost, on tables shaped as link builds
 # them.
 #
 #   Rscript data-raw/habitat_key_cost_322.R [out_dir] [source_streams]
 #
 # source_streams defaults to fresh.streams, a persisted streams table numbered
-# 1..n per watershed group (link's shape). Writes <out_dir>/cost.csv
+# 1..n per watershed group (link's shape). Writes <out_dir>/key_cost.csv
 # (committed: timings and row counts, no schema names). Its own tables are
 # dropped at the end.
 #
 #   classify   frs_habitat_classify() of one large group, run A B B A: A with
-#              the key (this branch), B with .frs_unique_key_ensure() stubbed
-#              out and the target's unique index dropped (main's behaviour).
+#              the keys (this branch), B with .frs_unique_key_ensure() stubbed
+#              out and the target's unique indexes dropped.
 #              Each run overwrites the previous one's rows, as a resumed link
 #              run does.
 #   ensure_wait  a second connection's ensure call while a first holds an
@@ -72,7 +72,7 @@ classify()
 res <- list()
 for (arm in c("A", "B", "B", "A")) {
   if (arm == "A") {
-    # The key in place before the clock starts: a B arm dropped it, and its
+    # The keys in place before the clock starts: a B arm dropped it, and its
     # one-time build is the `build` measure below, not a per-write cost.
     .frs_unique_key_ensure(conn, hab, "species_code")
     secs <- classify()
@@ -127,4 +127,4 @@ cat("one-time build on", n_big, "rows:", round(build, 1), "s\n")
 
 out <- do.call(rbind, res)
 print(out)
-utils::write.csv(out, file.path(out_dir, "cost.csv"), row.names = FALSE)
+utils::write.csv(out, file.path(out_dir, "key_cost.csv"), row.names = FALSE)
