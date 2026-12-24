@@ -1,0 +1,19 @@
+# Full suite, branch against origin/main, test by test (suite_run.R, suite_cmp.R), 2026-12-22
+# live: neither fwapg fix
+live_main 966 blocks, live_branch 967; shared 965, of which 0 differ
+only in live_main : test-frs_fwapg_gate.R :: FRESH_FWAPG_CURRENT=true means the database really is current 1 
+only in live_branch : test-frs_fwapg_gate.R :: FRESH_FWAPG_CURRENT=true means fwa_locatealong() has the head case 1 
+only in live_branch : test-frs_fwapg_gate.R :: FRESH_FWAPG_CURRENT=true means fwa_watershedatmeasure() has its fix 1 
+failed or errored: 0 and 0; expectations passed: 3256 and 3256
+
+# scratch: this build, the watershed fix only. The one difference is that test running
+# where main's single gate skipped it.
+scratch_main 966 blocks, scratch_branch 967; shared 965, of which 1 differ
+only in scratch_main : test-frs_fwapg_gate.R :: FRESH_FWAPG_CURRENT=true means the database really is current 1 
+only in scratch_branch : test-frs_fwapg_gate.R :: FRESH_FWAPG_CURRENT=true means fwa_locatealong() has the head case 1 
+only in scratch_branch : test-frs_fwapg_gate.R :: FRESH_FWAPG_CURRENT=true means fwa_watershedatmeasure() has its fix 1 
+                                                                                       id
+270 test-frs_fwapg_gate.R :: fwa_watershedatmeasure() no longer errors where it used to 1
+    nb.x nb.y passed.x passed.y skipped.x skipped.y
+270    1    1        0        1      TRUE     FALSE
+failed or errored: 0 and 0; expectations passed: 3256 and 3257

@@ -1,0 +1,36 @@
+== rows
+                                     live scratch
+whse_fish.fiss_fish_obsrvtn_pnt_sp 378971  382527
+whse_fish.species_cd                  192     192
+whse_fish.wdic_waterbodies         892376  892376
+bcfishobs.observations             375962  375963
+live observations whose key is in the live source table: 299498 of 375962 
+
+== observations by match type
+             A     B     C      D     E
+live    181420 21890 31726 122440 18486
+scratch 181420 21890 31726 122417 18510
+
+== keys on one side only
+only in live: 1769; 0 of them in the current source, so read and not stored
+                            in_current_source
+source                       FALSE
+  FDIS Database: fshclctn_id  1769
+only in scratch: 1770
+source
+BC Lakes Database: survey_id   FDIS Database: fshclctn_id 
+                           1                         1769 
+
+== keys on both sides
+374193 shared; 371755 (99.348%) on the same blue line at the same measure
+           same_line
+class       FALSE TRUE
+  input         0    0
+  tie, line  1577  792
+  tie          69    0
+  other         0    0
+           match
+class       A > A B > B C > C D > D D > E E > D E > E
+  tie          13    26    30     0     0     0     0
+  tie, line    36   190    18  1392   256   240   237
+distance from the point changed by more than 1 m on 1547, at most 1479 m

@@ -249,17 +249,27 @@ against a migration no database has yet:
 ```bash
 # absolute paths — testthat runs from tests/testthat. Several files are
 # separated by .Platform$path.sep (":" here) and applied in the order given.
-M=~/Projects/repo/fwapg/db/migrations
-export FRESH_FWAPG_TRIAL="$M/202610131654__watershedatmeasure_drop_exbc.sql:$M/202610240132__indexpoint_tiebreak.sql"
+F=~/Projects/repo/fwapg; D=$(mktemp -d); git -C $F fetch -q origin
+W=202610131654__watershedatmeasure_drop_exbc.sql H=202610240132__indexpoint_tiebreak.sql
+git -C $F show origin/newgraph:db/migrations/$W > $D/$W
+git -C $F show origin/indexpoint-tiebreak:db/migrations/$H > $D/$H
+export FRESH_FWAPG_TRIAL="$D/$W:$D/$H"
 Rscript -e 'devtools::test(filter = "frs_fwapg_gate")'
 ```
 
-Without `FRESH_FWAPG_TRIAL` the gated tests **skip**, naming the migration.
-`FRESH_FWAPG_CURRENT=true` says the database should already have it: then a
-stale one does not skip — the assertions run and fail, and so does the gate test
-in `test-frs_fwapg_gate.R`, which reads committed state on its own direct
+The gate has two keys, one per fwapg fix, because a database can have the watershed fix without the head case (#336):
+
+- **Head case** (`frs_fwapg_head_current()`): `fwa_locatealong()` places a measure at a stream's head. It comes with fwapg#41's rework, on branch `indexpoint-tiebreak`. `newgraph` carries a migration of the **same filename** that replaces `fwa_indexpoint()` alone, so a path into a checkout can name the wrong one: write the file out of the branch, as above.
+- **Watershed** (`frs_fwapg_watershed_current()`): `fwa_watershedatmeasure()` does not raise the `line_interpolate_point` error that comes from `fwa_upstreambordercrossings()`. `newgraph`'s `drop_exbc` migration removes that call, and the rework keeps it and clamps its fraction. The same error can also come from `fwa_slicewatershedatpoint()`, where a measure is farther above its segment's start than the segment's `length_metre`; only the rework clamps that one, and this key does not cover it.
+
+A gated test **skips** without its fix, saying what is missing.
+`FRESH_FWAPG_CURRENT=true` says the database should already have both: then a test
+whose fix is absent runs and fails, and so does that fix's gate test in
+`test-frs_fwapg_gate.R`, which reads committed state on its own direct
 connection (never a trial's) so neither an unreachable database nor a
-rolled-back trial can turn the suite green.
+rolled-back trial can turn the suite green. On a database `docker/load.sh`
+builds from `newgraph`, it reports the watershed fix present and the head case
+**failing**, which is true of it.
 
 **One trial at a time per database.** A migration's DDL takes
 `AccessExclusiveLock` on every function it replaces, held for the whole of the
@@ -432,7 +442,7 @@ All cached test/vignette data must be regenerable via a script in `data-raw/`. N
 - `habitat-pipeline`: `data-raw/vignette_habitat_pipeline.R`; `subbasin-query`: `data-raw/vignette_subbasin_query.R`; `fwa-network-query`: `data-raw/vignette_fwa_network_query.R`. Helpers they share (loading the bundled `falls.csv` / `crossings.csv` with network position, running `frs_habitat()` on an area) are in `data-raw/vignette_shared.R`.
 - A `rules-sync` PR (the weekly copy of link's sample rules YAML) fails R-CMD-check and pkgdown where a check pins the bundled rules' content: `habitat-pipeline`'s `params-check` chunk, `test-frs_params.R`'s bundled-rules test, and prose that names a rule. Fix them on that branch, list in its body what changes in the fallback, and merge before the next Thursday run, which force-pushes the branch back to link's file alone (#348). The `fwa-network-query` and `subbasin-query` bundles are `frs_habitat()` output on the bundled rules, so a sync makes them stale until rebuilt.
 - The habitat they show is fresh's own classification: falls from `falls.csv` block access (labelled `blocked`); crossings do not. No vignette reads a `bcfishpass.*` table; bcfishpass is named as the CSVs' source and the parity reference.
-- They run against a database fwapg built (`docker/`), except two things `subbasin-query` reads: the road, forest service road and railway layers, which a `docker/` database never holds, and fish observations, which it holds only when loaded with `--bcfishobs`. The script reads each from a second database named by `LAYERS_PG*` when the first lacks it.
+- They run against a database fwapg built (`docker/`), except two things `subbasin-query` reads: the road, forest service road and railway layers, which a `docker/` database never holds, and fish observations, which the script reads from `bcfishobs.fiss_fish_obsrvtn_events_vw`, a view bcfishobs no longer fills, so it is empty there even when loaded with `--bcfishobs` (the rows are in `bcfishobs.observations`; #390). The script reads each from a second database named by `LAYERS_PG*` when the first lacks it.
 - Each script rewrites a bundle only when its content changed, and sorts feature tables `frs_network()` returns in no fixed order, so a rerun on the same database leaves git clean.
 - Bookdown cross-refs (`\@ref`) don't work on the pkgdown site — don't use them in vignettes
 

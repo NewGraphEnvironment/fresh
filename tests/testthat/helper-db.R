@@ -63,22 +63,50 @@ local_fwapg <- function(env = parent.frame()) {
   conn
 }
 
-# Does this database's fwa_indexpoint() have fwapg#41's rework? The reworked
-# one is the one with the include_disconnected filter. '…'::regproc THROWS
-# when the function is absent or ambiguous, so the skip path catches that — an
-# error there would be a test error, not a skip. The gate test in
-# test-frs_fwapg_gate.R deliberately does not catch it.
-frs_indexpoint_current <- function(conn) {
-  a <- tryCatch(
-    DBI::dbGetQuery(conn,
-      "SELECT pg_get_function_arguments('whse_basemapping.fwa_indexpoint'::regproc) AS a")$a,
-    error = function(e) NA_character_)
-  isTRUE(any(grepl("include_disconnected", a)))
+# The source of a function in whse_basemapping, lower case with its whitespace
+# removed, so the keys below do not depend on layout; character(0) if absent.
+frs_fwapg_src <- function(conn, fn) {
+  sql <- paste("SELECT p.prosrc FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace",
+               "WHERE n.nspname = 'whse_basemapping' AND p.proname =",
+               DBI::dbQuoteString(conn, fn))
+  tolower(gsub("[[:space:]]+", "", DBI::dbGetQuery(conn, sql)$prosrc))
 }
 
-# FRESH_FWAPG_CURRENT=true (or 1) says this database should already have the
-# rework. Then a stale one does not skip: the assertions run and fail, and so
-# does the gate test, which reads committed state on its own connection.
+# Two fwapg fixes fresh depends on, one key each (#336): a database can have the
+# watershed one without the head case, as one built from fwapg's newgraph does.
+# Each key reads the installed function's source and never the behaviour its
+# test asserts, so a test can still fail on a database that claims the fix. An
+# absent function is never current.
+
+# Does fwa_locatealong() place a measure at a stream's head? Before the rework
+# it could not, because it compared the rounded upstream measure with `>`. That
+# comparison being gone is the key, so a fix worded any other way still counts.
+frs_fwapg_head_current <- function(conn) {
+  src <- frs_fwapg_src(conn, "fwa_locatealong")
+  open_top <- "round\\([^()]*upstream_route_measure[^()]*,4\\)>round\\([^()]*v_measure[^()]*,4\\)"
+  length(src) > 0L && !any(grepl(open_top, src))
+}
+
+# Is fwa_watershedatmeasure() free of the line_interpolate_point error that
+# fwa_upstreambordercrossings() raises, reached through its `exbc` step? One
+# migration drops that step; another keeps it and holds the slice fraction
+# inside [0, 1]. This key covers that route alone: the same error can come from
+# fwa_slicewatershedatpoint(), which only the second migration clamps, so a
+# current database can still raise it where a measure is farther above its
+# segment's start than the segment's length_metre (355995099 at
+# 617.995870748357 on a newgraph build, 2026-12-22).
+frs_fwapg_watershed_current <- function(conn) {
+  src <- frs_fwapg_src(conn, "fwa_watershedatmeasure")
+  if (!length(src)) return(FALSE)
+  !any(grepl("exbc", src, fixed = TRUE)) ||
+    any(grepl("least(greatest(", frs_fwapg_src(conn, "fwa_upstreambordercrossings"),
+              fixed = TRUE))
+}
+
+# FRESH_FWAPG_CURRENT=true (or 1) says this database should already have both
+# fixes. Then one that lacks either does not skip: that fix's test runs and
+# fails, and so does its gate test, which reads committed state on its own
+# connection.
 # A value this does not recognise must not read as "not set": everything else
 # here is built so a stale database cannot hide, and this is the one input that
 # would turn the gate off quietly. A trailing space is easy to acquire from a
@@ -108,9 +136,10 @@ frs_fwapg_trial_files <- function() {
   strsplit(v, .Platform$path.sep, fixed = TRUE)[[1]]
 }
 
-# A connection whose fwa_indexpoint() has the rework, or a skip naming the
-# migration that is missing.
-local_fwapg_indexpoint <- function(env = parent.frame()) {
+# A connection to a fwapg that `is_current(conn)` (one of the two keys above)
+# says has the fix, applying FRESH_FWAPG_TRIAL first, or a skip saying what is
+# `missing`.
+local_fwapg_current <- function(is_current, missing, env = parent.frame()) {
   conn <- local_fwapg(env)
   files <- frs_fwapg_trial_files()
   if (length(files)) {
@@ -124,10 +153,8 @@ local_fwapg_indexpoint <- function(env = parent.frame()) {
     # and before the disconnect local_fwapg() deferred, since defer() prepends
     frs_migration_trial(conn, files, env = env)
   }
-  if (!frs_indexpoint_current(conn) && !frs_fwapg_current_wanted()) {
-    testthat::skip(paste(
-      "fwapg's fwa_indexpoint() predates migration 202610240132__indexpoint_tiebreak",
-      "(NewGraphEnvironment/fwapg#41); set FRESH_FWAPG_TRIAL to trial it"))
+  if (!is_current(conn) && !frs_fwapg_current_wanted()) {
+    testthat::skip(paste0(missing, "; set FRESH_FWAPG_TRIAL to trial it"))
   }
   conn
 }

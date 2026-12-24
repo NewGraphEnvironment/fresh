@@ -295,17 +295,21 @@ test_that("the real fwapg migrations pass the screen and apply as one transactio
   skip_if(!nzchar(files), "FRESH_FWAPG_TRIAL names no migration files")
   files <- strsplit(files, .Platform$path.sep, fixed = TRUE)[[1]]
   skip_if_not(all(file.exists(files)), "FRESH_FWAPG_TRIAL names a file that is not there")
-  args <- function() {
-    DBI::dbGetQuery(conn, "SELECT pg_get_function_arguments(p.oid) AS a FROM pg_proc p
-                             JOIN pg_namespace n ON n.oid = p.pronamespace
-                           WHERE n.nspname = 'whse_basemapping' AND p.proname = 'fwa_indexpoint'")$a
+  # Skipped only when there is nothing left for either fix to change (#336).
+  # Otherwise a trial that changes no function is a failure, not a pass.
+  skip_if(frs_fwapg_head_current(conn) && frs_fwapg_watershed_current(conn),
+          "this database already has both fwapg fixes")
+  defs <- function() {
+    DBI::dbGetQuery(conn, "SELECT p.oid::regprocedure::text AS fn, pg_get_functiondef(p.oid) AS def
+                             FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                           WHERE n.nspname = 'whse_basemapping' AND p.prokind = 'f'
+                           ORDER BY 1")
   }
-  before <- args()
-  skip_if(any(grepl("include_disconnected", before)),
-          "this database already has the fwa_indexpoint rework")
+  before <- defs()
+  expect_gt(nrow(before), 0L)
   local({
     frs_migration_trial(conn, files)
-    expect_true(any(grepl("include_disconnected", args())))
+    expect_false(identical(defs(), before))
   })
-  expect_identical(args(), before)
+  expect_identical(defs(), before)
 })

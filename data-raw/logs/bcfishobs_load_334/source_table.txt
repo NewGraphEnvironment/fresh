@@ -1,0 +1,62 @@
+# Source table: < the live database, > as bcdata 0.16.0.post1 bc2pg makes it
+1c1
+< fish_observation_point_id|numeric|t
+---
+> fish_observation_point_id|numeric|f
+10,12c10,12
+< utm_zone|integer|f
+< utm_easting|integer|f
+< utm_northing|integer|f
+---
+> utm_zone|numeric|f
+> utm_easting|numeric|f
+> utm_northing|numeric|f
+24a25
+> objectid|numeric|f
+26c27
+< CREATE UNIQUE INDEX fiss_fish_obsrvtn_pnt_sp_pkey ON whse_fish.fiss_fish_obsrvtn_pnt_sp USING btree (fish_observation_point_id)
+---
+> CREATE INDEX idx_fiss_fish_obsrvtn_pnt_sp_geom ON whse_fish.fiss_fish_obsrvtn_pnt_sp USING gist (geom)
+
+# observation_key with utm_* as made (numeric) and as integer: equal on 382527 of 382527 rows
+
+# Note, 2026-12-22: the live source table is not the edition the live observations
+# came from (299,498 of their 375,962 keys are in it), so what follows compares two
+# editions of the table and says nothing on how stable an observation's key is.
+# compare.txt compares the observations.
+# source_keys.R: which hashed column separates the live source (378971 rows) from the new one
+distinct live: 378947  shared: 306027 
+without source            live 345211  found in new 343601
+without species_code      live 295760  found in new 223724
+without observation_date  live 330580  found in new 304340
+without utm_zone          live 378947  found in new 306027
+without utm_easting       live 378915  found in new 305995
+without utm_northing      live 378913  found in new 305997
+without life_stage_code   live 378141  found in new 307585
+without activity_code     live 378947  found in new 306033
+missing 72920 extra 76475 
+source pairs differing: 80576 
+   source.x                            source.y                           
+1  Releases Database: release_id 23413 Releases Database: release_id 1451 
+2  Releases Database: release_id 23501 Releases Database: release_id 11327
+3  Releases Database: release_id 23501 Releases Database: release_id 11330
+4  Releases Database: release_id 23501 Releases Database: release_id 11329
+5  Releases Database: release_id 23501 Releases Database: release_id 11328
+6  Releases Database: release_id 23413 Releases Database: release_id 1452 
+7  Releases Database: release_id 23501 Releases Database: release_id 11331
+8  Releases Database: release_id 23413 Releases Database: release_id 2374 
+9  Releases Database: release_id 23413 Releases Database: release_id 1453 
+10 Releases Database: release_id 23413 Releases Database: release_id 1714 
+11 Releases Database: release_id 23415 Releases Database: release_id 410  
+12 Releases Database: release_id 23415 Releases Database: release_id 478  
+ids shared: 304655 of 378971 
+
+Releases Database: release_id     FDIS Database: fshclctn_id  
+                         71302                           1609 
+ BC Lakes Database: survey_id       FISS Database: survey_id  
+                             8                              1 
+
+Releases Database: release_id     FDIS Database: fshclctn_id  
+                         74878                           1593 
+     REHAB Database: rehab_id       FISS Database: survey_id  
+                             3                              1 
