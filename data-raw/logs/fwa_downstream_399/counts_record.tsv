@@ -1,0 +1,4 @@
+section	name	file	measured	image	measured_utc
+record	sampled walks	2462	2462	none: data-raw/logs/near_river_259/bulk_compare.csv, 2026-10-21	2026-12-24T16:21:23Z
+record	shorter than the reference where the entry points differ	6	6	none: data-raw/logs/near_river_259/bulk_compare.csv, 2026-10-21	2026-12-24T16:21:23Z
+record	by, metres	14 to 67	24.4 to 67.1	none: data-raw/logs/near_river_259/bulk_compare.csv, 2026-10-21	2026-12-24T16:21:23Z
