@@ -115,8 +115,7 @@
 #'   guard has nothing to refuse.
 #' @return List with `key` (the delete key), `lfid` (whether both tables carry
 #'   `linear_feature_id`), `extent` (whether the rows carry the measures too),
-#'   `extent_added` (whether this call added them to a table that already
-#'   existed), and `cols_to` / `cols_from`, the column lists the key was
+#'   and `cols_to` / `cols_from`, the column lists the key was
 #'   chosen from. The caller builds its `DELETE` from those rather
 #'   than reading the two tables again: the guard that ran here and the
 #'   statement that runs later would otherwise rest on two separate reads,
@@ -131,7 +130,6 @@
   extent <- .frs_extent_fit(conn, table, to, sprintf(
     "write to another table than %s", to))
   .frs_extent_required(conn, table)
-  existed <- length(.frs_cols_of(conn, to)) > 0
 
   # The habitat flags classify writes. One vector for the CREATE and for
   # the migration below, so a flag added later reaches both (#222).
@@ -191,15 +189,13 @@
   # held to it too. Autocommitted, before the overwrite's transaction opens.
   .frs_unique_key_ensure(conn, to, "species_code")
 
-  # The measures last, once nothing here can refuse the target any more: only
-  # the call that adds them says how many rows still wait for theirs, and a
-  # refusal after the ALTER would leave no later call to say it. Then the key
-  # on the extent, which the call above could not build without them.
+  # The measures last, so a target refused above is left without them, for the
+  # call that is not refused to add and to count (.frs_extent_waiting()). Then
+  # the key on the extent, which the call above could not build without them.
   extent_added <- extent && .frs_extent_add(conn, table, to)
   if (extent_added) .frs_unique_key_ensure(conn, to, "species_code")
   list(key = key, lfid = lfid && "linear_feature_id" %in% cols_to,
-       extent = extent, extent_added = extent_added && existed,
-       cols_to = cols_to, cols_from = cols_from)
+       extent = extent, cols_to = cols_to, cols_from = cols_from)
 }
 
 
@@ -2083,6 +2079,13 @@ frs_sql_num <- function(x) {
 #' Run once, as the run that added the measures ends (fresh#322, gate
 #' decision 5). Never stops a run: the rows are kept, and nothing reads them.
 #'
+#' A caller asks [.frs_extent_older()] before anything can add the measures and
+#' registers this at once, so nothing that fails between the `ALTER` and the
+#' end of the run can lose the count: no later run would know to give it. It
+#' says nothing where the measures were never added. Every query is inside the
+#' `tryCatch()`: this runs from `on.exit()`, where an error, such as the one a
+#' caller's aborted transaction raises, would replace the one being reported.
+#'
 #' The message has its own class, because one [frs_habitat()] run is many
 #' [frs_habitat_classify()] calls: it drops theirs, each counted while later
 #' jobs still had rows to rewrite, and counts once itself.
@@ -2092,12 +2095,12 @@ frs_sql_num <- function(x) {
 #' @return NULL invisibly.
 #' @noRd
 .frs_extent_waiting <- function(conn, to) {
-  # A run that failed before the ALTER has nothing to count, and naming a
-  # column that is not there would abort a caller's open transaction.
-  if (.frs_extent_older(conn, to)) return(invisible(NULL))
-  n <- tryCatch(DBI::dbGetQuery(conn, sprintf(
-    "SELECT count(*)::float8 AS n FROM %s WHERE %s", to,
-    paste(.frs_extent_cols()[-1], "IS NULL", collapse = " OR ")))$n,
+  n <- tryCatch(
+    # Still without the measures: naming a column that is not there would abort
+    # a caller's open transaction.
+    if (.frs_extent_older(conn, to)) 0 else DBI::dbGetQuery(conn, sprintf(
+      "SELECT count(*)::float8 AS n FROM %s WHERE %s", to,
+      paste(.frs_extent_cols()[-1], "IS NULL", collapse = " OR ")))$n,
     error = function(e) 0)
   if (n > 0) {
     said <- sprintf(paste0(

@@ -312,10 +312,12 @@ frs_habitat_classify <- function(conn, table, to,
   # writes <to>_near_river, so a legacy target refused down there would be
   # refused only after that write (fresh#293 review, O2).
   .frs_group_required(conn, table)
+  # Registered before the call that adds the measures, since no later one will
+  # know they are new.
+  if (.frs_extent_older(conn, to)) {
+    on.exit(.frs_extent_waiting(conn, to), add = TRUE)
+  }
   tgt <- .frs_habitat_target(conn, table, to, wsg_code, overwrite)
-  # As the call ends, whether or not it succeeds from here: this is the only
-  # call that knows the columns are new.
-  if (tgt$extent_added) on.exit(.frs_extent_waiting(conn, to), add = TRUE)
 
   # Ensure input tables are indexed — critical when called directly
   # (bypassing frs_habitat which indexes during frs_network_segment)

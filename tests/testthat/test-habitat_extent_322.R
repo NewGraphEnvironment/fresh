@@ -499,6 +499,47 @@ test_that("an older habitat table gains the columns, keeps its rows and says how
   expect_true(has_measures())
   # Both keys are there, though the first look came before the columns.
   expect_length(e322_keys(conn, to), 2)
+
+  # Nor has a call that adds the columns and then fails: it gives the count
+  # itself, since the next one finds the columns there.
+  older()
+  db_execute <- .frs_db_execute
+  with_mocked_bindings(
+    expect_message(
+      expect_error(e322_classify(conn, to, species = "CO"), "no space"),
+      sprintf("%d row", 2L * n_seg)),
+    .frs_db_execute = function(conn, sql) {
+      if (grepl("CREATE UNIQUE INDEX.*downstream_route_measure", sql)) {
+        stop("no space")
+      }
+      db_execute(conn, sql)
+    })
+  expect_true(has_measures())
+
+  # In a caller's own transaction, which the failure aborts, the count cannot
+  # be taken, and the failure is still what is reported.
+  older()
+  DBI::dbExecute(conn, "ALTER TABLE pg_temp.e322_old
+    ADD CHECK (species_code <> 'CO') NOT VALID")
+  DBI::dbBegin(conn)
+  expect_error(e322_classify(conn, to, species = "CO"), "check constraint")
+  DBI::dbRollback(conn)
+})
+
+test_that("the extent pairs only where both tables carry all of it", {
+  skip_if_no_conn()
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  e322_drop(conn, "pg_temp.e322_all", "pg_temp.e322_part")
+  DBI::dbExecute(conn, "CREATE TEMP TABLE e322_all (linear_feature_id bigint,
+    downstream_route_measure float8, upstream_route_measure float8)")
+  DBI::dbExecute(conn, "CREATE TEMP TABLE e322_part (linear_feature_id bigint,
+    downstream_route_measure float8)")
+  all <- "pg_temp.e322_all"
+  part <- "pg_temp.e322_part"
+  expect_true(.frs_extent_pair(conn, all, all))
+  expect_false(.frs_extent_pair(conn, all, part))
+  expect_false(.frs_extent_pair(conn, part, all))
 })
 
 test_that("near_river rows for other ground wait in an older table", {

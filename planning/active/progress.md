@@ -124,3 +124,8 @@ mandate; the merge stays with me.
   job, on one worker or several; an index's `INCLUDE` columns are not read as its key; the audit
   script knows both keys; NEWS, CLAUDE.md and the docs say which tables get what. The two-worker
   test passes on an installed copy, not skipped.
+- Round 2 (`review-round2.md`): two findings, both inside round 1's fix to the waiting-row count.
+  The count is now registered before anything can add the measures, in `frs_habitat_classify()`
+  as in `frs_habitat()`, and every query it makes is inside its `tryCatch()`, so a failure after
+  the `ALTER` still gives the count and an aborted transaction still reports its own error. A
+  test for `.frs_extent_pair()` closes the sweep's fourth uncaught site.
