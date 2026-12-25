@@ -10,7 +10,6 @@ Written by `data-raw/connected_waterbody_384.R` on 2026-12-25, against a local f
 | `times_<group>_<species>.csv` | every run: text, `lake_adjacent`, seconds, segments kept, other active sessions, load |
 | `plan_fran_ko_*.txt` | `EXPLAIN (ANALYZE, BUFFERS)` of each text on the largest input |
 | `bucket_bulk_bt.csv` | every statement of the lake and wetland bucket step for BT on Bulkley, 127,396 segments |
-| `bucket_bulk_bt_repeat.csv` | its key inserts again, two runs on a second build |
 | `plan_bucket_slowest.txt` | the plan of the slowest insert into its key table |
 
 `present` is the text fresh sent before #384 (`rearing_segs` inlined), `materialized` the one it sends since. Median seconds of four runs each, after one discarded:
@@ -34,4 +33,4 @@ One or two other sessions were querying the database during most runs (`others_b
 
 ## The bucket step's key inserts
 
-#355 noted 75 to 85 s in the insert that lists the waterbodies a bucket's segments touch, on this same 127,396-segment input with four runs side by side. With one run, and at most one other session active, that insert takes 0.06 to 0.11 s for wetland rearing and at most 3.0 s for lake rearing (`bucket_bulk_bt.csv`; 7.0 s for the slowest under `EXPLAIN (ANALYZE)`, which times every row), so the slow case did not reproduce and its cause is not known. The slowest one's plan joins on an estimate of one row where there are 8,736, and rejects 94 million pairs to do it. That plan is not a stable one: on a second build of the same input the slowest lake insert took 2.5 s in one run and 0.04 s in the next (`bucket_bulk_bt_repeat.csv`).
+#355 noted 75 to 85 s in the insert that lists the waterbodies a bucket's segments touch, on this same 127,396-segment input with four runs side by side. With one run, and at most one other session active, that insert takes 0.06 to 0.11 s for wetland rearing and at most 3.0 s for lake rearing (`bucket_bulk_bt.csv`; 7.0 s for the slowest under `EXPLAIN (ANALYZE)`, which times every row), so the slow case did not reproduce and its cause is not known. The slowest one's plan joins on an estimate of one row where there are 8,736, and rejects 94 million pairs to do it.
