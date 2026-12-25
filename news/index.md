@@ -1,6 +1,6 @@
 # Changelog
 
-## fresh (development version)
+## fresh 0.65.0
 
 - [`frs_break_find()`](https://newgraphenvironment.github.io/fresh/reference/frs_break_find.md)
   refuses a call that gives both `threshold` and `classes`

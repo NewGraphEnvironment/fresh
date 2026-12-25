@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fresh</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.64.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.65.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,7 +38,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="fresh-development-version">fresh (development version)<a class="anchor" aria-label="anchor" href="#fresh-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.65.0" id="fresh-0650">fresh 0.65.0<a class="anchor" aria-label="anchor" href="#fresh-0650"></a></h2>
 <ul><li>
 <code><a href="../reference/frs_break_find.html">frs_break_find()</a></code> refuses a call that gives both <code>threshold</code> and <code>classes</code> (<a href="https://github.com/NewGraphEnvironment/fresh/issues/394" class="external-link">#394</a>). Its help said that <code>classes</code> won, but the call returned the breaks of the one threshold. The refusal comes before the destination table is dropped. A call that gives either one alone is unchanged.</li>
 <li>The examples of <code><a href="../reference/frs_feature_find.html">frs_feature_find()</a></code> and <code><a href="../reference/frs_break_validate.html">frs_break_validate()</a></code>, and the <code>subbasin-query</code> vignette, read fish observations from <code>bcfishobs.observations</code>, the table bcfishobs fills (<a href="https://github.com/NewGraphEnvironment/fresh/issues/390" class="external-link">#390</a>). They named an older view that it no longer fills, so the examples found no fish. The vignette’s map now shows 21 coho observations at 15 places, where it showed 27 at 8. Nothing else on it changes. <code><a href="../reference/frs_network.html">frs_network()</a></code> no longer has a column preset for the old view (<code>fiss_fish_obsrvtn_events_vw</code>), so a call that names it without <code>cols</code> returns all its columns.</li>
