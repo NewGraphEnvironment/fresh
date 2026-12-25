@@ -71,31 +71,31 @@ public repo: the file and the umbrella body will be scanned before writing.
 
 ## Phase 1: Write the pass and check it (`/backlog-sweep` steps 0, 5 and 6)
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`). Write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there. Refuse when that section is missing or empty.
-- [ ] Step 5's re-list against the frozen set, applying each `GO-CLOSED`, `GO-NEW` and `GO-MERGED` as that step says.
-- [ ] Bring `main` in first if it has moved. Then, only where `git diff --quiet 587bdb13 HEAD -- planning/backlog.md` exits 0, apply the edits: `git apply --unidiff-zero planning/active/backlog_edits.patch`. Otherwise make the same edits by hand: a patch with no context lands by line number. `#9901` stands in for move 18's umbrella until Phase 2.
-- [ ] Coverage check with `SWEEP_ISSUE=411`.
-- [ ] Step 6: copy `umbrella_18.md` to `$GD/umbrella_18.md` after the go stamp, set `UMBRELLAS=1`, and scan it with `planning/backlog.md`.
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`). Write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there. Refuse when that section is missing or empty.
+- [x] Step 5's re-list against the frozen set, applying each `GO-CLOSED`, `GO-NEW` and `GO-MERGED` as that step says.
+- [x] Bring `main` in first if it has moved. Then, only where `git diff --quiet 587bdb13 HEAD -- planning/backlog.md` exits 0, apply the edits: `git apply --unidiff-zero planning/active/backlog_edits.patch`. Otherwise make the same edits by hand: a patch with no context lands by line number. `#9901` stands in for move 18's umbrella until Phase 2.
+- [x] Coverage check with `SWEEP_ISSUE=411`.
+- [x] Step 6: copy `umbrella_18.md` to `$GD/umbrella_18.md` after the go stamp, set `UMBRELLAS=1`, and scan it with `planning/backlog.md`.
 
 ## Phase 2: File what was agreed (`/backlog-sweep` step 7)
 
-- [ ] File move 18's umbrella, titled "Backlog move 18: retire the link internals and the older habitat path, and bind the docker database to loopback", from the scanned body. Check that the member check reads #387 in batch 21, #407 in batch 24 and #409 in batch 25.
-- [ ] Replace every `#9901` in `planning/backlog.md` with its number, and check none is left.
-- [ ] The tick check on a copy (every open move), `lanes` (no clash, no `UNKNOWN`) and the model read.
-- [ ] No closure to comment.
+- [x] File move 18's umbrella, titled "Backlog move 18: retire the link internals and the older habitat path, and bind the docker database to loopback", from the scanned body. Check that the member check reads #387 in batch 21, #407 in batch 24 and #409 in batch 25.
+- [x] Replace every `#9901` in `planning/backlog.md` with its number, and check none is left.
+- [x] The tick check on a copy (every open move), `lanes` (no clash, no `UNKNOWN`) and the model read.
+- [x] No closure to comment.
 
 ## Phase 3: Commit, review, PR (`/backlog-sweep` step 8)
 
-- [ ] Step 8's `prwaits` / `unwait` block (no row waits on a pull request today, so it should print nothing).
-- [ ] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 1 move, 3 batches, 0 closures"). Run step 8's `git add`, `git commit` and scratch `rm -f` lines, not its `git push`: `/gh-pr-push` does the push, after the review.
+- [x] Step 8's `prwaits` / `unwait` block (no row waits on a pull request today, so it should print nothing).
+- [x] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 1 move, 3 batches, 0 closures"). Run step 8's `git add`, `git commit` and scratch `rm -f` lines, not its `git push`: `/gh-pr-push` does the push, after the review.
 - [ ] `/code-check` after the last edit to `planning/backlog.md`.
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #411` outside any code span and `Bump: none` (there are no agreed closures to add).
 
 ## Validation
 
-- [ ] Coverage check: all 16 frozen issues placed (#411 exempt)
-- [ ] Public scan clean over `planning/backlog.md` and the umbrella body
-- [ ] Every open move ticks cleanly on a copy
+- [x] Coverage check: all 16 frozen issues placed (#411 exempt)
+- [x] Public scan clean over `planning/backlog.md` and the umbrella body
+- [x] Every open move ticks cleanly on a copy
 - [ ] `/code-check` clean (once over the branch)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion

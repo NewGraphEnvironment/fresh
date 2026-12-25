@@ -90,3 +90,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-25, build
+
+- Resumed on the same tree: `origin/main` had not moved since the park, so no plan file was re-read. The issue is the owner's and carries no answers; the plan had no open decision.
+- Phase 1: the re-list matched the frozen set (16 of 16, nothing closed or filed since). Patch applied, coverage check and public scan clean.
+- Phase 2: move 18's umbrella filed as #412; its member check reads #387 in batch 21, #407 in 24, #409 in 25. Moves 13 and 18 tick cleanly on a copy; `lanes` prints `FREE 13 18`.
+- Phase 3: `prwaits` prints nothing, so no row to open.
