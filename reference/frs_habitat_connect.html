@@ -103,7 +103,14 @@ run, as in <code><a href="frs_habitat.html">frs_habitat()</a></code>.</p>
 
 
 <dt id="arg-params-fresh">params_fresh<a class="anchor" aria-label="anchor" href="#arg-params-fresh"></a></dt>
-<dd><p>Data frame from <code>parameters_fresh.csv</code>.</p></dd>
+<dd><p>Data frame from <code>parameters_fresh.csv</code>. A cluster
+setting left blank (NA, or an empty cell) takes its default. For the
+rearing cluster: <code>cluster_direction</code> <code>"upstream"</code>,
+<code>cluster_bridge_gradient</code> 0.05, <code>cluster_bridge_distance</code> 10000 and
+<code>cluster_confluence_m</code> 10. For spawning: <code>cluster_spawn_direction</code>
+<code>"both"</code>, <code>cluster_spawn_bridge_gradient</code> 0.05,
+<code>cluster_spawn_bridge_distance</code> 3000 (used where the spawn rule gives no
+<code>connected_distance_max</code>) and <code>cluster_spawn_confluence_m</code> 10.</p></dd>
 
 
 <dt id="arg-known">known<a class="anchor" aria-label="anchor" href="#arg-known"></a></dt>
@@ -152,8 +159,11 @@ nothing.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-
-<div class="section">
+    <p>The spawning check covers all of a species' spawning, whichever rule
+classified it, with one <code>connected_distance_max</code>: that of the first spawn
+rule carrying <code>requires_connected</code>. <code><a href="frs_params.html">frs_params()</a></code> refuses a rules file where
+two such rules differ; <code>params</code> built another way are not checked. With a
+lake or wetland rear rule, the check is made against that waterbody.</p><div class="section">
 <h3 id="known-spawning-as-a-rearing-trigger">Known spawning as a rearing trigger<a class="anchor" aria-label="anchor" href="#known-spawning-as-a-rearing-trigger"></a></h3>
 
 

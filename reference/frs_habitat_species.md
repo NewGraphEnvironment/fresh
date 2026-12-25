@@ -72,6 +72,24 @@ frs_habitat_species(
 
 `conn` invisibly, for pipe chaining.
 
+## Lake rearing
+
+`<sp>_lake_rearing` is TRUE on an accessible segment inside a lake or
+reservoir of at least the `lake_ha_min` hectares of the species' first
+rear rule with `waterbody_type: L` (any size where that rule sets none),
+whatever the stream's width. That is what
+[`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md)
+marks `lake_rearing`. `habitat_type` is `<SP>_LAKE_REARING` where such a
+segment is neither spawning nor rearing.
+
+It is not filtered by connection to spawning: this function runs no
+connectivity check, for any habitat type, so a rule's
+`requires_connected` has no effect here.
+[`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
+runs those checks. A species with no L rule, or `params_sp` loaded with
+`rules_yaml = NULL`, gets the column with nothing set; a species with no
+rear ranges gets no rearing or lake rearing column, even with an L rule.
+
 ## See also
 
 Other habitat:

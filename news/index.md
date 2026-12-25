@@ -1,5 +1,54 @@
 # Changelog
 
+## fresh (development version)
+
+- [`frs_habitat_species()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_species.md)
+  marks lake rearing by the species’ rules, as
+  [`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md)
+  does
+  ([\#330](https://github.com/NewGraphEnvironment/fresh/issues/330),
+  [\#362](https://github.com/NewGraphEnvironment/fresh/issues/362)). An
+  accessible segment in a lake or reservoir of at least the lake rule’s
+  `lake_ha_min` is `<sp>_lake_rearing`, whatever the channel width;
+  before, reservoirs were left out, lakes of any size counted, and the
+  channel width had to be in the rearing range. Calls to this function
+  return different `<sp>_lake_rearing` and `habitat_type` from this
+  release on. A species with no lake rule, or parameters loaded with
+  `rules_yaml = NULL`, gets no lake rearing. It is not filtered by
+  connection to spawning;
+  [`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md)
+  filters it for a species whose lake rule carries `requires_connected`.
+- [`frs_params()`](https://newgraphenvironment.github.io/fresh/reference/frs_params.md)
+  refuses a rules file where two of a species’ spawn rules that carry
+  `requires_connected` differ in `connected_distance_max`, one giving it
+  and the other not included, and where a spawn rule requires connection
+  to anything but `rearing`
+  ([\#352](https://github.com/NewGraphEnvironment/fresh/issues/352)).
+  [`frs_habitat_connect()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_connect.md)
+  has always read the first such rule and applied it to all of the
+  species’ spawning, so the others were silently ignored. The bundled
+  rules and link’s load as before.
+- A blank `cluster_direction` or `cluster_spawn_direction` in
+  `parameters_fresh.csv` takes its default, `"upstream"` and `"both"`. A
+  blank cell reads as an empty string when another row fills the column,
+  and a run that used it stopped
+  ([\#349](https://github.com/NewGraphEnvironment/fresh/issues/349)).
+- Writing a whole watershed group from a streams table with no
+  `linear_feature_id` into a table that has the column is refused,
+  before any row is deleted or written
+  ([\#353](https://github.com/NewGraphEnvironment/fresh/issues/353)).
+- The connected spawning check sockeye and kokanee take reads their
+  rearing segments once instead of once per spawning segment
+  ([\#384](https://github.com/NewGraphEnvironment/fresh/issues/384)).
+  Its statement took 0.02 to 4.3 s against 0.24 to 4.5 s in the five
+  watershed groups timed. Its output does not change.
+- The help for
+  [`frs_habitat_overlay()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_overlay.md)
+  says which indicator values count
+  ([\#351](https://github.com/NewGraphEnvironment/fresh/issues/351)).
+  Only spaces are trimmed, so text padded with a tab or a line break
+  does not. No behaviour changes.
+
 ## fresh 0.65.0
 
 - [`frs_break_find()`](https://newgraphenvironment.github.io/fresh/reference/frs_break_find.md)
@@ -2262,8 +2311,8 @@ the canonical source-table shape
 - **Canonical shape**: one row per (segment × species), with join keys
   in `by`, the species code in `species_col` (default `"species_code"`),
   and one indicator column per habitat type. Indicator coercion accepts
-  integer 1, text `'true'`/`'t'`/`'1'` (case + whitespace insensitive),
-  boolean.
+  integer 1, text `'true'`/`'t'`/`'1'` (any case, surrounding spaces
+  trimmed), boolean.
 - **Dropped paths** (breaking, pre-1.0): `format = "wide"`
   per-species-suffix layout (`spawning_sk`, `rearing_sk`) and
   `format = "long"` (`habitat_type` rows + `habitat_ind` indicator).

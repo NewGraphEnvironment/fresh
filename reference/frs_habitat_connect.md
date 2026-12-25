@@ -64,7 +64,14 @@ frs_habitat_connect(
 
 - params_fresh:
 
-  Data frame from `parameters_fresh.csv`.
+  Data frame from `parameters_fresh.csv`. A cluster setting left blank
+  (NA, or an empty cell) takes its default. For the rearing cluster:
+  `cluster_direction` `"upstream"`, `cluster_bridge_gradient` 0.05,
+  `cluster_bridge_distance` 10000 and `cluster_confluence_m` 10. For
+  spawning: `cluster_spawn_direction` `"both"`,
+  `cluster_spawn_bridge_gradient` 0.05, `cluster_spawn_bridge_distance`
+  3000 (used where the spawn rule gives no `connected_distance_max`) and
+  `cluster_spawn_confluence_m` 10.
 
 - known:
 
@@ -111,6 +118,14 @@ frs_habitat_connect(
 `conn` invisibly.
 
 ## Details
+
+The spawning check covers all of a species' spawning, whichever rule
+classified it, with one `connected_distance_max`: that of the first
+spawn rule carrying `requires_connected`.
+[`frs_params()`](https://newgraphenvironment.github.io/fresh/reference/frs_params.md)
+refuses a rules file where two such rules differ; `params` built another
+way are not checked. With a lake or wetland rear rule, the check is made
+against that waterbody.
 
 ### Known spawning as a rearing trigger
 

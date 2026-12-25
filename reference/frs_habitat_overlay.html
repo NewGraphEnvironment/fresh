@@ -168,9 +168,12 @@ Default <code>TRUE</code>.</p></dd>
 default <code>"species_code"</code>)</p></li>
 <li><p>one column per habitat type (named in <code>habitat_types</code>, default
 <code>c("spawning", "rearing", "lake_rearing", "wetland_rearing")</code>)</p></li>
-</ul><p>Indicator columns can be integer (<code>1</code> truthy, <code>0</code>/<code>NULL</code> falsy),
-text (<code>'true'</code>/<code>'t'</code>/<code>'1'</code> truthy, anything else falsy, case +
-whitespace insensitive), or boolean.</p>
+</ul><p>An indicator column can be integer, text or boolean. A value counts when
+its text form, in any case and with spaces around it trimmed, is <code>true</code>,
+<code>t</code> or <code>1</code>: integer <code>1</code>, boolean <code>TRUE</code>, <code>' T '</code>. Nothing else does, <code>NULL</code>
+and negative values included. Only spaces are trimmed, so text padded with
+a tab or a line break does not count, and neither does a <code>numeric</code> <code>1.0</code>,
+whose text form is <code>1.0</code>.</p>
 <p>Sources in other shapes — bcfishpass's pre-2026-04-26 long format
 (<code>habitat_type</code> rows + <code>habitat_ind</code> indicator), or the
 per-species-suffixed wide layout (<code>spawning_sk</code>, <code>rearing_sk</code>) —

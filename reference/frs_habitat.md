@@ -239,7 +239,9 @@ frs_habitat(
 - params_fresh:
 
   Data frame from `parameters_fresh.csv`, or `NULL` to use bundled
-  default.
+  default. A cluster setting left blank takes the default
+  [`frs_habitat_connect()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_connect.md)
+  lists.
 
 - params_method:
 
@@ -338,6 +340,20 @@ stop. Only the bucket flag is filtered: if the L / W rule also feeds the
 main `rearing` predicate (no `area_only: true`), `rearing` is unchanged.
 A rule without `requires_connected` keeps every polygon that passes the
 area test.
+
+## Spawning connected to rearing
+
+A spawn rule may carry `requires_connected: rearing`, with a
+`connected_distance_max` in metres. A species has one such distance:
+every spawn rule that carries `requires_connected` gives the same one,
+or none does, and
+[`frs_params()`](https://newgraphenvironment.github.io/fresh/reference/frs_params.md)
+refuses a rules file where they differ. Where `params_fresh` turns
+`cluster_spawning` on, the check then covers all of the species'
+spawning, whichever rule classified it, so a rule without
+`requires_connected` beside one with it is checked too. When the
+species' rear rules name a lake or wetland (`waterbody_type: L` / `W`),
+the check is made against that waterbody.
 
 ## See also
 

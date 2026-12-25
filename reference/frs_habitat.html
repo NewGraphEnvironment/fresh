@@ -256,7 +256,8 @@ bundled <code>parameters_habitat_thresholds.csv</code> and rules YAML.</p></dd>
 
 <dt id="arg-params-fresh">params_fresh<a class="anchor" aria-label="anchor" href="#arg-params-fresh"></a></dt>
 <dd><p>Data frame from <code>parameters_fresh.csv</code>, or
-<code>NULL</code> to use bundled default.</p></dd>
+<code>NULL</code> to use bundled default. A cluster setting left blank takes the
+default <code><a href="frs_habitat_connect.html">frs_habitat_connect()</a></code> lists.</p></dd>
 
 
 <dt id="arg-params-method">params_method<a class="anchor" aria-label="anchor" href="#arg-params-method"></a></dt>
@@ -346,6 +347,20 @@ stop. Only the bucket flag is filtered: if the L / W rule also feeds
 the main <code>rearing</code> predicate (no <code>area_only: true</code>), <code>rearing</code> is
 unchanged. A rule without <code>requires_connected</code> keeps every polygon that
 passes the area test.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="spawning-connected-to-rearing">Spawning connected to rearing<a class="anchor" aria-label="anchor" href="#spawning-connected-to-rearing"></a></h2>
+
+
+<p>A spawn rule may carry <code>requires_connected: rearing</code>, with a
+<code>connected_distance_max</code> in metres. A species has one such distance: every
+spawn rule that carries <code>requires_connected</code> gives the same one, or none
+does, and <code><a href="frs_params.html">frs_params()</a></code> refuses a rules file where they differ. Where
+<code>params_fresh</code> turns <code>cluster_spawning</code> on, the check then covers all of the
+species' spawning, whichever rule classified it, so a rule without
+<code>requires_connected</code> beside one with it is checked too. When the species'
+rear rules name a lake or wetland (<code>waterbody_type: L</code> / <code>W</code>), the check is
+made against that waterbody.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

@@ -55,11 +55,13 @@ frs_habitat_classify(
   flags, plus `linear_feature_id` and the segment's
   `downstream_route_measure` and `upstream_route_measure` when `table`
   carries them. A `to` that has the measures refuses a `table` that does
-  not. One written by an earlier release, without them, gains them: rows
-  this call does not replace keep their flags, hold NULL measures, and
-  are matched to no segment until their ground and species are
-  classified again. The call that adds the columns gives their count in
-  a message, or says that it could not take it.
+  not, and one that has `linear_feature_id` refuses a `table` without
+  it, since the rows would have no parent segment. One written by an
+  earlier release, without them, gains them: rows this call does not
+  replace keep their flags, hold NULL measures, and are matched to no
+  segment until their ground and species are classified again. The call
+  that adds the columns gives their count in a message, or says that it
+  could not take it.
 
 - species:
 

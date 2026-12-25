@@ -114,6 +114,23 @@ with <code>access_gradient_max</code>, <code>spawn_gradient_min</code>.</p></dd>
     <p><code>conn</code> invisibly, for pipe chaining.</p>
     </div>
     <div class="section level2">
+    <h2 id="lake-rearing">Lake rearing<a class="anchor" aria-label="anchor" href="#lake-rearing"></a></h2>
+
+
+<p><code>&lt;sp&gt;_lake_rearing</code> is TRUE on an accessible segment inside a lake or
+reservoir of at least the <code>lake_ha_min</code> hectares of the species' first rear
+rule with <code>waterbody_type: L</code> (any size where that rule sets none), whatever
+the stream's width. That is what <code><a href="frs_habitat_classify.html">frs_habitat_classify()</a></code> marks
+<code>lake_rearing</code>. <code>habitat_type</code> is <code>&lt;SP&gt;_LAKE_REARING</code> where such a segment
+is neither spawning nor rearing.</p>
+<p>It is not filtered by connection to spawning: this function runs no
+connectivity check, for any habitat type, so a rule's <code>requires_connected</code>
+has no effect here. <code><a href="frs_habitat.html">frs_habitat()</a></code> runs those checks. A species with no L
+rule, or <code>params_sp</code> loaded with <code>rules_yaml = NULL</code>, gets the column with
+nothing set; a species with no rear ranges gets no rearing or lake rearing
+column, even with an L rule.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other habitat:
 <code><a href="frs_aggregate.html">frs_aggregate()</a></code>,

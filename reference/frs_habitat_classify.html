@@ -99,7 +99,8 @@ and species: <code>id_segment</code>, <code>watershed_group_code</code>, <code>s
 five flags, plus <code>linear_feature_id</code> and the segment's
 <code>downstream_route_measure</code> and <code>upstream_route_measure</code> when <code>table</code>
 carries them. A <code>to</code> that has the measures refuses a <code>table</code> that does
-not. One written by an earlier release, without them, gains them: rows
+not, and one that has <code>linear_feature_id</code> refuses a <code>table</code> without it,
+since the rows would have no parent segment. One written by an earlier release, without them, gains them: rows
 this call does not replace keep their flags, hold NULL measures, and are
 matched to no segment until their ground and species are classified
 again. The call that adds the columns gives their count in a message, or
