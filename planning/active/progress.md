@@ -92,3 +92,16 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-25
+
+Resumed from the park. `main` had moved (v0.64.1, #406): of the plan's files only `NEWS.md` and two comment wordings in `R/frs_near_river.R`, so the plan stood. Decision 1 was answered (a) in #355's body.
+
+- **Phase 1.** #352 in 88fa7607, #349 in 883b03e4, #330 and #362 in 9f7ba63a, #351 in 79917990, #384 in 904a5b3b. Each test was red before its change.
+- **#384.** `rearing_segs AS MATERIALIZED` was faster on every input of five groups and two species, with the lake gate on and off, and kept the same segments, so the text changed. Numbers in `data-raw/logs/connected_waterbody_384/README.md`.
+- **The slow bucket insert.** On Bulkley for BT, 127,396 segments, with one run: at most 3.0 s. The 75 to 85 s seen before did not reproduce, so no issue was filed.
+- **Phase 2.** #353 still reproduced on this branch: 9 of 9 rows with no parent, and 18 of 18 after an append. Refused in 5662139f.
+- **Mutation sweep.** Fourteen defects restored one at a time in detached worktrees; each failed at least one new test: the validator not called; an absent distance read as equal; distances compared by type; `spawning` allowed; each direction's blank check removed; spaces not blank; lakes only; the floor dropped; the access test dropped; every lake for a species with no L rule; the channel-width test back; the chooser's refusal removed; the refusal two-way.
+- **link-shaped run.** Chilliwack, segmented once, then classify and connect with link's own rules and parameters (e1ba81b6) under `main` and the branch: 82,116 rows under `default` (six species) and 68,430 under `bcfishpass` (five) identical, no row in either only.
+- **lint.** The new lints against `main` are indentation, one brace and two test-helper usage notes, all in shapes these files already carry.
+- **fresh's suite.** All 67 test files, each once, split over eight processes on a local fwapg, at 904a5b3b: 1,040 tests, 0 failures, 7 skips.

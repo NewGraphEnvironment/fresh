@@ -1473,7 +1473,8 @@ frs_sql_num <- function(x) {
     # One way only: the insert names the source's columns, so a parent segment
     # the target has and the source lacks would be written as NULL, by an
     # append as by an overwrite. The other way nothing the target holds is
-    # lost, and its writers add the column before they ask.
+    # lost: the habitat and streams writers add the column before they ask,
+    # and the near_river writer refuses the pair in its own check.
     if (in_to && !in_from) {
       stop(sprintf(
         "%s has no linear_feature_id column and %s does, so the group's rows

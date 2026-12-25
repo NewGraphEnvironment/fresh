@@ -96,16 +96,16 @@ Each checkbox is one commit with its tick, unless a line says otherwise.
 
 ## Phase 3: Together
 
-- [ ] `tests/testthat/fixtures/sql_baseline_323.rds` is unchanged and its test passes. #349 and #352 are not meant to move a statement; if it fails, the change is wrong, not the fixture. Do not re-freeze it.
-- [ ] Prove the new tests bite, in a detached worktree, restoring each defect in turn and recording which test fails: the validator not called; an absent distance read as equal; `spawning` allowed as a target; the blank check removed at each read; the lakes-only table; the floor dropped; the access test dropped; a species with no L rule given every lake; the channel-width test back; the chooser's refusal removed; the refusal made two-way.
+- [x] `tests/testthat/fixtures/sql_baseline_323.rds` is unchanged and its test passes. #349 and #352 are not meant to move a statement; if it fails, the change is wrong, not the fixture. Do not re-freeze it.
+- [x] Prove the new tests bite, in a detached worktree, restoring each defect in turn and recording which test fails: the validator not called; an absent distance read as equal; `spawning` allowed as a target; the blank check removed at each read; the lakes-only table; the floor dropped; the access test dropped; a species with no L rule given every lake; the channel-width test back; the chooser's refusal removed; the refusal made two-way.
 - [ ] link's suite against the branch, from its own library, at the link commit and on the database Phase 1 recorded, compared test by test with that base. Not at the same time as any other run of link's suite, unless its tests are shown not to share table names. Then the `link-tests` workflow on the pull request.
-- [ ] One link-shaped run before and after: `frs_habitat_classify()` then `frs_habitat_connect()` on one group with SK or KO, using link's `default` rules and parameters, row for row identical.
-- [ ] `NEWS.md` under the development heading: the loader's refusals, the blank direction, the wide path's new lake rearing (what changes for a caller, `habitat_type` included; reservoirs and the floor in, the channel-width test out), the whole-group refusal, and #384 only if its text changed. No version change; the pull request body carries the `Bump:` line.
-- [ ] `devtools::document()` leaves nothing to commit (each commit that changes roxygen carries its own `man/`), `lintr::lint_package()` compared with `main` per file and linter, `pkgdown::check_pkgdown()`.
+- [x] One link-shaped run before and after: `frs_habitat_classify()` then `frs_habitat_connect()` on one group with SK or KO, using link's `default` rules and parameters, row for row identical.
+- [x] `NEWS.md` under the development heading: the loader's refusals, the blank direction, the wide path's new lake rearing (what changes for a caller, `habitat_type` included; reservoirs and the floor in, the channel-width test out), the whole-group refusal, and #384 only if its text changed. No version change; the pull request body carries the `Bump:` line.
+- [x] `devtools::document()` leaves nothing to commit (each commit that changes roxygen carries its own `man/`), `lintr::lint_package()` compared with `main` per file and linter, `pkgdown::check_pkgdown()`.
 
 ## Validation
 
-- [ ] Tests pass, by a logged summary in which the new live tests ran and were not skipped. Split the suite by file into several processes run side by side: its table names are per run, so they do not collide. Add up the counts and check that every file ran once. Timings (1e) never run beside it.
+- [x] Tests pass, by a logged summary in which the new live tests ran and were not skipped. Split the suite by file into several processes run side by side: its table names are per run, so they do not collide. Add up the counts and check that every file ran once. Timings (1e) never run beside it.
 - [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
