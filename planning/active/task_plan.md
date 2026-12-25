@@ -16,7 +16,7 @@ Move 10 of `planning/backlog.md`. Two batches, one phase each, one pull request:
 
 ## Decided at the gate
 
-Drafted 2026-12-24 by the planning session for the coordinator's plan gate; no one approved it in this pane. Each item is a choice of mechanism, decided here with its reason, except item 3, which changes what a caller of one exported function gets and is put to the owner below. None changes stored data's keys or what a link run writes. A Plan agent reviewed the draft before the baseline (`review-plan.md`); lines marked *(review)* are what it changed.
+Drafted 2026-12-24 by the planning session for the coordinator's plan gate; no one approved it in this pane. Each item is a choice of mechanism, decided here with its reason, except item 3, which changes what a caller of one exported function gets and was put to the owner, who chose it. None changes stored data's keys or what a link run writes. A Plan agent reviewed the draft before the baseline (`review-plan.md`); lines marked *(review)* are what it changed.
 
 1. **#352: one connected target and distance per species, and the loader refuses a second.** The step already works this way, and every rules file in fresh and link `main` already fits it (SK and KO carry two connected spawn rules each, both `rearing` within 3000 m; `findings.md`). So no output changes and no file in use is refused. A check per rule would need to know which rule classified each segment, which no table records, to serve a case no file has.
    - "Differ" includes one rule giving `connected_distance_max` and another leaving it out: today the first rule's silence wins and the second's distance is never read.
@@ -24,7 +24,7 @@ Drafted 2026-12-24 by the planning session for the coordinator's plan gate; no o
    - The guarantee is the loader's. Rules built in memory skip it, and the step still reads the first connected rule there. *(review)*
    - A species that mixes connected and unconnected spawn rules still loads. The docs say the check covers all of its spawning.
 2. **#349: treat a blank (`""`, or spaces only, as the near_river columns are read) as missing where the step reads the two directions,** not at each CSV read. link reads its own CSV and passes the frame in, so a fix at fresh's read sites would miss it. The CSV read sites and the examples stay as they are.
-3. **#330 and #362: how, if the owner takes option (a) of open decision 1.** `frs_habitat_species()` reads the L rule's polygons and floor through the code `frs_habitat_predicates()` uses, and drops the channel-width test. No link code calls it.
+3. **#330 and #362: the wide path takes the area rule** (the owner, 2026-12-25, in #355's body: "1 Should: a"). Anyone who runs the older function gets different lake rearing and `habitat_type` from then on; tables already written do not change. `frs_habitat_species()` reads the L rule's polygons and floor through the code `frs_habitat_predicates()` uses, and drops the channel-width test. No link code calls it.
    - It does not apply `requires_connected`: this function runs no connectivity step for any habitat type, so its lake rearing equals `frs_habitat_classify()`'s, before `frs_habitat_connect()`. The docs say so.
    - A species with no L rule, or parameters loaded with no rules, gets the column with nothing set, as `frs_habitat_classify()` gives FALSE. Before, it got lake rearing by channel width.
    - `habitat_type`, which the function builds from its flags, moves with it. *(review)*
@@ -33,28 +33,21 @@ Drafted 2026-12-24 by the planning session for the coordinator's plan gate; no o
 6. **#353: refuse, in the chooser, so every writer has it.** Only one direction for a whole-group job: the target has `linear_feature_id` and the source does not. Filling the insert from the target instead could only write NULL there. In the other direction nothing is lost, and both writers add the column to the target before they ask, so it is not refused.
 7. **The slow statement noted in #355's body** (the insert that lists the waterbodies a bucket touches) is not a member. It is timed beside #384 and, if it is slow with nothing else running, filed as its own issue naming move 10. It is not changed here.
 
-## Open decisions
-
-1. **Should `frs_habitat_species()` mark lake rearing by the same rule as `frs_habitat()`?** This older function writes one table per species. It marks a lake line as lake rearing by the width of the stream through it, and leaves reservoirs out. `frs_habitat()` goes by the lake's or reservoir's area. No code in our repositories calls the older function outside fresh itself, and link does not.
-   - (a) Recommended: yes, use the area rule. Anyone who runs the older function gets different lake rearing and `habitat_type` from then on: lakes and reservoirs at or above the species' minimum area count, and stream width no longer matters. In the one place this was compared (coho, Byman-Ailport), the kilometres went from 13.3 to 37.4. A species loaded with no rules gets no lake rearing. Tables already written do not change, and the change can be undone by reverting it.
-   - (b) No, leave it as it is and say so on its help page. Nobody's numbers change, and the two functions keep disagreeing about lakes and reservoirs.
-   If not answered: the build uses the area rule, as (a).
-
 ## Phase 1: Batch 11: connectivity step and parameter reads
 
 Each checkbox is one commit with its tick, unless a line says otherwise.
 
-- [ ] Before building: the backlog's members re-check for batch 11, as /planning-init step 4 gives it. On any answer but free, build nothing of this batch: write it under `## Open decisions` and stop.
-- [ ] Read #355's body for a dated `### Answered at the plan gate` subsection. Record the answer to decision 1 under `## Decided at the gate` and move it out of `## Open decisions` (the heading goes with it). Unanswered, take its `If not answered:` line and say so in the pull request body.
-- [ ] Before building: a local database built by `docker/` answers (`docker/README.md`, "Restart after stop"), and the test session points at it, proved by a query. Live tests that skip prove nothing here. If it cannot be started, build what needs no database, leave the rest unticked and say so.
+- [x] Before building: the backlog's members re-check for batch 11, as /planning-init step 4 gives it. On any answer but free, build nothing of this batch: write it under `## Open decisions` and stop.
+- [x] Read #355's body for a dated `### Answered at the plan gate` subsection. Record the answer to decision 1 under `## Decided at the gate` and move it out of `## Open decisions` (the heading goes with it). Unanswered, take its `If not answered:` line and say so in the pull request body.
+- [x] Before building: a local database built by `docker/` answers (`docker/README.md`, "Restart after stop"), and the test session points at it, proved by a query. Live tests that skip prove nothing here. If it cannot be started, build what needs no database, leave the rest unticked and say so.
 - [ ] Record the "before" of link's suite against fresh `main` now, from its own temporary library, on the local database. Start from link's `data-raw/logs/kokanee_connect_636/link_suite.R`, run from a detached worktree of link so its output does not land in link's tree. Record link's commit; the branch run in Phase 3 uses the same one. *(review)*
 
 ### 1a. #352, the loader
 
-- [ ] Tests first, in `tests/testthat/test-frs_params.R`: two connected spawn rules with different distances are refused; so are one with a distance and one without; so is `requires_connected: spawning` on a spawn rule; the message names the species and both rules. Two with the same target and distance load, `3000` beside `3000.0` included, and so does a connected rule beside an unconnected one. The bundled rules file and each file under `tests/testthat/fixtures/predicates_0410/` load.
-- [ ] The existing test "spawn requires_connected rules are unchanged by the rear checks" loads one rule without a distance beside one with 3000, which is the case now refused. Give both 3000, so it keeps testing what its name says.
-- [ ] Implement in `R/frs_params.R`: one validator over a species' spawn rules, called beside `.frs_validate_rear_connected()`. Compare distances as numbers. In `frs_habitat_connect()`, leave the reading of the first rule as it is, with a comment saying that the loader guarantees one distance, and that rules built in memory are not checked. *(review)*
-- [ ] Docs: `frs_habitat_connect()` and the rules section of `frs_habitat()` say that a species has one connected target and distance for spawning, that it covers all of the species' spawning whichever rule classified it, and that with a lake or wetland rearing rule the check is made against that waterbody.
+- [x] Tests first, in `tests/testthat/test-frs_params.R`: two connected spawn rules with different distances are refused; so are one with a distance and one without; so is `requires_connected: spawning` on a spawn rule; the message names the species and both rules. Two with the same target and distance load, `3000` beside `3000.0` included, and so does a connected rule beside an unconnected one. The bundled rules file and each file under `tests/testthat/fixtures/predicates_0410/` load.
+- [x] The existing test "spawn requires_connected rules are unchanged by the rear checks" loads one rule without a distance beside one with 3000, which is the case now refused. Give both 3000, so it keeps testing what its name says.
+- [x] Implement in `R/frs_params.R`: one validator over a species' spawn rules, called beside `.frs_validate_rear_connected()`. Compare distances as numbers. In `frs_habitat_connect()`, leave the reading of the first rule as it is, with a comment saying that the loader guarantees one distance, and that rules built in memory are not checked. *(review)*
+- [x] Docs: `frs_habitat_connect()` and the rules section of `frs_habitat()` say that a species has one connected target and distance for spawning, that it covers all of the species' spawning whichever rule classified it, and that with a lake or wetland rearing rule the check is made against that waterbody.
 
 ### 1b. #349, blank directions
 
@@ -62,8 +55,6 @@ Each checkbox is one commit with its tick, unless a line says otherwise.
 - [ ] Implement in `R/frs_habitat.R` with one small helper used at the two direction reads. The numeric settings are not touched. `params_fresh`'s documentation says a blank setting takes its default, and names the defaults.
 
 ### 1c. #330 and #362, the wide path
-
-Under decision 1 (b), build only the last box: the page says the function keeps its own rule, how it differs from `frs_habitat()`, and why; and a no-database test pins the present lake rearing statement.
 
 - [ ] Move `build_wb_pred()` out of `frs_habitat_predicates()` into an internal function, so both paths build one text. No alias argument: the wide path's own `UPDATE <to> s` declares the `s.` the text uses. *(review)* `frs_habitat_predicates()` returns the text it returned before: the fixture tests under `predicates_0410` and "frs_habitat_predicates() called as link calls it returns today's text" pass unchanged.
 - [ ] Tests first, in `tests/testthat/test-frs_habitat.R`. (i) No database: the statements `frs_habitat_species()` sends for lake rearing name both polygon tables, carry the L rule's floor where it has one and none where it does not, and, in that statement alone, never name `channel_width` (the spawning and rearing ones do); with no L rule the column is added and nothing is set. (ii) Live, on a network made for this test. *(review: the draft's `pg_temp` target could not work.)* What it needs:

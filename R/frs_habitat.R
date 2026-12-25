@@ -35,6 +35,17 @@
 #' unchanged. A rule without `requires_connected` keeps every polygon that
 #' passes the area test.
 #'
+#' @section Spawning connected to rearing:
+#' A spawn rule may carry `requires_connected: rearing`, with a
+#' `connected_distance_max` in metres. A species has one such distance: every
+#' spawn rule that carries `requires_connected` gives the same one, or none
+#' does, and [frs_params()] refuses a rules file where they differ. Where
+#' `params_fresh` turns `cluster_spawning` on, the check then covers all of the
+#' species' spawning, whichever rule classified it, so a rule without
+#' `requires_connected` beside one with it is checked too. When the species'
+#' rear rules name a lake or wetland (`waterbody_type: L` / `W`), the check is
+#' made against that waterbody.
+#'
 #' @param conn A [DBI::DBIConnection-class] object (from [frs_db_conn()]).
 #' @param wsg Character or `NULL`. One or more watershed group codes.
 #'   When provided, species are auto-detected via [frs_wsg_species()].
@@ -1338,6 +1349,12 @@ frs_habitat_species <- function(conn, species_code, base_tbl, breaks,
 #' wetland bucket connectivity checks its rules and `params_fresh` call for
 #' run, as in [frs_habitat()].
 #'
+#' The spawning check covers all of a species' spawning, whichever rule
+#' classified it, with one `connected_distance_max`: that of the first spawn
+#' rule carrying `requires_connected`. [frs_params()] refuses a rules file where
+#' two such rules differ; `params` built another way are not checked. With a
+#' lake or wetland rear rule, the check is made against that waterbody.
+#'
 #' ## Known spawning as a rearing trigger
 #'
 #' With `known`, a range-keyed known-habitat table (one row per blue line,
@@ -1512,7 +1529,9 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
       logical(1)))
 
     if (has_rc && isTRUE(fp$cluster_spawning)) {
-      # Extract connected_distance_max and bridge_gradient from rules
+      # The first connected rule's target and distance stand for all of them:
+      # frs_params() refuses a species whose spawn rules differ (fresh#352).
+      # Rules built in memory do not pass through it and are not checked.
       rc_target <- NULL
       rc_distance <- NULL
       for (rule in spawn_rules) {

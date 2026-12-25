@@ -1198,6 +1198,7 @@ test_that(".frs_load_rules spawn requires_connected rules are unchanged by the r
     "  spawn:",
     "    - edge_types: [stream, canal]",
     "      requires_connected: rearing",
+    "      connected_distance_max: 3000",
     "    - edge_types: [stream, canal]",
     "      requires_connected: rearing",
     "      connected_distance_max: 3000",
@@ -1205,6 +1206,76 @@ test_that(".frs_load_rules spawn requires_connected rules are unchanged by the r
     "    - waterbody_type: L",
     "      lake_ha_min: 200"), tmp)
   expect_no_error(.frs_load_rules(tmp))
+})
+
+# The connectivity step reads one connected target and distance per species,
+# from the first spawn rule that has them (#352). Each argument is one spawn
+# rule's lines after its edge_types.
+.spawn_rules_file <- function(..., sp = "SK") {
+  tmp <- tempfile(fileext = ".yaml")
+  rules <- lapply(list(...), function(x) {
+    c("    - edge_types: [stream, canal]", paste0("      ", x))
+  })
+  writeLines(c(paste0(sp, ":"), "  spawn:", unlist(rules)), tmp)
+  tmp
+}
+
+test_that(".frs_load_rules refuses a second connected distance on spawn rules (#352)", {
+  rc <- "requires_connected: rearing"
+  # Both rules and the species are named, and what each says.
+  expect_error(
+    .frs_load_rules(.spawn_rules_file(
+      c(rc, "connected_distance_max: 3000"),
+      c(rc, "connected_distance_max: 500"))),
+    "SK/spawn rules 1 and 2 .*connected_distance_max \\(3000 and 500\\)")
+  # The first rule's silence would win, so an absent distance is a different
+  # one, whichever rule leaves it out.
+  expect_error(
+    .frs_load_rules(.spawn_rules_file(rc, c(rc, "connected_distance_max: 3000"))),
+    "rules 1 and 2 .*\\(none and 3000\\)")
+  expect_error(
+    .frs_load_rules(.spawn_rules_file(c(rc, "connected_distance_max: 3000"), rc)),
+    "rules 1 and 2 .*\\(3000 and none\\)")
+  # The rules named are the two that differ, counted in the file.
+  expect_error(
+    .frs_load_rules(.spawn_rules_file(
+      "thresholds: true",
+      c(rc, "connected_distance_max: 3000"),
+      c(rc, "connected_distance_max: 3000"),
+      c(rc, "connected_distance_max: 100"))),
+    "rules 2 and 4 ")
+})
+
+test_that(".frs_load_rules refuses a spawn rule connected to spawning (#352)", {
+  expect_error(
+    .frs_load_rules(.spawn_rules_file(
+      "thresholds: true",
+      c("requires_connected: spawning", "connected_distance_max: 3000"))),
+    "SK/spawn rule 2: on a spawn rule requires_connected must be 'rearing'")
+})
+
+test_that(".frs_load_rules accepts one connected distance on several spawn rules (#352)", {
+  rc <- "requires_connected: rearing"
+  d <- "connected_distance_max: "
+  # YAML reads 3000 as an integer and 3000.0 as a double.
+  expect_no_error(.frs_load_rules(.spawn_rules_file(
+    c(rc, paste0(d, "3000")), c(rc, paste0(d, "3000.0")))))
+  expect_no_error(.frs_load_rules(.spawn_rules_file(rc, rc)))
+  # A connected rule beside one that is not.
+  expect_no_error(.frs_load_rules(.spawn_rules_file(
+    "thresholds: true", c(rc, paste0(d, "3000")))))
+  # Every rules file in use.
+  files <- c(system.file("extdata", "parameters_habitat_rules.yaml",
+                         package = "fresh"),
+             list.files(test_path("fixtures", "predicates_0410"), "[.]yaml$",
+                        full.names = TRUE))
+  expect_length(files, 4L)
+  for (f in files) {
+    rules <- .frs_load_rules(f)
+    n <- vapply(rules$SK$spawn,
+      function(r) identical(r[["requires_connected"]], "rearing"), logical(1))
+    expect_gt(sum(n), 1L)
+  }
 })
 
 

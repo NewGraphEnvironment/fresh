@@ -75,6 +75,11 @@ wetland bucket connectivity checks its rules and \code{params_fresh} call for
 run, as in \code{\link[=frs_habitat]{frs_habitat()}}.
 }
 \details{
+The spawning check covers all of a species' spawning, whichever rule
+classified it, with one \code{connected_distance_max}: that of the first spawn
+rule carrying \code{requires_connected}. \code{\link[=frs_params]{frs_params()}} refuses a rules file where
+two such rules differ; \code{params} built another way are not checked. With a
+lake or wetland rear rule, the check is made against that waterbody.
 \subsection{Known spawning as a rearing trigger}{
 
 With \code{known}, a range-keyed known-habitat table (one row per blue line,

@@ -264,6 +264,19 @@ unchanged. A rule without \code{requires_connected} keeps every polygon that
 passes the area test.
 }
 
+\section{Spawning connected to rearing}{
+
+A spawn rule may carry \code{requires_connected: rearing}, with a
+\code{connected_distance_max} in metres. A species has one such distance: every
+spawn rule that carries \code{requires_connected} gives the same one, or none
+does, and \code{\link[=frs_params]{frs_params()}} refuses a rules file where they differ. Where
+\code{params_fresh} turns \code{cluster_spawning} on, the check then covers all of the
+species' spawning, whichever rule classified it, so a rule without
+\code{requires_connected} beside one with it is checked too. When the species'
+rear rules name a lake or wetland (\code{waterbody_type: L} / \code{W}), the check is
+made against that waterbody.
+}
+
 \examples{
 \dontrun{
 conn <- frs_db_conn()
