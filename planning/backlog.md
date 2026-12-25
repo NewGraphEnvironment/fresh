@@ -38,7 +38,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | - [x] 7 | #324 | 7: docker image and loader rebuild (5 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/337 | D | — | opus |
 | - [x] 8 | #325 | 8: gradient breaks (2 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/395 | A | 1, 3 | fable then opus |
 | - [x] 9 | #354 | 10: link guard (2 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/368 | C | — | opus |
-| - [ ] 10 | #355 | 11, 15: connectivity step and parameter reads, whole-group persist key (7 issues) | open | A | 5, 9 | opus |
+| - [x] 10 | #355 | 11, 15: connectivity step and parameter reads, whole-group persist key (7 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/410 | A | 5, 9 | opus |
 | - [x] 11 | #356 | 12: vignettes on fresh's own outputs (5 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/366 | B | — | opus |
 | - [x] 12 | #357 | 13: local database build checks (2 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/397 | A | — | opus |
 | - [ ] 13 | #358 | 14: move an existing local fwapg, and rebuild the lut (2 issues) | **waiting** on fwapg's fix to the lut's fallback predicate, the one #304 names, merged to fwapg's `newgraph` branch | D | — | opus |
@@ -163,7 +163,7 @@ One full rebuild verifies all five: the loader fix in the open PR #254 (closes #
 
 ### 11. Connectivity step and parameter reads
 
-- [ ] Carried by move 10, #355
+- [x] Carried by move 10, #355 (merged in https://github.com/NewGraphEnvironment/fresh/pull/410)
 
 **Touches:** `R/frs_habitat.R`, `R/frs_params.R`, `R/frs_habitat_predicates.R`, `R/frs_habitat_overlay.R`, `R/frs_habitat_classify.R`, `R/frs_cluster.R`, `R/utils.R`, `man/frs_habitat_overlay.Rd`, `man/frs_habitat_species.Rd`, `man/frs_habitat_connect.Rd`, `man/frs_cluster.Rd`, `man/frs_habitat_partition.Rd`, `man/frs_habitat.Rd`, `NEWS.md`, `CLAUDE.md`, `tests/testthat/test-frs_habitat_connect.R`, `tests/testthat/test-frs_params.R`, `tests/testthat/test-frs_habitat_overlay.R`, `tests/testthat/test-frs_habitat.R`, `tests/testthat/fixtures/sql_baseline_323.rds`, `tests/testthat/helper-sql_baseline_323.R`, a new `data-raw/connected_waterbody_384.R`, a new `data-raw/logs/connected_waterbody_384/`
 
@@ -195,7 +195,7 @@ Five defects in what the connectivity step and the habitat readers take from the
 
 ### 15. Whole-group persist key
 
-- [ ] Carried by move 10, #355
+- [x] Carried by move 10, #355 (merged in https://github.com/NewGraphEnvironment/fresh/pull/410)
 
 **Touches:** `R/utils.R`, `R/frs_habitat_classify.R`, `man/frs_habitat_classify.Rd`, `tests/testthat/test-utils.R`, `tests/testthat/test-habitat_key_322.R`, `NEWS.md`, `research/id_segment_identity.md`
 
