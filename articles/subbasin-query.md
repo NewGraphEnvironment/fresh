@@ -84,7 +84,16 @@ result <- frs_network(conn, blk, drm_byman, upstream_measure = drm_ailport,
 # observations can be another one (see the script's header)
 result$fish_obs <- frs_network(conn_obs, blk, drm_byman,
   upstream_measure = drm_ailport,
-  tables = list(fish_obs = "bcfishobs.fiss_fish_obsrvtn_events_vw"))
+  tables = list(
+    fish_obs = list(
+      table = "bcfishobs.observations",
+      cols = c("observation_key", "species_code", "observation_date",
+               "life_stage", "activity", "blue_line_key",
+               "downstream_route_measure", "watershed_group_code", "geom"),
+      wscode_col = "wscode", localcode_col = "localcode"
+    )
+  )
+)
 ```
 
 where `working.vignette_crossings` and `working.vignette_falls` are the
@@ -94,7 +103,13 @@ lies on, which
 traverses by. The falls columns are named because
 [`frs_network()`](https://newgraphenvironment.github.io/fresh/reference/frs_network.md)’s
 preset for a falls table expects bcfishpass’s `falls_id`, which the
-bundled table does not carry.
+bundled table does not carry. `wscode_col` and `localcode_col` are given
+because bcfishobs names its watershed code columns `wscode` and
+`localcode`, where
+[`frs_network()`](https://newgraphenvironment.github.io/fresh/reference/frs_network.md)
+looks for `wscode_ltree` and `localcode_ltree`. The province keeps
+editing its observations, so a later edition adds, removes and moves
+some of the ones shown here.
 
 ``` r
 
@@ -132,7 +147,7 @@ km <- function(x) round(sum(as.numeric(st_length(x))) / 1000, 1)
 ```
 
 2167 stream segments, 499 of them with coho habitat, 89 lakes, 323
-wetlands, 341 crossings, 27 coho observations (117 total fish
+wetlands, 341 crossings, 21 coho observations (172 total fish
 observations), and 4 barrier falls — all from network subtraction, no
 spatial clip. 178 road segments, 19 forest service road segments, and 10
 railway segments clipped to the subbasin.

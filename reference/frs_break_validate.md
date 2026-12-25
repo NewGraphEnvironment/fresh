@@ -96,13 +96,13 @@ conn <- frs_db_conn()
 # Remove gradient breaks where coho or chinook were observed upstream
 conn |>
   frs_break_validate("working.breaks",
-    evidence_table = "bcfishobs.fiss_fish_obsrvtn_events_vw",
+    evidence_table = "bcfishobs.observations",
     where = "e.species_code IN ('CO', 'CH')")
 
 # Remove breaks with 5+ recent observations of any species upstream
 conn |>
   frs_break_validate("working.breaks",
-    evidence_table = "bcfishobs.fiss_fish_obsrvtn_events_vw",
+    evidence_table = "bcfishobs.observations",
     where = "e.observation_date >= '1990-01-01'",
     count_threshold = 5)
 

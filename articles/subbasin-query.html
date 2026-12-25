@@ -143,14 +143,28 @@ two points:</p>
 <span><span class="co"># observations can be another one (see the script's header)</span></span>
 <span><span class="va">result</span><span class="op">$</span><span class="va">fish_obs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/frs_network.html">frs_network</a></span><span class="op">(</span><span class="va">conn_obs</span>, <span class="va">blk</span>, <span class="va">drm_byman</span>,</span>
 <span>  upstream_measure <span class="op">=</span> <span class="va">drm_ailport</span>,</span>
-<span>  tables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>fish_obs <span class="op">=</span> <span class="st">"bcfishobs.fiss_fish_obsrvtn_events_vw"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span>  tables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    fish_obs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>      table <span class="op">=</span> <span class="st">"bcfishobs.observations"</span>,</span>
+<span>      cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"observation_key"</span>, <span class="st">"species_code"</span>, <span class="st">"observation_date"</span>,</span>
+<span>               <span class="st">"life_stage"</span>, <span class="st">"activity"</span>, <span class="st">"blue_line_key"</span>,</span>
+<span>               <span class="st">"downstream_route_measure"</span>, <span class="st">"watershed_group_code"</span>, <span class="st">"geom"</span><span class="op">)</span>,</span>
+<span>      wscode_col <span class="op">=</span> <span class="st">"wscode"</span>, localcode_col <span class="op">=</span> <span class="st">"localcode"</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <p>where <code>working.vignette_crossings</code> and
 <code>working.vignette_falls</code> are the bundled crossings and falls
 with the watershed codes of the segment each lies on, which
 <code><a href="../reference/frs_network.html">frs_network()</a></code> traverses by. The falls columns are named
 because <code><a href="../reference/frs_network.html">frs_network()</a></code>’s preset for a falls table expects
 bcfishpass’s <code>falls_id</code>, which the bundled table does not
-carry.</p>
+carry. <code>wscode_col</code> and <code>localcode_col</code> are given
+because bcfishobs names its watershed code columns <code>wscode</code>
+and <code>localcode</code>, where <code><a href="../reference/frs_network.html">frs_network()</a></code> looks for
+<code>wscode_ltree</code> and <code>localcode_ltree</code>. The province
+keeps editing its observations, so a later edition adds, removes and
+moves some of the ones shown here.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/NewGraphEnvironment/fresh" class="external-link">fresh</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -184,7 +198,7 @@ carry.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">lake_only</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">lake_only</span>, <span class="va">hab</span><span class="op">$</span><span class="va">habitat_type</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="st">"Lake rearing"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">km</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_measures.html" class="external-link">st_length</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1000</span>, <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 <p>2167 stream segments, 499 of them with coho habitat, 89 lakes, 323
-wetlands, 341 crossings, 27 coho observations (117 total fish
+wetlands, 341 crossings, 21 coho observations (172 total fish
 observations), and 4 barrier falls — all from network subtraction, no
 spatial clip. 178 road segments, 19 forest service road segments, and 10
 railway segments clipped to the subbasin.</p>

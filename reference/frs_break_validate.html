@@ -139,13 +139,13 @@ to filter the evidence to relevant records.</p>
 <span class="r-in"><span><span class="co"># Remove gradient breaks where coho or chinook were observed upstream</span></span></span>
 <span class="r-in"><span><span class="va">conn</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">frs_break_validate</span><span class="op">(</span><span class="st">"working.breaks"</span>,</span></span>
-<span class="r-in"><span>    evidence_table <span class="op">=</span> <span class="st">"bcfishobs.fiss_fish_obsrvtn_events_vw"</span>,</span></span>
+<span class="r-in"><span>    evidence_table <span class="op">=</span> <span class="st">"bcfishobs.observations"</span>,</span></span>
 <span class="r-in"><span>    where <span class="op">=</span> <span class="st">"e.species_code IN ('CO', 'CH')"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Remove breaks with 5+ recent observations of any species upstream</span></span></span>
 <span class="r-in"><span><span class="va">conn</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">frs_break_validate</span><span class="op">(</span><span class="st">"working.breaks"</span>,</span></span>
-<span class="r-in"><span>    evidence_table <span class="op">=</span> <span class="st">"bcfishobs.fiss_fish_obsrvtn_events_vw"</span>,</span></span>
+<span class="r-in"><span>    evidence_table <span class="op">=</span> <span class="st">"bcfishobs.observations"</span>,</span></span>
 <span class="r-in"><span>    where <span class="op">=</span> <span class="st">"e.observation_date &gt;= '1990-01-01'"</span>,</span></span>
 <span class="r-in"><span>    count_threshold <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>

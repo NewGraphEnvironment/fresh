@@ -1,5 +1,32 @@
 # Changelog
 
+## fresh (development version)
+
+- [`frs_break_find()`](https://newgraphenvironment.github.io/fresh/reference/frs_break_find.md)
+  refuses a call that gives both `threshold` and `classes`
+  ([\#394](https://github.com/NewGraphEnvironment/fresh/issues/394)).
+  Its help said that `classes` won, but the call returned the breaks of
+  the one threshold. The refusal comes before the destination table is
+  dropped. A call that gives either one alone is unchanged.
+- The examples of
+  [`frs_feature_find()`](https://newgraphenvironment.github.io/fresh/reference/frs_feature_find.md)
+  and
+  [`frs_break_validate()`](https://newgraphenvironment.github.io/fresh/reference/frs_break_validate.md),
+  and the `subbasin-query` vignette, read fish observations from
+  `bcfishobs.observations`, the table bcfishobs fills
+  ([\#390](https://github.com/NewGraphEnvironment/fresh/issues/390)).
+  They named an older view that it no longer fills, so the examples
+  found no fish. The vignette’s map now shows 21 coho observations at 15
+  places, where it showed 27 at 8. Nothing else on it changes.
+  [`frs_network()`](https://newgraphenvironment.github.io/fresh/reference/frs_network.md)
+  no longer has a column preset for the old view
+  (`fiss_fish_obsrvtn_events_vw`), so a call that names it without
+  `cols` returns all its columns.
+- The docker README says that a bare `docker compose` command in a git
+  worktree or a second clone of fresh acts on the database the first
+  checkout started, and how to run one safely
+  ([\#389](https://github.com/NewGraphEnvironment/fresh/issues/389)).
+
 ## fresh 0.64.1
 
 - [`frs_feature_index()`](https://newgraphenvironment.github.io/fresh/reference/frs_feature_index.md)

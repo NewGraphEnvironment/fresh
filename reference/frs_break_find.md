@@ -78,8 +78,8 @@ frs_break_find(
   Named numeric vector or `NULL`. Gradient class lower bounds for
   multi-class detection (matching bcfishpass v0.5.0). Names are class
   labels (used in `gradient_class` column), values are lower gradient
-  bounds. When provided, `threshold` is ignored and all classes are
-  detected in one pass. Example:
+  bounds. All classes are detected in one pass. Give either `classes` or
+  `threshold`: giving both is an error. Example:
   `c("5" = 0.05, "7" = 0.07, "15" = 0.15, "25" = 0.25)`.
 
 - blk_filter:
