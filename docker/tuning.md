@@ -73,7 +73,7 @@ docker compose exec db psql -U postgres -d fwapg -c "SHOW shared_buffers; SHOW w
 
 ## Applying changes
 
-Settings live in `docker-compose.yml` command args. Restart to apply:
+Settings live in `docker-compose.yml` command args. Restart to apply, from the checkout that started the database (from another one, these commands replace its container with an empty database: README, "A second checkout"):
 
 ```bash
 docker compose down

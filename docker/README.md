@@ -10,6 +10,8 @@ Local PostGIS instance with BC Freshwater Atlas data for running the fresh habit
 
 ## Quick start (first time — empty `postgres-data/`)
 
+(In a git worktree or a second clone of fresh, `postgres-data/` is empty even when a database is already running. Read "A second checkout" first: these commands would replace that database's container.)
+
 ```bash
 cd docker
 
@@ -28,7 +30,7 @@ docker compose run --rm loader --bcfishobs-only
 
 ## Restart after stop (data already loaded)
 
-(A second instance: see "A second instance"; the `fresh-db` below is the first.)
+(A second instance: see "A second instance"; the `fresh-db` below is the first. In a git worktree or a second clone of fresh, read "A second checkout" before running `docker compose`.)
 
 If `postgres-data/` is already populated from a previous run, **don't re-run the loader** — just start the DB:
 
@@ -70,7 +72,7 @@ repo/
   bcfishobs/      # smnorris/bcfishobs (optional)
 ```
 
-Override with env vars if your layout differs:
+Override with env vars if your layout differs (in a second checkout beside a running database, read "A second checkout" first):
 
 ```bash
 FWAPG_DIR=/path/to/fwapg docker compose run --rm loader
@@ -91,7 +93,25 @@ frs_habitat(conn, "ADMS", falls = "working.falls")
 
 ## Ports
 
-The database listens on 5432 unless `FRESH_DB_PORT` says otherwise (next section).
+The database listens on 5432 unless `FRESH_DB_PORT` says otherwise (see "A second instance").
+
+## A second checkout
+
+Every checkout of fresh, a git worktree or a second clone, gives Compose the same project name (`docker`, after this directory) and the same container name (`fresh-db`). So a bare `docker compose` command typed in a second checkout acts on the database the first one started: `down` stops and removes its container, and `up`, or `run --rm loader`, which starts the database first, can replace that container with one made from the second checkout's settings. The first data directory is not touched, but an empty database answers in its place. The settings differ, and nothing says so:
+
+- there is no `docker/.env` or `docker-compose.override.yml` in a new checkout (both are gitignored), so the image is this file's default, whatever image the first checkout names;
+- `./postgres-data` is the second checkout's own, and starts empty;
+- the fwapg and bcfishobs clones are looked for beside the second checkout.
+
+To work on the database that is already there, run Compose from the checkout that started it. This prints that checkout's `docker/` directory:
+
+```bash
+docker inspect -f '{{ index .Config.Labels "com.docker.compose.project.working_dir" }}' fresh-db
+```
+
+To start another database from the second checkout, set every export in "A second instance" first. `COMPOSE_PROJECT_NAME` alone is not enough: the container name and the port are still the first database's. The names, port and data directory in that section are examples, the same in every checkout, so if an instance already uses them (`docker ps -a` lists the containers), choose others. Two databases must never share a data directory: it can corrupt the data.
+
+`docker compose config` prints the project, container, image and directories a command would use, and starts nothing.
 
 ## A second instance
 
@@ -137,11 +157,11 @@ Read `bcfishobs.observations`. bcfishobs also creates `fiss_fish_obsrvtn_events`
 
 Stage 4 repeats the two load steps of bcfishobs's `process.sh` and never calls it, because that script goes on to publish the result to its own object storage.
 
-Running `--bcfishobs-only` again replaces what is there: it empties and reloads the source table, the two lookups and `bcfishobs.observations`, in whichever database it reaches, which is the first instance unless this shell holds a second one's exports. The source is refreshed upstream, so observations come and go. Some also move when the source has not changed: where two stream segments are equally near a point, bcfishobs keeps either one. Between two runs on one source (2026-12-22), 0.6% of 375,958 observations changed place, some by more than a kilometre, and six were in one run only. A run that fails partway leaves the old observations beside source and lookup tables that are newer, or empty, until a run finishes. The stage prints the row counts of the three input tables before matching and of `bcfishobs.observations` at the end, and exits non-zero if any is 0.
+Running `--bcfishobs-only` again replaces what is there: it empties and reloads the source table, the two lookups and `bcfishobs.observations`, in whichever database it reaches, which, from the checkout that started the first instance, is that one unless this shell holds a second one's exports (from another checkout, see "A second checkout"). The source is refreshed upstream, so observations come and go. Some also move when the source has not changed: where two stream segments are equally near a point, bcfishobs keeps either one. Between two runs on one source (2026-12-22), 0.6% of 375,958 observations changed place, some by more than a kilometre, and six were in one run only. A run that fails partway leaves the old observations beside source and lookup tables that are newer, or empty, until a run finishes. The stage prints the row counts of the three input tables before matching and of `bcfishobs.observations` at the end, and exits non-zero if any is 0.
 
 ## Managing data
 
-In a shell holding a second instance's exports, use that section's commands instead: here `rm -rf postgres-data` deletes the first instance's data.
+In a shell holding a second instance's exports, use that section's commands instead: here `rm -rf postgres-data` deletes the first instance's data. In a second checkout, `docker compose down` removes the first checkout's container ("A second checkout").
 
 ```bash
 # Stop container (data persists in postgres-data/)
