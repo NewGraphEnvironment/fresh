@@ -545,6 +545,17 @@ test_that(".frs_connected_waterbody materializes valid_clusters, so it runs once
   expect_no_match(ins, "valid_clusters AS \\(")
 })
 
+test_that(".frs_connected_waterbody materializes rearing_segs under both settings (#384)", {
+  for (la in c(TRUE, FALSE)) {
+    sql_log <- .run_connected_waterbody(la)
+    ins <- sql_log[grepl("rearing_segs AS", sql_log)]
+    expect_length(ins, 1L)
+    # Inlined, it is joined again for every spawning segment: 1.0 s against
+    # 0.05 s in FRAN.
+    expect_match(ins, "rearing_segs AS MATERIALIZED (", fixed = TRUE)
+  }
+})
+
 # .frs_trace_downstream gained id_col / with_origin / prefilter and an
 # optional gradient stop (fresh#240). Its default call — the SK
 # connected-waterbody trace — must emit the SQL it emitted before.

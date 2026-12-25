@@ -1,0 +1,37 @@
+"column","statement","secs","others","load1"
+"lake_rearing","CREATE INDEX IF NOT EXISTS streams_bulk_geom_gist_idx ON frs",0.468,1,10.03
+"lake_rearing","ANALYZE frs_cw384_bulk.streams_bulk",0.443,1,10.03
+"lake_rearing","ANALYZE frs_cw384_bulk.streams_bulk_habitat",0.047,1,10.19
+"lake_rearing","DROP TABLE IF EXISTS pg_temp.frs_bkt_keys_bt_lake_rearing",0.002,1,10.19
+"lake_rearing","DROP TABLE IF EXISTS pg_temp.frs_bkt_poly_bt_lake_rearing",0.002,1,10.19
+"lake_rearing","DROP TABLE IF EXISTS pg_temp.frs_bkt_spawn_bt_lake_rearing",0.002,1,10.19
+"lake_rearing","CREATE TEMP TABLE pg_temp.frs_bkt_keys_bt_lake_rearing (wate",0.007,1,10.19
+"lake_rearing","CREATE TEMP TABLE pg_temp.frs_bkt_poly_bt_lake_rearing (orig",0.006,1,10.19
+"lake_rearing","CREATE TEMP TABLE pg_temp.frs_bkt_spawn_bt_lake_rearing (id_",0.007,1,10.19
+"lake_rearing","keys insert 1",0.045,1,10.19
+"lake_rearing","INSERT INTO pg_temp.frs_bkt_poly_bt_lake_rearing (origin_id,",0.697,1,10.19
+"lake_rearing","keys insert 2",2.975,1,10.19
+"lake_rearing","INSERT INTO pg_temp.frs_bkt_spawn_bt_lake_rearing (id_segmen",2.378,1,10.19
+"lake_rearing","keys insert 3",0.032,1,10.73
+"lake_rearing","UPDATE frs_cw384_bulk.streams_bulk_habitat h SET lake_rearin",0.01,1,10.73
+"lake_rearing","DROP TABLE IF EXISTS pg_temp.frs_bkt_keys_bt_lake_rearing",0.007,1,10.73
+"lake_rearing","DROP TABLE IF EXISTS pg_temp.frs_bkt_poly_bt_lake_rearing",0.005,1,10.73
+"lake_rearing","DROP TABLE IF EXISTS pg_temp.frs_bkt_spawn_bt_lake_rearing",0.005,1,10.73
+"wetland_rearing","CREATE INDEX IF NOT EXISTS streams_bulk_geom_gist_idx ON frs",0.002,1,10.73
+"wetland_rearing","ANALYZE frs_cw384_bulk.streams_bulk",0.35,1,10.73
+"wetland_rearing","ANALYZE frs_cw384_bulk.streams_bulk_habitat",0.04,1,10.73
+"wetland_rearing","DROP TABLE IF EXISTS pg_temp.frs_bkt_keys_bt_wetland_rearing",0.001,1,10.73
+"wetland_rearing","DROP TABLE IF EXISTS pg_temp.frs_bkt_poly_bt_wetland_rearing",0.002,1,10.73
+"wetland_rearing","DROP TABLE IF EXISTS pg_temp.frs_bkt_spawn_bt_wetland_rearin",0.001,1,10.73
+"wetland_rearing","CREATE TEMP TABLE pg_temp.frs_bkt_keys_bt_wetland_rearing (w",0.004,1,10.73
+"wetland_rearing","CREATE TEMP TABLE pg_temp.frs_bkt_poly_bt_wetland_rearing (o",0.004,1,10.73
+"wetland_rearing","CREATE TEMP TABLE pg_temp.frs_bkt_spawn_bt_wetland_rearing (",0.004,1,10.73
+"wetland_rearing","keys insert 1",0.058,1,10.73
+"wetland_rearing","INSERT INTO pg_temp.frs_bkt_poly_bt_wetland_rearing (origin_",3.339,1,10.73
+"wetland_rearing","keys insert 2",0.109,0,12.36
+"wetland_rearing","INSERT INTO pg_temp.frs_bkt_spawn_bt_wetland_rearing (id_seg",2.922,1,12.36
+"wetland_rearing","keys insert 3",0.097,1,12.36
+"wetland_rearing","UPDATE frs_cw384_bulk.streams_bulk_habitat h SET wetland_rea",0.197,1,12.36
+"wetland_rearing","DROP TABLE IF EXISTS pg_temp.frs_bkt_keys_bt_wetland_rearing",0.01,1,12.36
+"wetland_rearing","DROP TABLE IF EXISTS pg_temp.frs_bkt_poly_bt_wetland_rearing",0.008,1,12.36
+"wetland_rearing","DROP TABLE IF EXISTS pg_temp.frs_bkt_spawn_bt_wetland_rearin",0.01,1,12.36

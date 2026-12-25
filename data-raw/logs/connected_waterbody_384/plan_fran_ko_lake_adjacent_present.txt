@@ -1,0 +1,102 @@
+Insert on frs_qual_spawn_ko  (cost=7385.09..7385.15 rows=0 width=0) (actual time=2912.160..2912.168 rows=0 loops=1)
+  Buffers: shared hit=370356, local hit=359 dirtied=2 written=5
+  ->  Nested Loop Semi Join  (cost=7385.09..7385.15 rows=1 width=4) (actual time=2894.503..2905.043 rows=359 loops=1)
+        Join Filter: (c.cluster_id = valid_clusters.cluster_id)
+        Rows Removed by Join Filter: 156774
+        Buffers: shared hit=370356
+        CTE spawn_upstream
+          ->  Nested Loop Semi Join  (cost=10.21..6824.05 rows=1 width=503) (actual time=6.463..1325.523 rows=2593 loops=1)
+                Buffers: shared hit=357846
+                ->  Nested Loop  (cost=0.59..6811.79 rows=1 width=636) (actual time=0.488..70.715 rows=2598 loops=1)
+                      Buffers: shared hit=9967
+                      ->  Index Scan using streams_fran_habitat_species_code_idx on streams_fran_habitat hs  (cost=0.29..1749.70 rows=2614 width=29) (actual time=0.356..13.694 rows=2598 loops=1)
+                            Index Cond: (species_code = 'KO'::text)
+                            Filter: (spawning IS TRUE)
+                            Rows Removed by Filter: 45752
+                            Buffers: shared hit=495
+                      ->  Memoize  (cost=0.30..1.97 rows=1 width=657) (actual time=0.016..0.022 rows=1 loops=2598)
+                            Cache Key: hs.linear_feature_id, hs.downstream_route_measure, hs.upstream_route_measure, hs.watershed_group_code
+                            Cache Mode: logical
+                            Hits: 0  Misses: 2598  Evictions: 0  Overflows: 0  Memory Usage: 2209kB
+                            Buffers: shared hit=9472
+                            ->  Index Scan using streams_fran_lfid_idx on streams_fran s3  (cost=0.29..1.96 rows=1 width=657) (actual time=0.015..0.020 rows=1 loops=2598)
+                                  Index Cond: (linear_feature_id = hs.linear_feature_id)
+                                  Filter: ((downstream_route_measure = hs.downstream_route_measure) AND (hs.upstream_route_measure = upstream_route_measure) AND ((hs.watershed_group_code)::text = (watershed_group_code)::text))
+                                  Rows Removed by Filter: 1
+                                  Buffers: shared hit=9472
+                ->  Nested Loop  (cost=9.62..12.25 rows=1 width=133) (actual time=0.483..0.483 rows=1 loops=2598)
+                      Buffers: shared hit=347879
+                      ->  Bitmap Heap Scan on streams_fran s2  (cost=9.33..10.94 rows=3 width=154) (actual time=0.462..0.474 rows=3 loops=2598)
+                            Recheck Cond: (((s3.localcode_ltree <@ localcode_ltree) AND (s3.wscode_ltree <@ wscode_ltree)) OR (((s3.localcode_ltree <@ wscode_ltree) AND (s3.wscode_ltree <@ wscode_ltree)) OR ((s3.wscode_ltree = wscode_ltree) AND (s3.wscode_ltree <@ wscode_ltree))) OR ((blue_line_key = s3.blue_line_key) AND (s3.downstream_route_measure >= downstream_route_measure)))
+                            Filter: (((wscode_ltree = localcode_ltree) AND (s3.wscode_ltree <@ wscode_ltree) AND (s3.localcode_ltree <@ localcode_ltree)) OR ((wscode_ltree <> localcode_ltree) AND (s3.wscode_ltree <@ wscode_ltree) AND (((s3.wscode_ltree > localcode_ltree) AND (NOT (s3.wscode_ltree <@ localcode_ltree)) AND (s3.localcode_ltree <@ wscode_ltree) AND (s3.localcode_ltree > localcode_ltree)) OR ((s3.wscode_ltree = wscode_ltree) AND (s3.localcode_ltree >= localcode_ltree)))) OR ((blue_line_key = s3.blue_line_key) AND (s3.downstream_route_measure >= downstream_route_measure)))
+                            Rows Removed by Filter: 42
+                            Heap Blocks: exact=93701
+                            Buffers: shared hit=319165
+                            ->  BitmapOr  (cost=9.33..9.33 rows=12 width=0) (actual time=0.387..0.387 rows=0 loops=2598)
+                                  Buffers: shared hit=165842
+                                  ->  BitmapAnd  (cost=8.11..8.11 rows=5 width=0) (actual time=0.186..0.186 rows=0 loops=2598)
+                                        Buffers: shared hit=89183
+                                        ->  Bitmap Index Scan on streams_fran_localcode_gist_idx  (cost=0.00..3.93 rows=484 width=0) (actual time=0.068..0.068 rows=22 loops=2598)
+                                              Index Cond: (localcode_ltree @> s3.localcode_ltree)
+                                              Buffers: shared hit=34592
+                                        ->  Bitmap Index Scan on streams_fran_wscode_gist_idx  (cost=0.00..3.93 rows=484 width=0) (actual time=0.115..0.115 rows=749 loops=2598)
+                                              Index Cond: (wscode_ltree @> s3.wscode_ltree)
+                                              Buffers: shared hit=53902
+                                  ->  BitmapOr  (cost=0.66..0.66 rows=5 width=0) (actual time=0.169..0.169 rows=0 loops=2598)
+                                        Buffers: shared hit=71237
+                                        ->  Bitmap Index Scan on streams_fran_wscode_gist_idx  (cost=0.00..0.35 rows=5 width=0) (actual time=0.144..0.144 rows=749 loops=2598)
+                                              Index Cond: ((wscode_ltree @> s3.localcode_ltree) AND (wscode_ltree @> s3.wscode_ltree))
+                                              Buffers: shared hit=53902
+                                        ->  Bitmap Index Scan on streams_fran_wscode_gist_idx  (cost=0.00..0.31 rows=1 width=0) (actual time=0.024..0.024 rows=130 loops=2598)
+                                              Index Cond: ((wscode_ltree = s3.wscode_ltree) AND (wscode_ltree @> s3.wscode_ltree))
+                                              Buffers: shared hit=16051
+                                  ->  Bitmap Index Scan on streams_fran_blk_drm_idx  (cost=0.00..0.31 rows=2 width=0) (actual time=0.004..0.004 rows=38 loops=2598)
+                                        Index Cond: ((blue_line_key = s3.blue_line_key) AND (downstream_route_measure <= s3.downstream_route_measure))
+                                        Buffers: shared hit=5422
+                      ->  Index Scan using streams_fran_habitat_lfid_idx on streams_fran_habitat hr  (cost=0.29..0.43 rows=1 width=29) (actual time=0.002..0.002 rows=0 loops=7158)
+                            Index Cond: (linear_feature_id = s2.linear_feature_id)
+                            Filter: ((rearing IS TRUE) AND (species_code = 'KO'::text) AND (s2.downstream_route_measure = downstream_route_measure) AND (upstream_route_measure = s2.upstream_route_measure) AND ((watershed_group_code)::text = (s2.watershed_group_code)::text))
+                            Rows Removed by Filter: 2
+                            Buffers: shared hit=28714
+        CTE clustered
+          ->  WindowAgg  (cost=0.00..12.53 rows=1 width=8) (actual time=1336.824..1337.736 rows=2593 loops=1)
+                Buffers: shared hit=357846
+                ->  CTE Scan on spawn_upstream  (cost=0.00..0.02 rows=1 width=36) (actual time=6.464..1327.360 rows=2593 loops=1)
+                      Buffers: shared hit=357846
+        CTE valid_clusters
+          ->  Subquery Scan on cg  (cost=0.06..548.52 rows=1 width=4) (actual time=645.462..1557.607 rows=68 loops=1)
+                Filter: (EXISTS(SubPlan 3) OR EXISTS(SubPlan 4))
+                Rows Removed by Filter: 1217
+                Buffers: shared hit=12510
+                ->  GroupAggregate  (cost=0.06..0.83 rows=1 width=36) (actual time=634.896..637.059 rows=1285 loops=1)
+                      Group Key: c_1.cluster_id
+                      Buffers: shared hit=3
+                      ->  Sort  (cost=0.06..0.07 rows=1 width=36) (actual time=634.804..635.040 rows=2593 loops=1)
+                            Sort Key: c_1.cluster_id
+                            Sort Method: quicksort  Memory: 1669kB
+                            Buffers: shared hit=3
+                            ->  Nested Loop  (cost=0.00..0.05 rows=1 width=36) (actual time=0.001..633.835 rows=2593 loops=1)
+                                  Join Filter: (c_1.id_segment = su.id_segment)
+                                  Rows Removed by Join Filter: 6721056
+                                  ->  CTE Scan on clustered c_1  (cost=0.00..0.02 rows=1 width=8) (actual time=0.000..1.416 rows=2593 loops=1)
+                                  ->  CTE Scan on spawn_upstream su  (cost=0.00..0.02 rows=1 width=36) (actual time=0.000..0.151 rows=2593 loops=2593)
+                SubPlan 3
+                  ->  Index Scan using fwa_lakes_geom_idx on fwa_lakes_poly lp  (cost=0.41..532.69 rows=1 width=0) (actual time=0.711..0.711 rows=0 loops=1285)
+                        Index Cond: (geom && st_expand(cg.geom, '2'::double precision))
+                        Filter: ((area_ha >= '200'::double precision) AND st_dwithin(cg.geom, geom, '2'::double precision))
+                        Rows Removed by Filter: 1
+                        Buffers: shared hit=9766
+                SubPlan 4
+                  ->  Index Scan using fwa_mmdwbdy_geom_idx on fwa_manmade_waterbodies_poly lp_1  (cost=0.27..14.99 rows=1 width=0) (actual time=0.004..0.004 rows=0 loops=1217)
+                        Index Cond: (geom && st_expand(cg.geom, '2'::double precision))
+                        Filter: ((area_ha >= '200'::double precision) AND st_dwithin(cg.geom, geom, '2'::double precision))
+                        Rows Removed by Filter: 0
+                        Buffers: shared hit=2741
+        ->  CTE Scan on clustered c  (cost=0.00..0.02 rows=1 width=8) (actual time=1336.826..1336.987 rows=2593 loops=1)
+              Buffers: shared hit=357846
+        ->  CTE Scan on valid_clusters  (cost=0.00..0.02 rows=1 width=4) (actual time=0.249..0.603 rows=61 loops=2593)
+              Buffers: shared hit=12510
+Planning:
+  Buffers: shared hit=1304
+Planning Time: 80.711 ms
+Execution Time: 2913.705 ms
