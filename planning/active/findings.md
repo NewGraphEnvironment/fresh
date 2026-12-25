@@ -104,3 +104,6 @@ Any check uses `docker compose config`, which starts nothing. Never run `up`, `r
 - The second database was still open after 0.64.0 came in: the script printed `unchanged` on the merged code. 0.64.1 changes only `frs_feature_index()`, which the script does not call.
 - 0.64.1 fixes #402, so the corrected `frs_feature_index()` example no longer stops.
 - A first pass of both suites on the merged tree ran without a database, which had been stopped meanwhile, and 279 of fresh's tests skipped. It is not counted. The runs below are after it was started again.
+- **fresh's suite, `main` 0.64.1 against the branch, database up:** 1,029 tests and 1,030 (the new one), none failing, the same 7 skipped, every shared test with the same expectations.
+- **The find and index examples together:** `frs_feature_find()` then `frs_feature_index()` on `bcfishobs.observations` for the five Bulkley streams with the most observations gave 698 of 782 segments with features.
+- **The review** ran five rounds. Rounds 1 and 2 were clean. Round 3 found two gaps in `docker/README.md`, round 4 one inside round 3's fix and one in `docker/tuning.md`. Round 5 listed every docker line in the tree (193) and every sentence the branch wrote (78): none of the branch's was wrong, and three older lines were, each fixed.

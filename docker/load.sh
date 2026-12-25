@@ -265,5 +265,5 @@ echo "=== Done ==="
 echo ""
 echo "Connect from R:"
 echo '  conn <- DBI::dbConnect(RPostgres::Postgres(),'
-echo '    host = "localhost", port = 5432,'
+echo '    host = "localhost", port = 5432,  # or the FRESH_DB_PORT you started it with'
 echo '    dbname = "fwapg", user = "postgres", password = "postgres")'

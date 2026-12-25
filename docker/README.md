@@ -72,7 +72,7 @@ repo/
   bcfishobs/      # smnorris/bcfishobs (optional)
 ```
 
-Override with env vars if your layout differs:
+Override with env vars if your layout differs (in a second checkout beside a running database, read "A second checkout" first):
 
 ```bash
 FWAPG_DIR=/path/to/fwapg docker compose run --rm loader
