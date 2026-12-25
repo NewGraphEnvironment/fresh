@@ -1,6 +1,6 @@
 # Changelog
 
-## fresh (development version)
+## fresh 0.64.1
 
 - [`frs_feature_index()`](https://newgraphenvironment.github.io/fresh/reference/frs_feature_index.md)
   works on the table
