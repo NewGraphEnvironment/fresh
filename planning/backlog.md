@@ -45,7 +45,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | - [x] 14 | #370 | 16: an exported API for the internals link calls (1 issue) | done: https://github.com/NewGraphEnvironment/fresh/pull/388 | A | — | opus |
 | - [x] 15 | #374 | 17: vignette bundles on the synced habitat rules (1 issue) | done: https://github.com/NewGraphEnvironment/fresh/pull/377 | B | — | sonnet |
 | - [x] 16 | #379 | 18: the subbasin-query bundle on the synced habitat rules (2 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/381 | B | 15 | sonnet |
-| - [ ] 17 | #398 | 19, 20: fish observations and the break finder's arguments, a second checkout's database (3 issues) | open | A | 12 | opus |
+| - [x] 17 | #398 | 19, 20: fish observations and the break finder's arguments, a second checkout's database (3 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/408 | A | 12 | opus |
 | - [ ] 18 | #387 | 21: retire the internals link used to call (1 issue) | **waiting** on a link release that calls fresh's three exports and lists no fresh internal (the link issue #387 names) | A | 14 | sonnet |
 | - [x] 19 | #403 | 22, 23: the feature index on the table the finder writes, the downstream walk's record re-verified (2 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/406 | A | — | opus |
 
@@ -227,7 +227,7 @@ Five defects in what the connectivity step and the habitat readers take from the
 
 ### 19. Fish observations and the break finder's arguments
 
-- [ ] Carried by move 17, #398
+- [x] Carried by move 17, #398 (merged in https://github.com/NewGraphEnvironment/fresh/pull/408)
 
 **Touches:** `R/frs_break.R`, `R/frs_feature_find.R`, `R/frs_feature_index.R`, `R/frs_network.R`, `man/frs_break_find.Rd`, `man/frs_break_validate.Rd`, `man/frs_feature_find.Rd`, `man/frs_feature_index.Rd`, `tests/testthat/test-frs_break.R`, `tests/testthat/test-frs_network.R`, `data-raw/vignette_subbasin_query.R`, `vignettes/subbasin-query.Rmd`, `inst/extdata/subbasin_data.rds`, `CLAUDE.md`
 
@@ -235,7 +235,7 @@ Five defects in what the connectivity step and the habitat readers take from the
 
 ### 20. A second checkout's docker compose
 
-- [ ] Carried by move 17, #398
+- [x] Carried by move 17, #398 (merged in https://github.com/NewGraphEnvironment/fresh/pull/408)
 
 **Touches:** `docker/README.md`, `docker/docker-compose.yml`, a new `docker/compose.sh` (only if the names are derived)
 

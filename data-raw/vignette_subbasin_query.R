@@ -22,12 +22,11 @@
 #     service road and railway layers (whse_basemapping.transport_line,
 #     whse_forest_tenure.ften_road_section_lines_svw,
 #     whse_basemapping.gba_railway_tracks_sp), and fish observations placed
-#     on the network by bcfishobs (bcfishobs.fiss_fish_obsrvtn_events_vw;
-#     docker/'s loader adds them with --bcfishobs). Each is read from the
-#     first database when it has it, and otherwise from one named by
-#     LAYERS_PGHOST, LAYERS_PGPORT, LAYERS_PGDATABASE, LAYERS_PGUSER and
-#     LAYERS_PGPASSWORD, which also needs the FWA stream network to place
-#     the observations.
+#     on the network by bcfishobs (bcfishobs.observations; docker/'s loader
+#     adds them with --bcfishobs). Each is read from the first database when
+#     it has it, and otherwise from one named by LAYERS_PGHOST, LAYERS_PGPORT,
+#     LAYERS_PGDATABASE, LAYERS_PGUSER and LAYERS_PGPASSWORD, which also needs
+#     the FWA stream network to place the observations.
 #
 # The bundle is rewritten only when its content changed.
 
@@ -45,7 +44,7 @@ path_out <- "inst/extdata/subbasin_data.rds"
 tbls_roads <- c("whse_basemapping.transport_line",
                 "whse_forest_tenure.ften_road_section_lines_svw",
                 "whse_basemapping.gba_railway_tracks_sp")
-tbl_obs <- "bcfishobs.fiss_fish_obsrvtn_events_vw"
+tbl_obs <- "bcfishobs.observations"
 
 # TRUE when every table in `tbls` exists on `conn` and holds a row
 has_layers <- function(conn, tbls) {
@@ -104,8 +103,21 @@ tryCatch({
       falls = vignette_falls_table()
     )
   )
+  # bcfishobs names its watershed code columns wscode and localcode. The
+  # columns lead with the table's key, which vignette_rows_sort() sorts on
+  # first
   result$fish_obs <- frs_network(conn_obs, blk, drm_byman,
-    upstream_measure = drm_ailport, tables = list(fish_obs = tbl_obs))
+    upstream_measure = drm_ailport,
+    tables = list(
+      fish_obs = list(
+        table = tbl_obs,
+        cols = c("observation_key", "species_code", "observation_date",
+                 "life_stage", "activity", "blue_line_key",
+                 "downstream_route_measure", "watershed_group_code", "geom"),
+        wscode_col = "wscode", localcode_col = "localcode"
+      )
+    )
+  )
   for (k in names(result)) {
     result[[k]] <- vignette_rows_sort(result[[k]])
   }

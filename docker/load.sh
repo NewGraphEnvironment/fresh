@@ -6,7 +6,8 @@
 #   /home/bcfishobs  — smnorris/bcfishobs repo (read-only, optional)
 #   /home/fresh/extdata — fresh inst/extdata (read-only)
 #
-# Usage (from docker/):
+# Usage (from docker/ in the checkout that started the database: README, "A
+# second checkout"):
 #   docker compose run --rm loader                    # fwapg + falls
 #   docker compose run --rm loader --bcfishobs        # + fish observations
 #   docker compose run --rm loader --bcfishobs-only   # fish observations alone,
@@ -264,5 +265,5 @@ echo "=== Done ==="
 echo ""
 echo "Connect from R:"
 echo '  conn <- DBI::dbConnect(RPostgres::Postgres(),'
-echo '    host = "localhost", port = 5432,'
+echo '    host = "localhost", port = 5432,  # or the FRESH_DB_PORT you started it with'
 echo '    dbname = "fwapg", user = "postgres", password = "postgres")'
