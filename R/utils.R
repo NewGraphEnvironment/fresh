@@ -1425,8 +1425,8 @@ frs_sql_num <- function(x) {
 #'   [.frs_partition_wsg()] is what decides it, and `frs_habitat()` passes
 #'   `NULL` whenever an `aoi` narrows a watershed-group job to a subset of it.
 #'   Refused where the target carries `linear_feature_id` and the source does
-#'   not, since the job's rows would have no parent segment (fresh#353). Every
-#'   writer asks here, an append included.
+#'   not, since the job's rows would have no parent segment (fresh#353). An
+#'   append to a habitat table asks here too.
 #' * **Parent segment** (`linear_feature_id`), for a custom AOI. Every
 #'   `.frs_resolve_aoi()` arm is a row predicate, so an AOI selects whole FWA
 #'   segments and never truncates one at its boundary: a job holds all of the

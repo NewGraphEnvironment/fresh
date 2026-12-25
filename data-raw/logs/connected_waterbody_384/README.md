@@ -33,4 +33,4 @@ One or two other sessions were querying the database during most runs (`others_b
 
 ## The bucket step's key inserts
 
-#355 noted 75 to 85 s in the insert that lists the waterbodies a bucket's segments touch, on this same 127,396-segment input with four runs side by side. Run alone, that insert takes 0.06 to 0.11 s for wetland rearing and at most 3.0 s for lake rearing (`bucket_bulk_bt.csv`), so the slow case did not reproduce and its cause is not known. The slowest one's plan joins on an estimate of one row where there are 8,736, and rejects 94 million pairs to do it.
+#355 noted 75 to 85 s in the insert that lists the waterbodies a bucket's segments touch, on this same 127,396-segment input with four runs side by side. With one run, and at most one other session active, that insert takes 0.06 to 0.11 s for wetland rearing and at most 3.0 s for lake rearing (`bucket_bulk_bt.csv`; 7.0 s for the slowest under `EXPLAIN (ANALYZE)`, which times every row), so the slow case did not reproduce and its cause is not known. The slowest one's plan joins on an estimate of one row where there are 8,736, and rejects 94 million pairs to do it.

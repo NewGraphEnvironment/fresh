@@ -59,7 +59,7 @@ Waits on move 5 (#322), whose second pull request rewrites the key and insert ba
 
 Read from the code, or run with no database. Nothing here was measured on a database: the local one was not running.
 
-- **Every rules file in use has one connected spawn target and distance per species.** Loaded with `yaml::read_yaml()`: fresh's bundled file, its three `predicates_0410` fixtures, and the seven rules files under link's `inst/` on `main` (e1ba81b6). Only SK and KO have connected spawn rules, two each, all `rearing` with 3000. link's rules builder puts one target and one distance per species on every spawn rule it writes.
+- **Every rules file in use has one connected spawn target and distance per species.** Loaded with `yaml::read_yaml()`: fresh's bundled file, its three `predicates_0410` fixtures, and the six rules files under link's `inst/` on `main` (e1ba81b6). Only SK and KO have connected spawn rules, two each, all `rearing` with 3000. link's rules builder puts one target and one distance per species on every spawn rule it writes.
 - **One existing test loads the shape #352 will refuse:** "spawn requires_connected rules are unchanged by the rear checks" in `test-frs_params.R` has a rule with no distance beside one with 3000.
 - **link passes its own `parameters_fresh` frame to `frs_habitat_connect()`.** Its shipped CSVs leave direction blank for species that do not cluster, so today's runs are safe for the reason fresh's are.
 - **`frs_classify()` refuses a call with only `where`** ("At least one of ranges, breaks, or overrides is required"), and a `NULL` range stops with "is.numeric(r) is not TRUE". So the lake rearing call cannot simply drop its range.

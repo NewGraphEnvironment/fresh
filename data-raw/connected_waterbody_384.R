@@ -211,9 +211,18 @@ if (mode == "bucket") {
     quit(save = "no")
   }
   flags <- "lake_rearing, wetland_rearing"
-  x(sprintf("DROP TABLE IF EXISTS %s.entry", schema))
-  x(sprintf("CREATE TABLE %s.entry AS SELECT id_segment, %s FROM %s", schema,
-            flags, habitat))
+  # The step clears flags, so each pass starts from them as they entered it,
+  # kept from the first run on a build.
+  x(sprintf("CREATE TABLE IF NOT EXISTS %s.entry AS SELECT id_segment, %s FROM %s",
+            schema, flags, habitat))
+  restore <- function() {
+    x(sprintf("UPDATE %s h SET lake_rearing = e.lake_rearing,
+                 wetland_rearing = e.wetland_rearing
+               FROM %s.entry e WHERE e.id_segment = h.id_segment",
+              habitat, schema))
+    x(sprintf("ANALYZE %s", habitat))
+  }
+  restore()
   out <- list()
   slow <- NULL
   for (col in c("lake_rearing", "wetland_rearing")) {
@@ -245,10 +254,7 @@ if (mode == "bucket") {
              count(*) FILTER (WHERE wetland_rearing)::int AS n_wetland
            FROM %s.entry", streams, schema))
   # The slowest key insert's plan, on the flags as they entered the step.
-  x(sprintf("UPDATE %s h SET lake_rearing = e.lake_rearing,
-               wetland_rearing = e.wetland_rearing
-             FROM %s.entry e WHERE e.id_segment = h.id_segment", habitat, schema))
-  x(sprintf("ANALYZE %s", habitat))
+  restore()
   k <- 0L
   testthat::with_mocked_bindings(
     .frs_bucket_connected(conn, streams, habitat, species = "BT",

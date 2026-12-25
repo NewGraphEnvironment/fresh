@@ -550,8 +550,7 @@ test_that(".frs_connected_waterbody materializes rearing_segs under both setting
     sql_log <- .run_connected_waterbody(la)
     ins <- sql_log[grepl("rearing_segs AS", sql_log)]
     expect_length(ins, 1L)
-    # Inlined, it is joined again for every spawning segment: 1.0 s against
-    # 0.05 s in FRAN.
+    # Inlined, it is joined again for every spawning segment.
     expect_match(ins, "rearing_segs AS MATERIALIZED (", fixed = TRUE)
   }
 })

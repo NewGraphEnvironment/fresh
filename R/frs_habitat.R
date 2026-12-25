@@ -2211,8 +2211,9 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
   #
   # `rearing_segs` is MATERIALIZED so it is read once. Inlined into the
   # EXISTS, it is joined again through the streams indexes for every spawning
-  # segment: 1.0 s against 0.05 s in FRAN, the largest of the five groups
-  # timed, and slower in none (fresh#384,
+  # segment. In FRAN, which has the most rearing and spawning rows of the five
+  # groups timed, that took 2.1 s against 1.1 s with the lake gate and 1.0 s
+  # against 0.05 s without it, and it was faster in none (fresh#384,
   # data-raw/connected_waterbody_384.R). The rows are the same.
   rearing_spawn_ctes <- sprintf(
     "WITH rearing_segs AS MATERIALIZED (
