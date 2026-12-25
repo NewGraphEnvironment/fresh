@@ -1,6 +1,6 @@
 # Changelog
 
-## fresh (development version)
+## fresh 0.66.0
 
 - [`frs_habitat_species()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_species.md)
   marks lake rearing by the species’ rules, as

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fresh</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.65.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.66.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,7 +38,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="fresh-development-version">fresh (development version)<a class="anchor" aria-label="anchor" href="#fresh-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.66.0" id="fresh-0660">fresh 0.66.0<a class="anchor" aria-label="anchor" href="#fresh-0660"></a></h2>
 <ul><li>
 <code><a href="../reference/frs_habitat_species.html">frs_habitat_species()</a></code> marks lake rearing by the species’ rules, as <code><a href="../reference/frs_habitat_classify.html">frs_habitat_classify()</a></code> does (<a href="https://github.com/NewGraphEnvironment/fresh/issues/330" class="external-link">#330</a>, <a href="https://github.com/NewGraphEnvironment/fresh/issues/362" class="external-link">#362</a>). An accessible segment in a lake or reservoir of at least the lake rule’s <code>lake_ha_min</code> is <code>&lt;sp&gt;_lake_rearing</code>, whatever the channel width; before, reservoirs were left out, lakes of any size counted, and the channel width had to be in the rearing range. Calls to this function return different <code>&lt;sp&gt;_lake_rearing</code> and <code>habitat_type</code> from this release on. A species with no lake rule, or parameters loaded with <code>rules_yaml = NULL</code>, gets no lake rearing. It is not filtered by connection to spawning; <code><a href="../reference/frs_habitat.html">frs_habitat()</a></code> filters it for a species whose lake rule carries <code>requires_connected</code>.</li>
 <li>
