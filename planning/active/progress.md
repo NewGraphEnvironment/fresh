@@ -99,3 +99,4 @@ mandate; the merge stays with me.
 - Phase 3: `prwaits` prints nothing, so no row to open.
 - Code-check round 1: one finding, fixed. Batch 21 read link as the only taker of the three internals, and `knw_compare_rules()` in NewGraphEnvironment/knowledge takes `.frs_near_river_specs()`. The batch, #412 and #387 now say that internal folds only once that caller uses the export, filed as NewGraphEnvironment/knowledge#531. #412's body is ahead of the draft in `umbrella_18.md` by that sentence.
 - Code-check round 2: clean, round 1's fix included.
+- Code-check round 3: clean. No round found a defect inside a fix, so the loop ended there, at three rounds.

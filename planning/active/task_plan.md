@@ -88,7 +88,7 @@ public repo: the file and the umbrella body will be scanned before writing.
 
 - [x] Step 8's `prwaits` / `unwait` block (no row waits on a pull request today, so it should print nothing).
 - [x] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 1 move, 3 batches, 0 closures"). Run step 8's `git add`, `git commit` and scratch `rm -f` lines, not its `git push`: `/gh-pr-push` does the push, after the review.
-- [ ] `/code-check` after the last edit to `planning/backlog.md`.
+- [x] `/code-check` after the last edit to `planning/backlog.md`.
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #411` outside any code span and `Bump: none` (there are no agreed closures to add).
 
 ## Validation
@@ -96,7 +96,7 @@ public repo: the file and the umbrella body will be scanned before writing.
 - [x] Coverage check: all 16 frozen issues placed (#411 exempt)
 - [x] Public scan clean over `planning/backlog.md` and the umbrella body
 - [x] Every open move ticks cleanly on a copy
-- [ ] `/code-check` clean (once over the branch)
+- [x] `/code-check` clean (once over the branch)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
