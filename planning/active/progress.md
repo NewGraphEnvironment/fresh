@@ -35,7 +35,7 @@ Then read planning/active/task_plan.md, findings.md, progress.md and review-plan
 The gate decisions, the measurements and the Plan-agent review are already folded in:
 do not re-plan and do not re-ask them.
 The Plan review ran before the park: do not run it again at this resume. This replaces
-the review planning.md item 3 runs beside Phase 1 (item 3 of "The Workflow" in soul's
+the review planning.md item 3 runs beside Phase 1 (item 3 of "The Workflow" in the shared
 conventions/planning.md, which a CLAUDE.md carries only as an index). Check only what moved: each file a
 git diff line above printed changed on origin/main since the park, so re-read it against
 the phase that edits it and correct the plan where the code moved.
@@ -106,3 +106,4 @@ Resumed from the park. `main` had moved (v0.64.1, #406): of the plan's files onl
 - **lint.** The new lints against `main` are indentation, one brace and two test-helper usage notes, all in shapes these files already carry.
 - **fresh's suite.** All 67 test files, each once, split over eight processes on a local fwapg, at 904a5b3b: 1,040 tests, 0 failures, 7 skips.
 - **link's suite.** At link e1ba81b6, split by file over six processes, against fresh `main` (a904e9f9) and the branch (904a5b3b; only comments in `R/` changed after it), on the local fwapg: 107 files, 1,822 tests, 8,523 expectations, 0 failures and 11 skips on each side, no test different. In both runs, files with fixed schema names first failed because another run of the suite was using the same names (18 tests in two files on `main`, 23 in three on the branch); those files were run again alone, and passed.
+- **`/code-check branch`.** Five rounds: 5, 1, 5, 2 and 0 findings, each fixed; none was a defect in package behaviour. Rounds 3 and 4 each found one in the round before's fix, so the loop ended on an enumeration, round 4's 191 sentences, with round 5 confirming the cuts.
