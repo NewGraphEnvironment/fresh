@@ -47,7 +47,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | - [x] 16 | #379 | 18: the subbasin-query bundle on the synced habitat rules (2 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/381 | B | 15 | sonnet |
 | - [ ] 17 | #398 | 19, 20: fish observations and the break finder's arguments, a second checkout's database (3 issues) | open | A | 12 | opus |
 | - [ ] 18 | #387 | 21: retire the internals link used to call (1 issue) | **waiting** on a link release that calls fresh's three exports and lists no fresh internal (the link issue #387 names) | A | 14 | sonnet |
-| - [ ] 19 | #403 | 22, 23: the feature index on the table the finder writes, the downstream walk's record re-verified (2 issues) | open | A | — | opus |
+| - [x] 19 | #403 | 22, 23: the feature index on the table the finder writes, the downstream walk's record re-verified (2 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/406 | A | — | opus |
 
 Lanes: a shared file is no wait. Moves that share one may run at once, and whichever merges second brings `main` in and resolves it; `waits on` names only a move whose merged code, decision or output another needs. Lane A is the core habitat code and every move that edits `CLAUDE.md`; docker (D) shares no file with it. One move waits on an open one: move 10 waits on move 5, whose second pull request rewrites the key, the insert and the habitat joins that batches 15 and 11 measure. Move 17 waited on move 12, whose loader fills the observations table batch 19 reads (merged 2026-12-23), so it is free. Move 19 waits on none. Move 18 waits on link's release that calls the exports move 14 added (merged 2026-12-23). Moves 8 and 12 wait on none: until 2026-12-20 they waited on others for shared files alone. Move 5's `data-raw/` was narrowed on 2026-12-03 to the orphan audit its batch plans (a new script, or the existing habitat audit extended), so it no longer holds every `data-raw/` file; its plan may rename the new script.
 
@@ -251,7 +251,7 @@ Five defects in what the connectivity step and the habitat readers take from the
 
 ### 22. The feature index on the table the finder writes
 
-- [ ] Carried by move 19, #403
+- [x] Carried by move 19, #403 (merged in https://github.com/NewGraphEnvironment/fresh/pull/406)
 
 **Touches:** `R/frs_feature_index.R`, `man/frs_feature_index.Rd`, `tests/testthat/test-frs_feature_index.R`, `dev/mutation_sweep_sites_feature_index.csv`, `NEWS.md`
 
@@ -259,7 +259,7 @@ Five defects in what the connectivity step and the habitat readers take from the
 
 ### 23. The downstream walk's record re-verified
 
-- [ ] Carried by move 19, #403
+- [x] Carried by move 19, #403 (merged in https://github.com/NewGraphEnvironment/fresh/pull/406)
 
 **Touches:** `research/fwa_downstream_walk.md`, `data-raw/network_features_prefilter.R`, `data-raw/network_features_exists.R`, a new `data-raw/fwa_downstream_counts_399.R`, a new `data-raw/logs/fwa_downstream_399/`, `CLAUDE.md`, `tests/testthat/test-frs_network_features-local.R`
 

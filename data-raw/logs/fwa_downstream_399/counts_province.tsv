@@ -1,0 +1,6 @@
+section	name	file	measured	image	measured_utc
+province	main-flow rows whose local code nests under a tributary's code	2013	2013	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:27:11Z
+province	the same in BULK	1	1	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:27:11Z
+province	edge 1100 rows with no local code	50280	50280	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:27:11Z
+province	edge 1100 rows	83642	83642	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:27:11Z
+province	blue lines with two watershed codes	0	0	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2, GEOS 3.9.0-CAPI-1.16.2	2026-12-24T16:27:11Z

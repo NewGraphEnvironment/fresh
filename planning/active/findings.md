@@ -98,3 +98,9 @@ Any check uses `docker compose config`, which starts nothing. Never run `up`, `r
 - **fresh's suite:** 990 tests on `main`, 991 on the branch (the new one), none failing, the same 7 skipped.
 - **lintr:** 2,028 on `main`, 2,027 on the branch.
 - link's `main` no longer lists any fresh internal, on either side of the comparison. That is what move 18 (#387) waits on, once released.
+
+### After merging `main` (0.64.0 and 0.64.1)
+
+- The second database was still open after 0.64.0 came in: the script printed `unchanged` on the merged code. 0.64.1 changes only `frs_feature_index()`, which the script does not call.
+- 0.64.1 fixes #402, so the corrected `frs_feature_index()` example no longer stops.
+- A first pass of both suites on the merged tree ran without a database, which had been stopped meanwhile, and 279 of fresh's tests skipped. It is not counted. The runs below are after it was started again.
