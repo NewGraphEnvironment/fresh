@@ -77,14 +77,17 @@
 #'   and a custom-AOI run refuses a target still holding NULL-keyed rows from
 #'   the groups not yet re-run.
 #'
-#'   The table gets a unique index on `(linear_feature_id, id_segment)`, or
-#'   `(id_segment, watershed_group_code)` without `linear_feature_id`, unless
-#'   it already carries a unique index or primary key of its own. An existing
-#'   table holding duplicate keys is refused before the run classifies, so the
+#'   The table gets a unique index on `(linear_feature_id, id_segment)` and
+#'   one on `(linear_feature_id, downstream_route_measure,
+#'   upstream_route_measure)`, or one on `(id_segment, watershed_group_code)`
+#'   without `linear_feature_id`, unless it already carries a unique index or
+#'   primary key on other columns. An existing table holding duplicate keys is refused before the run classifies, so the
 #'   shared habitat tables are not rewritten first.
 #' @param to_habitat Character or `NULL`. Schema-qualified table for
 #'   habitat classifications. Long format: one row per segment x species.
-#'   Carries a unique key as [frs_habitat_classify()]'s `to` does.
+#'   Has the columns and unique indexes of [frs_habitat_classify()]'s `to`,
+#'   and an existing table is treated as it says there, the message about
+#'   rows without measures being given once, after the last job.
 #' @param break_sources List of additional break source specs (falls,
 #'   crossings, etc.), or `NULL`. Gradient access barriers are generated
 #'   automatically from species parameters.
@@ -205,7 +208,7 @@
 #' frs_habitat(conn,
 #'   aoi = "wscode_ltree <@ '100.190442.999098'::ltree",
 #'   species = c("BT", "CO"),
-#'   label = "richfield",
+#'   label = "south_thompson",
 #'   to_streams = "fresh.streams",
 #'   to_habitat = "fresh.streams_habitat")
 #'
@@ -637,6 +640,17 @@ frs_habitat <- function(conn, wsg = NULL,
                stringsAsFactors = FALSE)
   }
 
+  # A habitat table from before rows carried the measures gains them from
+  # whichever job reaches it first. How many rows are left without is only
+  # known after the last one, and a message raised on a worker reaches nobody,
+  # so the count is taken here, once, whether or not the run succeeds
+  # (fresh#322).
+  older <- Filter(function(tbl) .frs_extent_older(conn, tbl),
+    if (!is.null(to_habitat)) to_habitat else
+      vapply(wsg_specs, function(spec) paste0(spec$streams_tbl, "_habitat"),
+             character(1)))
+  on.exit(for (tbl in older) .frs_extent_waiting(conn, tbl), add = TRUE)
+
   # -- Run jobs ---------------------------------------------------------------
   if (use_parallel) {
     if (verbose) cat("\nRunning ", length(wsg_specs), " job(s) on ",
@@ -802,7 +816,7 @@ frs_habitat <- function(conn, wsg = NULL,
     }
   } else {
     result_list <- lapply(wsg_specs, function(spec) {
-      res <- .run_job(spec, conn_params = NULL,
+      res <- withCallingHandlers(.run_job(spec, conn_params = NULL,
         break_sources = break_sources,
         breaks_gradient = breaks_gradient,
         breaks_gradient_exits = breaks_gradient_exits,
@@ -811,7 +825,8 @@ frs_habitat <- function(conn, wsg = NULL,
         params = params, params_fresh = params_fresh,
         params_method = params_method,
         to_streams = to_streams, to_habitat = to_habitat, to_barriers = to_barriers,
-        verbose = verbose)
+        verbose = verbose),
+        frs_extent_waiting = function(m) invokeRestart("muffleMessage"))
       if (verbose) {
         cat("  ", res$label, ": ", res$n_segments, " segs, ",
             res$n_species, " spp, ", round(res$elapsed_s, 1), "s\n", sep = "")
@@ -1627,8 +1642,8 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
 #' never sets them. `habitat` may hold other watershed groups' rows, and
 #' since fresh#293 other jobs' rows for other ground in the same group (a
 #' shared `to_habitat`): every join is built by `.frs_key_match()`, which
-#' matches `watershed_group_code` and, where both tables carry it, the parent
-#' segment, so neither is read or cleared.
+#' matches `watershed_group_code` and, where both tables carry them, the
+#' parent segment and the two route measures, so neither is read or cleared.
 #'
 #' @param column Character. `"lake_rearing"` or `"wetland_rearing"`.
 #' @param distance_max Numeric. Network distance cap in metres.
@@ -1646,7 +1661,8 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
   # derived id_segments. Every match against it goes through the one builder,
   # and the counts go through the same key.
   lfid <- .frs_lfid_pair(conn, habitat, table)
-  key <- .frs_key_match("h", "s", lfid)
+  extent <- .frs_extent_pair(conn, habitat, table)
+  key <- .frs_key_match("h", "s", lfid, extent)
   part <- .frs_wsg_in(table, if (lfid) "linear_feature_id" else
                                "watershed_group_code")
   sfx <- paste0(tolower(species), "_", column)
@@ -1801,8 +1817,9 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
   sp_quoted <- .frs_quote_string(species)
   dist_m <- .frs_sql_num(max_distance)
   lfid <- .frs_lfid_pair(conn, habitat, table)
-  key <- .frs_key_match("h", "s", lfid)
-  key_r <- .frs_key_match("hr", "r", lfid)
+  extent <- .frs_extent_pair(conn, habitat, table)
+  key <- .frs_key_match("h", "s", lfid, extent)
+  key_r <- .frs_key_match("hr", "r", lfid, extent)
   part <- .frs_wsg_in(table, if (lfid) "linear_feature_id" else
                                "watershed_group_code")
 
@@ -2073,7 +2090,8 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
   area_clause <- if (is.null(waterbody_ha_min)) "" else
     sprintf("lp.area_ha >= %s AND ", .frs_sql_num(waterbody_ha_min))
   lfid <- .frs_lfid_pair(conn, habitat, table)
-  key <- .frs_key_match("h", "s", lfid)
+  extent <- .frs_extent_pair(conn, habitat, table)
+  key <- .frs_key_match("h", "s", lfid, extent)
   part <- .frs_wsg_in(table, if (lfid) "linear_feature_id" else
                                "watershed_group_code")
 
@@ -2107,7 +2125,7 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
      WHERE hr.species_code = %s AND hr.rearing IS TRUE
      ORDER BY s2.waterbody_key, s2.wscode_ltree, s2.localcode_ltree,
              s2.downstream_route_measure",
-    table, habitat, .frs_key_match("hr", "s2", lfid), sp_quoted)
+    table, habitat, .frs_key_match("hr", "s2", lfid, extent), sp_quoted)
 
   .frs_trace_downstream(conn, table, origins_sql, lfid_tbl,
                          distance_max, bridge_gradient)
@@ -2149,8 +2167,8 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
              OR (r.blue_line_key = s3.blue_line_key
                  AND s3.downstream_route_measure >= r.downstream_route_measure))
      )",
-    table, habitat, .frs_key_match("hr", "s2", lfid), sp_quoted,
-    table, habitat, .frs_key_match("hs", "s3", lfid), sp_quoted)
+    table, habitat, .frs_key_match("hr", "s2", lfid, extent), sp_quoted,
+    table, habitat, .frs_key_match("hs", "s3", lfid, extent), sp_quoted)
 
   if (lake_adjacent) {
     # Build EXISTS clause that checks all waterbody polygon tables
@@ -2204,15 +2222,16 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
   # id_segment collision required (fresh#242). `NOT EXISTS` on id_segment
   # alone is exact once `h` is pinned to a row of `table`, since id_segment is
   # unique there; it drops `NOT IN`'s fail-open behaviour on a NULL id, which
-  # qual_tbl cannot hold (every id in it comes from `table`).
+  # qual_tbl cannot hold (every id in it comes from `table`). On the extent
+  # the id is the streams row's, since `h` may hold another run's.
   .frs_db_execute(conn, sprintf(
     "UPDATE %s h SET spawning = FALSE
      FROM %s s
      WHERE %s
        AND h.species_code = %s AND h.spawning IS TRUE
        AND NOT EXISTS (
-         SELECT 1 FROM %s q WHERE q.id_segment = h.id_segment)",
-    habitat, table, key, sp_quoted, qual_tbl))
+         SELECT 1 FROM %s q WHERE q.id_segment = %s.id_segment)",
+    habitat, table, key, sp_quoted, qual_tbl, if (extent) "s" else "h"))
 
   # Phase 3: Additive — promote accessible segments in the downstream
   # trace that meet spawn_connected thresholds but failed standard

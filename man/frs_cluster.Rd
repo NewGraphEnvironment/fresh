@@ -29,15 +29,20 @@ and ltree columns (from \code{\link[=frs_network_segment]{frs_network_segment()}
 
 \item{habitat}{Character. Schema-qualified habitat table with boolean
 label columns (from \code{\link[=frs_habitat_classify]{frs_habitat_classify()}}). Must carry
-\code{watershed_group_code}: \code{id_segment} is at most unique within a
-watershed group. Every join also matches \code{linear_feature_id} where both tables
-carry it, because a shared habitat table can hold \strong{another job's rows
-for other ground in the same group} since fresh#293 scoped the partition
-delete to the ground a job reinserts, and the parent segment is what
-separates them. With the parent, a shared table is safe — other rows are
-never read or cleared, and \code{species = NULL} resolves only the species
-present on \code{table}'s own ground (fresh#242, fresh#293). On a network with
-no \code{linear_feature_id} the pair is the only key there is.}
+\code{watershed_group_code}. Where both tables carry \code{linear_feature_id},
+\code{downstream_route_measure} and \code{upstream_route_measure}, as tables
+\code{\link[=frs_habitat_classify]{frs_habitat_classify()}} writes do, a habitat row is matched to its
+segment on those and the group, so a shared table is safe: rows for
+other ground, and rows a species kept from an earlier cut of the same
+stream whose extent is no current segment's, are neither read nor cleared
+(fresh#242, fresh#293, fresh#300).
+Without the measures the match is on \code{id_segment}, the group and
+\code{linear_feature_id} where both carry it, which leaves other ground alone
+but can take a row kept from an earlier cut for another stretch of the
+same parent. On a network with no \code{linear_feature_id}, \code{id_segment} and
+the group are the only key there is. \code{species = NULL} resolves the
+species present on \code{table}'s parent segments, one present only in rows
+from an earlier cut included.}
 
 \item{label_cluster}{Character. Boolean column name in \code{habitat} to
 cluster on. Default \code{"rearing"}.}
@@ -70,7 +75,7 @@ Default \code{10}.}
 \item{connect_extra}{Character or \code{NULL}. Schema-qualified table of
 segments that count as \code{label_connect} TRUE for the cluster checks
 without being written into it: one row per segment and species, with
-\code{id_segment}, \code{watershed_group_code}, \code{species_code}, and
+\code{table}'s \code{id_segment}, \code{watershed_group_code}, \code{species_code}, and
 \code{linear_feature_id} where \code{habitat} and \code{table} both carry it.
 \code{\link[=frs_habitat_connect]{frs_habitat_connect()}} builds one from a known-habitat table, so known
 spawning keeps rearing connected to it while \code{spawning} stays modelled

@@ -128,6 +128,13 @@
 #'   key by omission while the table it reads has begun holding two jobs'
 #'   rows. `FALSE` builds exactly the predicate 0.53.0 built, and
 #'   [frs_habitat_classify()] passes `TRUE` when both tables carry the column.
+#' @param near_river_extent Logical. Whether both tables also carry
+#'   `downstream_route_measure` and `upstream_route_measure`. `TRUE` matches a
+#'   distance to a segment by the parent segment and both measures instead of
+#'   `id_segment`, so a row walked for an earlier cut of the same stream is
+#'   not read as another stretch (fresh#322); it needs `near_river_lfid =
+#'   TRUE`. Default `FALSE`, the match on `id_segment`.
+#'   [frs_habitat_classify()] passes `TRUE` when both tables carry them.
 #' @return A named list with four character scalars: `spawn`, `rear`,
 #'   `lake_rear`, `wetland_rear`. Each is an SQL boolean expression
 #'   suitable for embedding in `CASE WHEN ... THEN TRUE ELSE FALSE
@@ -170,7 +177,8 @@
 #'   near_river_lfid = TRUE)$rear
 frs_habitat_predicates <- function(sp_params, model = "cw",
                                    near_river_table = NULL,
-                                   near_river_lfid = NULL) {
+                                   near_river_lfid = NULL,
+                                   near_river_extent = FALSE) {
   if (!is.null(near_river_table) && is.null(near_river_lfid)) {
     stop(paste0(
       "near_river_lfid must be given with near_river_table: TRUE where that ",
@@ -187,6 +195,14 @@ frs_habitat_predicates <- function(sp_params, model = "cw",
     stop("near_river_lfid must be TRUE or FALSE", call. = FALSE)
   }
   near_river_lfid <- isTRUE(near_river_lfid)
+  if (!is.logical(near_river_extent) || length(near_river_extent) != 1L ||
+      is.na(near_river_extent)) {
+    stop("near_river_extent must be TRUE or FALSE", call. = FALSE)
+  }
+  if (near_river_extent && !near_river_lfid) {
+    stop("near_river_extent = TRUE needs near_river_lfid = TRUE: the measures ",
+         "say which part of a parent segment a row is", call. = FALSE)
+  }
   stopifnot(is.list(sp_params),
             !is.null(sp_params[["species_code"]]))
   if (!is.character(model) || length(model) != 1L ||
@@ -237,7 +253,8 @@ frs_habitat_predicates <- function(sp_params, model = "cw",
     spawn_pred <- .frs_rules_to_sql(
       .frs_stage_rules(params_sp, "spawn", model), csv_thresholds_spawn,
       near_river_table = near_river_table,
-      near_river_lfid = near_river_lfid)
+      near_river_lfid = near_river_lfid,
+      near_river_extent = near_river_extent)
   } else {
     spawn_pred <- sprintf("s.gradient >= %s AND s.gradient <= %s",
       .frs_sql_num(sp_params$spawn_gradient_min),
@@ -262,7 +279,8 @@ frs_habitat_predicates <- function(sp_params, model = "cw",
     rear_pred <- .frs_rules_to_sql(.frs_stage_rules(params_sp, "rear", model),
                                    csv_thresholds_rear,
                                    near_river_table = near_river_table,
-                                   near_river_lfid = near_river_lfid)
+                                   near_river_lfid = near_river_lfid,
+                                   near_river_extent = near_river_extent)
   } else {
     rear_pred <- "FALSE"
     if (!is.null(params_sp$ranges$rear)) {

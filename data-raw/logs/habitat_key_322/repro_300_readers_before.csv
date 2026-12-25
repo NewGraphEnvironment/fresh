@@ -1,0 +1,13 @@
+"reader","cls","n_rows","n_changed"
+"cluster","gone",510,0
+"cluster","same_extent",287,124
+"cluster","start_only",67,67
+"overlay","gone",510,0
+"overlay","same_extent",287,124
+"overlay","start_only",67,67
+"order_child","gone",510,0
+"order_child","same_extent",287,124
+"order_child","start_only",67,67
+"connect","gone",510,0
+"connect","same_extent",287,124
+"connect","start_only",67,67

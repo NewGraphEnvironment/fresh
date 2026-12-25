@@ -26,10 +26,23 @@ frs_habitat_classify(
 \item{table}{Character. Schema-qualified segmented streams table
 (from \code{\link[=frs_network_segment]{frs_network_segment()}}). \code{id_segment} must be unique within it:
 the habitat rows are keyed on it, and a repeated id would write two rows
-with one key.}
+with one key. Where it carries \code{linear_feature_id},
+\code{downstream_route_measure} and \code{upstream_route_measure}, both measures
+must be set on every row and no two rows may share all three, since
+later reads match a habitat row to its segment on them; a table that
+breaks either is refused before anything is written.}
 
 \item{to}{Character. Schema-qualified output table for habitat
-classifications (e.g. \code{"fresh.streams_habitat"}).}
+classifications (e.g. \code{"fresh.streams_habitat"}). One row per segment
+and species: \code{id_segment}, \code{watershed_group_code}, \code{species_code} and the
+five flags, plus \code{linear_feature_id} and the segment's
+\code{downstream_route_measure} and \code{upstream_route_measure} when \code{table}
+carries them. A \code{to} that has the measures refuses a \code{table} that does
+not. One written by an earlier release, without them, gains them: rows
+this call does not replace keep their flags, hold NULL measures, and are
+matched to no segment until their ground and species are classified
+again. The call that adds the columns gives their count in a message, or
+says that it could not take it.}
 
 \item{species}{Character vector. Species codes to classify
 (e.g. \code{c("CO", "BT")}). A code given twice is classified once.}
@@ -99,18 +112,21 @@ Two limits. A target written before 0.54.0 carries no
 any row still holds NULL for it, because such a row is one no partition
 delete can address. Re-running each watershed group with \code{wsg_code} set
 backfills them one group at a time. And a species' rows that no later
-custom-AOI run classifies are not removed by one, so they keep an
-\code{id_segment} from the numbering of the run that wrote them: within a
-parent segment they are ambiguous until a whole-group run (\code{wsg_code}
-set) of their group replaces every species' rows.
+custom-AOI run classifies are not removed by one. They describe the
+segments of the run that wrote them: fresh reads such a row where a
+segment of \code{table} still has its parent and both measures, and leaves it
+alone otherwise. Its \code{id_segment} is from the older numbering, so a
+query of your own should join on \code{linear_feature_id} and both measures
+too.
 
 \code{to} and \verb{<to>_near_river} carry a unique index on
 \verb{(linear_feature_id, id_segment)} plus \code{species_code} (or, on
 \verb{<to>_near_river}, \code{measure}, \code{threshold} and \code{distance_max}), or on
 \verb{(id_segment, watershed_group_code)} plus the same columns where \code{table}
-has no \code{linear_feature_id}, built on the first write to a table that has
-no unique index of its own. So \code{overwrite = FALSE} over ground the table
-already holds raises a duplicate-key error and writes nothing (a row
+has no \code{linear_feature_id}. Where the rows carry the measures there is a
+second, on \verb{(linear_feature_id, downstream_route_measure, upstream_route_measure)} plus the same columns. They are built on the
+first write to a table that has no unique index on other columns. So
+\code{overwrite = FALSE} over ground the table already holds raises a duplicate-key error and writes nothing (a row
 with NULL in a key column is not constrained), and a
 table that already holds duplicate keys is refused, with the query that
 lists them, before anything is deleted.}
@@ -191,20 +207,20 @@ frs_habitat_classify(conn,
   species = "CO",
   wsg_code = "BULK")
 
-# Join geometry back for mapping. `id_segment` is at most unique WITHIN a
-# watershed group, and on a shared table one group can hold rows from more
-# than one job, so the key is (id_segment, watershed_group_code,
-# linear_feature_id) — the parent segment is what separates two jobs' rows
-# inside one group (fresh#218, fresh#293). Joining on id_segment alone
-# multiplies rows by the number of groups sharing a value.
+# Join geometry back for mapping, on the parent segment and both route
+# measures: the stretch of stream each row was written for. `id_segment` is
+# at most unique WITHIN a watershed group, so joining on it alone
+# multiplies rows by the number of groups sharing a value, and a species'
+# rows from an earlier run can hold the id of another stretch (fresh#218,
+# fresh#300).
 DBI::dbExecute(conn, "
   CREATE OR REPLACE VIEW fresh.streams_co_vw AS
   SELECT s.*, h.accessible, h.spawning, h.rearing, h.lake_rearing, h.wetland_rearing
   FROM fresh.streams s
   JOIN fresh.streams_habitat h
-    ON s.id_segment = h.id_segment
-   AND s.watershed_group_code = h.watershed_group_code
-   AND s.linear_feature_id = h.linear_feature_id
+    ON s.linear_feature_id = h.linear_feature_id
+   AND s.downstream_route_measure = h.downstream_route_measure
+   AND s.upstream_route_measure = h.upstream_route_measure
   WHERE h.species_code = 'CO'")
 
 # Re-running is safe — existing rows for these species are replaced.
