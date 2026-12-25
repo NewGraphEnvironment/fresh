@@ -38,7 +38,8 @@ and species: \code{id_segment}, \code{watershed_group_code}, \code{species_code}
 five flags, plus \code{linear_feature_id} and the segment's
 \code{downstream_route_measure} and \code{upstream_route_measure} when \code{table}
 carries them. A \code{to} that has the measures refuses a \code{table} that does
-not. One written by an earlier release, without them, gains them: rows
+not, and one that has \code{linear_feature_id} refuses a \code{table} without it,
+since the rows would have no parent segment. One written by an earlier release, without them, gains them: rows
 this call does not replace keep their flags, hold NULL measures, and are
 matched to no segment until their ground and species are classified
 again. The call that adds the columns gives their count in a message, or

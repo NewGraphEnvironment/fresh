@@ -1,13 +1,13 @@
 # What `id_segment` is, and why the persisted table disagrees with the code
 
-**Verified:** 2026-12-24 for the unique keys, leftover rows and the match on the
-extent; 2026-12-04 for the assignment sites and the per-group numbering; 2026-11-22 for the barriers and NULL-group sections;
+**Verified:** 2026-12-25 for the refused whole-group write (#353); 2026-12-24 for the
+unique keys, leftover rows and the match on the extent; 2026-12-04 for the assignment sites and the per-group numbering; 2026-11-22 for the barriers and NULL-group sections;
 2026-11-02 for the rest ·
 **Issues:** #282 (found here, and settled the delete key), #293 (widened the
 sibling tables to the same key), #294 (barriers keyed the same way), #308 (a
 NULL group refused), #277 (direct overlay held to the keys), #322 (the unique
 keys, the third assignment site, and the match on the extent), #300 (leftover
-rows, measured and closed), #353, #295,
+rows, measured and closed), #353 (a whole-group write with no parent refused), #295,
 #218, #231, #242 · **Produced by:** reading `R/utils.R`, `R/frs_break.R` and
 link's `R/lnk_pipeline_prepare.R`, `R/lnk_pipeline_break.R` and
 `R/lnk_persist_init.R` (link `main`, 2026-12-03), four aggregates over
@@ -278,8 +278,9 @@ table held a duplicate under either key, and none held a NULL in a key column.
 A table its owner keyed on other columns keeps that key and gets neither: link's persist
 tables carry their primary key, and fresh builds no index on a table link maintains. A table
 that already holds duplicate keys is refused on every write, with the query that
-lists them. A row with a NULL in a key column is not constrained (#353 records one
-way fresh writes such rows).
+lists them. A row with a NULL in a key column is not constrained. A whole-group write from
+a table with no `linear_feature_id` into a target that has it used to write such rows (all 9
+of 9 on a synthetic network, an append included); it is refused since #353.
 
 ## Two things that make a persisted streams table unforgiving
 

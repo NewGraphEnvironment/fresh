@@ -1424,6 +1424,9 @@ frs_sql_num <- function(x) {
 #'   group, so the caller passes `wsg_code` for exactly that case:
 #'   [.frs_partition_wsg()] is what decides it, and `frs_habitat()` passes
 #'   `NULL` whenever an `aoi` narrows a watershed-group job to a subset of it.
+#'   Refused where the target carries `linear_feature_id` and the source does
+#'   not, since the job's rows would have no parent segment (fresh#353). Every
+#'   writer asks here, an append included.
 #' * **Parent segment** (`linear_feature_id`), for a custom AOI. Every
 #'   `.frs_resolve_aoi()` arm is a row predicate, so an AOI selects whole FWA
 #'   segments and never truncates one at its boundary: a job holds all of the
@@ -1450,6 +1453,8 @@ frs_sql_num <- function(x) {
 #' @return Character scalar: the column name to key the delete on.
 #' @noRd
 .frs_persist_delete_key <- function(to, from, wsg_code, cols_to, cols_from) {
+  in_to <- "linear_feature_id" %in% cols_to
+  in_from <- "linear_feature_id" %in% cols_from
   if (!is.null(wsg_code)) {
     # Both sides, as the linear_feature_id branch below does and for the same
     # reason: the delete reads the column on the target and the insert writes
@@ -1465,11 +1470,20 @@ frs_sql_num <- function(x) {
         paste(lacking, collapse = " and "),
         paste(lacking, collapse = " and ")), call. = FALSE)
     }
+    # One way only: the insert names the source's columns, so a parent segment
+    # the target has and the source lacks would be written as NULL, by an
+    # append as by an overwrite. The other way nothing the target holds is
+    # lost, and its writers add the column before they ask.
+    if (in_to && !in_from) {
+      stop(sprintf(
+        "%s has no linear_feature_id column and %s does, so the group's rows
+         would be written with no parent segment. Write from a table that
+         carries the column, or to another table than %s.", from, to, to),
+        call. = FALSE)
+    }
     return("watershed_group_code")
   }
 
-  in_to <- "linear_feature_id" %in% cols_to
-  in_from <- "linear_feature_id" %in% cols_from
   # One side only is a mismatch, not a reason to fall back: the fallback key is
   # the one fresh#282 showed to be wrong, so say so instead of silently using
   # it. CLAUDE.md names a workaround as the signal to build a function.
