@@ -73,15 +73,15 @@ From #398, "Answered at the plan gate, 2026-12-24":
 - [x] `NEWS.md` under `# fresh (development version)`: the refusal; the examples' observations table; `frs_network()` given the old view by name returns all its columns, since its preset is gone; what changed on the map; the README
 - [x] link's suite against fresh `main` and against this branch, each fresh in its own temporary library, on the local fwapg, compared test by test. One run after the other if link's live tests write fixed table names
 - [x] fresh's suite on the local fwapg, split by file into groups that run at once (each run has its own table names); failures and skips compared with `main`
-- [ ] `lintr` compared with `main` per file and linter; `pkgdown::check_pkgdown()`; `devtools::check()`
-- [ ] `/code-check branch`, three rounds or more
-- [ ] `/planning-archive`, then `/gh-pr-push` with `Bump: minor`, `Closes #398`, `Closes #394`, `Closes #389` and `Closes #390`; if Phase 3 was split off, the body names the issue that carries it
+- [x] `lintr` compared with `main` per file and linter; `pkgdown::check_pkgdown()`; `devtools::check()`
+- [x] `/code-check branch`, three rounds or more
+- [x] `/planning-archive`, then `/gh-pr-push` with `Bump: minor`, `Closes #398`, `Closes #394`, `Closes #389` and `Closes #390`; if Phase 3 was split off, the body names the issue that carries it
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 Proof of each change: #394 by a test that fails without the check; #390 by the examples returning rows, the grep that ends Phase 3, the second `unchanged` run and the knit page; #389 by `docker compose config` in two checkouts.
