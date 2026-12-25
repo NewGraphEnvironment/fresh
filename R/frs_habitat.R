@@ -35,6 +35,17 @@
 #' unchanged. A rule without `requires_connected` keeps every polygon that
 #' passes the area test.
 #'
+#' @section Spawning connected to rearing:
+#' A spawn rule may carry `requires_connected: rearing`, with a
+#' `connected_distance_max` in metres. A species has one such distance: every
+#' spawn rule that carries `requires_connected` gives the same one, or none
+#' does, and [frs_params()] refuses a rules file where they differ. Where
+#' `params_fresh` turns `cluster_spawning` on, the check then covers all of the
+#' species' spawning, whichever rule classified it, so a rule without
+#' `requires_connected` beside one with it is checked too. When the species'
+#' rear rules name a lake or wetland (`waterbody_type: L` / `W`), the check is
+#' made against that waterbody.
+#'
 #' @param conn A [DBI::DBIConnection-class] object (from [frs_db_conn()]).
 #' @param wsg Character or `NULL`. One or more watershed group codes.
 #'   When provided, species are auto-detected via [frs_wsg_species()].
@@ -151,7 +162,8 @@
 #' @param params Named list from [frs_params()], or `NULL` to use
 #'   bundled `parameters_habitat_thresholds.csv` and rules YAML.
 #' @param params_fresh Data frame from `parameters_fresh.csv`, or
-#'   `NULL` to use bundled default.
+#'   `NULL` to use bundled default. A cluster setting left blank takes the
+#'   default [frs_habitat_connect()] lists.
 #' @param params_method Data frame with `watershed_group_code` and
 #'   `model` (`"cw"` or `"mad"`) columns picking the habitat size model
 #'   per watershed group (bcfishpass `parameters_habitat_method.csv`), or
@@ -1197,6 +1209,21 @@ frs_habitat_access <- function(conn, table, threshold,
 #' Each species gets its own output table because break points modify segment
 #' geometry.
 #'
+#' @section Lake rearing:
+#' `<sp>_lake_rearing` is TRUE on an accessible segment inside a lake or
+#' reservoir of at least the `lake_ha_min` hectares of the species' first rear
+#' rule with `waterbody_type: L` (any size where that rule sets none), whatever
+#' the stream's width. That is what [frs_habitat_classify()] marks
+#' `lake_rearing`. `habitat_type` is `<SP>_LAKE_REARING` where such a segment
+#' is neither spawning nor rearing.
+#'
+#' It is not filtered by connection to spawning: this function runs no
+#' connectivity check, for any habitat type, so a rule's `requires_connected`
+#' has no effect here. [frs_habitat()] runs those checks. A species with no L
+#' rule, or `params_sp` loaded with `rules_yaml = NULL`, gets the column with
+#' nothing set; a species with no rear ranges gets no rearing or lake rearing
+#' column, even with an L rule.
+#'
 #' @param conn A [DBI::DBIConnection-class] object (from [frs_db_conn()]).
 #' @param species_code Character. Uppercase species code (e.g. `"CO"`, `"BT"`).
 #' @param base_tbl Character. Schema-qualified base table with the enriched
@@ -1294,10 +1321,18 @@ frs_habitat_species <- function(conn, species_code, base_tbl, breaks,
       ranges = params_sp$ranges$rear[cols_rear],
       where = "accessible IS TRUE")
 
-    frs_classify(conn, to, label = paste0(sp, "_lake_rearing"),
-      ranges = list(channel_width = params_sp$ranges$rear$channel_width),
-      where = paste0("accessible IS TRUE AND waterbody_key IN ",
-                     "(SELECT waterbody_key FROM whse_basemapping.fwa_lakes_poly)"))
+    # By the L rule's polygons and floor, as frs_habitat_classify() marks it
+    # (fresh#330, fresh#362). frs_classify() needs a range, which this has not.
+    lake_label <- paste0(sp, "_lake_rearing")
+    .frs_db_execute(conn, sprintf(
+      "ALTER TABLE %s ADD COLUMN IF NOT EXISTS %s boolean DEFAULT NULL",
+      to, lake_label))
+    lake_rule <- .frs_find_waterbody_rule(params_sp[["rules"]][["rear"]], "L")
+    if (!is.null(lake_rule)) {
+      .frs_db_execute(conn, sprintf(
+        "UPDATE %s s SET %s = TRUE WHERE s.accessible IS TRUE AND %s",
+        to, lake_label, .frs_waterbody_pred(lake_rule, "L")))
+    }
   }
 
   # -- Categorize --------------------------------------------------------------
@@ -1338,6 +1373,12 @@ frs_habitat_species <- function(conn, species_code, base_tbl, breaks,
 #' wetland bucket connectivity checks its rules and `params_fresh` call for
 #' run, as in [frs_habitat()].
 #'
+#' The spawning check covers all of a species' spawning, whichever rule
+#' classified it, with one `connected_distance_max`: that of the first spawn
+#' rule carrying `requires_connected`. [frs_params()] refuses a rules file where
+#' two such rules differ; `params` built another way are not checked. With a
+#' lake or wetland rear rule, the check is made against that waterbody.
+#'
 #' ## Known spawning as a rearing trigger
 #'
 #' With `known`, a range-keyed known-habitat table (one row per blue line,
@@ -1373,7 +1414,14 @@ frs_habitat_species <- function(conn, species_code, base_tbl, breaks,
 #'   [frs_habitat_classify()]), updated in place.
 #' @param species Character vector. Species codes to check.
 #' @param params Named list from [frs_params()].
-#' @param params_fresh Data frame from `parameters_fresh.csv`.
+#' @param params_fresh Data frame from `parameters_fresh.csv`. A cluster
+#'   setting left blank (NA, or an empty cell) takes its default. For the
+#'   rearing cluster: `cluster_direction` `"upstream"`,
+#'   `cluster_bridge_gradient` 0.05, `cluster_bridge_distance` 10000 and
+#'   `cluster_confluence_m` 10. For spawning: `cluster_spawn_direction`
+#'   `"both"`, `cluster_spawn_bridge_gradient` 0.05,
+#'   `cluster_spawn_bridge_distance` 3000 (used where the spawn rule gives no
+#'   `connected_distance_max`) and `cluster_spawn_confluence_m` 10.
 #' @param known Character or `NULL`. Schema-qualified known-habitat table
 #'   with `blue_line_key`, `downstream_route_measure`,
 #'   `upstream_route_measure`, `species_code` and `known_col`. `NULL`
@@ -1489,7 +1537,7 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
 
     # Check rearing connectivity (cluster_rearing)
     if (isTRUE(fp$cluster_rearing)) {
-      dir <- if (is.na(fp$cluster_direction)) "upstream" else fp$cluster_direction
+      dir <- .frs_direction_or(fp$cluster_direction, "upstream")
       bg <- if (is.na(fp$cluster_bridge_gradient)) 0.05 else fp$cluster_bridge_gradient
       bd <- if (is.na(fp$cluster_bridge_distance)) 10000 else fp$cluster_bridge_distance
       cm <- if (is.na(fp$cluster_confluence_m)) 10 else fp$cluster_confluence_m
@@ -1512,7 +1560,9 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
       logical(1)))
 
     if (has_rc && isTRUE(fp$cluster_spawning)) {
-      # Extract connected_distance_max and bridge_gradient from rules
+      # The first connected rule's target and distance stand for all of them:
+      # frs_params() refuses a species whose spawn rules differ (fresh#352).
+      # Rules built in memory do not pass through it and are not checked.
       rc_target <- NULL
       rc_distance <- NULL
       for (rule in spawn_rules) {
@@ -1561,8 +1611,7 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
             lake_adjacent = la, verbose = verbose)
         } else {
           # Generic cluster approach for non-lake rearing
-          dir <- if (is.na(fp$cluster_spawn_direction)) "both" else
-            fp$cluster_spawn_direction
+          dir <- .frs_direction_or(fp$cluster_spawn_direction, "both")
           cm <- if (is.na(fp$cluster_spawn_confluence_m)) 10 else
             fp$cluster_spawn_confluence_m
           frs_cluster(conn, table, habitat,
@@ -1599,6 +1648,18 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
     }
   }
   invisible(conn)
+}
+
+
+#' A cluster direction from `parameters_fresh.csv`, or its default
+#'
+#' `read.csv()` returns a blank cell as `""` in a column another row fills,
+#' and as NA in one that is blank throughout, so both mean "not set", as does
+#' a cell of spaces (fresh#349). The numeric settings read as NA either way.
+#'
+#' @noRd
+.frs_direction_or <- function(x, default) {
+  if (is.na(x) || !nzchar(trimws(x))) default else x
 }
 
 
@@ -2147,8 +2208,15 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
   # gated on `area_ha >= rear_lake_ha_min` by classify), so dropping the
   # cluster gate does not bypass either constraint — it only stops
   # requiring the spawn reach to physically touch the lake.
+  #
+  # `rearing_segs` is MATERIALIZED so it is read once. Inlined into the
+  # EXISTS, it is joined again through the streams indexes for every spawning
+  # segment. In FRAN, which has the most rearing and spawning rows of the five
+  # groups timed, that took 2.1 s against 1.1 s with the lake gate and 1.0 s
+  # against 0.05 s without it, and it was faster in none (fresh#384,
+  # data-raw/connected_waterbody_384.R). The rows are the same.
   rearing_spawn_ctes <- sprintf(
-    "WITH rearing_segs AS (
+    "WITH rearing_segs AS MATERIALIZED (
        SELECT s2.wscode_ltree, s2.localcode_ltree,
               s2.blue_line_key, s2.downstream_route_measure
        FROM %s s2

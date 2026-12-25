@@ -873,3 +873,21 @@ test_that(".frs_persist_delete_key returns the three keys it should", {
     .frs_persist_delete_key("a.b", "c.d", NULL, "id_segment", "id_segment"),
     "id_segment")
 })
+
+test_that(".frs_persist_delete_key refuses a whole group whose source lacks the target's parent (#353)", {
+  wsg <- c("id_segment", "watershed_group_code")
+  lfid <- c(wsg, "linear_feature_id")
+  # The source is named, and so is what its rows would lack. The statement
+  # builder goes through the chooser, so it refuses too.
+  for (f in list(.frs_persist_delete_key, .frs_persist_delete_sql)) {
+    expect_error(f("a.b", "c.d", "BULK", cols_to = lfid, cols_from = wsg),
+                 "c.d has no linear_feature_id column and a.b does.*no parent")
+  }
+  # One way only: a target without the column loses nothing it holds, and
+  # both tables with it, or both without, are the ordinary cases.
+  for (cols in list(list(lfid, lfid), list(wsg, wsg), list(wsg, lfid))) {
+    expect_identical(
+      .frs_persist_delete_key("a.b", "c.d", "BULK", cols[[1]], cols[[2]]),
+      "watershed_group_code")
+  }
+})

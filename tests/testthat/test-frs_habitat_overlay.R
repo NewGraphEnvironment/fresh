@@ -6,8 +6,8 @@
 # Source-table shape contract (canonical): one row per (segment x
 # species). Each row carries `by` columns + `species_col` (default
 # "species_code") + one indicator column per habitat type. Indicator
-# coercion accepts integer 1, text 'true'/'t'/'1' (case + whitespace
-# insensitive), boolean.
+# coercion accepts integer 1, text 'true'/'t'/'1' (any case, surrounding
+# spaces trimmed), boolean.
 
 # A zero-row frame with these columns: what `SELECT * FROM t LIMIT 0`
 # returns, which is how the function reads a table's column names.
@@ -760,4 +760,25 @@ test_that("range_mode other than contain needs a bridge (#178)", {
     frs_habitat_overlay(conn, from = "pg_temp.x", to = "pg_temp.y",
       bridge = "pg_temp.z", range_mode = "nearby", verbose = FALSE),
     "should be one of")
+})
+
+test_that("an indicator counts exactly where the docs say it does (#351)", {
+  skip_if_no_conn()
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  counts <- function(x) {
+    DBI::dbGetQuery(conn, sprintf("SELECT (%s) IS TRUE AS y",
+                                  .frs_truthy_sql(x)))$y
+  }
+  for (x in c("'true'::text", "'t'::text", "'1'::text", "' T '::text",
+              "'TRUE'::text", "1::integer", "TRUE")) {
+    expect_true(counts(x), info = x)
+  }
+  # Spaces only are trimmed, and the text form is what is compared.
+  for (x in c("E'\\ttrue'::text", "E'true\\n'::text", "E'true\\r'::text",
+              "1.0::numeric(3,1)", "0::integer", "(-1)::integer",
+              "'yes'::text", "''::text", "FALSE", "NULL::text",
+              "NULL::integer")) {
+    expect_false(counts(x), info = x)
+  }
 })

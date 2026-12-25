@@ -1,0 +1,41 @@
+Insert on frs_qual_spawn_ko  (cost=4702.62..11513.88 rows=0 width=0) (actual time=119.570..119.573 rows=0 loops=1)
+  Buffers: shared hit=40213, local hit=2613 dirtied=12 written=15
+  ->  Nested Loop Semi Join  (cost=4702.62..11513.88 rows=1 width=4) (actual time=0.185..80.207 rows=2593 loops=1)
+        Join Filter: (((r.wscode_ltree = r.localcode_ltree) AND (s3.wscode_ltree <@ r.wscode_ltree) AND (s3.localcode_ltree <@ r.localcode_ltree)) OR ((r.wscode_ltree <> r.localcode_ltree) AND (s3.wscode_ltree <@ r.wscode_ltree) AND (((s3.wscode_ltree > r.localcode_ltree) AND (NOT (s3.wscode_ltree <@ r.localcode_ltree)) AND (s3.localcode_ltree <@ r.wscode_ltree) AND (s3.localcode_ltree > r.localcode_ltree)) OR ((s3.wscode_ltree = r.wscode_ltree) AND (s3.localcode_ltree >= r.localcode_ltree)))) OR ((r.blue_line_key = s3.blue_line_key) AND (s3.downstream_route_measure >= r.downstream_route_measure)))
+        Rows Removed by Join Filter: 120635
+        Buffers: shared hit=40213
+        CTE rearing_segs
+          ->  Nested Loop  (cost=0.58..4702.03 rows=1 width=133) (actual time=0.010..5.857 rows=1286 loops=1)
+                Buffers: shared hit=4353
+                ->  Index Scan using streams_fran_habitat_species_code_idx on streams_fran_habitat hr  (cost=0.29..1749.70 rows=1291 width=29) (actual time=0.003..3.233 rows=1286 loops=1)
+                      Index Cond: (species_code = 'KO'::text)
+                      Filter: (rearing IS TRUE)
+                      Rows Removed by Filter: 47064
+                      Buffers: shared hit=495
+                ->  Index Scan using streams_fran_lfid_idx on streams_fran s2  (cost=0.29..2.28 rows=1 width=154) (actual time=0.002..0.002 rows=1 loops=1286)
+                      Index Cond: (linear_feature_id = hr.linear_feature_id)
+                      Filter: ((downstream_route_measure = hr.downstream_route_measure) AND (hr.upstream_route_measure = upstream_route_measure) AND ((hr.watershed_group_code)::text = (watershed_group_code)::text))
+                      Buffers: shared hit=3858
+        ->  Nested Loop  (cost=0.59..6811.79 rows=1 width=137) (actual time=0.033..21.122 rows=2598 loops=1)
+              Buffers: shared hit=9967
+              ->  Index Scan using streams_fran_habitat_species_code_idx on streams_fran_habitat hs  (cost=0.29..1749.70 rows=2614 width=29) (actual time=0.023..5.577 rows=2598 loops=1)
+                    Index Cond: (species_code = 'KO'::text)
+                    Filter: (spawning IS TRUE)
+                    Rows Removed by Filter: 45752
+                    Buffers: shared hit=495
+              ->  Memoize  (cost=0.30..1.97 rows=1 width=158) (actual time=0.004..0.006 rows=1 loops=2598)
+                    Cache Key: hs.linear_feature_id, hs.downstream_route_measure, hs.upstream_route_measure, hs.watershed_group_code
+                    Cache Mode: logical
+                    Hits: 0  Misses: 2598  Evictions: 0  Overflows: 0  Memory Usage: 696kB
+                    Buffers: shared hit=9472
+                    ->  Index Scan using streams_fran_lfid_idx on streams_fran s3  (cost=0.29..1.96 rows=1 width=158) (actual time=0.004..0.005 rows=1 loops=2598)
+                          Index Cond: (linear_feature_id = hs.linear_feature_id)
+                          Filter: ((downstream_route_measure = hs.downstream_route_measure) AND (hs.upstream_route_measure = upstream_route_measure) AND ((hs.watershed_group_code)::text = (watershed_group_code)::text))
+                          Rows Removed by Filter: 1
+                          Buffers: shared hit=9472
+        ->  CTE Scan on rearing_segs r  (cost=0.00..0.02 rows=1 width=76) (actual time=0.000..0.005 rows=47 loops=2598)
+              Buffers: shared hit=4353
+Planning:
+  Buffers: shared hit=28
+Planning Time: 0.851 ms
+Execution Time: 119.651 ms

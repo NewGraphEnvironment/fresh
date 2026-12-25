@@ -46,6 +46,66 @@ test_that("known_species and known_upstream must be alphabetic codes", {
     known = "w.k", known_upstream = "BT;"), "known_upstream")
 })
 
+# A blank cell in a character column of parameters_fresh.csv reads as "", not
+# NA, wherever another row fills the column (#349). Runs the step with
+# frs_cluster() recording what each of its two calls is given.
+.hc_directions <- function(pf) {
+  # Read before mocking, so the mock can take no argument the real one lacks.
+  real <- names(formals(frs_cluster))
+  got <- list()
+  local_mocked_bindings(frs_cluster = function(...) {
+    a <- list(...)
+    stopifnot(all(setdiff(names(a), "") %in% real))
+    got[[a$label_cluster]] <<- a$direction
+  })
+  params <- list(XX = list(rules = list(
+    spawn = list(list(requires_connected = "rearing")),
+    rear = list(list(edge_types = "stream")))))
+  frs_habitat_connect("mock", "w.s", "w.h", "XX", params, pf, verbose = FALSE)
+  got
+}
+
+test_that("a blank cluster direction takes its default (#349)", {
+  pf <- data.frame(species_code = "XX", cluster_rearing = TRUE,
+    cluster_direction = NA_character_, cluster_bridge_gradient = NA_real_,
+    cluster_bridge_distance = NA_real_, cluster_confluence_m = NA_real_,
+    cluster_spawning = TRUE, cluster_spawn_direction = NA_character_,
+    cluster_spawn_bridge_gradient = NA_real_,
+    cluster_spawn_bridge_distance = NA_real_,
+    cluster_spawn_confluence_m = NA_real_)
+  default <- list(rearing = "upstream", spawning = "both")
+  for (v in list(NA_character_, "", "  ", NA)) {
+    pf$cluster_direction <- v
+    pf$cluster_spawn_direction <- v
+    expect_identical(.hc_directions(pf), default, info = format(v))
+  }
+  # One setting's blank does not reach the other's.
+  pf$cluster_direction <- "downstream"
+  expect_identical(.hc_directions(pf),
+                   list(rearing = "downstream", spawning = "both"))
+  pf$cluster_direction <- ""
+  pf$cluster_spawn_direction <- "downstream"
+  expect_identical(.hc_directions(pf),
+                   list(rearing = "upstream", spawning = "downstream"))
+})
+
+test_that("a direction left blank in parameters_fresh.csv takes its default (#349)", {
+  pf <- utils::read.csv(system.file("extdata", "parameters_fresh.csv",
+                                    package = "fresh"))
+  row <- pf[pf$species_code == "SK", ]
+  other <- row
+  row$species_code <- "XX"
+  row$cluster_direction <- row$cluster_spawn_direction <- NA
+  csv <- tempfile(fileext = ".csv")
+  on.exit(unlink(csv))
+  # The other row keeps both columns character, as in the bundled file.
+  utils::write.csv(rbind(row, other), csv, row.names = FALSE, na = "")
+  read <- utils::read.csv(csv)
+  expect_identical(read$cluster_direction, c("", "both"))
+  expect_identical(.hc_directions(read),
+                   list(rearing = "upstream", spawning = "both"))
+})
+
 # A synthetic network with upstream_route_measure, which the bridge needs and
 # the shared fixture does not carry.
 .hc_fixture <- function(conn, segs) {

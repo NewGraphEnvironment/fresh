@@ -436,3 +436,43 @@ test_that("a link-shaped run reaches every step with the key in place", {
   expect_identical(k322_n(conn, "pg_temp.k322_lk"),
                    2L * k322_n(conn, "pg_temp.nr_streams"))
 })
+
+# --- A whole group from a table with no parent segment (#353) -----------------
+
+test_that("a whole-group write that would drop the parent segment is refused (#353)", {
+  skip_if_no_conn()
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  hab <- "pg_temp.k353_hab"
+  st <- "pg_temp.k353_st"
+  for (t in c(hab, st)) {
+    DBI::dbExecute(conn, sprintf("DROP TABLE IF EXISTS %s", t))
+  }
+  .nr_fixture(conn, .nr_tributary())
+  k322_classify(conn, hab, wsg_code = "TEST")
+  .frs_persist_streams(conn, st, "pg_temp.nr_streams", wsg_code = "TEST")
+  rows <- function(tbl) DBI::dbGetQuery(conn, sprintf(
+    "SELECT id_segment, linear_feature_id, watershed_group_code FROM %s
+     ORDER BY id_segment", tbl))
+  before <- list(rows(hab), rows(st))
+  expect_gt(nrow(before[[1]]), 0L)
+  expect_false(anyNA(before[[1]]$linear_feature_id))
+
+  DBI::dbExecute(conn,
+    "ALTER TABLE pg_temp.nr_streams DROP COLUMN linear_feature_id")
+  for (overwrite in c(TRUE, FALSE)) {
+    expect_error(
+      k322_classify(conn, hab, wsg_code = "TEST", overwrite = overwrite),
+      "nr_streams has no linear_feature_id", info = paste(overwrite))
+  }
+  expect_error(
+    .frs_persist_streams(conn, st, "pg_temp.nr_streams", wsg_code = "TEST"),
+    "nr_streams has no linear_feature_id")
+  expect_identical(list(rows(hab), rows(st)), before)
+
+  # A network where neither table has the column still writes whole groups.
+  new <- "pg_temp.k353_new"
+  DBI::dbExecute(conn, sprintf("DROP TABLE IF EXISTS %s", new))
+  for (i in 1:2) k322_classify(conn, new, wsg_code = "TEST")
+  expect_equal(k322_n(conn, new), nrow(before[[1]]))
+})

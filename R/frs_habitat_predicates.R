@@ -303,28 +303,11 @@ frs_habitat_predicates <- function(sp_params, model = "cw",
   # With it, polygon membership and area only, under either model: a
   # stream-size test on the line through the polygon sizes its inflow,
   # not the polygon (fresh#240; bcfishpass sizes lakes by area alone).
-  # The floor comes from .frs_rule_ha_min(), the same reader the main
-  # `rear` predicate uses, so the two can't disagree (fresh#237). The
-  # polygon tables come from .frs_waterbody_tables(), as they do in
-  # .frs_rule_to_sql(): an L rule reads lakes and reservoirs (manmade
-  # waterbodies) in both predicates, with the floor on each (fresh#250).
-  build_wb_pred <- function(rule, wb_type) {
-    if (is.null(rule)) return("FALSE")
-    ha_min <- .frs_rule_ha_min(rule)
-    area_clause <- if (is.null(ha_min)) "" else
-      sprintf(" WHERE area_ha >= %s", .frs_sql_num(ha_min))
-    wb_sql <- paste(vapply(.frs_waterbody_tables(wb_type), function(wt) {
-      sprintf("SELECT waterbody_key FROM %s%s", wt, area_clause)
-    }, character(1)), collapse = " UNION ALL ")
-    sprintf("s.waterbody_key IN (
-         %s)", wb_sql)
-  }
-
   lake_rule    <- .frs_find_waterbody_rule(params_sp[["rules"]][["rear"]], "L")
   wetland_rule <- .frs_find_waterbody_rule(params_sp[["rules"]][["rear"]], "W")
 
-  lake_rear_pred    <- build_wb_pred(lake_rule, "L")
-  wetland_rear_pred <- build_wb_pred(wetland_rule, "W")
+  lake_rear_pred    <- .frs_waterbody_pred(lake_rule, "L")
+  wetland_rear_pred <- .frs_waterbody_pred(wetland_rule, "W")
 
   list(
     spawn        = spawn_pred,
@@ -332,6 +315,34 @@ frs_habitat_predicates <- function(sp_params, model = "cw",
     lake_rear    = lake_rear_pred,
     wetland_rear = wetland_rear_pred
   )
+}
+
+
+#' The lake or wetland bucket predicate of one rule
+#'
+#' Membership of `s.waterbody_key` in the rule's polygons, by area alone. The
+#' one text for [frs_habitat_predicates()]'s `lake_rear` and `wetland_rear`
+#' and for [frs_habitat_species()]'s lake rearing (fresh#330, fresh#362). The
+#' floor comes from `.frs_rule_ha_min()`, the same reader the main `rear`
+#' predicate uses, so the two can't disagree (fresh#237). The polygon tables
+#' come from `.frs_waterbody_tables()`, as they do in `.frs_rule_to_sql()`: an
+#' L rule reads lakes and reservoirs (manmade waterbodies) in both predicates,
+#' with the floor on each (fresh#250).
+#'
+#' @param rule The rule `.frs_find_waterbody_rule()` returned, or `NULL`.
+#' @param wb_type `"L"` or `"W"`.
+#' @return Character scalar on the alias `s`; `"FALSE"` for no rule.
+#' @noRd
+.frs_waterbody_pred <- function(rule, wb_type) {
+  if (is.null(rule)) return("FALSE")
+  ha_min <- .frs_rule_ha_min(rule)
+  area_clause <- if (is.null(ha_min)) "" else
+    sprintf(" WHERE area_ha >= %s", .frs_sql_num(ha_min))
+  wb_sql <- paste(vapply(.frs_waterbody_tables(wb_type), function(wt) {
+    sprintf("SELECT waterbody_key FROM %s%s", wt, area_clause)
+  }, character(1)), collapse = " UNION ALL ")
+  sprintf("s.waterbody_key IN (
+         %s)", wb_sql)
 }
 
 

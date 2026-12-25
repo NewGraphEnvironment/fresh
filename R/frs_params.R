@@ -210,6 +210,7 @@ frs_params <- function(conn = NULL,
         }
       }
       if (habitat == "rear") .frs_validate_rear_connected(rule_list, sp)
+      if (habitat == "spawn") .frs_validate_spawn_requires(rule_list, sp)
     }
   }
 
@@ -240,6 +241,46 @@ frs_params <- function(conn = NULL,
           if (wt == "L") "lake_rearing" else "wetland_rearing"),
           call. = FALSE)
       }
+    }
+  }
+  invisible(NULL)
+}
+
+
+#' Validate requires_connected across a species' spawn rules
+#'
+#' The spawning check in [frs_habitat_connect()] covers all of a species'
+#' spawning, whichever rule classified it, and reads its target and distance
+#' from the first spawn rule that has them. A later rule's different distance
+#' would be read by nothing, whether the first rule states one or leaves it
+#' out, so either errors (fresh#352). The target must be `rearing`: the
+#' waterbody check never reads it, and spawning connected to spawning tests
+#' nothing.
+#'
+#' @noRd
+.frs_validate_spawn_requires <- function(rule_list, sp) {
+  idx <- which(!vapply(rule_list,
+    function(r) is.null(r[["requires_connected"]]), logical(1)))
+  for (i in idx) {
+    if (!identical(rule_list[[i]][["requires_connected"]], "rearing")) {
+      stop(sprintf(paste0("rules YAML %s/spawn rule %d: on a spawn rule ",
+                          "requires_connected must be 'rearing'"), sp, i),
+           call. = FALSE)
+    }
+  }
+  # NULL stays NULL, so a rule with no distance differs from one that has it.
+  dist <- lapply(rule_list[idx], function(r) {
+    d <- r[["connected_distance_max"]]
+    if (is.null(d)) NULL else as.numeric(d)
+  })
+  for (k in seq_along(dist)[-1]) {
+    if (!identical(dist[[1]], dist[[k]])) {
+      show <- function(d) if (is.null(d)) "none" else format(d)
+      stop(sprintf(paste0(
+        "rules YAML %s/spawn rules %d and %d require connected rearing with ",
+        "different connected_distance_max (%s and %s). One distance covers ",
+        "all of a species' spawning: give every such rule the same one"),
+        sp, idx[1], idx[k], show(dist[[1]]), show(dist[[k]])), call. = FALSE)
     }
   }
   invisible(NULL)

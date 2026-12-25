@@ -1,0 +1,42 @@
+-- lake_rearing, keys insert 2
+Insert on frs_bkt_keys_bt_lake_rearing  (cost=17955.26..17955.27 rows=0 width=0) (actual time=6984.209..6984.210 rows=0 loops=1)
+  Buffers: shared hit=58840, local hit=515501 dirtied=1 written=1
+  ->  Subquery Scan on "*SELECT*"  (cost=17955.26..17955.27 rows=1 width=8) (actual time=6982.666..6983.049 rows=78 loops=1)
+        Buffers: shared hit=58840, local hit=515424
+        ->  Unique  (cost=17955.26..17955.27 rows=1 width=4) (actual time=6982.665..6983.043 rows=78 loops=1)
+              Buffers: shared hit=58840, local hit=515424
+              ->  Sort  (cost=17955.26..17955.27 rows=1 width=4) (actual time=6982.664..6982.818 rows=5195 loops=1)
+                    Sort Key: o.waterbody_key
+                    Sort Method: quicksort  Memory: 193kB
+                    Buffers: shared hit=58840, local hit=515424
+                    ->  Nested Loop  (cost=0.72..17955.25 rows=1 width=4) (actual time=8.215..6982.088 rows=5195 loops=1)
+                          Buffers: shared hit=58840, local hit=515424
+                          ->  Nested Loop  (cost=0.30..17953.99 rows=1 width=8) (actual time=8.198..6965.685 rows=5195 loops=1)
+                                Join Filter: (s.id_segment = p.id_segment)
+                                Rows Removed by Join Filter: 94212565
+                                Buffers: shared hit=38057, local hit=515424
+                                ->  Nested Loop  (cost=0.30..17649.41 rows=1 width=4) (actual time=0.029..69.310 rows=8736 loops=1)
+                                      Buffers: shared hit=38057
+                                      ->  Seq Scan on streams_bulk_habitat h  (cost=0.00..3978.45 rows=8680 width=29) (actual time=0.017..11.145 rows=8736 loops=1)
+                                            Filter: ((spawning IS TRUE) AND (species_code = 'BT'::text))
+                                            Rows Removed by Filter: 118660
+                                            Buffers: shared hit=2386
+                                      ->  Memoize  (cost=0.30..1.89 rows=1 width=33) (actual time=0.005..0.006 rows=1 loops=8736)
+                                            Cache Key: h.linear_feature_id, h.downstream_route_measure, h.upstream_route_measure, h.watershed_group_code
+                                            Cache Mode: logical
+                                            Hits: 0  Misses: 8736  Evictions: 0  Overflows: 0  Memory Usage: 1383kB
+                                            Buffers: shared hit=35671
+                                            ->  Index Scan using streams_bulk_lfid_idx on streams_bulk s  (cost=0.29..1.88 rows=1 width=33) (actual time=0.004..0.005 rows=1 loops=8736)
+                                                  Index Cond: (linear_feature_id = h.linear_feature_id)
+                                                  Filter: ((downstream_route_measure = h.downstream_route_measure) AND (h.upstream_route_measure = upstream_route_measure) AND ((h.watershed_group_code)::text = (watershed_group_code)::text))
+                                                  Rows Removed by Filter: 5
+                                                  Buffers: shared hit=35671
+                                ->  Seq Scan on frs_bkt_poly_bt_lake_rearing p  (cost=0.00..168.15 rows=10915 width=16) (actual time=0.001..0.393 rows=10785 loops=8736)
+                                      Buffers: local hit=515424
+                          ->  Index Scan using streams_bulk_id_segment_idx on streams_bulk o  (cost=0.42..1.25 rows=1 width=8) (actual time=0.003..0.003 rows=1 loops=5195)
+                                Index Cond: (id_segment = p.origin_id)
+                                Buffers: shared hit=20783
+Planning:
+  Buffers: shared hit=47
+Planning Time: 0.735 ms
+Execution Time: 6984.237 ms
