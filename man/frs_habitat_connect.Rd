@@ -33,7 +33,14 @@ frs_habitat_connect(
 
 \item{params}{Named list from \code{\link[=frs_params]{frs_params()}}.}
 
-\item{params_fresh}{Data frame from \code{parameters_fresh.csv}.}
+\item{params_fresh}{Data frame from \code{parameters_fresh.csv}. A cluster
+setting left blank (NA, or an empty cell) takes its default. For the
+rearing cluster: \code{cluster_direction} \code{"upstream"},
+\code{cluster_bridge_gradient} 0.05, \code{cluster_bridge_distance} 10000 and
+\code{cluster_confluence_m} 10. For spawning: \code{cluster_spawn_direction}
+\code{"both"}, \code{cluster_spawn_bridge_gradient} 0.05,
+\code{cluster_spawn_bridge_distance} 3000 (used where the spawn rule gives no
+\code{connected_distance_max}) and \code{cluster_spawn_confluence_m} 10.}
 
 \item{known}{Character or \code{NULL}. Schema-qualified known-habitat table
 with \code{blue_line_key}, \code{downstream_route_measure},

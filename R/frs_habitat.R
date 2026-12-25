@@ -162,7 +162,8 @@
 #' @param params Named list from [frs_params()], or `NULL` to use
 #'   bundled `parameters_habitat_thresholds.csv` and rules YAML.
 #' @param params_fresh Data frame from `parameters_fresh.csv`, or
-#'   `NULL` to use bundled default.
+#'   `NULL` to use bundled default. A cluster setting left blank takes the
+#'   default [frs_habitat_connect()] lists.
 #' @param params_method Data frame with `watershed_group_code` and
 #'   `model` (`"cw"` or `"mad"`) columns picking the habitat size model
 #'   per watershed group (bcfishpass `parameters_habitat_method.csv`), or
@@ -1390,7 +1391,14 @@ frs_habitat_species <- function(conn, species_code, base_tbl, breaks,
 #'   [frs_habitat_classify()]), updated in place.
 #' @param species Character vector. Species codes to check.
 #' @param params Named list from [frs_params()].
-#' @param params_fresh Data frame from `parameters_fresh.csv`.
+#' @param params_fresh Data frame from `parameters_fresh.csv`. A cluster
+#'   setting left blank (NA, or an empty cell) takes its default. For the
+#'   rearing cluster: `cluster_direction` `"upstream"`,
+#'   `cluster_bridge_gradient` 0.05, `cluster_bridge_distance` 10000 and
+#'   `cluster_confluence_m` 10. For spawning: `cluster_spawn_direction`
+#'   `"both"`, `cluster_spawn_bridge_gradient` 0.05,
+#'   `cluster_spawn_bridge_distance` 3000 (used where the spawn rule gives no
+#'   `connected_distance_max`) and `cluster_spawn_confluence_m` 10.
 #' @param known Character or `NULL`. Schema-qualified known-habitat table
 #'   with `blue_line_key`, `downstream_route_measure`,
 #'   `upstream_route_measure`, `species_code` and `known_col`. `NULL`
@@ -1506,7 +1514,7 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
 
     # Check rearing connectivity (cluster_rearing)
     if (isTRUE(fp$cluster_rearing)) {
-      dir <- if (is.na(fp$cluster_direction)) "upstream" else fp$cluster_direction
+      dir <- .frs_direction_or(fp$cluster_direction, "upstream")
       bg <- if (is.na(fp$cluster_bridge_gradient)) 0.05 else fp$cluster_bridge_gradient
       bd <- if (is.na(fp$cluster_bridge_distance)) 10000 else fp$cluster_bridge_distance
       cm <- if (is.na(fp$cluster_confluence_m)) 10 else fp$cluster_confluence_m
@@ -1580,8 +1588,7 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
             lake_adjacent = la, verbose = verbose)
         } else {
           # Generic cluster approach for non-lake rearing
-          dir <- if (is.na(fp$cluster_spawn_direction)) "both" else
-            fp$cluster_spawn_direction
+          dir <- .frs_direction_or(fp$cluster_spawn_direction, "both")
           cm <- if (is.na(fp$cluster_spawn_confluence_m)) 10 else
             fp$cluster_spawn_confluence_m
           frs_cluster(conn, table, habitat,
@@ -1618,6 +1625,18 @@ frs_habitat_connect <- function(conn, table, habitat, species, params,
     }
   }
   invisible(conn)
+}
+
+
+#' A cluster direction from `parameters_fresh.csv`, or its default
+#'
+#' `read.csv()` returns a blank cell as `""` in a column another row fills,
+#' and as NA in one that is blank throughout, so both mean "not set", as does
+#' a cell of spaces (fresh#349). The numeric settings read as NA either way.
+#'
+#' @noRd
+.frs_direction_or <- function(x, default) {
+  if (is.na(x) || !nzchar(trimws(x))) default else x
 }
 
 

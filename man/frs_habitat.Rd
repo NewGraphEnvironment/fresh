@@ -179,7 +179,8 @@ and re-run. Useful for link's \code{lnk_barrier_overrides()}. Default \code{NULL
 bundled \code{parameters_habitat_thresholds.csv} and rules YAML.}
 
 \item{params_fresh}{Data frame from \code{parameters_fresh.csv}, or
-\code{NULL} to use bundled default.}
+\code{NULL} to use bundled default. A cluster setting left blank takes the
+default \code{\link[=frs_habitat_connect]{frs_habitat_connect()}} lists.}
 
 \item{params_method}{Data frame with \code{watershed_group_code} and
 \code{model} (\code{"cw"} or \code{"mad"}) columns picking the habitat size model

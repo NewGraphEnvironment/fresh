@@ -51,8 +51,8 @@ Each checkbox is one commit with its tick, unless a line says otherwise.
 
 ### 1b. #349, blank directions
 
-- [ ] Tests first, in `tests/testthat/test-frs_habitat_connect.R`, with `frs_cluster()` mocked to record its arguments: `""` and `NA` give `"upstream"` for the rearing direction and `"both"` for the spawning one; `"downstream"` passes through; `" "` does as `""`; a frame read by `read.csv()` behaves so too, from a file where one row has a direction and another is blank (a column that is blank throughout reads as `NA` and would pass today). Red before the change. *(review)*
-- [ ] Implement in `R/frs_habitat.R` with one small helper used at the two direction reads. The numeric settings are not touched. `params_fresh`'s documentation says a blank setting takes its default, and names the defaults.
+- [x] Tests first, in `tests/testthat/test-frs_habitat_connect.R`, with `frs_cluster()` mocked to record its arguments: `""` and `NA` give `"upstream"` for the rearing direction and `"both"` for the spawning one; `"downstream"` passes through; `" "` does as `""`; a frame read by `read.csv()` behaves so too, from a file where one row has a direction and another is blank (a column that is blank throughout reads as `NA` and would pass today). Red before the change. *(review)*
+- [x] Implement in `R/frs_habitat.R` with one small helper used at the two direction reads. The numeric settings are not touched. `params_fresh`'s documentation says a blank setting takes its default, and names the defaults.
 
 ### 1c. #330 and #362, the wide path
 
