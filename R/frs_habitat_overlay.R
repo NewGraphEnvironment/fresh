@@ -19,9 +19,12 @@
 #' - one column per habitat type (named in `habitat_types`, default
 #'   `c("spawning", "rearing", "lake_rearing", "wetland_rearing")`)
 #'
-#' Indicator columns can be integer (`1` truthy, `0`/`NULL` falsy),
-#' text (`'true'`/`'t'`/`'1'` truthy, anything else falsy, case +
-#' whitespace insensitive), or boolean.
+#' An indicator column can be integer, text or boolean. A value counts when
+#' its text form, in any case and with spaces around it trimmed, is `true`,
+#' `t` or `1`: integer `1`, boolean `TRUE`, `' T '`. Nothing else does, `NULL`
+#' and negative values included. Only spaces are trimmed, so text padded with
+#' a tab or a line break does not count, and neither does a `numeric` `1.0`,
+#' whose text form is `1.0`.
 #'
 #' Sources in other shapes — bcfishpass's pre-2026-04-26 long format
 #' (`habitat_type` rows + `habitat_ind` indicator), or the

@@ -94,9 +94,12 @@ default \code{"species_code"})
 \code{c("spawning", "rearing", "lake_rearing", "wetland_rearing")})
 }
 
-Indicator columns can be integer (\code{1} truthy, \code{0}/\code{NULL} falsy),
-text (\code{'true'}/\code{'t'}/\code{'1'} truthy, anything else falsy, case +
-whitespace insensitive), or boolean.
+An indicator column can be integer, text or boolean. A value counts when
+its text form, in any case and with spaces around it trimmed, is \code{true},
+\code{t} or \code{1}: integer \code{1}, boolean \code{TRUE}, \code{' T '}. Nothing else does, \code{NULL}
+and negative values included. Only spaces are trimmed, so text padded with
+a tab or a line break does not count, and neither does a \code{numeric} \code{1.0},
+whose text form is \code{1.0}.
 
 Sources in other shapes — bcfishpass's pre-2026-04-26 long format
 (\code{habitat_type} rows + \code{habitat_ind} indicator), or the

@@ -70,8 +70,8 @@ Each checkbox is one commit with its tick, unless a line says otherwise.
 
 ### 1d. #351, the overlay's docs
 
-- [ ] A live test of `.frs_truthy_sql()` over literal values, pinning what the docs will say: `'true'`, `' T '`, `'1'`, integer 1 and boolean TRUE count; a tab-padded `'true'`, a trailing newline, numeric `1.0`, `-1` and NULL do not.
-- [ ] Correct every copy of the sentence: the roxygen of `frs_habitat_overlay()`, the bullet in `NEWS.md` under 0.22.0, and the header comment of `tests/testthat/test-frs_habitat_overlay.R`. Search for "insensitive" to find any other.
+- [x] A live test of `.frs_truthy_sql()` over literal values, pinning what the docs will say: `'true'`, `' T '`, `'1'`, integer 1 and boolean TRUE count; a tab-padded `'true'`, a trailing newline, numeric `1.0`, `-1` and NULL do not.
+- [x] Correct every copy of the sentence: the roxygen of `frs_habitat_overlay()`, the bullet in `NEWS.md` under 0.22.0, and the header comment of `tests/testthat/test-frs_habitat_overlay.R`. Search for "insensitive" to find any other.
 
 ### 1e. #384, the timing
 
