@@ -97,3 +97,4 @@ mandate; the merge stays with me.
 - Phase 1: the re-list matched the frozen set (16 of 16, nothing closed or filed since). Patch applied, coverage check and public scan clean.
 - Phase 2: move 18's umbrella filed as #412; its member check reads #387 in batch 21, #407 in 24, #409 in 25. Moves 13 and 18 tick cleanly on a copy; `lanes` prints `FREE 13 18`.
 - Phase 3: `prwaits` prints nothing, so no row to open.
+- Code-check round 1: one finding, fixed. Batch 21 read link as the only taker of the three internals, and `knw_compare_rules()` in NewGraphEnvironment/knowledge takes `.frs_near_river_specs()`. The batch, #412 and #387 now say that internal folds only once that caller uses the export, filed as NewGraphEnvironment/knowledge#531. #412's body is ahead of the draft in `umbrella_18.md` by that sentence.
