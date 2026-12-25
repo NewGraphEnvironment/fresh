@@ -1,29 +1,37 @@
 # Walking FWA downstream: what `FWA_Downstream()` and the working table give a walk
 
-**Verified:** 2026-10-21 on local fwapg (`whse_basemapping`), BULK working table from `frs_network_segment()`; "Prefiltering the feature side" 2026-10-28 and "Existence walks" 2026-10-29, local fwapg with link's `fresh_default` barrier views; "GEOS" and the SKGT pair count re-verified 2026-11-24 · **Issues:** #259, #272, #281, #302, #324 · **Produced by:** `data-raw/near_river_check.R` (logs `data-raw/logs/near_river_259/`), probes in `planning/archive/2026-10-issue-259-near-river/` (findings and review rounds 1 to 6); `data-raw/network_features_prefilter.R` (logs `data-raw/logs/network_features_272/`), probes and mutation runs in `planning/archive/2026-10-issue-272-network-features-prefilter/`; `data-raw/network_features_exists.R` (logs `data-raw/logs/network_features_exists_281/`); `data-raw/network_features_answer_pairs.R` and `data-raw/docker_image_probe.sh` (logs `data-raw/logs/docker_rebuild_324/`).
+**Verified:** 2026-10-21 to 2026-12-24; each section says which of its figures were taken when, and from what · **Database:** local fwapg, PostgreSQL 17.5, PostGIS 3.5.2, GEOS 3.9.0 · **Issues:** #259, #272, #281, #302, #324, #399 · **Counts from:** `data-raw/fwa_downstream_counts_399.R`, in `data-raw/logs/fwa_downstream_399/`; its header lists what it does not derive.
 
 A downstream walk that joins rows with `FWA_Downstream()` and sorts them `wscode_ltree DESC, downstream_route_measure DESC` reads as one contiguous chain from the origin. It is not one, in five ways. `frs_near_river()` handles each; any new walk should too.
 
 ## `FWA_Downstream()` (11-argument body)
 
+**Verified:** 2026-12-24, sections `body`, `province` and `record` of the counts script; the installed body is saved as `fwa_downstream_body.sql` in the same folder. Where fresh passes blue lines and measures as well as codes it calls the 10-argument form, which only calls the 11-argument one, so all of this holds for both. Where it passes codes alone, as `frs_feature_index()` does, it calls the 4-argument form. That is another function with its own body: it has no blue line and no measure to test, and can differ from these on a side channel. This section does not describe it.
+
 - **Its `wscode_b = localcode_b AND wscode_a != wscode_b` branch never reads the origin's local code.** An origin with no local code is joined to the bottom row of every ancestor line, skipping the network between. Start a walk only from rows with a local code.
 - **Its local-code branch does not require a different blue line.** A row on the origin's own line whose local code is out of step with its measure is accepted though it lies upstream (BULK segment 17012154: measure 4,595 m, above an origin at 2,760 m). On one line, let the measure decide.
 - **Main-flow rows whose local code nests under a tributary's code** (`…415251.700137.023161` on the `…415251` line) are accepted as downstream of that tributary wherever they lie, so the path detours. 1 such row in BULK; 2,013 main-flow rows province-wide.
-- **The confluence is where the tributary's local code puts it**, not where the lines meet. A walk entering at the first returned row can differ from one entering at the nearest point either way (BULK: longer in most cases, shorter by 14 to 67 m in 6 of 2,462 sampled).
+- **The confluence is where the tributary's local code puts it**, not where the lines meet. A walk entering at the first returned row can differ from one entering at the nearest point either way (BULK: longer in most cases, shorter by 24 to 67 m in 6 of 2,462 sampled on 2026-10-21, `data-raw/logs/near_river_259/bulk_compare.csv`).
 - `subltree()` past the end of a code truncates rather than erroring, so mixed-depth comparisons do not fail.
 
 ## What the working table holds
 
+**Verified:** 2026-12-24, sections `bulk` and `province` of the counts script, on a BULK table `frs_network_segment()` built with no breaks (32,472 segments). An older jump of 17.8 km was not found again (below).
+
 - **`frs_network_segment()` keeps side-line rows with no local code and drops main-flow ones.** BULK: 2,426 rows with no local code, all side lines or `999.*` placeholders. Side channels: 238 of 358 edge-1100 rows in BULK, 50,280 of 83,642 province-wide (raw FWA).
-- **About a third of connectors are side lines** (BULK: 574 of 1,624 edge 1450), which a main-flow walk drops; the path jumps from a tributary's mouth to the river's centreline. All BULK connector rows lie wholly inside the polygon whose `waterbody_key` they carry.
-- **A group's table can leave and re-enter a river's course**, so a path jumps across a stretch outside the group (17.8 km in one BULK case). Gaps between consecutive path rows must be counted, not ignored.
+- **About a third of edge 1450 connectors are side lines** (BULK: 574 of 1,624), which a main-flow walk drops; the path jumps from a tributary's mouth to the river's centreline. The 3,227 BULK connector rows that carry a `waterbody_key` lie wholly inside the polygon with that key.
+- **A group's table can leave and re-enter a river's course**, so a path jumps across a stretch outside the group. Gaps between consecutive path rows must be counted, not ignored. In BULK the longest jump from a main line with a local code to its first row below is 1.2 km. This file used to give a 17.8 km jump in BULK. #259's planning notes put it down to a stretch outside the group and name no segment, and no such jump was found on this table. A walk started from a row with no local code is another possible cause, not shown: those jump up to 124 km here, because the function skips the network between (above), and `frs_near_river()` stopped starting from them after the figure was written.
 - **A tributary can meet its parent part-way along a row.** Count only the part of that row below the meeting point (`ST_LineLocatePoint()`).
 
 ## Prefiltering a walk by straight-line distance
 
+**Verified:** 2026-12-24, read against `frs_near_river()`'s statement, which does each thing described here. It holds no count.
+
 A `ST_DWithin(t.geom, o.geom, R)` prefilter is safe on a contiguous path (a dropped row is beyond R, and so is everything after it), but a jump can carry the path from a dropped row back within R. Checking the row directly above each kept row on its own line catches most cases; a dropped run that ends its line, or a row above that is out of step with its local code, escapes it. Walk each distance on its own so no answer depends on another's prefilter.
 
 ## Prefiltering the feature side
+
+**Verified:** 2026-10-28 for every timing, plan figure and segment count; 2026-12-24 for the pair counts and the blue lines with two wscodes (sections `pairs` and `province` of the counts script). The table's timings come from `data-raw/network_features_prefilter.R`. The plan figures (77,961 and 314 rows, 14.8 M rows removed) and the single runs quoted in the text rest on the planning notes in `planning/archive/2026-10-issue-272-network-features-prefilter/`. None was taken again on 2026-12-24, because the server was busy. link's `fresh_default` has been rebuilt since (SALR has 5,611 segments with a feature downstream in the anthropogenic view, against 6,183 then), so a rerun would time other tables. The script was repaired that day, and its old and new forms still give one answer (SALR, anthropogenic view).
 
 `frs_network_features(direction = "downstream", aoi = )` joins the AOI's segments to a
 feature table on `fwa_downstream()`. Against a province-wide feature table, the cost is
@@ -43,7 +51,7 @@ the segment's blue line with NULL codes. The wscode arm admits the AOI's own cod
 strict ancestors. The strict ancestors matter only where an answer reaches a code that is not
 one of the AOI's own. The answer pairs only they admit (a feature on neither an AOI blue line
 nor an AOI code; every 25th FWA segment as features, `include_equivalents = FALSE`) are 0 in
-CHWK, SAHD and UPET, 22 of 40,495 in SKGT (re-derived 2026-11-24 by `data-raw/network_features_answer_pairs.R`, #302), and 1.00 M of 1.05 M in UTRE. So a test that cuts
+CHWK, SAHD and UPET, 22 of 40,495 in SKGT (`data-raw/network_features_answer_pairs.R` gives the same), and 1.00 M of 1.05 M in UTRE. So a test that cuts
 an arm, or the wscode arm back to the AOI's own codes, needs a group and a feature table that
 reach it: the local live test uses SKGT, plus NULL-coded copies of SKGT segments.
 
@@ -95,6 +103,8 @@ The per-side code columns are parameters. `blue_line_key`, `downstream_route_mea
 
 ## Existence walks
 
+**Verified:** 2026-10-29 for every timing, plan figure and segment count, from `data-raw/network_features_exists.R` (`data-raw/logs/network_features_exists_281/`). None was taken again on 2026-12-24, for the reasons the section above gives. On that day seven of the repaired script's eight forms gave one answer (SALR, bull trout view); the eighth, `exists_base_sql`, was not run. `frs_network_features()` has read its results without sf since 0.58.0 (#244), so the end-to-end times below are of the earlier read.
+
 `frs_network_features(result = "exists")` answers whether a segment has any feature
 downstream (or upstream) without building the arrays. It is the array walk's own join,
 reduced to `SELECT DISTINCT` segment ids, on the same scope and prefilter. Its segments are
@@ -127,4 +137,6 @@ Postgres replaces an unread `array_agg` output with `NULL`. To time the arrays, 
 
 ## GEOS
 
-GEOS 3.9.0 (the local fwapg's image up to 2026-11) returns `LINESTRING EMPTY` for the intersection of an exactly vertical line with a box that `ST_Contains()` says holds it. The first measurement saw it at x = 1000 and not at x = 1500; `data-raw/docker_image_probe.sh` (2026-11-24, #324) sees it at both, so do not rely on which x it spares. GEOS 3.11.1, 3.12.2 and 3.13.1 return the line (measured on arm64), and `docker/` now pins a GEOS 3.13.1 image (`17-3.6.1-trixie`).
+**Verified:** 2026-11-24, `data-raw/docker_image_probe.sh` (`data-raw/logs/docker_rebuild_324/`).
+
+GEOS 3.9.0 (the local fwapg's, above) returns `LINESTRING EMPTY` for the intersection of an exactly vertical line with a box that `ST_Contains()` says holds it. The first measurement saw it at x = 1000 and not at x = 1500; `data-raw/docker_image_probe.sh` (2026-11-24, #324) sees it at both, so do not rely on which x it spares. GEOS 3.11.1, 3.12.2 and 3.13.1 return the line (measured on arm64), and `docker/` now pins a GEOS 3.13.1 image (`17-3.6.1-trixie`).

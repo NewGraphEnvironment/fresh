@@ -26,7 +26,13 @@ which is carried through to \code{to}; a table without it is refused before
 anything is written.}
 
 \item{features}{Character. Schema-qualified feature table
-(from \code{\link[=frs_feature_find]{frs_feature_find()}}).}
+(from \code{\link[=frs_feature_find]{frs_feature_find()}}), which is only read. When it carries neither
+\code{wscode_ltree} nor \code{localcode_ltree}, as \code{\link[=frs_feature_find]{frs_feature_find()}} writes it,
+each feature takes the codes of the stream segment it lies on. A feature
+that lies on no segment (one past the top of its line, say), or on one
+with no local code (many side channels), is matched on its own blue line
+only, and a message counts both. A table with one of the two columns is
+refused.}
 
 \item{direction}{Character. \code{"downstream"} (features between segment
 and ocean) or \code{"upstream"} (features above segment). Default
@@ -36,8 +42,12 @@ and ocean) or \code{"upstream"} (features above segment). Default
 \code{"id_segment"}.}
 
 \item{col_feature_id}{Character. Feature ID column. Default
-\code{"feature_id"}. If the feature table has no ID column, uses
-row position.}
+\code{"feature_id"}. If you leave it out and the feature table has no
+\code{feature_id}, the row's position in the table stands in for it: its
+PostgreSQL \code{ctid} as text, such as \verb{(0,1)}, which holds only until the
+table is next written to. A view has no such position, and a partitioned
+or inherited table can repeat one, so those are refused. A column you
+name and the table lacks is refused too.}
 
 \item{to}{Character. Output table name. Default
 \verb{<schema>.feature_index}, where the schema is \code{getOption("fresh.schema_working", "working")}.}
@@ -94,12 +104,13 @@ DBI::dbGetQuery(conn, "
   WHERE array_length(i.features_dnstr, 1) > 0
   LIMIT 10")
 
-# Fish observations upstream of each segment
+# Fish observations upstream of each segment, from the table
+# frs_feature_find() writes when it is given `col_id`
 frs_feature_index(conn,
   segments = "fresh.streams",
   features = "working.features_fish_obs",
   direction = "upstream",
-  col_feature_id = "fish_observation_point_id",
+  col_feature_id = "feature_id",
   to = "working.fish_obs_upstr")
 
 DBI::dbDisconnect(conn)

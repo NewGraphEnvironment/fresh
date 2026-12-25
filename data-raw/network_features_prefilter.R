@@ -6,8 +6,10 @@
 # environment with frs_db_query() replaced by a capture, so the SQL v0.44.0
 # sends is run as text. New form: this source tree, with .frs_db_execute()
 # passed through and timed (the temp table's DDL) except for the DROP, and
-# frs_db_query() captured, so the walk runs against the still-present temp
-# table; the script drops it after. Both forms are digested by the same SQL
+# .frs_db_get() captured, so the walk runs against the still-present temp
+# table; the script drops it after. The two forms read through different
+# functions: v0.44.0 through frs_db_query(), this tree through .frs_db_get()
+# since #244. Both forms are digested by the same SQL
 # (link#261's digest_sql: md5 of `id:array` in the walk's own order, and with
 # each array sorted). The sorted digests must agree; the ordered ones may not,
 # because the new form breaks ties on the feature id.
@@ -27,7 +29,8 @@
 #
 # Local fwapg only, through the FRESH_PG* variables (tests/testthat/helper-db.R
 # defaults: the docker/ container), never frs_db_conn(). Refuses to start when
-# another client backend is active.
+# another client backend is active; NF272_ALLOW_OTHERS=1 skips that refusal,
+# for a smoke run only.
 #
 # Usage (from the fresh repo root):
 #   Rscript data-raw/network_features_prefilter.R [WSG ...]
@@ -89,7 +92,9 @@ others <- function() {
      WHERE datname = current_database() AND state <> 'idle'
        AND pid <> pg_backend_pid() AND backend_type = 'client backend'")$n
 }
-if (others() > 0L) stop("REFUSE: another client backend is active", call. = FALSE)
+if (others() > 0L && !identical(Sys.getenv("NF272_ALLOW_OTHERS"), "1")) {
+  stop("REFUSE: another client backend is active", call. = FALSE)
+}
 
 # The old function, captured
 old_env <- new.env(parent = asNamespace("fresh"))
@@ -136,8 +141,8 @@ new_sql <- function(segments, features, aoi) {
       ddl_secs <<- ddl_secs + as.numeric(difftime(Sys.time(), t0, units = "secs"))
       n
     },
-    frs_db_query = function(conn, query) {
-      walk <<- query
+    .frs_db_get = function(conn, sql) {
+      walk <<- sql
       data.frame(id_segment = integer(), feature_ids = character())
     },
     .package = "fresh"
