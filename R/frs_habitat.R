@@ -1209,6 +1209,21 @@ frs_habitat_access <- function(conn, table, threshold,
 #' Each species gets its own output table because break points modify segment
 #' geometry.
 #'
+#' @section Lake rearing:
+#' `<sp>_lake_rearing` is TRUE on an accessible segment inside a lake or
+#' reservoir of at least the `lake_ha_min` hectares of the species' first rear
+#' rule with `waterbody_type: L` (any size where that rule sets none), whatever
+#' the stream's width. That is what [frs_habitat_classify()] marks
+#' `lake_rearing`. `habitat_type` is `<SP>_LAKE_REARING` where such a segment
+#' is neither spawning nor rearing.
+#'
+#' It is not filtered by connection to spawning: this function runs no
+#' connectivity check, for any habitat type, so a rule's `requires_connected`
+#' has no effect here. [frs_habitat()] runs those checks. A species with no L
+#' rule, or `params_sp` loaded with `rules_yaml = NULL`, gets the column with
+#' nothing set; a species with no rear ranges gets no rearing or lake rearing
+#' column, even with an L rule.
+#'
 #' @param conn A [DBI::DBIConnection-class] object (from [frs_db_conn()]).
 #' @param species_code Character. Uppercase species code (e.g. `"CO"`, `"BT"`).
 #' @param base_tbl Character. Schema-qualified base table with the enriched
@@ -1306,10 +1321,18 @@ frs_habitat_species <- function(conn, species_code, base_tbl, breaks,
       ranges = params_sp$ranges$rear[cols_rear],
       where = "accessible IS TRUE")
 
-    frs_classify(conn, to, label = paste0(sp, "_lake_rearing"),
-      ranges = list(channel_width = params_sp$ranges$rear$channel_width),
-      where = paste0("accessible IS TRUE AND waterbody_key IN ",
-                     "(SELECT waterbody_key FROM whse_basemapping.fwa_lakes_poly)"))
+    # By the L rule's polygons and floor, as frs_habitat_classify() marks it
+    # (fresh#330, fresh#362). frs_classify() needs a range, which this has not.
+    lake_label <- paste0(sp, "_lake_rearing")
+    .frs_db_execute(conn, sprintf(
+      "ALTER TABLE %s ADD COLUMN IF NOT EXISTS %s boolean DEFAULT NULL",
+      to, lake_label))
+    lake_rule <- .frs_find_waterbody_rule(params_sp[["rules"]][["rear"]], "L")
+    if (!is.null(lake_rule)) {
+      .frs_db_execute(conn, sprintf(
+        "UPDATE %s s SET %s = TRUE WHERE s.accessible IS TRUE AND %s",
+        to, lake_label, .frs_waterbody_pred(lake_rule, "L")))
+    }
   }
 
   # -- Categorize --------------------------------------------------------------

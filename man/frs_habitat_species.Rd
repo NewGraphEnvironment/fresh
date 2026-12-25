@@ -49,6 +49,23 @@ classify spawning, rearing, and lake rearing habitat for a single species.
 Each species gets its own output table because break points modify segment
 geometry.
 }
+\section{Lake rearing}{
+
+\verb{<sp>_lake_rearing} is TRUE on an accessible segment inside a lake or
+reservoir of at least the \code{lake_ha_min} hectares of the species' first rear
+rule with \code{waterbody_type: L} (any size where that rule sets none), whatever
+the stream's width. That is what \code{\link[=frs_habitat_classify]{frs_habitat_classify()}} marks
+\code{lake_rearing}. \code{habitat_type} is \verb{<SP>_LAKE_REARING} where such a segment
+is neither spawning nor rearing.
+
+It is not filtered by connection to spawning: this function runs no
+connectivity check, for any habitat type, so a rule's \code{requires_connected}
+has no effect here. \code{\link[=frs_habitat]{frs_habitat()}} runs those checks. A species with no L
+rule, or \code{params_sp} loaded with \code{rules_yaml = NULL}, gets the column with
+nothing set; a species with no rear ranges gets no rearing or lake rearing
+column, even with an L rule.
+}
+
 \examples{
 \dontrun{
 conn <- frs_db_conn()
