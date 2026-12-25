@@ -109,7 +109,7 @@ To work on the database that is already there, run Compose from the checkout tha
 docker inspect -f '{{ index .Config.Labels "com.docker.compose.project.working_dir" }}' fresh-db
 ```
 
-To start another database from the second checkout, set every export in "A second instance" first. `COMPOSE_PROJECT_NAME` alone is not enough: the container name and the port are still the first database's. The names and port in that section are examples, the same in every checkout, so if an instance already uses them (`docker ps -a` lists the containers), choose others.
+To start another database from the second checkout, set every export in "A second instance" first. `COMPOSE_PROJECT_NAME` alone is not enough: the container name and the port are still the first database's. The names, port and data directory in that section are examples, the same in every checkout, so if an instance already uses them (`docker ps -a` lists the containers), choose others. Two databases must never share a data directory: it can corrupt the data.
 
 `docker compose config` prints the project, container, image and directories a command would use, and starts nothing.
 
