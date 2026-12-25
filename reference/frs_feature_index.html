@@ -84,7 +84,13 @@ anything is written.</p></dd>
 
 <dt id="arg-features">features<a class="anchor" aria-label="anchor" href="#arg-features"></a></dt>
 <dd><p>Character. Schema-qualified feature table
-(from <code><a href="frs_feature_find.html">frs_feature_find()</a></code>).</p></dd>
+(from <code><a href="frs_feature_find.html">frs_feature_find()</a></code>), which is only read. When it carries neither
+<code>wscode_ltree</code> nor <code>localcode_ltree</code>, as <code><a href="frs_feature_find.html">frs_feature_find()</a></code> writes it,
+each feature takes the codes of the stream segment it lies on. A feature
+that lies on no segment (one past the top of its line, say), or on one
+with no local code (many side channels), is matched on its own blue line
+only, and a message counts both. A table with one of the two columns is
+refused.</p></dd>
 
 
 <dt id="arg-direction">direction<a class="anchor" aria-label="anchor" href="#arg-direction"></a></dt>
@@ -100,8 +106,12 @@ and ocean) or <code>"upstream"</code> (features above segment). Default
 
 <dt id="arg-col-feature-id">col_feature_id<a class="anchor" aria-label="anchor" href="#arg-col-feature-id"></a></dt>
 <dd><p>Character. Feature ID column. Default
-<code>"feature_id"</code>. If the feature table has no ID column, uses
-row position.</p></dd>
+<code>"feature_id"</code>. If you leave it out and the feature table has no
+<code>feature_id</code>, the row's position in the table stands in for it: its
+PostgreSQL <code>ctid</code> as text, such as <code>(0,1)</code>, which holds only until the
+table is next written to. A view has no such position, and a partitioned
+or inherited table can repeat one, so those are refused. A column you
+name and the table lacks is refused too.</p></dd>
 
 
 <dt id="arg-to">to<a class="anchor" aria-label="anchor" href="#arg-to"></a></dt>
@@ -193,12 +203,13 @@ watershed group, so a table holding several groups (a persisted
 <span class="r-in"><span><span class="st">  WHERE array_length(i.features_dnstr, 1) &gt; 0</span></span></span>
 <span class="r-in"><span><span class="st">  LIMIT 10"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Fish observations upstream of each segment</span></span></span>
+<span class="r-in"><span><span class="co"># Fish observations upstream of each segment, from the table</span></span></span>
+<span class="r-in"><span><span class="co"># frs_feature_find() writes when it is given `col_id`</span></span></span>
 <span class="r-in"><span><span class="fu">frs_feature_index</span><span class="op">(</span><span class="va">conn</span>,</span></span>
 <span class="r-in"><span>  segments <span class="op">=</span> <span class="st">"fresh.streams"</span>,</span></span>
 <span class="r-in"><span>  features <span class="op">=</span> <span class="st">"working.features_fish_obs"</span>,</span></span>
 <span class="r-in"><span>  direction <span class="op">=</span> <span class="st">"upstream"</span>,</span></span>
-<span class="r-in"><span>  col_feature_id <span class="op">=</span> <span class="st">"fish_observation_point_id"</span>,</span></span>
+<span class="r-in"><span>  col_feature_id <span class="op">=</span> <span class="st">"feature_id"</span>,</span></span>
 <span class="r-in"><span>  to <span class="op">=</span> <span class="st">"working.fish_obs_upstr"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">DBI</span><span class="fu">::</span><span class="fu"><a href="https://dbi.r-dbi.org/reference/dbDisconnect.html" class="external-link">dbDisconnect</a></span><span class="op">(</span><span class="va">conn</span><span class="op">)</span></span></span>

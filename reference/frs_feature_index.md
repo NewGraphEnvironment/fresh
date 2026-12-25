@@ -40,7 +40,15 @@ frs_feature_index(
 - features:
 
   Character. Schema-qualified feature table (from
-  [`frs_feature_find()`](https://newgraphenvironment.github.io/fresh/reference/frs_feature_find.md)).
+  [`frs_feature_find()`](https://newgraphenvironment.github.io/fresh/reference/frs_feature_find.md)),
+  which is only read. When it carries neither `wscode_ltree` nor
+  `localcode_ltree`, as
+  [`frs_feature_find()`](https://newgraphenvironment.github.io/fresh/reference/frs_feature_find.md)
+  writes it, each feature takes the codes of the stream segment it lies
+  on. A feature that lies on no segment (one past the top of its line,
+  say), or on one with no local code (many side channels), is matched on
+  its own blue line only, and a message counts both. A table with one of
+  the two columns is refused.
 
 - direction:
 
@@ -53,8 +61,13 @@ frs_feature_index(
 
 - col_feature_id:
 
-  Character. Feature ID column. Default `"feature_id"`. If the feature
-  table has no ID column, uses row position.
+  Character. Feature ID column. Default `"feature_id"`. If you leave it
+  out and the feature table has no `feature_id`, the row's position in
+  the table stands in for it: its PostgreSQL `ctid` as text, such as
+  `(0,1)`, which holds only until the table is next written to. A view
+  has no such position, and a partitioned or inherited table can repeat
+  one, so those are refused. A column you name and the table lacks is
+  refused too.
 
 - to:
 
@@ -147,12 +160,13 @@ DBI::dbGetQuery(conn, "
   WHERE array_length(i.features_dnstr, 1) > 0
   LIMIT 10")
 
-# Fish observations upstream of each segment
+# Fish observations upstream of each segment, from the table
+# frs_feature_find() writes when it is given `col_id`
 frs_feature_index(conn,
   segments = "fresh.streams",
   features = "working.features_fish_obs",
   direction = "upstream",
-  col_feature_id = "fish_observation_point_id",
+  col_feature_id = "feature_id",
   to = "working.fish_obs_upstr")
 
 DBI::dbDisconnect(conn)
