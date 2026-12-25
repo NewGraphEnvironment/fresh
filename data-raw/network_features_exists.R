@@ -127,8 +127,8 @@ captured_sql <- function(view, aoi, tmp, result = NULL) {
     do.call(frs_network_features, args),
     .frs_walk_scope = function(conn, tmp, ...) their_tmp <<- tmp,
     .frs_db_execute = function(conn, sql) 0L,
-    frs_db_query = function(conn, query) {
-      walk <<- query
+    .frs_db_get = function(conn, sql) {
+      walk <<- sql
       data.frame(id_segment = integer(), feature_ids = character())
     },
     .package = "fresh"

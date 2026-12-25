@@ -1,0 +1,5 @@
+wsg	features	form	rep	segments_out	ddl_seconds	walk_seconds	seconds	timed_out	d_order	d_set	others_active	measured_utc
+SALR	barriers_anthropogenic_unified	old	1	5611	NA	17.996	17.996	FALSE	a187b7db3b7b92f6b7fe5e4c85cf40bd	559f25ec6e8ba30f49d32abb70fccc05	6	2026-12-24T16:19:32Z
+SALR	barriers_anthropogenic_unified	new	2	5611	3.324	0.814	4.138	FALSE	a187b7db3b7b92f6b7fe5e4c85cf40bd	559f25ec6e8ba30f49d32abb70fccc05	6	2026-12-24T16:19:36Z
+SALR	barriers_anthropogenic_unified	new	3	5611	3.339	0.909	4.248	FALSE	a187b7db3b7b92f6b7fe5e4c85cf40bd	559f25ec6e8ba30f49d32abb70fccc05	6	2026-12-24T16:19:41Z
+SALR	barriers_anthropogenic_unified	old	4	5611	NA	4.196	4.196	FALSE	a187b7db3b7b92f6b7fe5e4c85cf40bd	559f25ec6e8ba30f49d32abb70fccc05	5	2026-12-24T16:19:45Z
