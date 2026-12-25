@@ -108,7 +108,7 @@ Each checkbox is one commit with its tick, unless a line says otherwise.
 - [x] Tests pass, by a logged summary in which the new live tests ran and were not skipped. Split the suite by file into several processes run side by side: its table names are per run, so they do not collide. Add up the counts and check that every file ran once. Timings (1e) never run beside it.
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
