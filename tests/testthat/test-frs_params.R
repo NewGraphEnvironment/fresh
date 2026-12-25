@@ -1264,7 +1264,7 @@ test_that(".frs_load_rules accepts one connected distance on several spawn rules
   # A connected rule beside one that is not.
   expect_no_error(.frs_load_rules(.spawn_rules_file(
     "thresholds: true", c(rc, paste0(d, "3000")))))
-  # Every rules file in use.
+  # The bundled file, and the three of the 0.41.0 predicates fixture.
   files <- c(system.file("extdata", "parameters_habitat_rules.yaml",
                          package = "fresh"),
              list.files(test_path("fixtures", "predicates_0410"), "[.]yaml$",

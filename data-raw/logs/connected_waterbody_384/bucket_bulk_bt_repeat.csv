@@ -1,0 +1,13 @@
+"run","column","statement","secs","others","load1"
+1,"lake_rearing","keys insert 1",0.036,2,11.56
+1,"lake_rearing","keys insert 2",2.514,3,11.56
+1,"lake_rearing","keys insert 3",0.034,1,11.76
+1,"wetland_rearing","keys insert 1",0.045,1,11.76
+1,"wetland_rearing","keys insert 2",0.084,1,11.76
+1,"wetland_rearing","keys insert 3",0.024,1,11.53
+2,"lake_rearing","keys insert 1",0.032,1,13.98
+2,"lake_rearing","keys insert 2",0.042,1,13.98
+2,"lake_rearing","keys insert 3",0.03,0,13.98
+2,"wetland_rearing","keys insert 1",0.047,1,13.82
+2,"wetland_rearing","keys insert 2",0.075,1,13.82
+2,"wetland_rearing","keys insert 3",0.026,1,13.82

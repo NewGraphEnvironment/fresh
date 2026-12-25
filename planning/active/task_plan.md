@@ -40,7 +40,7 @@ Each checkbox is one commit with its tick, unless a line says otherwise.
 - [x] Before building: the backlog's members re-check for batch 11, as /planning-init step 4 gives it. On any answer but free, build nothing of this batch: write it under `## Open decisions` and stop.
 - [x] Read #355's body for a dated `### Answered at the plan gate` subsection. Record the answer to decision 1 under `## Decided at the gate` and move it out of `## Open decisions` (the heading goes with it). Unanswered, take its `If not answered:` line and say so in the pull request body.
 - [x] Before building: a local database built by `docker/` answers (`docker/README.md`, "Restart after stop"), and the test session points at it, proved by a query. Live tests that skip prove nothing here. If it cannot be started, build what needs no database, leave the rest unticked and say so.
-- [ ] Record the "before" of link's suite against fresh `main` now, from its own temporary library, on the local database. Start from link's `data-raw/logs/kokanee_connect_636/link_suite.R`, run from a detached worktree of link so its output does not land in link's tree. Record link's commit; the branch run in Phase 3 uses the same one. *(review)*
+- [x] Record the "before" of link's suite against fresh `main` now, from its own temporary library, on the local database. Start from link's `data-raw/logs/kokanee_connect_636/link_suite.R`, run from a detached worktree of link so its output does not land in link's tree. Record link's commit; the branch run in Phase 3 uses the same one. *(review)*
 
 ### 1a. #352, the loader
 

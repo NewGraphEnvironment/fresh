@@ -279,8 +279,9 @@ A table its owner keyed on other columns keeps that key and gets neither: link's
 tables carry their primary key, and fresh builds no index on a table link maintains. A table
 that already holds duplicate keys is refused on every write, with the query that
 lists them. A row with a NULL in a key column is not constrained. A whole-group write from
-a table with no `linear_feature_id` into a target that has it used to write such rows (all 9
-of 9 on a synthetic network, an append included); it is refused since #353.
+a table with no `linear_feature_id` into a target that has it used to write such rows, unless the
+target was a habitat table with the route measures, which already refused it (all 9 of 9 on a
+synthetic network, an append included); it is refused for every target since #353.
 
 ## Two things that make a persisted streams table unforgiving
 
