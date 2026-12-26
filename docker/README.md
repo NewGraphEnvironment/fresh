@@ -103,8 +103,17 @@ The database is published on port 5432 of 127.0.0.1, so only the machine it runs
 
 1. Bring the checkout up to date.
 2. If `FRESH_DB_PORT` holds an address (`127.0.0.1:5432`), in `docker/.env` or the shell, make it a bare port or drop it. Compose refuses the file until you do, for every command. Keep this order: under the old file a bare port is published on every interface.
-3. Run `docker compose config` and read the port entry.
-4. Run `docker compose up -d db`, which recreates the container on whatever image and data directory `docker/.env` names, as `run --rm loader` also would.
+3. Run `docker compose config` and read three lines of the `db` service: the port entry, `image:` and the volume's `source:`. The last two must match the container you have, which these print:
+
+   ```bash
+   docker inspect -f '{{.Config.Image}}' fresh-db
+   docker inspect -f '{{range .Mounts}}{{.Source}}{{end}}' fresh-db
+   ```
+
+   With no `FRESH_DB_IMAGE` set, the image is this file's default, so a database built on an older one would be moved to it. If the image differs, set `FRESH_DB_IMAGE` as "Image" says before going on. If the directory differs, you are in the wrong checkout or `FRESH_DB_DATA` is missing.
+4. Run `docker compose up -d db`, which recreates the container on what step 3 showed. `run --rm loader` would recreate it too.
+
+These steps act on one instance. For each other one (`docker ps -a` lists the containers), repeat them with that instance's exports set (see "A second instance") and its container name in place of `fresh-db`, or remove it.
 
 Anyone who connected from another machine then needs `FRESH_DB_BIND`, after the login is changed.
 
