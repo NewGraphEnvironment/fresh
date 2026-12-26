@@ -66,3 +66,7 @@ Member: #409, docker compose publishes the database on every interface; bind it 
 - **`0.0.0.0` is not IPv4 only everywhere** (corrects the plan review's item 4). Measured with a throwaway container on Docker Desktop for Mac (Engine 20.10.23): a `0.0.0.0::81` publish and a bare publish each accept on `127.0.0.1` and `::1`; a `127.0.0.1::82` publish accepts on `127.0.0.1` and refuses `::1`. The README says "every IPv4 interface and, with Docker Desktop for Mac, over IPv6 too".
 - **Docker's port-publishing page:** Engine releases older than 28.0.0 let hosts on the same L2 segment reach ports published to localhost. In the README.
 - **Renders (Compose 2.15.1, scratch copy, no `.env`):** default and second instance give one entry on 127.0.0.1 (5432, 5433); `FRESH_DB_BIND=0.0.0.0` gives 0.0.0.0; an address in `FRESH_DB_PORT` is refused ("too many colons in address"); an override's `ports:` entry is added beside ours, with no `host_ip`, `!override` included; an override's `environment:` for `db` and `loader` replaces the login.
+
+## Compose overrides and the new default (code-check round 4, 2026-12-26)
+
+An override's `ports:` entry is appended to the base file's. Before this change an override with the same host port rendered as one entry; with `host_ip: 127.0.0.1` in the base it renders as two, and a container holding both fails to start (`bind: address already in use`, measured with a throwaway `docker run`). Upgrade step 3 must require exactly one port entry.

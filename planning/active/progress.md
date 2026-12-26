@@ -100,3 +100,11 @@ mandate; the merge stays with me.
 - Touched test files pass against the local fwapg (no failures, errors or skips)
 - Phase 2 (#407): the live lake test now drives `frs_habitat_classify()` alone; breaking `.frs_waterbody_pred()` to read only the first polygon table drops the reservoir's segment (got 2, 5 for 2, 4, 5), restored. `frs_habitat_species()`, `frs_habitat_partition()` and `.frs_thr_label()` removed; habitat, predicate and table-name tests pass
 - Phase 3 (#409): port published on 127.0.0.1 by default (`FRESH_DB_BIND`), header, README and NEWS; renders in findings
+
+### Phase 4, in progress (2026-12-26)
+
+- Reach check: of 25 entry points, only `frs_habitat_classify` and `frs_habitat_models` changed, and only `.frs_habitat_models` is on main alone.
+- `pkgdown::check_pkgdown()` clean; lints 2347 on main, 2325 on the branch (the one new-by-text line is a continuation in the rewritten lake test).
+- `/code-check branch`: rounds 1 to 3 fixed (46b4f771, f9137653, 0aef5534, header reflow 85a36f46). Round 4 (`review-round4.md`) has one finding **not yet fixed**: a `ports:` entry in a compose override on the same host port is added beside the loopback one and the container then fails to start, so the README sentence about it and upgrade step 3 are wrong.
+- fresh's suite on main: 1041 tests, 1 failed, 0 errors, 7 skipped; the branch side and link's suite on both are still running.
+- Still to do: round 4 fix, link compare and its doctored-regression test, fresh suite compare, `R CMD check`, further review rounds, verdict, archive, PR.
