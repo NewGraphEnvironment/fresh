@@ -71,13 +71,13 @@ Checks render with `docker compose config` in a scratch copy of `docker/` that h
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] Every existing database, by its owner: bring its checkout up to date first; cut an address in `FRESH_DB_PORT` (in `docker/.env`) to its port number; remove a `ports:` entry of its own from an override file; see one loopback port entry on the port its clients use; then recreate the container while nothing is running on it, and confirm the published port is on 127.0.0.1 only
+- [ ] Every existing database, by its owner: bring its checkout up to date first; cut an address in `FRESH_DB_PORT` (in `docker/.env`) to its port number; remove a `ports:` entry of its own from an override file; see one loopback port entry on the port its clients use, and the image and data directory of the running container; then recreate the container while nothing is running on it, and confirm the published port is on 127.0.0.1 only
 
 ## Validation
 
 - [x] Tests pass
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 Verification: Phase 1 by the fresh suite, the changed link-tests script run on real and doctored results, and link's suite on both freshes; Phase 2 by the rewritten live test seen to fail and pass, `R CMD check` and `check_pkgdown()`; Phase 3 by the rendered port entries.
