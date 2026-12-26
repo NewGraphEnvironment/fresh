@@ -93,7 +93,20 @@ frs_habitat(conn, "ADMS", falls = "working.falls")
 
 ## Ports
 
-The database listens on 5432 unless `FRESH_DB_PORT` says otherwise (see "A second instance").
+The database is published on port 5432 of 127.0.0.1, so only the machine it runs on can reach it. `FRESH_DB_PORT` names another port (see "A second instance"), as a bare number, and `FRESH_DB_BIND` another address. `FRESH_DB_BIND=0.0.0.0` opens it to the network, on every IPv4 interface and, with Docker Desktop for Mac, over IPv6 too. Set either in the shell or in `docker/.env` (gitignored). Docker Engine older than 28.0.0 also lets other hosts on the same network segment reach a port published to 127.0.0.1 ([Docker's port publishing page](https://docs.docker.com/engine/network/port-publishing/)).
+
+**Change the login before opening the port.** `postgres` / `postgres` is written in `docker-compose.yml`, which is public. `POSTGRES_PASSWORD` is read only when the data directory is empty, so change an existing database's with `ALTER ROLE postgres PASSWORD '...'`, and give the loader's `PGPASSWORD` and `DATABASE_URL` the same value (the loader prints `DATABASE_URL`, password included). Put the new values in `docker/docker-compose.override.yml` (gitignored), as `environment:` for both `db` and `loader`, never in the tracked file. A second instance whose `COMPOSE_FILE` leaves that file out takes them in one of the files it names.
+
+**Do not add a `ports:` entry in an override file.** Compose adds it beside the one here rather than replacing it, and one with no address (`"5432:5432"`) publishes on every interface. Use the two variables. `docker compose config` shows the port entries a command would use.
+
+**A container that already exists keeps the port it was created with.** A database made before this file bound the port to 127.0.0.1 is published as it was until its container is recreated, on every interface unless `FRESH_DB_PORT` held an address; starting the old container does not change that. From the checkout that started it (see "A second checkout"), with nothing running on it:
+
+1. Bring the checkout up to date.
+2. If `FRESH_DB_PORT` holds an address (`127.0.0.1:5432`), in `docker/.env` or the shell, make it a bare port or drop it. Compose refuses the file until you do, for every command. Keep this order: under the old file a bare port is published on every interface.
+3. Run `docker compose config` and read the port entry.
+4. Run `docker compose up -d db`, which recreates the container on whatever image and data directory `docker/.env` names, as `run --rm loader` also would.
+
+Anyone who connected from another machine then needs `FRESH_DB_BIND`, after the login is changed.
 
 ## A second checkout
 
@@ -115,13 +128,13 @@ To start another database from the second checkout, set every export in "A secon
 
 ## A second instance
 
-To build or try a database beside the one you use (a new image, a rebuild from current fwapg), give the second its own compose project, container name, port and data directory, and name its image. The defaults are the first instance's. Exported, `COMPOSE_PROJECT_NAME` and `COMPOSE_FILE` keep every later `docker compose` in that shell on the second and its files (without the project name, the project is named after this directory and addresses the first; with no files named, Compose also merges a `docker-compose.override.yml` here, which on a host that keeps one can name the first instance's volume; and a command given fewer files than the `up` recreates the db from them). `FRESH_DB_IMAGE` is exported because a `docker/.env` holding the first instance on an older image is read by every project in this directory, and only an exported variable outranks it:
+To build or try a database beside the one you use (a new image, a rebuild from current fwapg), give the second its own compose project, container name, port and data directory, and name its image. The defaults are the first instance's. Exported, `COMPOSE_PROJECT_NAME` and `COMPOSE_FILE` keep every later `docker compose` in that shell on the second and its files (without the project name, the project is named after this directory and addresses the first; with no files named, Compose also merges a `docker-compose.override.yml` here, which on a host that keeps one can name the first instance's volume; and a command given fewer files than the `up` recreates the db from them). `FRESH_DB_IMAGE` and `FRESH_DB_BIND` are exported because a `docker/.env` holding the first instance on an older image, or open to the network, is read by every project in this directory, and only an exported variable outranks it:
 
 ```bash
 cd docker
 export COMPOSE_PROJECT_NAME=fresh-2 COMPOSE_FILE=docker-compose.yml:/path/to/second.yml \
   FRESH_DB_IMAGE=imresamu/postgis:17-3.6.1-trixie FRESH_DB_CONTAINER=fresh-db-2 \
-  FRESH_DB_PORT=5433 FRESH_DB_DATA=./postgres-data-2 FWAPG_DIR=/path/to/fwapg
+  FRESH_DB_BIND=127.0.0.1 FRESH_DB_PORT=5433 FRESH_DB_DATA=./postgres-data-2 FWAPG_DIR=/path/to/fwapg
 docker compose up -d --wait db
 docker compose run --rm --name fresh-loader-2 loader
 ```
@@ -131,7 +144,7 @@ docker compose run --rm --name fresh-loader-2 loader
 ```bash
 docker compose down
 rm -rf postgres-data-2
-unset COMPOSE_PROJECT_NAME COMPOSE_FILE FRESH_DB_IMAGE FRESH_DB_CONTAINER FRESH_DB_PORT FRESH_DB_DATA FWAPG_DIR
+unset COMPOSE_PROJECT_NAME COMPOSE_FILE FRESH_DB_IMAGE FRESH_DB_CONTAINER FRESH_DB_BIND FRESH_DB_PORT FRESH_DB_DATA FWAPG_DIR
 ```
 
 Point `FWAPG_DIR` at an fwapg checkout that is current, by absolute path. Both instances share the machine's memory, so size the second with a `command:` override, the `second.yml` in `COMPOSE_FILE` (see `tuning.md`; `data-raw/logs/docker_rebuild_324/second.yml` is the one #324's load used, sized for the loader alone, one session). To run on the base file's memory, set `COMPOSE_FILE=docker-compose.yml`, never leave it unset. `postgres-data*/` is gitignored.

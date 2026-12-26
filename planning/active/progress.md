@@ -99,3 +99,4 @@ mandate; the merge stays with me.
 - Phase 1 (#387): `.frs_habitat_models()` folded into the export; list and contract test removed; list comparison removed from the link-tests script and workflow; `.frs_near_river_specs()` kept (knowledge still takes it, read 2026-12-26), follow-up #414
 - Touched test files pass against the local fwapg (no failures, errors or skips)
 - Phase 2 (#407): the live lake test now drives `frs_habitat_classify()` alone; breaking `.frs_waterbody_pred()` to read only the first polygon table drops the reservoir's segment (got 2, 5 for 2, 4, 5), restored. `frs_habitat_species()`, `frs_habitat_partition()` and `.frs_thr_label()` removed; habitat, predicate and table-name tests pass
+- Phase 3 (#409): port published on 127.0.0.1 by default (`FRESH_DB_BIND`), header, README and NEWS; renders in findings

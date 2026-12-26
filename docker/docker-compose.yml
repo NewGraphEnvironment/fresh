@@ -19,11 +19,20 @@
 #     host = "localhost", port = 5432,
 #     dbname = "fwapg", user = "postgres", password = "postgres")
 #
+# The database answers this machine only: the port is published on 127.0.0.1.
+# FRESH_DB_BIND names another address, and 0.0.0.0 opens it to the network.
+# Change the login before doing that, since the one below is public (README,
+# "Ports"). POSTGRES_PASSWORD is read only when the data directory is empty, so
+# an existing database takes ALTER ROLE; the loader's PGPASSWORD and
+# DATABASE_URL take the same value. Put the new values in
+# docker-compose.override.yml (gitignored) as `environment:` for `db` and
+# `loader`, never in this file.
+#
 # A second instance beside the first (README, "A second instance"): give it its
 # own project name, files, container names, port and data directory, e.g.
 #   COMPOSE_PROJECT_NAME=fresh-2 COMPOSE_FILE=docker-compose.yml \
 #   FRESH_DB_IMAGE=imresamu/postgis:17-3.6.1-trixie \
-#   FRESH_DB_CONTAINER=fresh-db-2 FRESH_DB_PORT=5433 \
+#   FRESH_DB_CONTAINER=fresh-db-2 FRESH_DB_BIND=127.0.0.1 FRESH_DB_PORT=5433 \
 #   FRESH_DB_DATA=./postgres-data-2 docker compose up -d db
 #
 # Image: PostgreSQL 17, PostGIS 3.6, GEOS 3.13 on Debian trixie. Up to 2026-11
@@ -67,7 +76,7 @@ services:
     volumes:
       - ${FRESH_DB_DATA:-./postgres-data}:/var/lib/postgresql/data
     ports:
-      - "${FRESH_DB_PORT:-5432}:5432"
+      - "${FRESH_DB_BIND:-127.0.0.1}:${FRESH_DB_PORT:-5432}:5432"
     healthcheck:
       # Over TCP, not the socket: on an empty data directory the image's init
       # runs a temporary server on the Unix socket only (creating extensions,
