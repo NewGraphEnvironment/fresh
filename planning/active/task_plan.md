@@ -15,6 +15,13 @@ Nobody approved this plan before the baseline; the coordinator's plan gate reads
 - The second-instance recipe in `docker/README.md` exports `FRESH_DB_BIND=127.0.0.1` as well as unsetting it at the end: a `docker/.env` is read by every project in that directory, and only an exported value outranks it.
 - The one comment on the issue is the claim; it asks for nothing.
 
+## Answered at the plan gate, 2026-12-26
+
+From the issue body (author association OWNER):
+
+1. `frs_habitat_partition()` goes along with `frs_habitat_species()`: (a), remove it.
+2. Both old habitat functions are removed in this release, with no warning release first: (a).
+
 ## Phase 1: Retire the internals link used to call (batch 21, #387)
 
 - [ ] Before building: the backlog's members re-check for batch 21, as /planning-init step 4 gives it
@@ -29,9 +36,7 @@ Nobody approved this plan before the baseline; the coordinator's plan gate reads
 
 ## Phase 2: Remove the older one-species habitat path (batch 24, #407)
 
-Written for the recommended answers under "Open decisions". Read the owner's answers first (the issue body's last `### Answered at the plan gate`).
-
-If the answer to decision 2 is (b), warn first (review): after the re-check, do only this in place of the steps below. `.Deprecated("frs_habitat")` in `frs_habitat_species()`, and in `frs_habitat_partition()` too unless decision 1 is (b); tests that see each warning, with the existing tests of `frs_habitat_species()` kept and their warnings expected; the help pages and `NEWS.md` say the functions go in a later release and that `frs_habitat()` takes other inputs and can give different habitat; file the removal as an issue here naming move 18, placed nowhere in `planning/backlog.md`; the PR body then has no closing line for #407 and says `Bump: minor` for Phase 1's change.
+Written for the recommended answers, which are the owner's ("Answered at the plan gate", above).
 
 - [ ] Before building: the backlog's members re-check for batch 24, as /planning-init step 4 gives it
 - [ ] Tests first: rewrite the live made-up-lakes test so it runs `frs_habitat_classify()` alone (a lake above the floor, one below it, a reservoir, a lake on a line with no channel width, a lake above the barrier). Run it against a local fwapg so it does not skip. Prove it fails: the test mocks `.frs_waterbody_tables()`, so breaking that list proves nothing (review); make `.frs_waterbody_pred()` take only `.frs_waterbody_tables(wb_type)[1]`, see the reservoir's segment drop out, restore. Keep `.wide_params()` and `.wide_fresh()`, which it uses
@@ -63,17 +68,6 @@ Checks render with `docker compose config` in a scratch copy of `docker/` that h
 - [ ] fresh's suite on `main` and on the branch against a local fwapg, compared test by test: no new failure, and the only tests gone are the removed ones and the old names of renamed ones (the `test-utils.R` titles naming `.frs_habitat_models`, the rewritten live test) (review)
 - [ ] `R CMD check`, `pkgdown::check_pkgdown()`, and lints compared per file against `main`
 - [ ] PR body: the link result, link v0.115.1 as the oldest link, the owed step below, `Bump: minor`, and closing lines for #412, #387, #407 and #409
-
-## Open decisions
-
-1. **Remove `frs_habitat_partition()` along with `frs_habitat_species()`?** It only prepares jobs for `frs_habitat_species()`, and no code of ours calls either outside fresh's own tests and examples.
-   - (a) Recommended: remove it. A script of anyone's that calls it stops with "could not find function". No data changes, and it can be restored in a later release.
-   - (b) keep it. It stays exported and documented, returning jobs that no function in fresh reads.
-   If not answered: it is removed, as (a).
-2. **Remove the old habitat functions in this release, or have them warn for one release first?**
-   - (a) Recommended: remove them now. A script calling one stops at its next upgrade of fresh. Moving it to `frs_habitat()` is a rewrite, not a rename: it takes other inputs, can give different habitat and writes one long table. No data changes, and they can be restored in a later release.
-   - (b) warn first. Both keep working and print a warning for one release, the removal becomes a new issue, and both habitat paths are kept up until then.
-   If not answered: they are removed now, as (a).
 
 ## Owed at the end (reported, done after merge)
 
