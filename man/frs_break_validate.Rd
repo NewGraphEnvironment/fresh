@@ -91,9 +91,7 @@ Other habitat:
 \code{\link{frs_habitat_connect}()},
 \code{\link{frs_habitat_models}()},
 \code{\link{frs_habitat_overlay}()},
-\code{\link{frs_habitat_partition}()},
 \code{\link{frs_habitat_predicates}()},
-\code{\link{frs_habitat_species}()},
 \code{\link{frs_near_river}()},
 \code{\link{frs_near_river_specs}()},
 \code{\link{frs_network_segment}()}

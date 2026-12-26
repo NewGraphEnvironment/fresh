@@ -200,25 +200,25 @@ test_that(".frs_persist_columns errors on a shared column type mismatch (fresh#1
 
 # -- Per-WSG habitat model (fresh#220) ----------------------------------------
 
-test_that(".frs_habitat_models resolves per WSG, defaulting to cw", {
+test_that("frs_habitat_models resolves per WSG, defaulting to cw", {
   pm <- data.frame(watershed_group_code = c("ADMS", "BULK"),
                    model = c("mad", "cw"), stringsAsFactors = FALSE)
-  res <- .frs_habitat_models(c("ADMS", "BULK", "LDEN"), pm)
+  res <- frs_habitat_models(c("ADMS", "BULK", "LDEN"), pm)
   expect_equal(res, c(ADMS = "mad", BULK = "cw", LDEN = "cw"))
   # NA WSG (custom AOI rows without a group) -> cw
-  expect_equal(unname(.frs_habitat_models(NA_character_, pm)), "cw")
+  expect_equal(unname(frs_habitat_models(NA_character_, pm)), "cw")
   # An NA key in params_method does not claim NULL-group rows
   pm_na <- data.frame(watershed_group_code = c(NA, "ADMS"),
                       model = c("mad", "cw"))
-  expect_equal(unname(.frs_habitat_models(NA_character_, pm_na)), "cw")
-  expect_equal(.frs_habitat_models(character(0), pm),
+  expect_equal(unname(frs_habitat_models(NA_character_, pm_na)), "cw")
+  expect_equal(frs_habitat_models(character(0), pm),
                stats::setNames(character(0), character(0)))
 })
 
-test_that(".frs_habitat_models validates params_method", {
-  expect_error(.frs_habitat_models("ADMS", data.frame(wsg = "ADMS")),
+test_that("frs_habitat_models validates params_method", {
+  expect_error(frs_habitat_models("ADMS", data.frame(wsg = "ADMS")),
                "watershed_group_code")
-  expect_error(.frs_habitat_models("ADMS",
+  expect_error(frs_habitat_models("ADMS",
     data.frame(watershed_group_code = "ADMS", model = "xx")),
     "cw.*mad")
 })
@@ -226,7 +226,7 @@ test_that(".frs_habitat_models validates params_method", {
 test_that("bundled parameters_habitat_method.csv resolves all cw", {
   pm <- utils::read.csv(system.file("extdata",
     "parameters_habitat_method.csv", package = "fresh"))
-  expect_true(all(.frs_habitat_models(pm$watershed_group_code, pm) == "cw"))
+  expect_true(all(frs_habitat_models(pm$watershed_group_code, pm) == "cw"))
 })
 
 test_that(".frs_preds_by_model single model returns preds untouched", {
@@ -275,7 +275,7 @@ test_that(".frs_preds_by_model with no WSGs (empty table) returns cw", {
   cw <- list(spawn = "A")
   expect_identical(
     .frs_preds_by_model(list(cw = cw, mad = NULL),
-                        .frs_habitat_models(character(0), data.frame(
+                        frs_habitat_models(character(0), data.frame(
                           watershed_group_code = "ADMS", model = "mad"))),
     cw)
 })

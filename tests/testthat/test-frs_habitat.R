@@ -858,7 +858,7 @@ test_that("both frs_habitat paths persist streams through the one helper", {
   expect_true(grepl("dbRollback", persist, fixed = TRUE))
 })
 
-# --- frs_habitat_species(): lake rearing by the L rule (#330, #362) ----------
+# --- frs_habitat_classify(): lake rearing by the L rule (#330, #362) ---------
 
 # CO with an L rule that sets a floor (bundled CO sets none), or `rear` rules
 # of the caller's.
@@ -881,56 +881,10 @@ test_that("both frs_habitat paths persist streams through the one helper", {
   pf[pf$species_code == "CO", ]
 }
 
-# The statements frs_habitat_species() sends that name the lake rearing
-# column, the final CASE over every label left out.
-.wide_lake_sql <- function(params) {
-  log <- character(0)
-  local_mocked_bindings(
-    .frs_db_execute = function(conn, sql, ...) {
-      log <<- c(log, sql)
-      0L
-    },
-    frs_break_apply = function(...) invisible(NULL),
-    frs_col_generate = function(...) invisible(NULL))
-  frs_habitat_species("mock", "CO", "w.base", breaks = "w.b",
-    breaks_habitat = "w.bh", params_sp = params$CO,
-    fresh_sp = .wide_fresh(), to = "w.out")
-  log[grepl("co_lake_rearing", log, fixed = TRUE) & !grepl("CASE", log)]
-}
-
-test_that("frs_habitat_species() marks lake rearing by the L rule's area (#330, #362)", {
-  floor_10 <- .wide_lake_sql(.wide_params())
-  expect_length(floor_10, 2L)
-  expect_match(floor_10[1], "ADD COLUMN IF NOT EXISTS co_lake_rearing boolean")
-  upd <- floor_10[2]
-  expect_match(upd, "s.accessible IS TRUE", fixed = TRUE)
-  expect_no_match(upd, "channel_width")
-  # Lakes and reservoirs, with the floor on each.
-  for (tbl in .frs_waterbody_tables("L")) {
-    expect_match(upd, paste0("FROM ", tbl, " WHERE area_ha >= 10"),
-                 fixed = TRUE)
-  }
-
-  none <- .wide_lake_sql(.wide_params(list(list(waterbody_type = "L"))))[2]
-  expect_match(none, "fwa_manmade_waterbodies_poly", fixed = TRUE)
-  expect_no_match(none, "area_ha")
-
-  # No L rule, or no rules at all: the column is there and nothing is set.
-  for (ps in list(.wide_params(list(list(edge_types_explicit = 1000L))),
-                  .wide_params(NULL))) {
-    sql <- .wide_lake_sql(ps)
-    expect_match(sql[1], "ADD COLUMN IF NOT EXISTS co_lake_rearing boolean")
-    expect_length(sql, 1L)
-  }
-})
-
-test_that("frs_habitat_species() and frs_habitat_classify() mark the same lake rearing (#362)", {
+test_that("frs_habitat_classify() marks lake rearing by the L rule, on chosen polygons (#362)", {
   skip_if_no_conn()
   conn <- frs_db_conn()
   on.exit(DBI::dbDisconnect(conn))
-  to <- frs_test_tbl("wide_co")
-  on.exit(DBI::dbExecute(conn, sprintf("DROP TABLE IF EXISTS %s", to)),
-          add = TRUE, after = FALSE)
   ex <- function(...) DBI::dbExecute(conn, sprintf(...))
 
   # One blue line of 1000 m segments at 1%. M values are the measures and Z
@@ -965,37 +919,24 @@ test_that("frs_habitat_species() and frs_habitat_classify() mark the same lake r
         v (waterbody_key, area_ha)")
   ex("CREATE TEMP TABLE wide_manmade AS SELECT * FROM (VALUES
         (103, 50.0::float8)) v (waterbody_key, area_ha)")
-  # On a segment end, so nothing splits and id_segment compares.
+  # The barrier, at the foot of segment 6. frs_habitat_classify() reads the
+  # breaks from `<table>_breaks`.
   ex("CREATE TEMP TABLE wide_streams_breaks AS SELECT 1 AS blue_line_key,
         5000::float8 AS downstream_route_measure, 'blocked'::text AS label,
         '100'::ltree AS wscode_ltree, '100'::ltree AS localcode_ltree")
-  ex("CREATE TEMP TABLE wide_no_breaks AS
-        SELECT * FROM wide_streams_breaks WHERE FALSE")
   local_mocked_bindings(.frs_waterbody_tables = function(type) {
     switch(type, L = c("pg_temp.wide_lakes", "pg_temp.wide_manmade"),
            "pg_temp.wide_no_polygons")
   })
-  params <- .wide_params()
-
-  frs_habitat_species(conn, "CO", "pg_temp.wide_streams",
-    breaks = "pg_temp.wide_streams_breaks",
-    breaks_habitat = "pg_temp.wide_no_breaks", params_sp = params$CO,
-    fresh_sp = .wide_fresh(), to = to)
-  wide <- DBI::dbGetQuery(conn, sprintf(
-    "SELECT id_segment, accessible, co_lake_rearing, habitat_type FROM %s
-     ORDER BY id_segment", to))
   frs_habitat_classify(conn, "pg_temp.wide_streams", "pg_temp.wide_habitat",
-    species = "CO", params = params, params_fresh = .wide_fresh(),
+    species = "CO", params = .wide_params(), params_fresh = .wide_fresh(),
     verbose = FALSE)
-  long <- DBI::dbGetQuery(conn, "SELECT id_segment, lake_rearing
+  got <- DBI::dbGetQuery(conn, "SELECT id_segment, accessible, lake_rearing
     FROM pg_temp.wide_habitat ORDER BY id_segment")
 
-  expect_identical(wide$id_segment, 1:6)
-  expect_identical(wide$accessible, c(rep(TRUE, 5), NA))
-  marked <- wide$id_segment[wide$co_lake_rearing %in% TRUE]
-  expect_identical(marked, c(2L, 4L, 5L))
-  expect_identical(long$id_segment[long$lake_rearing %in% TRUE], marked)
-  # habitat_type follows: with no channel width, segment 5 is nothing else.
-  expect_identical(wide$habitat_type[c(5, 6)],
-                   c("CO_LAKE_REARING", "INACCESSIBLE"))
+  expect_identical(got$id_segment, 1:6)
+  expect_identical(got$accessible, c(rep(TRUE, 5), FALSE))
+  # 50 ha lake, not the 2 ha one; the reservoir; the lake with no channel
+  # width; not the lake above the barrier.
+  expect_identical(got$id_segment[got$lake_rearing %in% TRUE], c(2L, 4L, 5L))
 })

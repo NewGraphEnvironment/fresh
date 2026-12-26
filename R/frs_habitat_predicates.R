@@ -320,9 +320,8 @@ frs_habitat_predicates <- function(sp_params, model = "cw",
 
 #' The lake or wetland bucket predicate of one rule
 #'
-#' Membership of `s.waterbody_key` in the rule's polygons, by area alone. The
-#' one text for [frs_habitat_predicates()]'s `lake_rear` and `wetland_rear`
-#' and for [frs_habitat_species()]'s lake rearing (fresh#330, fresh#362). The
+#' Membership of `s.waterbody_key` in the rule's polygons, by area alone: the
+#' text of [frs_habitat_predicates()]'s `lake_rear` and `wetland_rear`. The
 #' floor comes from `.frs_rule_ha_min()`, the same reader the main `rear`
 #' predicate uses, so the two can't disagree (fresh#237). The polygon tables
 #' come from `.frs_waterbody_tables()`, as they do in `.frs_rule_to_sql()`: an

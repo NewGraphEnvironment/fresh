@@ -2649,43 +2649,6 @@ frs_sql_num <- function(x) {
 }
 
 
-#' Resolve the habitat size model (cw / mad) per watershed group
-#'
-#' Looks up each watershed group in a bcfishpass-style
-#' `parameters_habitat_method.csv` table. Groups missing from the table
-#' (or `NA`, e.g. custom-network rows) default to `"cw"` (fresh#220).
-#'
-#' @param wsg_codes Character. Watershed group codes to resolve.
-#' @param params_method Data frame with `watershed_group_code` and
-#'   `model` columns. `model` must be `"cw"` or `"mad"`.
-#' @return Named character vector of models, names = `wsg_codes`.
-#' @noRd
-.frs_habitat_models <- function(wsg_codes, params_method) {
-  if (!is.data.frame(params_method) ||
-      !all(c("watershed_group_code", "model") %in% names(params_method))) {
-    stop("params_method must be a data frame with columns ",
-         "watershed_group_code and model", call. = FALSE)
-  }
-  pm_model <- as.character(params_method$model)
-  bad <- setdiff(unique(pm_model), c("cw", "mad"))
-  if (length(bad) > 0) {
-    stop(sprintf('params_method model must be "cw" or "mad", got: %s',
-                 paste(bad, collapse = ", ")), call. = FALSE)
-  }
-  pm_wsg <- as.character(params_method$watershed_group_code)
-  dup <- unique(pm_wsg[duplicated(pm_wsg)])
-  if (length(dup) > 0) {
-    stop(sprintf("params_method has duplicate watershed_group_code: %s",
-                 paste(dup, collapse = ", ")), call. = FALSE)
-  }
-  wsg_codes <- as.character(wsg_codes)
-  # incomparables: an NA key in params_method must not claim NULL-group rows
-  models <- pm_model[match(wsg_codes, pm_wsg, incomparables = NA)]
-  models[is.na(models)] <- "cw"
-  stats::setNames(models, wsg_codes)
-}
-
-
 #' Which Size Model Each Watershed Group Is Classified On
 #'
 #' Habitat rules test stream size by channel width (`"cw"`) or by mean annual
@@ -2717,7 +2680,28 @@ frs_sql_num <- function(x) {
 #' method <- data.frame(watershed_group_code = "BULK", model = "mad")
 #' frs_habitat_models(c("BULK", "MORR"), method)
 frs_habitat_models <- function(wsg_codes, params_method) {
-  .frs_habitat_models(wsg_codes, params_method)
+  if (!is.data.frame(params_method) ||
+      !all(c("watershed_group_code", "model") %in% names(params_method))) {
+    stop("params_method must be a data frame with columns ",
+         "watershed_group_code and model", call. = FALSE)
+  }
+  pm_model <- as.character(params_method$model)
+  bad <- setdiff(unique(pm_model), c("cw", "mad"))
+  if (length(bad) > 0) {
+    stop(sprintf('params_method model must be "cw" or "mad", got: %s',
+                 paste(bad, collapse = ", ")), call. = FALSE)
+  }
+  pm_wsg <- as.character(params_method$watershed_group_code)
+  dup <- unique(pm_wsg[duplicated(pm_wsg)])
+  if (length(dup) > 0) {
+    stop(sprintf("params_method has duplicate watershed_group_code: %s",
+                 paste(dup, collapse = ", ")), call. = FALSE)
+  }
+  wsg_codes <- as.character(wsg_codes)
+  # incomparables: an NA key in params_method must not claim NULL-group rows
+  models <- pm_model[match(wsg_codes, pm_wsg, incomparables = NA)]
+  models[is.na(models)] <- "cw"
+  stats::setNames(models, wsg_codes)
 }
 
 
@@ -2732,7 +2716,7 @@ frs_habitat_models <- function(wsg_codes, params_method) {
 #'
 #' @param preds_by_model Named list (`cw`, `mad`) of predicate lists from
 #'   [frs_habitat_predicates()]. Entries for unused models may be NULL.
-#' @param models Named character vector from [.frs_habitat_models()].
+#' @param models Named character vector from [frs_habitat_models()].
 #' @return A predicate list with the same names as the inputs.
 #' @noRd
 .frs_preds_by_model <- function(preds_by_model, models) {

@@ -1,10 +1,6 @@
-# The exported form of the fresh internals link calls (fresh#365).
-#
-# Each export returns what the internal of the same name does, so link can
-# leave getFromNamespace() without a change in what it gets.
-# These pins are the exports' own: never add them to frs_link_internals
-# (link_internals.R), which .github/scripts/link_tests.R compares entry by
-# entry with link's list of internals. No database.
+# The exports link calls in place of the internals it once took by name
+# (fresh#365, #387): their arguments, in order, and what they answer. No
+# database.
 
 lx_params <- function() {
   list(
@@ -25,7 +21,8 @@ test_that("the three functions are exported, with these arguments in order", {
   ns <- asNamespace("fresh")
   for (fn in names(want)) {
     expect_true(fn %in% exports, info = fn)
-    # link calls by position, so the order is part of the contract.
+    # link names the arguments of the first two and passes frs_sql_num()'s by
+    # position, so both the names and the order are part of the contract.
     expect_identical(names(formals(get(fn, envir = ns))), want[[fn]],
                      info = fn)
   }
@@ -39,11 +36,13 @@ test_that("frs_habitat_models resolves one cw / mad string per group", {
                    model = c("mad", "cw"))
   expect_identical(frs_habitat_models(c("BULK", "MORR", "ELKR"), pm),
                    c(BULK = "mad", MORR = "cw", ELKR = "cw"))
-  for (x in list(c("BULK", "ELKR"), character(0), NA_character_,
-                 c("MORR", "MORR"), NULL)) {
-    expect_identical(frs_habitat_models(x, pm), .frs_habitat_models(x, pm))
-  }
-  expect_type(frs_habitat_models(character(0), pm), "character")
+  # A repeated group is answered each time it is asked, and no group at all is
+  # a named character vector of length zero.
+  expect_identical(frs_habitat_models(c("BULK", "BULK"), pm),
+                   c(BULK = "mad", BULK = "mad"))
+  none <- stats::setNames(character(0), character(0))
+  expect_identical(frs_habitat_models(character(0), pm), none)
+  expect_identical(frs_habitat_models(NULL, pm), none)
 })
 
 test_that("frs_habitat_models refuses a table it cannot read", {
@@ -66,6 +65,8 @@ test_that("frs_near_river_specs returns one typed row per distinct pair", {
 })
 
 test_that("frs_near_river_specs answers as the internal does", {
+  # The knowledge package takes the internal by name and calls it by position,
+  # as (params, species, models): the calls below protect that.
   p <- lx_params()
   for (sp in list("CH", "CO", c("CO", "CH"), "ZZ", character(0), NULL)) {
     for (m in list("cw", "mad", c("cw", "mad"), character(0))) {
