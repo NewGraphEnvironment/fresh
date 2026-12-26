@@ -67,7 +67,7 @@ Checks render with `docker compose config` in a scratch copy of `docker/` that h
 - [ ] The changed `compare` still fails on a doctored regression and passes on two equal runs. Give it the two CSVs only, each with its `.meta` file: with the three extra arguments it re-runs the file and drops a doctored regression as flaky (review)
 - [ ] fresh's suite on `main` and on the branch against a local fwapg, compared test by test: no new failure, and the only tests gone are the removed ones and the old names of renamed ones (the `test-utils.R` titles naming `.frs_habitat_models`, the rewritten live test) (review)
 - [ ] `R CMD check`, `pkgdown::check_pkgdown()`, and lints compared per file against `main`
-- [ ] PR body: the link result, link v0.115.1 as the oldest link, the owed step below, `Bump: minor`, and closing lines for #412, #387, #407 and #409
+- [ ] PR body: the link result, link v0.56.0 to v0.115.0 as the releases that stop without the internal (v0.115.1 or later runs; corrected from "oldest link" by code-check round 1), the owed step below, `Bump: minor`, and closing lines for #412, #387, #407 and #409
 
 ## Owed at the end (reported, done after merge)
 

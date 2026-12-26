@@ -21,7 +21,8 @@ test_that("the three functions are exported, with these arguments in order", {
   ns <- asNamespace("fresh")
   for (fn in names(want)) {
     expect_true(fn %in% exports, info = fn)
-    # link calls by position, so the order is part of the contract.
+    # link names the arguments of the first two and passes frs_sql_num()'s by
+    # position, so both the names and the order are part of the contract.
     expect_identical(names(formals(get(fn, envir = ns))), want[[fn]],
                      info = fn)
   }
