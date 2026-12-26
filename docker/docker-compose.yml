@@ -19,10 +19,12 @@
 #     host = "localhost", port = 5432,
 #     dbname = "fwapg", user = "postgres", password = "postgres")
 #
-# The database answers this machine only: the port is published on 127.0.0.1.
-# FRESH_DB_BIND names another address, and 0.0.0.0 opens it to the network.
-# Change the login before doing that, since the one below is public (README,
-# "Ports"). POSTGRES_PASSWORD is read only when the data directory is empty, so
+# The port is published on 127.0.0.1, so only this machine can reach the
+# database (Docker Engine older than 28.0.0 also lets hosts on the same network
+# segment reach it). FRESH_DB_BIND names another address, and 0.0.0.0 opens it
+# to the network. The login below is public: change it before opening the port,
+# and on an older engine (README, "Ports"). POSTGRES_PASSWORD is read only when
+# the data directory is empty, so
 # an existing database takes ALTER ROLE; the loader's PGPASSWORD and
 # DATABASE_URL take the same value. Put the new values in
 # docker-compose.override.yml (gitignored) as `environment:` for `db` and
