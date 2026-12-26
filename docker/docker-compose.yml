@@ -25,9 +25,9 @@
 # to the network. The login below is public: change it before opening the port,
 # and on an older engine (README, "Ports"). POSTGRES_PASSWORD is read only when
 # the data directory is empty, so an existing database takes ALTER ROLE; the
-# loader's PGPASSWORD and DATABASE_URL take the same value. Put the new values
-# in docker-compose.override.yml (gitignored) as `environment:` for `db` and
-# `loader`, never in this file.
+# loader's PGPASSWORD and DATABASE_URL take the same value, of letters and
+# digits. Put the new values in docker-compose.override.yml (gitignored) as
+# `environment:` for `db` and `loader`, never in this file.
 #
 # A second instance beside the first (README, "A second instance"): give it its
 # own project name, files, container names, port and data directory, e.g.

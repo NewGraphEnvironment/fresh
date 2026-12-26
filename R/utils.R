@@ -2656,8 +2656,7 @@ frs_sql_num <- function(x) {
 #' is the lookup [frs_habitat_classify()] makes for its `params_method`, for
 #' code that has to know the model without classifying.
 #'
-#' A group the table does not list is `"cw"`, and so is a missing group code,
-#' such as the `NA` a row of a custom network carries.
+#' A group the table does not list is `"cw"`, and so is a missing group code.
 #'
 #' @param wsg_codes Character. Watershed group codes to look up.
 #' @param params_method Data frame with columns `watershed_group_code` and

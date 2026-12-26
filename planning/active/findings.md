@@ -70,3 +70,5 @@ Member: #409, docker compose publishes the database on every interface; bind it 
 ## Compose overrides and the new default (code-check round 4, 2026-12-26)
 
 An override's `ports:` entry is appended to the base file's. Before this change an override with the same host port rendered as one entry; with `host_ip: 127.0.0.1` in the base it renders as two, and a container holding both fails to start (`bind: address already in use`, measured with a throwaway `docker run`). Upgrade step 3 must require exactly one port entry.
+
+Code-check round 5: on Compose 2.24 or newer an entry tagged `!override` replaces the base `ports:` list instead of joining it (measured on 2.33.0), so the round-4 account above holds for untagged entries only. The README now gives the instruction and no mechanism.
