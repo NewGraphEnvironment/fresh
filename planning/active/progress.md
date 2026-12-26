@@ -108,3 +108,7 @@ mandate; the merge stays with me.
 - `/code-check branch`: rounds 1 to 3 fixed (46b4f771, f9137653, 0aef5534, header reflow 85a36f46). Round 4 (`review-round4.md`) has one finding **not yet fixed**: a `ports:` entry in a compose override on the same host port is added beside the loopback one and the container then fails to start, so the README sentence about it and upgrade step 3 are wrong.
 - fresh's suite on main: 1041 tests, 1 failed, 0 errors, 7 skipped; the branch side and link's suite on both are still running.
 - Still to do: round 4 fix, link compare and its doctored-regression test, fresh suite compare, `R CMD check`, further review rounds, verdict, archive, PR.
+- Code-check round 5, an enumeration of every sentence the diff wrote or changed with each copy of a changed fact (76), found 7 failures; fixed in ae9d5383. Round 6 checks that commit.
+- fresh's suite, test by test: branch 1035 tests, 0 failed, 7 skipped; main 1041 tests, 1 failed, 7 skipped. The failure is `test-frs_habitat_schema.R` "a run of several jobs counts the rows left without measures once", which passed on both sides when the file was rerun alone. Only on main: the removed tests and the old names of renamed ones (9); only on the branch: the new names (3).
+- `R CMD check` at e6a3f8f5 (later commits change prose and one roxygen sentence): 0 errors, 0 warnings, 0 notes; 4014 expectations passed, 7 tests skipped; vignettes rebuilt, `habitat-pipeline` (uses `frs_habitat_access()`) among them.
+

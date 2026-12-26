@@ -44,7 +44,7 @@ Written for the recommended answers, which are the owner's ("Answered at the pla
 - [x] Remove `frs_habitat_species()`, `frs_habitat_partition()` and `.frs_thr_label()` from `R/frs_habitat.R`; then check each internal they called still has a caller
 - [x] Update the mentions: the `.frs_waterbody_pred()` docstring, `_pkgdown.yml`, the wrapper list in `README.md`, the waterbody-floors note in `CLAUDE.md`, the comment in `tests/testthat/helper-test_names.R`
 - [x] `devtools::document()` (roxygen 7.3.3, as `RoxygenNote` says): the diff is `NAMESPACE`, the two removed help pages and the family lists on the others
-- [ ] `frs_habitat_access()` is unchanged; its tests and the vignette that uses it still pass
+- [x] `frs_habitat_access()` is unchanged; its tests and the vignette that uses it still pass
 - [x] `NEWS.md`: a **Breaking** entry naming both removed functions, saying to use `frs_habitat()`, and that it is not a drop-in: it takes other inputs, runs the connectivity step (so habitat can differ) and writes one long table rather than one table per species
 
 ## Phase 3: The docker database on loopback (batch 25, #409)
@@ -62,16 +62,16 @@ Checks render with `docker compose config` in a scratch copy of `docker/` that h
 
 ## Phase 4: Checks over the whole branch
 
-- [ ] Every fresh function link reaches, base against branch, with `Rscript data-raw/break_exits_85_link_reach.R <link checkout> <lib with fresh main> <lib with the branch>`: changed is `frs_habitat_models` and `frs_habitat_classify`, "only on main" is `.frs_habitat_models`, and nothing else (review)
+- [x] Every fresh function link reaches, base against branch, with `Rscript data-raw/break_exits_85_link_reach.R <link checkout> <lib with fresh main> <lib with the branch>`: changed is `frs_habitat_models` and `frs_habitat_classify`, "only on main" is `.frs_habitat_models`, and nothing else (review)
 - [ ] link's suite, its default branch, against fresh `main` and against this branch, each from its own temporary library, compared test by test with `.github/scripts/link_tests.R` (`run` twice, then `compare`), each run from its own clean checkout of link at one commit, with a local fwapg for the live tests and no other run of link's suite on that database at the time. Install a missing or outdated first-party dependency of link's first and report it; never install the branch into the shared library
 - [ ] The changed `compare` still fails on a doctored regression and passes on two equal runs. Give it the two CSVs only, each with its `.meta` file: with the three extra arguments it re-runs the file and drops a doctored regression as flaky (review)
-- [ ] fresh's suite on `main` and on the branch against a local fwapg, compared test by test: no new failure, and the only tests gone are the removed ones and the old names of renamed ones (the `test-utils.R` titles naming `.frs_habitat_models`, the rewritten live test) (review)
-- [ ] `R CMD check`, `pkgdown::check_pkgdown()`, and lints compared per file against `main`
+- [x] fresh's suite on `main` and on the branch against a local fwapg, compared test by test: no new failure, and the only tests gone are the removed ones and the old names of renamed ones (the `test-utils.R` titles naming `.frs_habitat_models`, the rewritten live test) (review)
+- [x] `R CMD check`, `pkgdown::check_pkgdown()`, and lints compared per file against `main`
 - [ ] PR body: the link result, link v0.56.0 to v0.115.0 as the releases that stop without the internal (v0.115.1 or later runs; corrected from "oldest link" by code-check round 1), the owed step below, `Bump: minor`, and closing lines for #412, #387, #407 and #409
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] Every existing database, by its owner: bring its checkout up to date first; make an address in `FRESH_DB_PORT` (in `docker/.env`) a bare port or drop the line; check an override file for a `ports:` entry of its own; see one loopback port entry; then recreate the container while nothing is running on it, and confirm the published port is on 127.0.0.1 only
+- [ ] Every existing database, by its owner: bring its checkout up to date first; cut an address in `FRESH_DB_PORT` (in `docker/.env`) to its port number; remove a `ports:` entry of its own from an override file; see one loopback port entry on the port its clients use; then recreate the container while nothing is running on it, and confirm the published port is on 127.0.0.1 only
 
 ## Validation
 
