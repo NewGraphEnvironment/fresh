@@ -38,14 +38,14 @@ From the issue body (author association OWNER):
 
 Written for the recommended answers, which are the owner's ("Answered at the plan gate", above).
 
-- [ ] Before building: the backlog's members re-check for batch 24, as /planning-init step 4 gives it
-- [ ] Tests first: rewrite the live made-up-lakes test so it runs `frs_habitat_classify()` alone (a lake above the floor, one below it, a reservoir, a lake on a line with no channel width, a lake above the barrier). Run it against a local fwapg so it does not skip. Prove it fails: the test mocks `.frs_waterbody_tables()`, so breaking that list proves nothing (review); make `.frs_waterbody_pred()` take only `.frs_waterbody_tables(wb_type)[1]`, see the reservoir's segment drop out, restore. Keep `.wide_params()` and `.wide_fresh()`, which it uses
-- [ ] Remove the mocked `frs_habitat_species()` test and `.wide_lake_sql()`. `test-frs_habitat_predicates.R` already covers lakes plus reservoirs, the floor on each, no floor, and no lake rule
-- [ ] Remove `frs_habitat_species()`, `frs_habitat_partition()` and `.frs_thr_label()` from `R/frs_habitat.R`; then check each internal they called still has a caller
-- [ ] Update the mentions: the `.frs_waterbody_pred()` docstring, `_pkgdown.yml`, the wrapper list in `README.md`, the waterbody-floors note in `CLAUDE.md`, the comment in `tests/testthat/helper-test_names.R`
-- [ ] `devtools::document()` (roxygen 7.3.3, as `RoxygenNote` says): the diff is `NAMESPACE`, the two removed help pages and the family lists on the others
+- [x] Before building: the backlog's members re-check for batch 24, as /planning-init step 4 gives it
+- [x] Tests first: rewrite the live made-up-lakes test so it runs `frs_habitat_classify()` alone (a lake above the floor, one below it, a reservoir, a lake on a line with no channel width, a lake above the barrier). Run it against a local fwapg so it does not skip. Prove it fails: the test mocks `.frs_waterbody_tables()`, so breaking that list proves nothing (review); make `.frs_waterbody_pred()` take only `.frs_waterbody_tables(wb_type)[1]`, see the reservoir's segment drop out, restore. Keep `.wide_params()` and `.wide_fresh()`, which it uses
+- [x] Remove the mocked `frs_habitat_species()` test and `.wide_lake_sql()`. `test-frs_habitat_predicates.R` already covers lakes plus reservoirs, the floor on each, no floor, and no lake rule
+- [x] Remove `frs_habitat_species()`, `frs_habitat_partition()` and `.frs_thr_label()` from `R/frs_habitat.R`; then check each internal they called still has a caller
+- [x] Update the mentions: the `.frs_waterbody_pred()` docstring, `_pkgdown.yml`, the wrapper list in `README.md`, the waterbody-floors note in `CLAUDE.md`, the comment in `tests/testthat/helper-test_names.R`
+- [x] `devtools::document()` (roxygen 7.3.3, as `RoxygenNote` says): the diff is `NAMESPACE`, the two removed help pages and the family lists on the others
 - [ ] `frs_habitat_access()` is unchanged; its tests and the vignette that uses it still pass
-- [ ] `NEWS.md`: a **Breaking** entry naming both removed functions, saying to use `frs_habitat()`, and that it is not a drop-in: it takes other inputs, runs the connectivity step (so habitat can differ) and writes one long table rather than one table per species
+- [x] `NEWS.md`: a **Breaking** entry naming both removed functions, saying to use `frs_habitat()`, and that it is not a drop-in: it takes other inputs, runs the connectivity step (so habitat can differ) and writes one long table rather than one table per species
 
 ## Phase 3: The docker database on loopback (batch 25, #409)
 

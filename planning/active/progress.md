@@ -98,3 +98,4 @@ mandate; the merge stays with me.
 - Recorded the plan-gate answers; no plan file had moved on main since the park
 - Phase 1 (#387): `.frs_habitat_models()` folded into the export; list and contract test removed; list comparison removed from the link-tests script and workflow; `.frs_near_river_specs()` kept (knowledge still takes it, read 2026-12-26), follow-up #414
 - Touched test files pass against the local fwapg (no failures, errors or skips)
+- Phase 2 (#407): the live lake test now drives `frs_habitat_classify()` alone; breaking `.frs_waterbody_pred()` to read only the first polygon table drops the reservoir's segment (got 2, 5 for 2, 4, 5), restored. `frs_habitat_species()`, `frs_habitat_partition()` and `.frs_thr_label()` removed; habitat, predicate and table-name tests pass

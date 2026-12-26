@@ -1,5 +1,6 @@
 # fresh (development version)
 
+- **Breaking:** `frs_habitat_species()` and `frs_habitat_partition()` are removed ([#407](https://github.com/NewGraphEnvironment/fresh/issues/407)). A script that calls either stops with "could not find function". Use `frs_habitat()`. It is not a drop-in replacement: it takes other inputs, runs the connectivity checks after classifying (so habitat can differ), and writes one long table, one row per segment and species, rather than one table per species. `frs_habitat_access()` is unchanged.
 - **Breaking** for link older than v0.115.1: the internal `.frs_habitat_models()` is gone, and `frs_habitat_models()`, which did nothing but call it, holds the code ([#387](https://github.com/NewGraphEnvironment/fresh/issues/387)). An older link takes the internal by name and stops without it, so link v0.115.1 is the oldest link that runs on this fresh. The export gives the answers it gave. `.frs_near_river_specs()` and `.frs_sql_num()` stay.
 
 # fresh 0.66.0
