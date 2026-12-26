@@ -63,11 +63,11 @@ Checks render with `docker compose config` in a scratch copy of `docker/` that h
 ## Phase 4: Checks over the whole branch
 
 - [x] Every fresh function link reaches, base against branch, with `Rscript data-raw/break_exits_85_link_reach.R <link checkout> <lib with fresh main> <lib with the branch>`: changed is `frs_habitat_models` and `frs_habitat_classify`, "only on main" is `.frs_habitat_models`, and nothing else (review)
-- [ ] link's suite, its default branch, against fresh `main` and against this branch, each from its own temporary library, compared test by test with `.github/scripts/link_tests.R` (`run` twice, then `compare`), each run from its own clean checkout of link at one commit, with a local fwapg for the live tests and no other run of link's suite on that database at the time. Install a missing or outdated first-party dependency of link's first and report it; never install the branch into the shared library
-- [ ] The changed `compare` still fails on a doctored regression and passes on two equal runs. Give it the two CSVs only, each with its `.meta` file: with the three extra arguments it re-runs the file and drops a doctored regression as flaky (review)
+- [x] link's suite, its default branch, against fresh `main` and against this branch, each from its own temporary library, compared test by test with `.github/scripts/link_tests.R` (`run` twice, then `compare`), each run from its own clean checkout of link at one commit, with a local fwapg for the live tests and no other run of link's suite on that database at the time. Install a missing or outdated first-party dependency of link's first and report it; never install the branch into the shared library
+- [x] The changed `compare` still fails on a doctored regression and passes on two equal runs. Give it the two CSVs only, each with its `.meta` file: with the three extra arguments it re-runs the file and drops a doctored regression as flaky (review)
 - [x] fresh's suite on `main` and on the branch against a local fwapg, compared test by test: no new failure, and the only tests gone are the removed ones and the old names of renamed ones (the `test-utils.R` titles naming `.frs_habitat_models`, the rewritten live test) (review)
 - [x] `R CMD check`, `pkgdown::check_pkgdown()`, and lints compared per file against `main`
-- [ ] PR body: the link result, link v0.56.0 to v0.115.0 as the releases that stop without the internal (v0.115.1 or later runs; corrected from "oldest link" by code-check round 1), the owed step below, `Bump: minor`, and closing lines for #412, #387, #407 and #409
+- [x] PR body: the link result, link v0.56.0 to v0.115.0 as the releases that stop without the internal (v0.115.1 or later runs; corrected from "oldest link" by code-check round 1), the owed step below, `Bump: minor`, and closing lines for #412, #387, #407 and #409
 
 ## Owed at the end (reported, done after merge)
 
@@ -75,9 +75,9 @@ Checks render with `docker compose config` in a scratch copy of `docker/` that h
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 Verification: Phase 1 by the fresh suite, the changed link-tests script run on real and doctored results, and link's suite on both freshes; Phase 2 by the rewritten live test seen to fail and pass, `R CMD check` and `check_pkgdown()`; Phase 3 by the rendered port entries.

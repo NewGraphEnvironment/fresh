@@ -111,4 +111,8 @@ mandate; the merge stays with me.
 - Code-check round 5, an enumeration of every sentence the diff wrote or changed with each copy of a changed fact (76), found 7 failures; fixed in ae9d5383. Round 6 checks that commit.
 - fresh's suite, test by test: branch 1035 tests, 0 failed, 7 skipped; main 1041 tests, 1 failed, 7 skipped. The failure is `test-frs_habitat_schema.R` "a run of several jobs counts the rows left without measures once", which passed on both sides when the file was rerun alone. Only on main: the removed tests and the old names of renamed ones (9); only on the branch: the new names (3).
 - `R CMD check` at e6a3f8f5 (later commits change prose and one roxygen sentence): 0 errors, 0 warnings, 0 notes; 4014 expectations passed, 7 tests skipped; vignettes rebuilt, `habitat-pipeline` (uses `frs_habitat_access()`) among them.
+- link's suite (link v0.117.0, 4fd701f1), test by test with `link_tests.R compare`: 1834 tests, 0 failing, 10 skipped against fresh main (8d41069f) and against the branch (eeb608fb; since then only comments changed under `R/` and `tests/`). No regression, no test lost, none newly skipped.
+- `compare` on a copy of main's results exits 0; on a doctored copy (one test failing, one removed) it exits 1 and names both.
+- Dependencies in the shared library at the time: crate 0.26.0 (latest tag v0.27.0), gq 0.25.1 (v0.25.2), wet 0.15.0. Every floor link declares was met; nothing was installed into the shared library.
+- The review verdict is `review-verdict.md` (enumeration, 6 rounds). PR body content is in the plan's last Phase 4 item and the lines above; written at `/gh-pr-push`.
 
