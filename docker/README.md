@@ -97,13 +97,13 @@ The database is published on port 5432 of 127.0.0.1, so only the machine it runs
 
 **Change the login before opening the port.** `postgres` / `postgres` is written in `docker-compose.yml`, which is public. `POSTGRES_PASSWORD` is read only when the data directory is empty, so change an existing database's with `ALTER ROLE postgres PASSWORD '...'`, and give the loader's `PGPASSWORD` and `DATABASE_URL` the same value (the loader prints `DATABASE_URL`, password included). Put the new values in `docker/docker-compose.override.yml` (gitignored), as `environment:` for both `db` and `loader`, never in the tracked file. A second instance whose `COMPOSE_FILE` leaves that file out takes them in one of the files it names.
 
-**Do not add a `ports:` entry in an override file.** Compose adds it beside the one here rather than replacing it, and one with no address (`"5432:5432"`) publishes on every interface. Use the two variables. `docker compose config` shows the port entries a command would use.
+**Do not add a `ports:` entry in an override file, and remove one that is there.** Compose adds it beside the one here rather than replacing it. One with no address on the same host port (`"5432:5432"`) stops the container from starting (`address already in use`), and one on another port publishes on every interface if it names no address. Use the two variables. `docker compose config` shows the port entries a command would use.
 
 **A container that already exists keeps the port it was created with.** A database made before this file bound the port to 127.0.0.1 is published as it was until its container is recreated, on every interface unless `FRESH_DB_PORT` held an address; starting the old container does not change that. From the checkout that started it (see "A second checkout"), with nothing running on it:
 
 1. Bring the checkout up to date.
 2. If `FRESH_DB_PORT` holds an address (`127.0.0.1:5432`), in `docker/.env` or the shell, make it a bare port or drop it. Compose refuses the file until you do, for every command. Keep this order: under the old file a bare port is published on every interface.
-3. Run `docker compose config` and read three lines of the `db` service: the port entry, `image:` and the volume's `source:`. The last two must match the container you have, which these print:
+3. Run `docker compose config` and read the `db` service's `ports:`, `image:` and volume `source:`. There must be one port entry, on 127.0.0.1 (or the address in `FRESH_DB_BIND`); remove the `ports:` from an override file that adds another. The other two must match the container you have, which these print:
 
    ```bash
    docker inspect -f '{{.Config.Image}}' fresh-db
