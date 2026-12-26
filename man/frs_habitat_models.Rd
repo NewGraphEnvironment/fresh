@@ -25,7 +25,8 @@ is the lookup \code{\link[=frs_habitat_classify]{frs_habitat_classify()}} makes 
 code that has to know the model without classifying.
 }
 \details{
-A group the table does not list is \code{"cw"}, and so is a missing group code.
+A group the table does not list is \code{"cw"}, and so is a missing group code,
+such as the \code{NA} a row of a custom network carries.
 }
 \examples{
 # The bundled table puts every group on channel width

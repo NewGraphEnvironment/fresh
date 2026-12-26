@@ -2649,18 +2649,38 @@ frs_sql_num <- function(x) {
 }
 
 
-#' Resolve the habitat size model (cw / mad) per watershed group
+#' Which Size Model Each Watershed Group Is Classified On
 #'
-#' Looks up each watershed group in a bcfishpass-style
-#' `parameters_habitat_method.csv` table. Groups missing from the table
-#' (or `NA`, e.g. custom-network rows) default to `"cw"` (fresh#220).
+#' Habitat rules test stream size by channel width (`"cw"`) or by mean annual
+#' discharge (`"mad"`), and a table says which for each watershed group. This
+#' is the lookup [frs_habitat_classify()] makes for its `params_method`, for
+#' code that has to know the model without classifying.
 #'
-#' @param wsg_codes Character. Watershed group codes to resolve.
-#' @param params_method Data frame with `watershed_group_code` and
-#'   `model` columns. `model` must be `"cw"` or `"mad"`.
-#' @return Named character vector of models, names = `wsg_codes`.
-#' @noRd
-.frs_habitat_models <- function(wsg_codes, params_method) {
+#' A group the table does not list is `"cw"`, and so is a missing group code,
+#' such as the `NA` a row of a custom network carries.
+#'
+#' @param wsg_codes Character. Watershed group codes to look up.
+#' @param params_method Data frame with columns `watershed_group_code` and
+#'   `model`, one row per group, such as the bundled
+#'   `parameters_habitat_method.csv`. A `model` other than `"cw"` or `"mad"`,
+#'   or a group listed twice, is an error.
+#' @return Character vector of `"cw"` and `"mad"`, one per element of
+#'   `wsg_codes` and named by it.
+#'
+#' @family habitat
+#'
+#' @export
+#'
+#' @examples
+#' # The bundled table puts every group on channel width
+#' method <- utils::read.csv(system.file("extdata",
+#'   "parameters_habitat_method.csv", package = "fresh"))
+#' frs_habitat_models(c("BULK", "MORR"), method)
+#'
+#' # Put the Bulkley on discharge; a group that is not listed stays on width
+#' method <- data.frame(watershed_group_code = "BULK", model = "mad")
+#' frs_habitat_models(c("BULK", "MORR"), method)
+frs_habitat_models <- function(wsg_codes, params_method) {
   if (!is.data.frame(params_method) ||
       !all(c("watershed_group_code", "model") %in% names(params_method))) {
     stop("params_method must be a data frame with columns ",
@@ -2686,41 +2706,6 @@ frs_sql_num <- function(x) {
 }
 
 
-#' Which Size Model Each Watershed Group Is Classified On
-#'
-#' Habitat rules test stream size by channel width (`"cw"`) or by mean annual
-#' discharge (`"mad"`), and a table says which for each watershed group. This
-#' is the lookup [frs_habitat_classify()] makes for its `params_method`, for
-#' code that has to know the model without classifying.
-#'
-#' A group the table does not list is `"cw"`, and so is a missing group code.
-#'
-#' @param wsg_codes Character. Watershed group codes to look up.
-#' @param params_method Data frame with columns `watershed_group_code` and
-#'   `model`, one row per group, such as the bundled
-#'   `parameters_habitat_method.csv`. A `model` other than `"cw"` or `"mad"`,
-#'   or a group listed twice, is an error.
-#' @return Character vector of `"cw"` and `"mad"`, one per element of
-#'   `wsg_codes` and named by it.
-#'
-#' @family habitat
-#'
-#' @export
-#'
-#' @examples
-#' # The bundled table puts every group on channel width
-#' method <- utils::read.csv(system.file("extdata",
-#'   "parameters_habitat_method.csv", package = "fresh"))
-#' frs_habitat_models(c("BULK", "MORR"), method)
-#'
-#' # Put the Bulkley on discharge; a group that is not listed stays on width
-#' method <- data.frame(watershed_group_code = "BULK", model = "mad")
-#' frs_habitat_models(c("BULK", "MORR"), method)
-frs_habitat_models <- function(wsg_codes, params_method) {
-  .frs_habitat_models(wsg_codes, params_method)
-}
-
-
 #' Combine per-model habitat predicates on watershed_group_code
 #'
 #' When every watershed group resolves to one model, returns that
@@ -2732,7 +2717,7 @@ frs_habitat_models <- function(wsg_codes, params_method) {
 #'
 #' @param preds_by_model Named list (`cw`, `mad`) of predicate lists from
 #'   [frs_habitat_predicates()]. Entries for unused models may be NULL.
-#' @param models Named character vector from [.frs_habitat_models()].
+#' @param models Named character vector from [frs_habitat_models()].
 #' @return A predicate list with the same names as the inputs.
 #' @noRd
 .frs_preds_by_model <- function(preds_by_model, models) {

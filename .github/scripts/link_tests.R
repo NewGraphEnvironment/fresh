@@ -13,14 +13,12 @@
 # `compare` exits 1 when a test regresses (no failure or error against the
 # base, one against the PR; or present against the base, absent against the
 # PR; with no base results, any failure against the PR), when the PR run did
-# not run, when a run loaded fresh from the wrong library or left link's
-# checkout dirty, or when link's list of fresh internals cannot be shown to
-# match the PR's tests/testthat/link_internals.R (a difference the base run
-# shows identically is reported, not failed). Given the PR's three
-# directories, it first re-runs the files holding regressions against the PR,
-# and drops a regression only when its test then passes (not fails, skips or
-# goes missing). Tests failing against both, and tests that skipped or ran
-# fewer expectations against the PR, are listed and do not fail.
+# not run, or when a run loaded fresh from the wrong library or left link's
+# checkout dirty. Given the PR's three directories, it first re-runs the files
+# holding regressions against the PR, and drops a regression only when its
+# test then passes (not fails, skips or goes missing). Tests failing against
+# both, and tests that skipped or ran fewer expectations against the PR, are
+# listed and do not fail.
 
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) == 0L) stop("usage: link_tests.R run|compare ...", call. = FALSE)
@@ -49,13 +47,6 @@ git_line <- function(dir, ...) {
   out
 }
 
-# One string per internal, "fn(a, b)", sorted, for a list of formals.
-internals_text <- function(x) {
-  sort(vapply(names(x), function(fn) {
-    sprintf("%s(%s)", fn, paste(x[[fn]], collapse = ", "))
-  }, character(1), USE.NAMES = FALSE), method = "radix")
-}
-
 run_link <- function(link_dir, lib, fresh_dir, out, filter = NULL) {
   link_dir <- normalizePath(link_dir, mustWork = TRUE)
   lib <- normalizePath(lib, mustWork = TRUE)
@@ -70,8 +61,7 @@ run_link <- function(link_dir, lib, fresh_dir, out, filter = NULL) {
                fresh_sha = git_line(fresh_dir, "rev-parse", "HEAD"),
                link_sha = git_line(link_dir, "rev-parse", "HEAD"),
                fresh_version = NA, fresh_lib_before = NA,
-               fresh_lib_after = NA, link_clean = NA,
-               internals = NA, note = "")
+               fresh_lib_after = NA, link_clean = NA, note = "")
   on.exit(meta_write(out, meta), add = TRUE)
 
   fpath <- find.package("fresh", quiet = TRUE)
@@ -119,35 +109,7 @@ run_link <- function(link_dir, lib, fresh_dir, out, filter = NULL) {
     message("link checkout left dirty:\n", paste(status, collapse = "\n"))
   }
 
-  link_fn <- tryCatch(get(".lnk_fresh_required_internal_formals",
-                          envir = asNamespace("link")),
-                      error = function(e) NULL)
-  link_list <- if (is.function(link_fn)) {
-    tryCatch(link_fn(), error = function(e) {
-      structure(list(), msg = conditionMessage(e))
-    })
-  }
-  own_file <- file.path(fresh_dir, "tests", "testthat", "link_internals.R")
-  own_list <- if (file.exists(own_file)) {
-    env <- new.env()
-    sys.source(own_file, envir = env)
-    env$frs_link_internals
-  }
-  meta$internals <- if (is.null(link_list)) {
-    "link has no list"
-  } else if (!is.null(attr(link_list, "msg"))) {
-    paste("link's list could not be read:", attr(link_list, "msg"))
-  } else if (is.null(own_list)) {
-    "fresh has no list"
-  } else {
-    only_link <- setdiff(internals_text(link_list), internals_text(own_list))
-    only_fresh <- setdiff(internals_text(own_list), internals_text(link_list))
-    if (length(only_link) + length(only_fresh) == 0L) "same" else
-      paste0("differ; link only: ", paste(only_link, collapse = " "),
-             "; fresh only: ", paste(only_fresh, collapse = " "))
-  }
-  message(sprintf("%d tests; fresh namespace from %s; internals: %s",
-                  nrow(tests), ns_path, meta$internals))
+  message(sprintf("%d tests; fresh namespace from %s", nrow(tests), ns_path))
   invisible()
 }
 
@@ -230,21 +192,6 @@ compare_runs <- function(base_csv, pr_csv, dirs = NULL) {
     cat("\nThe base run produced no results: every PR failure counts as a regression.\n")
     base$tests <- pr$tests[0, ]
   }
-  if (identical(pr$meta$ran, "yes")) {
-    cat(sprintf("\nInternals, PR: %s\n", pr$meta$internals))
-    cat(sprintf("Internals, base: %s\n", base$meta$internals))
-    # Fail on anything but "same", except a difference the base shows too:
-    # once main and link disagree, a PR that leaves the internals alone
-    # reports the same difference. Any other state (no list, unreadable)
-    # fails on both sides alike.
-    shared_diff <- startsWith(pr$meta$internals, "differ") &&
-      identical(pr$meta$internals, base$meta$internals)
-    if (!identical(pr$meta$internals, "same") && !shared_diff) {
-      fail <- c(fail, paste("link's list of fresh internals and the PR's:",
-                            pr$meta$internals))
-    }
-  }
-
   if (identical(pr$meta$ran, "yes") && !is.null(base$tests)) {
     b <- base$tests
     p <- pr$tests

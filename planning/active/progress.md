@@ -92,3 +92,9 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-26
+
+- Recorded the plan-gate answers; no plan file had moved on main since the park
+- Phase 1 (#387): `.frs_habitat_models()` folded into the export; list and contract test removed; list comparison removed from the link-tests script and workflow; `.frs_near_river_specs()` kept (knowledge still takes it, read 2026-12-26), follow-up #414
+- Touched test files pass against the local fwapg (no failures, errors or skips)

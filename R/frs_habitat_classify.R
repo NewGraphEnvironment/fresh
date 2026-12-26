@@ -267,7 +267,7 @@ frs_habitat_classify <- function(conn, table, to,
 
   # Habitat size model per WSG (cw / mad). Checked before any writes so
   # a mad group on a table without mad_m3s fails cleanly.
-  models <- .frs_habitat_models(wsg_codes, params_method)
+  models <- frs_habitat_models(wsg_codes, params_method)
   # Column names from the table itself: information_schema lookups miss
   # mixed-case labels, temp tables and non-public search_path schemas.
   if (any(models == "mad") && !"mad_m3s" %in% names(DBI::dbGetQuery(conn,

@@ -1,3 +1,7 @@
+# fresh (development version)
+
+- **Breaking** for link older than v0.115.1: the internal `.frs_habitat_models()` is gone, and `frs_habitat_models()`, which did nothing but call it, holds the code ([#387](https://github.com/NewGraphEnvironment/fresh/issues/387)). An older link takes the internal by name and stops without it, so link v0.115.1 is the oldest link that runs on this fresh. The export gives the answers it gave. `.frs_near_river_specs()` and `.frs_sql_num()` stay.
+
 # fresh 0.66.0
 
 - `frs_habitat_species()` marks lake rearing by the species' rules, as `frs_habitat_classify()` does ([#330](https://github.com/NewGraphEnvironment/fresh/issues/330), [#362](https://github.com/NewGraphEnvironment/fresh/issues/362)). An accessible segment in a lake or reservoir of at least the lake rule's `lake_ha_min` is `<sp>_lake_rearing`, whatever the channel width; before, reservoirs were left out, lakes of any size counted, and the channel width had to be in the rearing range. Calls to this function return different `<sp>_lake_rearing` and `habitat_type` from this release on. A species with no lake rule, or parameters loaded with `rules_yaml = NULL`, gets no lake rearing. It is not filtered by connection to spawning; `frs_habitat()` filters it for a species whose lake rule carries `requires_connected`.
