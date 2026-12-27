@@ -2,19 +2,16 @@
 # (fresh#328).
 #
 # This repo's own workflow, not a caller of NewGraphEnvironment/flows: it pairs
-# two packages (link is fresh's main production user and calls fresh
-# internals), which no shared workflow does. If a second package pair needs
-# the same check, this file and .github/scripts/link_tests.R move there.
+# two packages (link is fresh's main production user), which no shared workflow
+# does. If a second package pair needs the same check, this file and
+# .github/scripts/link_tests.R move there.
 #
 # link's default branch is checked out twice, and each fresh is installed into
 # its own library; .github/scripts/link_tests.R runs link's suite once per
 # fresh and fails the job on a test that passes against the base and fails or
-# is gone against the PR (and does not pass when its file runs again), or when
-# link's list of fresh internals cannot be shown to match the PR's
-# tests/testthat/link_internals.R, unless the base shows the same difference.
-# A runner has no database, so this covers
-# link's tests that need none: a change on a database path still gets the run
-# by hand that CLAUDE.md describes.
+# is gone against the PR (and does not pass when its file runs again). A runner
+# has no database, so this covers link's tests that need none: a change on a
+# database path still gets the run by hand that CLAUDE.md describes.
 #
 # Not a required check. A PR that breaks link on purpose, with link's matching
 # PR waiting, merges red and names link's PR in its body.

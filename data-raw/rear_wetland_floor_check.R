@@ -73,7 +73,7 @@ drop_w_floor <- function(rules) {
 sp_params_old <- sp_params
 sp_params_old$params_sp$rules$rear <- drop_w_floor(ps$rules$rear)
 
-model <- .frs_habitat_models(wsg, params_method)[[wsg]]
+model <- frs_habitat_models(wsg, params_method)[[wsg]]
 pred_new <- frs_habitat_predicates(sp_params, model = model)$rear
 pred_old <- frs_habitat_predicates(sp_params_old, model = model)$rear
 if (identical(pred_new, pred_old)) {
