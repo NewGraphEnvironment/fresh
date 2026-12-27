@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fresh</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.66.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.67.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,7 +38,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="fresh-development-version">fresh (development version)<a class="anchor" aria-label="anchor" href="#fresh-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.67.0" id="fresh-0670">fresh 0.67.0<a class="anchor" aria-label="anchor" href="#fresh-0670"></a></h2>
 <ul><li>The database <code>docker/</code> starts is now published on 127.0.0.1; it was published on every interface with a login written in the file (<a href="https://github.com/NewGraphEnvironment/fresh/issues/409" class="external-link">#409</a>). <code>FRESH_DB_BIND</code> names another address, and <code>0.0.0.0</code> opens it again: change the login first, and on Docker Engine older than 28.0.0 change it anyway. <strong>With a database made before this change, read <code>docker/README.md</code>, “Ports”, before your next <code>docker compose up</code> or <code>run</code>:</strong> its container keeps the old port until it is recreated, an address in <code>FRESH_DB_PORT</code> is now refused, and the recreate takes the image and data directory your settings give.</li>
 <li>
 <strong>Breaking:</strong> <code>frs_habitat_species()</code> and <code>frs_habitat_partition()</code> are removed (<a href="https://github.com/NewGraphEnvironment/fresh/issues/407" class="external-link">#407</a>). A script that calls either now stops with an error. Use <code><a href="../reference/frs_habitat.html">frs_habitat()</a></code>. It is not a drop-in replacement: it takes other inputs, runs the connectivity checks after classifying (so habitat can differ), and writes one long table, one row per segment and species, rather than one table per species. <code><a href="../reference/frs_habitat_access.html">frs_habitat_access()</a></code> is unchanged.</li>

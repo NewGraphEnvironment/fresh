@@ -1,6 +1,6 @@
 # Changelog
 
-## fresh (development version)
+## fresh 0.67.0
 
 - The database `docker/` starts is now published on 127.0.0.1; it was
   published on every interface with a login written in the file
