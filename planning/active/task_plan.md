@@ -13,7 +13,7 @@ No plan gate ran in this pane, so these were decided while the plan was drafted 
 - The README says where the results land when no output table is named (`working.streams_adms` and `working.streams_adms_habitat`) and that a second run for the same group replaces them.
 - Schema lists name only what the loader's sources create. From fwapg, only those both `smnorris/fwapg` and the fork we build from create (so `pcic` is left out). `bcfishobs` and `whse_fish` are marked as there only once fish observations are loaded.
 - `docker/load.sh` is not changed: its closing message prints a connection and no `frs_habitat()` call.
-- The check run installs the branch into a scratch library, put first on `.libPaths()`, so `library(fresh)` is tested and no other library is written (changed by the Plan review). The check needs no upgrade elsewhere, and `fresh` 0.67.0 stops `link` v0.115.0 and earlier (NEWS 0.67.0). The scratch library is removed afterwards.
+- The check run installs the branch into a scratch library, put first on `.libPaths()`, so `library(fresh)` is tested and no other library is written (changed by the Plan review). The scratch library is removed afterwards.
 - `working.crossings`, which the loader also fills and the README does not mention, is left out: it is not in the issue. The PR body names it (Plan review).
 - The NEWS line and the version are left to the merge. The PR body says `Bump: patch`.
 

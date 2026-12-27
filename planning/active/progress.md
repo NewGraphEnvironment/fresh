@@ -112,3 +112,4 @@ Set difference: schema names in the two README paragraphs, less those a `CREATE 
 - Each table the QGIS paragraph names from a loader stage has a geometry column on the local database.
 - No other statement in the README names a removed schema or argument. The "Connect from R" block did not change after Phase 1's run.
 
+- Code-check round 2 added a comment on the port line of that block. Parsed, the block is the same calls as the one that ran.

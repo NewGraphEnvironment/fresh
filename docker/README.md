@@ -85,7 +85,7 @@ library(fresh)
 
 conn <- DBI::dbConnect(
   RPostgres::Postgres(),
-  host = "localhost", port = 5432,
+  host = "localhost", port = 5432,  # or the FRESH_DB_PORT you started it with
   dbname = "fwapg", user = "postgres", password = "postgres"
 )
 
