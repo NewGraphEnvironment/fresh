@@ -92,3 +92,13 @@ mandate; the merge stays with me.
 ```
 
 built on 2026-12-27 by the plan session: PLAN-GATE pass 415-docker-readme-example-calls-frs-habitat base=main sha=faadc6e0c23cc57a8048e40b0d687a7896fd02c1 n=415
+
+## Phase 1: the "Connect from R" example (2026-12-27)
+
+Run on the local database against this branch installed into a scratch library (fresh 0.67.0), falls in a scratch schema.
+
+- The block as it was: `could not find function "frs_habitat"`; with `library(fresh)` first, `unused argument (falls = "working.falls")`.
+- The new block, falls schema apart: `adms`, 47,029 segments, 235,145 habitat rows, 5 species. A second run gave the same two counts and no duplicate `(id_segment, species_code)`.
+- `BT`, blue lines 356242028 and 356333292: the segment just above each fall (1707 m, 2115 m) not accessible and the one below accessible. With the label left out, all four accessible.
+- Left in the working schema: `streams_adms` and `streams_adms_habitat`, the two the README now names. The scratch schema was dropped; `working` held no table before or after.
+

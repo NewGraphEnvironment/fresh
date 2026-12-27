@@ -19,14 +19,14 @@ No plan gate ran in this pane, so these were decided while the plan was drafted 
 
 ## Phase 1: the "Connect from R" example
 
-- [ ] Reproduce the failure: the block as it stands, on the local database, stops with `unused argument (falls = "working.falls")`
-- [ ] Rewrite the block and add the sentence on where the results land
-- [ ] Set up on the local database: note the table names in `working`; `CREATE SCHEMA` a distinctively named scratch schema without `IF NOT EXISTS`, and drop it later only if that succeeded; fill a `falls` table in it from `inst/extdata/falls.csv` with the loader's `CREATE TABLE`
-- [ ] Run the block extracted from the README file, under `Rscript --no-environ` with `PGHOSTADDR` and `PGSERVICE` unset, and `options(fresh.schema_working = )` naming the scratch schema. The one change is the falls table's schema, and the substitution must match exactly once. Evaluate it one expression at a time and assert the `frs_habitat()` value: 1 row, `label` `adms`, `n_segments` above 0 (Plan review)
-- [ ] Run it a second time: the same streams and habitat row counts, and no duplicate `(id_segment, species_code)`
-- [ ] Falls block access, for `BT` on the first segment with `downstream_route_measure` at or above the fall (blue line 356242028 at 1707 m, or 356333292 at 2115 m): not accessible, and the segment just below the fall accessible. Then run with the label left out: that segment reads accessible. A missing row fails the check (Plan review)
-- [ ] List the tables left in the scratch schema and name in the README any a reader would meet
-- [ ] Drop the scratch schema and the scratch library, and confirm that `working` holds the tables it held before
+- [x] Reproduce the failure: the block as it stands, on the local database, stops with `unused argument (falls = "working.falls")`
+- [x] Rewrite the block and add the sentence on where the results land
+- [x] Set up on the local database: note the table names in `working`; `CREATE SCHEMA` a distinctively named scratch schema without `IF NOT EXISTS`, and drop it later only if that succeeded; fill a `falls` table in it from `inst/extdata/falls.csv` with the loader's `CREATE TABLE`
+- [x] Run the block extracted from the README file, under `Rscript --no-environ` with `PGHOSTADDR` and `PGSERVICE` unset, and `options(fresh.schema_working = )` naming the scratch schema. The one change is the falls table's schema, and the substitution must match exactly once. Evaluate it one expression at a time and assert the `frs_habitat()` value: 1 row, `label` `adms`, `n_segments` above 0 (Plan review)
+- [x] Run it a second time: the same streams and habitat row counts, and no duplicate `(id_segment, species_code)`
+- [x] Falls block access, for `BT` on the first segment with `downstream_route_measure` at or above the fall (blue line 356242028 at 1707 m, or 356333292 at 2115 m): not accessible, and the segment just below the fall accessible. Then run with the label left out: that segment reads accessible. A missing row fails the check (Plan review)
+- [x] List the tables left in the scratch schema and name in the README any a reader would meet
+- [x] Drop the scratch schema and the scratch library, and confirm that `working` holds the tables it held before
 
 ## Phase 2: the schema lists
 

@@ -81,15 +81,23 @@ FWAPG_DIR=/path/to/fwapg docker compose run --rm loader
 ## Connect from R
 
 ```r
+library(fresh)
+
 conn <- DBI::dbConnect(
   RPostgres::Postgres(),
   host = "localhost", port = 5432,
   dbname = "fwapg", user = "postgres", password = "postgres"
 )
 
-# Run habitat pipeline — use working.falls instead of bcfishpass.falls_vw
-frs_habitat(conn, "ADMS", falls = "working.falls")
+# Run the habitat pipeline on one watershed group. The falls the loader put in
+# working.falls block access
+frs_habitat(conn, "ADMS",
+  break_sources = list(list(table = "working.falls", label = "blocked")))
+
+DBI::dbDisconnect(conn)
 ```
+
+The call names no output table, so the results stay in the `working` schema: the stream segments, with their geometry, in `working.streams_adms`, and one row per segment and species in `working.streams_adms_habitat`. A second run for the same group replaces them.
 
 ## Ports
 
