@@ -1,4 +1,4 @@
-# fresh (development version)
+# fresh 0.67.0
 
 - The database `docker/` starts is now published on 127.0.0.1; it was published on every interface with a login written in the file ([#409](https://github.com/NewGraphEnvironment/fresh/issues/409)). `FRESH_DB_BIND` names another address, and `0.0.0.0` opens it again: change the login first, and on Docker Engine older than 28.0.0 change it anyway. **With a database made before this change, read `docker/README.md`, "Ports", before your next `docker compose up` or `run`:** its container keeps the old port until it is recreated, an address in `FRESH_DB_PORT` is now refused, and the recreate takes the image and data directory your settings give.
 - **Breaking:** `frs_habitat_species()` and `frs_habitat_partition()` are removed ([#407](https://github.com/NewGraphEnvironment/fresh/issues/407)). A script that calls either now stops with an error. Use `frs_habitat()`. It is not a drop-in replacement: it takes other inputs, runs the connectivity checks after classifying (so habitat can differ), and writes one long table, one row per segment and species, rather than one table per species. `frs_habitat_access()` is unchanged.
