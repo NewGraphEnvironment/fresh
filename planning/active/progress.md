@@ -90,3 +90,5 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+built on 2026-12-27 by the plan session: PLAN-GATE pass 415-docker-readme-example-calls-frs-habitat base=main sha=faadc6e0c23cc57a8048e40b0d687a7896fd02c1 n=415
