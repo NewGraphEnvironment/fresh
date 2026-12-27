@@ -42,7 +42,7 @@ jobs:
       NOT_CRAN: true
     steps:
       - name: Check out this PR's fresh
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           path: fresh-pr
           fetch-depth: 2
@@ -64,13 +64,13 @@ jobs:
           echo "base fresh at $ref"
 
       - name: Check out the base's fresh
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: ${{ steps.base.outputs.ref }}
           path: fresh-base
 
       - name: Check out link's default branch
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: NewGraphEnvironment/link
           path: link-base
@@ -80,7 +80,7 @@ jobs:
         run: echo "sha=$(git -C link-base rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Check out link again, one checkout per run
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: NewGraphEnvironment/link
           ref: ${{ steps.link.outputs.sha }}
@@ -97,13 +97,13 @@ jobs:
           done
           echo "link at $LINK_SHA"
 
-      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-pandoc@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
 
-      - uses: r-lib/actions/setup-r@v2
+      - uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         with:
           use-public-rspm: true
 
-      - uses: r-lib/actions/setup-r-dependencies@v2
+      - uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         with:
           working-directory: link-base
           # pak takes one deps:: ref per package, so the base's fresh gets
