@@ -19,7 +19,7 @@ No plan gate ran in this pane, so these were decided while the plan was drafted 
 
 ## Phase 1: the "Connect from R" example
 
-- [x] Reproduce the failure: the block as it stands, on the local database, stops with `unused argument (falls = "working.falls")`
+- [x] Reproduce the failure: the block as it stands, on the local database, stops with `could not find function "frs_habitat"`, and with `library(fresh)` first, with `unused argument (falls = "working.falls")`
 - [x] Rewrite the block and add the sentence on where the results land
 - [x] Set up on the local database: note the table names in `working`; `CREATE SCHEMA` a distinctively named scratch schema without `IF NOT EXISTS`, and drop it later only if that succeeded; fill a `falls` table in it from `inst/extdata/falls.csv` with the loader's `CREATE TABLE`
 - [x] Run the block extracted from the README file, under `Rscript --no-environ` with `PGHOSTADDR` and `PGSERVICE` unset, and `options(fresh.schema_working = )` naming the scratch schema. The one change is the falls table's schema, and the substitution must match exactly once. Evaluate it one expression at a time and assert the `frs_habitat()` value: 1 row, `label` `adms`, `n_segments` above 0 (Plan review)
