@@ -7,6 +7,13 @@
 - Scaffolded PWF baseline from issue #417 with the drafted phases
 - Next: parked 2026-12-27; paste the block under ### Resume into a fresh session
 
+### Build, 2026-12-27
+
+- Resumed at 1156e7e0. No file the plan names had moved on `main`, and #417 held no answers to record, since the plan left no decision open.
+- Phase 1: the go re-read found 15 open issues against 15 frozen, and one research file flagged for age, which the plan had already decided on. `planning/backlog.md` written from `backlog_edits.py`; coverage places all 15; the public scan is clean over the file and the text for #415.
+- Phase 2: each open move ticks on a copy, `lanes` prints `FREE` for all three pairs. Bodies written: #414 (its wait line), #415 (the added section), NewGraphEnvironment/knowledge#531 (one line).
+- Phase 3: no row waits on a pull request of this repo. The pass is this commit.
+
 ### Resume
 
 ```

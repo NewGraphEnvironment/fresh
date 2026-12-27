@@ -88,30 +88,30 @@ public repo: the file and the issue bodies will be scanned before writing.
 
 ## Phase 1: Write the pass and check it (`/backlog-sweep` steps 0, 5 and 6)
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`). Write `findings.md`'s `## Frozen set` numbers to `$GD/backlog_frozen.txt` every time, replacing whatever file is there. Refuse when that section is missing or empty. The record stays in `findings.md`.
-- [ ] Step 5's re-read with `SWEEP_ISSUE=417`, which makes the draft with `backlog_edits.py`. Apply each line it prints as that step says.
-- [ ] Copy the draft over `planning/backlog.md`, then the coverage check with `SWEEP_ISSUE=417`.
-- [ ] Write the text #415 gains (below "Issue bodies the build edits", without the `> ` marks) to `$GD/umbrella_415.md`, after the go stamp, so step 6's scan reads it. Set `UMBRELLAS=1` and scan it with `planning/backlog.md`. Nothing is filed from that file: Phase 2 appends it to #415.
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`). Write `findings.md`'s `## Frozen set` numbers to `$GD/backlog_frozen.txt` every time, replacing whatever file is there. Refuse when that section is missing or empty. The record stays in `findings.md`.
+- [x] Step 5's re-read with `SWEEP_ISSUE=417`, which makes the draft with `backlog_edits.py`. Apply each line it prints as that step says.
+- [x] Copy the draft over `planning/backlog.md`, then the coverage check with `SWEEP_ISSUE=417`.
+- [x] Write the text #415 gains (below "Issue bodies the build edits", without the `> ` marks) to `$GD/umbrella_415.md`, after the go stamp, so step 6's scan reads it. Set `UMBRELLAS=1` and scan it with `planning/backlog.md`. Nothing is filed from that file: Phase 2 appends it to #415.
 
 ## Phase 2: File what was agreed (`/backlog-sweep` step 7)
 
-- [ ] No umbrella to file and no stand-in number to replace. Run the tick check on a copy (every open move), `lanes` (no clash, no `UNKNOWN`) and the model read.
-- [ ] Step 7's body block with `MOVES="20 21"`, which writes #414's wait line. Then append the scanned text to #415's body, and the one line to NewGraphEnvironment/knowledge#531's, through `gh_issue_set_body`.
-- [ ] No closure to comment.
+- [x] No umbrella to file and no stand-in number to replace. Run the tick check on a copy (every open move), `lanes` (no clash, no `UNKNOWN`) and the model read.
+- [x] Step 7's body block with `MOVES="20 21"`, which writes #414's wait line. Then append the scanned text to #415's body, and the one line to NewGraphEnvironment/knowledge#531's, through `gh_issue_set_body`.
+- [x] No closure to comment.
 
 ## Phase 3: Commit, review, PR (`/backlog-sweep` step 8)
 
-- [ ] Step 8's `prwaits` / `unwait` block (no row waits on a pull request of this repo, so it should print nothing).
-- [ ] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 2 moves, 2 batches, 0 closures"). Run step 8's `git add`, `git commit` and scratch `rm -f` lines, not its `git push`.
+- [x] Step 8's `prwaits` / `unwait` block (no row waits on a pull request of this repo, so it should print nothing).
+- [x] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 2 moves, 2 batches, 0 closures"). Run step 8's `git add`, `git commit` and scratch `rm -f` lines, not its `git push`.
 - [ ] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads.
 - [ ] Step 8's re-read with `MODE=push` before each push.
 - [ ] `/planning-archive`, then the push re-read over the archived `findings.md` (`FROZEN=`), then `/gh-pr-push`, the PR body carrying `Closes #417` outside any code span and `Bump: none` (there are no agreed closures to add).
 
 ## Validation
 
-- [ ] Coverage check: all 15 frozen issues placed (#417 exempt)
-- [ ] Public scan clean over `planning/backlog.md` and the text added to #415
-- [ ] Every open move ticks cleanly on a copy
+- [x] Coverage check: all 15 frozen issues placed (#417 exempt)
+- [x] Public scan clean over `planning/backlog.md` and the text added to #415
+- [x] Every open move ticks cleanly on a copy
 - [ ] `/code-check` clean (once over the branch)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
