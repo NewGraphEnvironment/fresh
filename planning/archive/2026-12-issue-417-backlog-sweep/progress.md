@@ -14,6 +14,7 @@
 - Phase 2: each open move ticks on a copy, `lanes` prints `FREE` for all three pairs. Bodies written: #414 (its wait line), #415 (the added section), NewGraphEnvironment/knowledge#531 (one line).
 - Phase 3: no row waits on a pull request of this repo. The pass is this commit.
 - `/code-check branch`: round 1 found two sentences in the backlog file wider than what was measured, fixed in bed562d9: batch 26's check held only for two of the seven ADMS falls and for species with a 25 % limit, and the count of 1,916 calls did not name its exclusions. Rounds 2 and 3 were clean.
+- Archived; the pull request is next.
 
 ### Resume
 
