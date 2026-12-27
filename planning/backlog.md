@@ -48,7 +48,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | - [x] 15 | #374 | 17: vignette bundles on the synced habitat rules (1 issue) | done: https://github.com/NewGraphEnvironment/fresh/pull/377 | B | — | sonnet |
 | - [x] 16 | #379 | 18: the subbasin-query bundle on the synced habitat rules (2 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/381 | B | 15 | sonnet |
 | - [x] 17 | #398 | 19, 20: fish observations and the break finder's arguments, a second checkout's database (3 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/408 | A | 12 | opus |
-| - [ ] 18 | #412 | 21, 24, 25: retire the internals link used to call, remove the older one-species habitat path, the docker database on loopback (3 issues) | open: start here | A | 14 | sonnet |
+| - [x] 18 | #412 | 21, 24, 25: retire the internals link used to call, remove the older one-species habitat path, the docker database on loopback (3 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/416 | A | 14 | sonnet |
 | - [x] 19 | #403 | 22, 23: the feature index on the table the finder writes, the downstream walk's record re-verified (2 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/406 | A | — | opus |
 
 Lanes: a shared file is no wait. Moves that share one may run at once, and whichever merges second brings `main` in and resolves it; `waits on` names only a move whose merged code, decision or output another needs. Lane A is the core habitat code and every move that edits `CLAUDE.md`; move 18 also edits `docker/`, and move 13, the open docker move (D), edits none of the files it does. No move waits on an open one: every move but 13 and 18 is merged. Move 18 waited on a link release that calls the exports move 14 added; link v0.115.1 is the first (2026-12-24), so it is free.
@@ -247,7 +247,7 @@ Five defects in what the connectivity step and the habitat readers take from the
 
 ### 21. Retire the internals link used to call
 
-- [ ] Carried by move 18, #412
+- [x] Carried by move 18, #412 (merged in https://github.com/NewGraphEnvironment/fresh/pull/416)
 
 **Touches:** `tests/testthat/link_internals.R`, `tests/testthat/test-link_contract.R`, `tests/testthat/test-link_exports.R`, `.github/scripts/link_tests.R`, `.github/workflows/link-tests.yaml`, `R/utils.R`, `R/frs_habitat_predicates.R`, `R/frs_habitat_classify.R`, `tests/testthat/test-utils.R`, `tests/testthat/test-near_river_inherit.R`, `tests/testthat/test-near_river_rules.R`, `data-raw/rear_wetland_floor_check.R`, `CLAUDE.md`, `NEWS.md`
 
@@ -271,7 +271,7 @@ Five defects in what the connectivity step and the habitat readers take from the
 
 ### 24. Remove the older one-species habitat path
 
-- [ ] Carried by move 18, #412
+- [x] Carried by move 18, #412 (merged in https://github.com/NewGraphEnvironment/fresh/pull/416)
 
 **Touches:** `R/frs_habitat.R`, `R/frs_habitat_predicates.R`, `NAMESPACE`, `man/`, `_pkgdown.yml`, `README.md`, `CLAUDE.md`, `NEWS.md`, `tests/testthat/test-frs_habitat.R`, `tests/testthat/helper-test_names.R`
 
@@ -279,7 +279,7 @@ Five defects in what the connectivity step and the habitat readers take from the
 
 ### 25. The docker database on loopback
 
-- [ ] Carried by move 18, #412
+- [x] Carried by move 18, #412 (merged in https://github.com/NewGraphEnvironment/fresh/pull/416)
 
 **Touches:** `docker/docker-compose.yml`, `docker/README.md`, `NEWS.md`
 
