@@ -103,7 +103,7 @@ public repo: the file and the issue bodies will be scanned before writing.
 
 - [x] Step 8's `prwaits` / `unwait` block (no row waits on a pull request of this repo, so it should print nothing).
 - [x] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 2 moves, 2 batches, 0 closures"). Run step 8's `git add`, `git commit` and scratch `rm -f` lines, not its `git push`.
-- [ ] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads.
+- [x] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads.
 - [ ] Step 8's re-read with `MODE=push` before each push.
 - [ ] `/planning-archive`, then the push re-read over the archived `findings.md` (`FROZEN=`), then `/gh-pr-push`, the PR body carrying `Closes #417` outside any code span and `Bump: none` (there are no agreed closures to add).
 
@@ -112,7 +112,7 @@ public repo: the file and the issue bodies will be scanned before writing.
 - [x] Coverage check: all 15 frozen issues placed (#417 exempt)
 - [x] Public scan clean over `planning/backlog.md` and the text added to #415
 - [x] Every open move ticks cleanly on a copy
-- [ ] `/code-check` clean (once over the branch)
+- [x] `/code-check` clean (once over the branch)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
