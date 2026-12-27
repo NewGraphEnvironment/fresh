@@ -44,7 +44,7 @@ No plan gate ran in this pane, so these were decided while the plan was drafted 
 ## Validation
 
 - [x] No `docker compose` command run against any database
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
