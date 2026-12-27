@@ -118,10 +118,6 @@ Which streams each species can reach, and where it can spawn and rear.
   : Classify Habitat for Multiple Species
 - [`frs_habitat_connect()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_connect.md)
   : Run the connectivity checks on classified habitat
-- [`frs_habitat_partition()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_partition.md)
-  : Prepare a Partition for Habitat Classification
-- [`frs_habitat_species()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_species.md)
-  : Classify Habitat for One Species
 - [`frs_habitat_access()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_access.md)
   : Compute Access Breaks at a Gradient Threshold
 - [`frs_habitat_predicates()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_predicates.md)

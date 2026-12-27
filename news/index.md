@@ -1,9 +1,40 @@
 # Changelog
 
+## fresh (development version)
+
+- The database `docker/` starts is now published on 127.0.0.1; it was
+  published on every interface with a login written in the file
+  ([\#409](https://github.com/NewGraphEnvironment/fresh/issues/409)).
+  `FRESH_DB_BIND` names another address, and `0.0.0.0` opens it again:
+  change the login first, and on Docker Engine older than 28.0.0 change
+  it anyway. **With a database made before this change, read
+  `docker/README.md`, “Ports”, before your next `docker compose up` or
+  `run`:** its container keeps the old port until it is recreated, an
+  address in `FRESH_DB_PORT` is now refused, and the recreate takes the
+  image and data directory your settings give.
+- **Breaking:** `frs_habitat_species()` and `frs_habitat_partition()`
+  are removed
+  ([\#407](https://github.com/NewGraphEnvironment/fresh/issues/407)). A
+  script that calls either now stops with an error. Use
+  [`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md).
+  It is not a drop-in replacement: it takes other inputs, runs the
+  connectivity checks after classifying (so habitat can differ), and
+  writes one long table, one row per segment and species, rather than
+  one table per species.
+  [`frs_habitat_access()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_access.md)
+  is unchanged.
+- **Breaking** for link v0.56.0 to v0.115.0: the internal
+  `.frs_habitat_models()` is gone, and
+  [`frs_habitat_models()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_models.md),
+  which did nothing but call it, holds the code
+  ([\#387](https://github.com/NewGraphEnvironment/fresh/issues/387)).
+  Those releases of link take the internal by name and stop without it,
+  so with this fresh use link v0.115.1 or later. The export gives the
+  answers it gave. `.frs_near_river_specs()` and `.frs_sql_num()` stay.
+
 ## fresh 0.66.0
 
-- [`frs_habitat_species()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_species.md)
-  marks lake rearing by the species’ rules, as
+- `frs_habitat_species()` marks lake rearing by the species’ rules, as
   [`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md)
   does
   ([\#330](https://github.com/NewGraphEnvironment/fresh/issues/330),
@@ -507,8 +538,7 @@ natural lakes only. Both now read lakes and reservoirs, with the rule’s
 reservoirs and BT gains 20 on 2. `accessible`, `spawning`, `rearing` and
 `wetland_rearing` are unchanged, and every changed line lies in a
 reservoir. - Pipelines that persist `lake_rearing`, link among them, see
-this change when they move to this release. -
-[`frs_habitat_species()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_species.md),
+this change when they move to this release. - `frs_habitat_species()`,
 the older wide-format path, still reads lakes only
 ([\#330](https://github.com/NewGraphEnvironment/fresh/issues/330)).
 
@@ -1678,10 +1708,7 @@ ignored. - SK/KO lake rearing is based on polygon membership.
 Divergences from bcfishpass: - The minimum is inclusive (`BETWEEN`)
 where bcfishpass uses a strict `>`. - fresh does not implement
 bcfishpass’s `stream_order >= 8` spawning bypass. -
-[`frs_habitat_partition()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_partition.md)
-/
-[`frs_habitat_species()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_species.md)
-remain cw-only.
+`frs_habitat_partition()` / `frs_habitat_species()` remain cw-only.
 
 **Fix: infinite thresholds.** A blank `*_max` threshold (`Inf` from
 [`frs_params()`](https://newgraphenvironment.github.io/fresh/reference/frs_params.md))
@@ -3008,7 +3035,7 @@ classification via `break_sources`.
 
 - Replace `falls` parameter with `break_sources` list across pipeline
   ([`frs_habitat()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat.md),
-  [`frs_habitat_partition()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_partition.md),
+  `frs_habitat_partition()`,
   [`frs_habitat_access()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_access.md))
   — accepts any number of point tables with `label`, `label_col`, and
   `label_map` for flexible classification
@@ -3034,17 +3061,14 @@ on BULK.
   — orchestrator: run the full habitat pipeline across watershed groups
   with `furrr` parallelism
   ([\#61](https://github.com/NewGraphEnvironment/fresh/issues/61))
-- Add
-  [`frs_habitat_partition()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_partition.md)
-  — generic partition prep (extract, enrich, pre-compute breaks).
-  Accepts any AOI, not just WSG codes
+- Add `frs_habitat_partition()` — generic partition prep (extract,
+  enrich, pre-compute breaks). Accepts any AOI, not just WSG codes
 - Add
   [`frs_habitat_access()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_access.md)
   — gradient + falls barrier computation at a threshold, deduplicated
   across species sharing the same `access_gradient_max`
-- Add
-  [`frs_habitat_species()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_species.md)
-  — classify one species with pre-computed access and habitat breaks
+- Add `frs_habitat_species()` — classify one species with pre-computed
+  access and habitat breaks
 - Both Phase 1 (partition prep across WSGs) and Phase 2 (species
   classification) parallelize via `furrr::future_map()` when
   `workers > 1`
