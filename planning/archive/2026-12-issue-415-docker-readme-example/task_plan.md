@@ -45,7 +45,7 @@ No plan gate ran in this pane, so these were decided while the plan was drafted 
 
 - [x] No `docker compose` command run against any database
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 The package's tests are not rerun for this: `docker/` is in `.Rbuildignore` and no test reads the README. The proof is the run of the committed block (Phase 1) and the source read of the schema names (Phase 2).
