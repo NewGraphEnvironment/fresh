@@ -20,7 +20,7 @@ A read-only review of `task_plan.md` against the issue, batch 26 of `planning/ba
 5. **Acceptance: the falls check needs a fixed query and a positive control.** **Folded.**
 6. **Acceptance: the schema check was a grep read by eye.** **Folded**: a set difference, shown to report the three wrong names on the README as it stands.
 7. **Ordering: labelled runs before the unlabelled one**, a snapshot of `working`, and a rerun if the block changes. **Folded.**
-8. **Assumption: `load_all()` leaves the added `library(fresh)` untested.** **Folded, by another route**: the branch is installed into a scratch library, which tests that line and leaves the user library alone.
+8. **Assumption: `load_all()` leaves the added `library(fresh)` untested.** **Folded, by another route**: the branch is installed into a scratch library, which tests that line and writes no other library.
 9. **Assumption: the local database is an older build than the current loader makes.** **Folded**: the PR says so, and that schema names were checked from source and not on a fresh load.
 
 ## Files the plan names
