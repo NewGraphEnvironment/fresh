@@ -30,11 +30,11 @@ No plan gate ran in this pane, so these were decided while the plan was drafted 
 
 ## Phase 2: the schema lists
 
-- [ ] "Restart after stop": name only schemas the loader's sources create, with `bcfishobs` and `whse_fish` marked as needing the fish observations. Say that `working` is made after the data load, so a list without it means the loader did not get that far (Plan review)
-- [ ] "Connect from QGIS": not the same list, since QGIS shows spatial tables (Plan review). Name `whse_basemapping.fwa_*`; `bcfishobs.observations` and `whse_fish` once fish observations are loaded; and `working.streams_adms` after the example. No `bcfishpass_ref`
-- [ ] Check by a set difference, schema names in the two sections less schemas the sources create, which must be empty; run it first on the README as it stands, where it must report `bcfishpass_ref`, `cabd` and `fresh`. Sources at their current refs: fwapg's `db/schema.sql`, migrations and load scripts on both upstream and the fork; `docker/load.sh`; bcfishobs's `db/`. Its output goes in `progress.md`
-- [ ] Re-read the whole README for another statement that names a removed schema or argument
-- [ ] If the "Connect from R" block changed after Phase 1's run, run it again
+- [x] "Restart after stop": name only schemas the loader's sources create, with `bcfishobs` and `whse_fish` marked as needing the fish observations. Say that `working` is made after the data load, so a list without it means the loader did not get that far (Plan review)
+- [x] "Connect from QGIS": not the same list, since QGIS shows spatial tables (Plan review). Name `whse_basemapping.fwa_*`; `bcfishobs.observations` and `whse_fish` once fish observations are loaded; and `working.streams_adms` after the example. No `bcfishpass_ref`
+- [x] Check by a set difference, schema names in the two sections less schemas the sources create, which must be empty; run it first on the README as it stands, where it must report `bcfishpass_ref`, `cabd` and `fresh`. Sources at their current refs: fwapg's `db/schema.sql`, migrations and load scripts on both upstream and the fork; `docker/load.sh`; bcfishobs's `db/`. Its output goes in `progress.md`
+- [x] Re-read the whole README for another statement that names a removed schema or argument
+- [x] If the "Connect from R" block changed after Phase 1's run, run it again
 
 ## For the PR body
 
@@ -43,7 +43,7 @@ No plan gate ran in this pane, so these were decided while the plan was drafted 
 
 ## Validation
 
-- [ ] No `docker compose` command run against any database
+- [x] No `docker compose` command run against any database
 - [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion

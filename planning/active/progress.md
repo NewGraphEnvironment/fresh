@@ -102,3 +102,13 @@ Run on the local database against this branch installed into a scratch library (
 - `BT`, blue lines 356242028 and 356333292: the segment just above each fall (1707 m, 2115 m) not accessible and the one below accessible. With the label left out, all four accessible.
 - Left in the working schema: `streams_adms` and `streams_adms_habitat`, the two the README now names. The scratch schema was dropped; `working` held no table before or after.
 
+## Phase 2: the schema lists (2026-12-27)
+
+Set difference: schema names in the two README paragraphs, less those a `CREATE SCHEMA` in the loader's sources makes (fwapg's `db/schema.sql`, `db/migrations`, `load.sh` and `load/` on upstream `main` and the fork's `newgraph`; `docker/load.sh`; bcfishobs's `db/`), `public` excluded.
+
+- README as it was: listed and created by no source: `bcfishpass_ref`, `cabd`, `fresh`.
+- README now: none. Listed: `bcfishobs`, `fwapg`, `hydrosheds`, `postgisftw`, `psf`, `usgs`, `whse_basemapping`, `whse_fish`, `working`.
+- `pcic` is created by the fork alone, so it is not listed. Upstream bcfishobs `main` creates `bcfishobs` as the fork does.
+- Each table the QGIS paragraph names from a loader stage has a geometry column on the local database.
+- No other statement in the README names a removed schema or argument. The "Connect from R" block did not change after Phase 1's run.
+
