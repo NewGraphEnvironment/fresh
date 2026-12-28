@@ -137,8 +137,8 @@ public repo: the file and the issue bodies will be scanned before writing.
 - [x] Step 8's `prwaits` / `unwait` block (no row waits on a pull request of this repo, so it should print nothing).
 - [x] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 1 move, 1 batch, 0 closures"). Run step 8's `git add`, `git commit` and scratch `rm -f` lines, not its `git push`.
 - [x] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads. After any fix to batch 27, batch 28 or their rows, run step 6's scan and step 7's body block again, and correct the hand-written texts where they repeat the changed fact.
-- [ ] Step 8's re-read with `MODE=push` before each push.
-- [ ] `/planning-archive`, then the push re-read over the archived `findings.md` (`FROZEN=`), then `/gh-pr-push`, the PR body carrying `Closes #422` outside any code span and `Bump: none` (there are no agreed closures to add).
+- [x] Step 8's re-read with `MODE=push` before each push.
+- [x] `/planning-archive`, then the push re-read over the archived `findings.md` (`FROZEN=`), then `/gh-pr-push`, the PR body carrying `Closes #422` outside any code span and `Bump: none` (there are no agreed closures to add).
 
 ## Validation
 
@@ -146,7 +146,7 @@ public repo: the file and the issue bodies will be scanned before writing.
 - [x] Public scan clean over `planning/backlog.md` and the four texts
 - [x] Every open move ticks cleanly on a copy
 - [x] `/code-check` clean (once over the branch)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: the coverage check proves placement; `lanes` and the tick check prove the file still parses; the public scan proves the text names nothing private.
