@@ -295,7 +295,7 @@ frs_habitat_classify <- function(conn, table, to,
   # (#263), under each model applied. Pairs come only from species that
   # classify (a params_fresh row), so no walk is wasted, and the columns
   # are checked here, before any write.
-  near_specs <- .frs_near_river_specs(params, sp_classify, pred_models)
+  near_specs <- frs_near_river_specs(params, sp_classify, pred_models)
   near_tbl <- if (nrow(near_specs) > 0) paste0(to, "_near_river")
   if (!is.null(near_tbl)) {
     # Every check the walk makes before it writes, here, before classify

@@ -1,3 +1,7 @@
+# fresh (development version)
+
+- **Breaking** for the knowledge package before v0.23.4, and for link v0.67.0 to v0.115.0, which already stop on fresh 0.67.0: the internal `.frs_near_river_specs()` is gone, and `frs_near_river_specs()`, which did nothing but check `models` and call it, holds the code ([#414](https://github.com/NewGraphEnvironment/fresh/issues/414)). The knowledge package calls the export from v0.23.4, the first version that does, and link v0.115.1 or later calls it too. The export gives the answers it gave, and nothing in a classification changes: `frs_habitat_classify()` passes it only `"cw"` and `"mad"`.
+
 # fresh 0.67.0
 
 - The database `docker/` starts is now published on 127.0.0.1; it was published on every interface with a login written in the file ([#409](https://github.com/NewGraphEnvironment/fresh/issues/409)). `FRESH_DB_BIND` names another address, and `0.0.0.0` opens it again: change the login first, and on Docker Engine older than 28.0.0 change it anyway. **With a database made before this change, read `docker/README.md`, "Ports", before your next `docker compose up` or `run`:** its container keeps the old port until it is recreated, an address in `FRESH_DB_PORT` is now refused, and the recreate takes the image and data directory your settings give.

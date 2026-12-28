@@ -397,42 +397,6 @@ frs_habitat_predicates <- function(sp_params, model = "cw",
 }
 
 
-#' Distinct near_river pairs a set of species' rules ask for
-#'
-#' Collects every spawn and rear rule's effective pair
-#' (`.frs_rule_near_river()`, the compiler's own resolver: an explicit
-#' mapping, or the stage's inherited pair, never a `near_river: false`)
-#' under each size model in `models`, and returns one row per distinct
-#' `(measure, threshold, distance_max)`. [frs_near_river()] walks once
-#' per pair, so one rule's answer never depends on another rule's.
-#'
-#' @param params Named list from [frs_params()].
-#' @param species Character vector of species codes.
-#' @param models Character. The size models predicates are built for
-#'   (`"cw"`, `"mad"`); a `model` measure resolves per model.
-#' @return A data frame with character `measure` and numeric `threshold`
-#'   and `distance_max`, ordered by all three; zero rows when no rule
-#'   asks.
-#' @noRd
-.frs_near_river_specs <- function(params, species, models = "cw") {
-  nrs <- list()
-  for (sp in species) {
-    params_sp <- params[[sp]]
-    for (model in unique(models)) {
-      for (stage in c("spawn", "rear")) {
-        rules <- .frs_stage_rules(params_sp, stage, model)
-        csv <- .frs_stage_inherit(params_sp, stage, model)
-        for (r in rules) {
-          nr <- .frs_rule_near_river(r, csv)
-          if (!is.null(nr)) nrs[[length(nrs) + 1L]] <- nr
-        }
-      }
-    }
-  }
-  .frs_near_river_specs_frame(nrs)
-}
-
-
 #' The near_river Pairs a Set of Species' Rules Ask For
 #'
 #' A habitat rule can admit a small stream that lies close to a river (see
@@ -479,7 +443,25 @@ frs_near_river_specs <- function(params, species, models = "cw") {
   if (!is.character(models) || !all(models %in% c("cw", "mad"))) {
     stop('models must be "cw", "mad" or both', call. = FALSE)
   }
-  .frs_near_river_specs(params, species, models)
+  # Each rule's effective pair comes from .frs_rule_near_river(), the
+  # compiler's own resolver: an explicit mapping, or the stage's inherited
+  # pair, never a `near_river: false`. frs_near_river() walks once per
+  # distinct pair, so one rule's answer never depends on another rule's.
+  nrs <- list()
+  for (sp in species) {
+    params_sp <- params[[sp]]
+    for (model in unique(models)) {
+      for (stage in c("spawn", "rear")) {
+        rules <- .frs_stage_rules(params_sp, stage, model)
+        csv <- .frs_stage_inherit(params_sp, stage, model)
+        for (r in rules) {
+          nr <- .frs_rule_near_river(r, csv)
+          if (!is.null(nr)) nrs[[length(nrs) + 1L]] <- nr
+        }
+      }
+    }
+  }
+  .frs_near_river_specs_frame(nrs)
 }
 
 

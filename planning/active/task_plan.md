@@ -30,17 +30,17 @@ Nothing is red in this phase: the export already delegates, so every test passes
 
 ## Phase 3: Fold
 
-- [ ] Move the body of `.frs_near_river_specs()` into `frs_near_river_specs()` after its `models` check, and delete the internal and its roxygen block (`#' @noRd`). Keep the export's roxygen and its examples.
-- [ ] `R/frs_habitat_classify.R` line 298: call `frs_near_river_specs()`.
-- [ ] `R/utils.R` line 635: the help comment names `frs_near_river_specs()`.
-- [ ] `git grep` for `\.frs_near_river_specs\b` outside `planning/archive`, `data-raw/logs` and `NEWS.md`: nothing left in `R/`, `tests/`, `data-raw/` scripts or `CLAUDE.md` bar history.
-- [ ] `devtools::document()`; `NAMESPACE` and `man/` show zero diff, since usage and text are unchanged: any diff means something is wrong. The internal's roxygen was `@noRd`; keep its point that a `near_river: false` rule adds none and the pair comes from `.frs_rule_near_river()` as an inline comment in the body.
+- [x] Move the body of `.frs_near_river_specs()` into `frs_near_river_specs()` after its `models` check, and delete the internal and its roxygen block (`#' @noRd`). Keep the export's roxygen and its examples.
+- [x] `R/frs_habitat_classify.R` line 298: call `frs_near_river_specs()`.
+- [x] `R/utils.R` line 635: the help comment names `frs_near_river_specs()`.
+- [x] `git grep` for `\.frs_near_river_specs\b` outside `planning/archive`, `data-raw/logs` and `NEWS.md`: nothing left in `R/`, `tests/`, `data-raw/` scripts or `CLAUDE.md` bar history.
+- [x] `devtools::document()`; `NAMESPACE` and `man/` show zero diff, since usage and text are unchanged: any diff means something is wrong. The internal's roxygen was `@noRd`; keep its point that a `near_river: false` rule adds none and the pair comes from `.frs_rule_near_river()` as an inline comment in the body.
 
 ## Phase 4: Documents
 
-- [ ] `CLAUDE.md`'s link paragraph: say `.frs_near_river_specs()` is gone and `frs_near_river_specs()` holds its code, `.frs_habitat_models()` gone, `.frs_sql_num()` kept for the reason it gives; set right what it says of `.frs_run_connectivity()` (the knowledge package asks for fresh 0.62.0 or later and only one script there, kept as it ran, takes it by name); name `.frs_near_river_walk_sql()`, which the knowledge package's `data-raw/walk_bank_check.R` takes and which has no export. Read the package's file to confirm each sentence before writing it.
-- [ ] `NEWS.md`: it has no development heading (line 1 is `# fresh 0.67.0`, released), so add `# fresh (development version)` above it and put a **Breaking** entry as above there, never under 0.67.0. Leave `DESCRIPTION`'s version to the merge.
-- [ ] `planning/backlog.md` is not edited here: the merge ticks batch 27, carried by move 21, with the issue.
+- [x] `CLAUDE.md`'s link paragraph: say `.frs_near_river_specs()` is gone and `frs_near_river_specs()` holds its code, `.frs_habitat_models()` gone, `.frs_sql_num()` kept for the reason it gives; set right what it says of `.frs_run_connectivity()` (the knowledge package asks for fresh 0.62.0 or later and only one script there, kept as it ran, takes it by name); name `.frs_near_river_walk_sql()`, which the knowledge package's `data-raw/walk_bank_check.R` takes and which has no export. Read the package's file to confirm each sentence before writing it.
+- [x] `NEWS.md`: it has no development heading (line 1 is `# fresh 0.67.0`, released), so add `# fresh (development version)` above it and put a **Breaking** entry as above there, never under 0.67.0. Leave `DESCRIPTION`'s version to the merge.
+- [x] `planning/backlog.md` is not edited here: the merge ticks batch 27, carried by move 21, with the issue.
 
 ## Phase 5: Verify
 
