@@ -1,0 +1,17 @@
+# Findings — Fold .frs_near_river_specs() into its export (#414)
+
+## Issue context
+
+Split from move 18 of `planning/backlog.md` (#412, batch 21, #387), which folded `.frs_habitat_models()` and kept this one. It waited on the knowledge package calling `frs_near_river_specs()`: it does since v0.23.4 (closed 2026-12-28). Searched 2026-12-28: nothing on the default branch of that package or of link takes the internal.
+
+What to change (issue body):
+- Re-read the takers on their default branches, knowledge and link.
+- Move the body of `.frs_near_river_specs()` into `frs_near_river_specs()`. The export refuses a model other than `"cw"` or `"mad"`, which the internal reads as `"cw"`; the one call in `frs_habitat_classify()` passes resolved models.
+- Update the calls in `R/frs_habitat_classify.R` and the tests that name the internal (`test-near_river_rules.R`, `test-near_river_inherit.R`); in `test-link_exports.R` drop the comparison of the export with the internal. The checks after it in the same test stay, and a test still calls the export with `NULL`, an unknown species and none.
+- The link paragraph in `CLAUDE.md`, and `NEWS.md`.
+
+## Exploration (2026-12-28)
+
+- Code: `.frs_near_river_specs` is defined at `R/frs_habitat_predicates.R:417`; the export at :477 checks `models` then delegates. One caller in `R/` (`R/frs_habitat_classify.R:298`, `pred_models` is only `"cw"` and/or `"mad"`). A help comment at `R/utils.R:635`.
+- Tests naming the internal: `test-near_river_inherit.R` (lines 203-273), `test-near_river_rules.R` (320-338), and `test-link_exports.R` (the comparison loop at ~67-76). The loop's grid is species `"CH"`, `"CO"`, both, `"ZZ"`, `character(0)`, `NULL` against models `"cw"`, `"mad"`, both, `character(0)`. The export accepts `character(0)` models (`all(logical(0))` is TRUE) and refuses `NULL`, so the surviving test must hold literals for the species cases.
+- Org code search for `.frs_near_river_specs`: non-fresh hits are planning archives, backlogs and a link log under `data-raw/logs`, no code.
