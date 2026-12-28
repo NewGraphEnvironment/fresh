@@ -43,7 +43,7 @@ docker exec fresh-db pg_isready -U postgres -d fwapg
 docker exec fresh-db psql -U postgres -d fwapg -c "\dn"
 ```
 
-The schema list should include `whse_basemapping`, `bcfishpass_ref`, `bcfishobs`, `fwapg`, `cabd`, `fresh`, `psf`, etc. If you only see `public` and the postgis system schemas, the loader hasn't been run — go back to "Quick start" above.
+The schema list should include `whse_basemapping`, `fwapg`, `psf`, `usgs`, `hydrosheds`, `postgisftw` and `working`, and, once the fish observations are loaded, `bcfishobs` and `whse_fish`. The loader makes `working` only after the data load, so a list without it means that load did not finish. If you only see `public` and the postgis system schemas, the loader hasn't been run — go back to "Quick start" above.
 
 ## Connect from QGIS
 
@@ -59,7 +59,7 @@ Data Source Manager → PostgreSQL → **New**:
 | Password | `postgres` |
 | SSL mode | `disable` |
 
-Test Connection → Save. The fwapg schemas (`whse_basemapping.fwa_*`, `bcfishpass_ref.*`, `bcfishobs.*`, etc.) appear under the connection in the Browser panel.
+Test Connection → Save. The spatial tables appear under the connection in the Browser panel: the Freshwater Atlas layers (`whse_basemapping.fwa_*`); once the fish observations are loaded, `bcfishobs.observations` and their source, `whse_fish.fiss_fish_obsrvtn_pnt_sp`; and after the example under "Connect from R", `working.streams_adms`.
 
 ## Directory layout
 
@@ -81,15 +81,23 @@ FWAPG_DIR=/path/to/fwapg docker compose run --rm loader
 ## Connect from R
 
 ```r
+library(fresh)
+
 conn <- DBI::dbConnect(
   RPostgres::Postgres(),
-  host = "localhost", port = 5432,
+  host = "localhost", port = 5432,  # or the FRESH_DB_PORT you started it with
   dbname = "fwapg", user = "postgres", password = "postgres"
 )
 
-# Run habitat pipeline — use working.falls instead of bcfishpass.falls_vw
-frs_habitat(conn, "ADMS", falls = "working.falls")
+# Run the habitat pipeline on one watershed group. The falls the loader put in
+# working.falls block access
+frs_habitat(conn, "ADMS",
+  break_sources = list(list(table = "working.falls", label = "blocked")))
+
+DBI::dbDisconnect(conn)
 ```
+
+The call names no output table, so the results stay in the `working` schema: the stream segments, with their geometry, in `working.streams_adms`, and one row per segment and species in `working.streams_adms_habitat`. A second run for the same group replaces them.
 
 ## Ports
 
