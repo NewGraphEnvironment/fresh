@@ -16,17 +16,17 @@
 
 ## Phase 1: Re-read the takers
 
-- [ ] Search the organisation's default branches for a taker of `.frs_near_river_specs` in code (not `planning/`, `research/` or logs): `gh api -X GET search/code -f q="org:NewGraphEnvironment .frs_near_river_specs"`. That index covers default branches only and is not complete, so also `git fetch` the local knowledge and link checkouts and `git grep -n near_river_specs origin/main` in each, never the working tree: the local checkouts were behind on 2026-12-28 (link 0.114.1, which still takes the internal; knowledge 0.20.1). Review round read origin/main then: link 0.120.0 and knowledge 0.23.6 call `fresh::frs_near_river_specs`, no taker. Record the SHAs and versions read in `findings.md`.
-- [ ] Confirm the knowledge package's `origin/main` `DESCRIPTION` is at v0.23.4 or later with its floor `fresh (>= 0.62.0)`, and `R/compare_rules.R` calls `fresh::frs_near_river_specs()`. If anything takes the internal, stop and write it under `## Open decisions`.
+- [x] Search the organisation's default branches for a taker of `.frs_near_river_specs` in code (not `planning/`, `research/` or logs): `gh api -X GET search/code -f q="org:NewGraphEnvironment .frs_near_river_specs"`. That index covers default branches only and is not complete, so also `git fetch` the local knowledge and link checkouts and `git grep -n near_river_specs origin/main` in each, never the working tree: the local checkouts were behind on 2026-12-28 (link 0.114.1, which still takes the internal; knowledge 0.20.1). Review round read origin/main then: link 0.120.0 and knowledge 0.23.6 call `fresh::frs_near_river_specs`, no taker. Record the SHAs and versions read in `findings.md`.
+- [x] Confirm the knowledge package's `origin/main` `DESCRIPTION` is at v0.23.4 or later with its floor `fresh (>= 0.62.0)`, and `R/compare_rules.R` calls `fresh::frs_near_river_specs()`. If anything takes the internal, stop and write it under `## Open decisions`.
 
 ## Phase 2: Repoint the tests (green before and after the move)
 
 Nothing is red in this phase: the export already delegates, so every test passes before Phase 3 and after it. Green on both sides is the evidence that the fold changes nothing.
 
-- [ ] In `tests/testthat/test-link_exports.R`, split the test "answers as the internal does". Drop the loop that compares with the internal, its title and its comment about the knowledge package taking the internal. Keep, as their own test, the default `models` equals `"cw"` and the model reaches the resolver (`model` measure reads width under cw, discharge under mad).
-- [ ] Replace the loop with literals from `lx_params()`: `"CH"` gives two rows, `"CO"` one, `c("CO", "CH")` the three rows ordered by measure (`channel_width` 15.0412345678912 / 1000, `discharge` 3 / 500, `stream_order` 5 / 500), the same under `"cw"`, `"mad"` and both; `NULL` species, an unknown species (`"ZZ"`) and no species (`character(0)`) each give the zero-row typed frame; `models = character(0)` gives the zero-row frame (the quirk pinned). Optionally one literal for duplicate models, `c("cw", "cw")`.
-- [ ] In `test-near_river_rules.R` and `test-near_river_inherit.R`, call `frs_near_river_specs()` where they call `.frs_near_river_specs()`, and reword the test titles that name the internal.
-- [ ] Run the three files after this phase (all pass) and again after Phase 3 (all still pass), each with `NOT_CRAN=true`.
+- [x] In `tests/testthat/test-link_exports.R`, split the test "answers as the internal does". Drop the loop that compares with the internal, its title and its comment about the knowledge package taking the internal. Keep, as their own test, the default `models` equals `"cw"` and the model reaches the resolver (`model` measure reads width under cw, discharge under mad).
+- [x] Replace the loop with literals from `lx_params()`: `"CH"` gives two rows, `"CO"` one, `c("CO", "CH")` the three rows ordered by measure (`channel_width` 15.0412345678912 / 1000, `discharge` 3 / 500, `stream_order` 5 / 500), the same under `"cw"`, `"mad"` and both; `NULL` species, an unknown species (`"ZZ"`) and no species (`character(0)`) each give the zero-row typed frame; `models = character(0)` gives the zero-row frame (the quirk pinned). Optionally one literal for duplicate models, `c("cw", "cw")`.
+- [x] In `test-near_river_rules.R` and `test-near_river_inherit.R`, call `frs_near_river_specs()` where they call `.frs_near_river_specs()`, and reword the test titles that name the internal.
+- [x] Run the three files after this phase (all pass) and again after Phase 3 (all still pass), each with `NOT_CRAN=true`.
 
 ## Phase 3: Fold
 

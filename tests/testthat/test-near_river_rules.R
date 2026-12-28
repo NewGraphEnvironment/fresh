@@ -317,7 +317,7 @@ test_that("species without near_river build no EXISTS and need no table", {
   expect_false(grepl("EXISTS", frs_habitat_predicates(sp_nr(rules))$rear))
 })
 
-test_that(".frs_near_river_specs lists each distinct pair once", {
+test_that("frs_near_river_specs lists each distinct pair once", {
   params <- list(
     CH = list(rules = list(
       spawn = list(list(near_river = list(discharge_min = 3, distance_max = 500))),
@@ -327,15 +327,15 @@ test_that(".frs_near_river_specs lists each distinct pair once", {
       rear = list(list(near_river = list(discharge_min = 1, distance_max = 200))))),
     BT = list(rules = list(
       rear = list(list(near_river = list(discharge_min = 10, distance_max = 9e3))))))
-  specs <- .frs_near_river_specs(params, c("CH", "CO"))
+  specs <- frs_near_river_specs(params, c("CH", "CO"))
   expect_identical(specs, data.frame(measure = "discharge",
                                      threshold = c(1, 3, 3),
                                      distance_max = c(200, 500, 1000)))
   # A pair two rules share is walked once.
   params$CO$rules$spawn <- list(list(near_river = list(discharge_min = 1,
                                                        distance_max = 200)))
-  expect_identical(nrow(.frs_near_river_specs(params, c("CH", "CO"))), 3L)
-  none <- .frs_near_river_specs(params["CO"], "BT")
+  expect_identical(nrow(frs_near_river_specs(params, c("CH", "CO"))), 3L)
+  none <- frs_near_river_specs(params["CO"], "BT")
   expect_identical(nrow(none), 0L)
   expect_identical(names(none), c("measure", "threshold", "distance_max"))
 })

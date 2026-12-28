@@ -15,3 +15,9 @@ What to change (issue body):
 - Code: `.frs_near_river_specs` is defined at `R/frs_habitat_predicates.R:417`; the export at :477 checks `models` then delegates. One caller in `R/` (`R/frs_habitat_classify.R:298`, `pred_models` is only `"cw"` and/or `"mad"`). A help comment at `R/utils.R:635`.
 - Tests naming the internal: `test-near_river_inherit.R` (lines 203-273), `test-near_river_rules.R` (320-338), and `test-link_exports.R` (the comparison loop at ~67-76). The loop's grid is species `"CH"`, `"CO"`, both, `"ZZ"`, `character(0)`, `NULL` against models `"cw"`, `"mad"`, both, `character(0)`. The export accepts `character(0)` models (`all(logical(0))` is TRUE) and refuses `NULL`, so the surviving test must hold literals for the species cases.
 - Org code search for `.frs_near_river_specs`: non-fresh hits are planning archives, backlogs and a link log under `data-raw/logs`, no code.
+
+## Phase 1: takers re-read (2026-12-28, origin/main after `git fetch`)
+
+- link origin/main 282578b9 (v0.120.0, floor `fresh (>= 0.62.0)`): `R/lnk_discharge.R:506` calls `fresh::frs_near_river_specs()`; no `getFromNamespace` of the internal. Other hits are tests of the export and a historical log under `data-raw/logs/`.
+- knowledge origin/main c6433a0e (v0.23.6, floor `fresh (>= 0.62.0)`): `R/compare_rules.R:711` calls `fresh::frs_near_river_specs()`; its own helper is named `.knw_near_river_specs`, not fresh's internal.
+- Org code search (default branches): no non-fresh hit outside `planning/` and `data-raw/logs/`.
