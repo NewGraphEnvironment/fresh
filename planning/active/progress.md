@@ -94,3 +94,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-28, build
+
+- Resumed at the owner's go. `origin/main` had not moved since the park (1ccc8947), and #422 carried no answers and no open decision.
+- Phase 1: the re-read at the go found 15 open issues against the 15 frozen and no change of state. The draft was made again by `backlog_edits.py`. Coverage: all 15 placed. Public scan: no hits over the file and the four texts.
+- Phase 2: `lanes` prints `FREE` for all three pairs, and moves 13, 21 and 22 tick on a copy. The body block stopped once on #414's old wait line, as planned; it was written back from the file. The hand edits went into #414, #420 and NewGraphEnvironment/link#687. The research issue is #423, left for the next pass to place.
+- Phase 3: no row waits on a pull request of this repo.
