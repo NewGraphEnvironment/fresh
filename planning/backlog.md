@@ -52,7 +52,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | - [x] 17 | #398 | 19, 20: fish observations and the break finder's arguments, a second checkout's database (3 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/408 | A | 12 | opus |
 | - [x] 18 | #412 | 21, 24, 25: retire the internals link used to call, remove the older one-species habitat path, the docker database on loopback (3 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/416 | A | 14 | sonnet |
 | - [x] 19 | #403 | 22, 23: the feature index on the table the finder writes, the downstream walk's record re-verified (2 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/406 | A | — | opus |
-| - [ ] 20 | #415 | 26: the docker README against the database the loader builds (1 issue) | open: start here | B | — | sonnet |
+| - [x] 20 | #415 | 26: the docker README against the database the loader builds (1 issue) | done: https://github.com/NewGraphEnvironment/fresh/pull/421 | B | — | sonnet |
 | - [ ] 21 | #414 | 27: fold the near-river internal into its export (1 issue) | **waiting** on NewGraphEnvironment/knowledge#531 | A | — | sonnet |
 
 Lanes: a shared file is no wait. Moves that share one may run at once, and whichever merges second brings `main` in and resolves it; `waits on` names only a move whose merged code, decision or output another needs. Lane A is the core habitat code and every move that edits `CLAUDE.md`; lane B is documents and vignettes, and lane D the docker database. No move waits on another that is open; what a waiting move waits on is in its row.
@@ -293,7 +293,7 @@ Five defects in what the connectivity step and the habitat readers take from the
 
 ### 26. The docker README against the database the loader builds
 
-- [ ] Carried by move 20, #415
+- [x] Carried by move 20, #415 (merged in https://github.com/NewGraphEnvironment/fresh/pull/421)
 
 **Touches:** `docker/README.md`
 
