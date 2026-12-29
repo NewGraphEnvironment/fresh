@@ -117,7 +117,8 @@ DBI::dbExecute(conn, sprintf("CREATE TABLE %s.near_1km AS SELECT * FROM %s",
                              schema, near))
 # frs_near_river() keeps a table's rows for other threshold and distance pairs
 # (#293), so a second walk into the same table would hold every segment within
-# 1 km twice. near_1km is the 1 km walk the two are compared with.
+# 1 km twice, and one direction of the comparison below would find the 1 km
+# walk among its own rows. near_1km keeps the 1 km walk for that comparison.
 DBI::dbExecute(conn, sprintf("DROP TABLE %s", near))
 timing <- c(timing, walk_timed(d_far))
 mismatch_1km <- DBI::dbGetQuery(conn, sprintf(
