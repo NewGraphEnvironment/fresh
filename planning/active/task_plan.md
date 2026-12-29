@@ -1,8 +1,9 @@
 # Task: Reload wet's published flow before the near-river checks run again (#420)
 
 Both near-river live checks read each segment's mean annual flow from
-`discharge.fwa_v1_segment_monthly`. wet changed that flow on 20,497 segments in its build of
-2026-12-27, and added an `area_source` column. Neither check says which build it read, so a
+`discharge.fwa_v1_segment_monthly`. wet's build of 2026-12-27 changed that flow on 20,186
+segments (of the 20,497 it adjusted where the balance is the default) and added an `area_source`
+column. Neither check says which build it read, so a
 rerun cannot be traced to the load, and a table loaded before the change has no such column.
 Package functions read none of this: the change is two scripts under `data-raw/` and one new
 helper they share, so no link run is touched.
@@ -105,7 +106,8 @@ choices below are made in the plan, not asked.
   the row count of `near_1km` and its `within_20km` the row count of `near` after the 20 km walk.
   *Not run: the local table had not been reloaded.*
 - [x] With the older load, the new stamp matches October's `bulk_stamp.txt` line for line apart
-  from date, version, walk times and the added load lines: `segments 32472, with mad 30011, at or
+  from date, version, walk times and the added load lines (and October's reference-walk lines,
+  which need the reference SQL file): `segments 32472, with mad 30011, at or
   above q 1087`, `bank offsets: 16051 of 22501`, the Coffin Creek line (33 segments, 33
   measured) and `rows for segments at or above q: 0`.
 - [x] The refusal is proved by listing schemas before and after, with a leftover

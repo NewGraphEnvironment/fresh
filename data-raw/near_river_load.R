@@ -1,7 +1,7 @@
 # Which load of wet's monthly discharge a near-river check reads (#420).
 #
 # Sourced by near_river_check.R and near_river_measure_check.R. wet's build of
-# 2026-12-27 changed the annual pick on some segments and added the column
+# 2026-12-27 changed the annual flow on some segments and added the column
 # `area_source`. A check therefore names the load it read, and stops on a table
 # without that column unless the older load is asked for (NR_OLD_LOAD=1).
 #
@@ -40,8 +40,8 @@ nr_load_guard <- function(conn, table, allow_old) {
     load <- nr_load_stamp(conn, table)
     stop(table, " has no area_source column: it holds a load from before ",
          "wet's build of 2026-12-27, whose annual flow is not that build's. ",
-         "Reload it before running this check, or set NR_OLD_LOAD=1 to run on ",
-         "the load it holds:\n",
+         "Set NR_OLD_LOAD=1 to run on it. A reload drops the table, so copy ",
+         "its annual flow first if it is still needed. The load it holds:\n",
          paste0("  ", names(load), ": ", load, collapse = "\n"),
          call. = FALSE)
   }
