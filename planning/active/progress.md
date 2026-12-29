@@ -95,3 +95,16 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Build, 2026-12-29 (UTC)
+
+- Resumed and merged `origin/main`; of the plan's files only `planning/backlog.md` had moved
+  (another move's tick), so the plan stood. Decision 1 recorded as (a) from the issue body.
+- Phase 1, c2aff892: `data-raw/near_river_load.R`, shown on made-up temp tables and, read-only,
+  against a real load record.
+- Phase 2, bee259d7: `near_river_check.R`. Phase 3, f7b5c94e: `near_river_measure_check.R`, with
+  Phase 4's ticks and results.
+- Phase 4: both scripts run on the older load into scratch folders; the item for a reloaded local
+  table was not run.
+- `/code-check branch`: rounds 1 and 2 clean; round 3 one finding (e35b4843); round 4 two
+  (0cb308f7); round 5 reads every claim the branch wrote.
