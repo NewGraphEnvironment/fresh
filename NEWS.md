@@ -1,6 +1,7 @@
-# fresh (development version)
+# fresh 0.68.0
 
 - **Breaking** for the knowledge package before v0.23.4, and for link v0.67.0 to v0.115.0, which already stop on fresh 0.67.0: the internal `.frs_near_river_specs()` is gone, and `frs_near_river_specs()`, which did nothing but check `models` and call it, holds the code ([#414](https://github.com/NewGraphEnvironment/fresh/issues/414)). The knowledge package calls the export from v0.23.4, the first version that does, and link v0.115.1 or later calls it too. The export gives the answers it gave, and nothing in a classification changes: `frs_habitat_classify()` passes it only `"cw"` and `"mad"`.
+- No code change: each GitHub action the `link-tests` and `sync-link-rules` workflows run is named by its commit, and a pre-commit hook runs gitleaks on staged changes. Install the hook once per clone with `pre-commit install --allow-missing-config`.
 
 # fresh 0.67.0
 
