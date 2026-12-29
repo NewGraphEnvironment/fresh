@@ -200,9 +200,9 @@ test_that("a rule with no size test inherits no pair (no tightening)", {
   p <- params_with(cells, rules = list(CH = list(rear = list(stream_rule))))
   expect_identical(frs_habitat_predicates(sp_of(p))$rear,
     "((s.edge_type IN (1000, 1100) AND s.gradient BETWEEN 0 AND 0.0549))")
-  expect_identical(nrow(.frs_near_river_specs(p, "CH", "cw")), 0L)
+  expect_identical(nrow(frs_near_river_specs(p, "CH", "cw")), 0L)
   # Under mad the same species has a MAD range, so the pair applies.
-  expect_identical(nrow(.frs_near_river_specs(p, "CH", "mad")), 1L)
+  expect_identical(nrow(frs_near_river_specs(p, "CH", "mad")), 1L)
 })
 
 test_that("a mad species with no MAD range reads (FALSE OR EXISTS)", {
@@ -237,7 +237,7 @@ test_that("the river-polygon rule inherits under cw and under mad", {
 
 # -- the walk's pairs equal the compiler's ---------------------------------
 
-test_that(".frs_near_river_specs lists the effective pairs, from one resolver", {
+test_that("frs_near_river_specs lists the effective pairs, from one resolver", {
   cells <- list(rear_river_channel_width_min = c(20, 20),
                 rear_river_discharge_min = c(3, 3),
                 rear_river_distance_max = c(1000, 1000))
@@ -249,7 +249,7 @@ test_that(".frs_near_river_specs lists the effective pairs, from one resolver", 
   p$CO <- p$CH
   p$CO$species_code <- "CO"
   p$CO$rules <- list(rear = list(c(stream_rule, list(near_river = FALSE))))
-  specs <- .frs_near_river_specs(p, c("CH", "BT", "CO"), "cw")
+  specs <- frs_near_river_specs(p, c("CH", "BT", "CO"), "cw")
   expect_identical(specs, data.frame(
     measure = c("channel_width", "stream_order"), threshold = c(20, 5),
     distance_max = c(1000, 200), stringsAsFactors = FALSE))
@@ -264,13 +264,13 @@ test_that(".frs_near_river_specs lists the effective pairs, from one resolver", 
     expect_identical(sum(hit), 1L, info = sp)
   }
   # Both models: model resolves to width under cw and discharge under mad.
-  both <- .frs_near_river_specs(p, "CH", c("cw", "mad"))
+  both <- frs_near_river_specs(p, "CH", c("cw", "mad"))
   expect_identical(both$measure, c("channel_width", "discharge"))
 })
 
 test_that("params with rules but no near_river slot give the empty frame", {
   params <- list(CH = list(rules = list(rear = list(stream_rule))))
-  none <- .frs_near_river_specs(params, "CH", c("cw", "mad"))
+  none <- frs_near_river_specs(params, "CH", c("cw", "mad"))
   expect_identical(nrow(none), 0L)
   expect_identical(names(none), c("measure", "threshold", "distance_max"))
 })

@@ -55,7 +55,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | - [x] 18 | #412 | 21, 24, 25: retire the internals link used to call, remove the older one-species habitat path, the docker database on loopback (3 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/416 | A | 14 | sonnet |
 | - [x] 19 | #403 | 22, 23: the feature index on the table the finder writes, the downstream walk's record re-verified (2 issues) | done: https://github.com/NewGraphEnvironment/fresh/pull/406 | A | — | opus |
 | - [x] 20 | #415 | 26: the docker README against the database the loader builds (1 issue) | done: https://github.com/NewGraphEnvironment/fresh/pull/421 | B | — | sonnet |
-| - [ ] 21 | #414 | 27: fold the near-river internal into its export (1 issue) | open: NewGraphEnvironment/knowledge#531 closed | A | — | sonnet |
+| - [x] 21 | #414 | 27: fold the near-river internal into its export (1 issue) | done: https://github.com/NewGraphEnvironment/fresh/pull/425 | A | — | sonnet |
 | - [ ] 22 | #420 | 28: the near-river checks name the discharge load they read (1 issue) | open | B | — | sonnet |
 
 Lanes: a shared file is no wait. Moves that share one may run at once, and whichever merges second brings `main` in and resolves it; `waits on` names only a move whose merged code, decision or output another needs. Lane A is the core habitat code and every move that edits `CLAUDE.md`; lane B is documents, vignettes and the `data-raw/` checks, and lane D the docker database. No move waits on another that is open; what a waiting move waits on is in its row.
@@ -305,7 +305,7 @@ Five defects in what the connectivity step and the habitat readers take from the
 
 ### 27. Fold the near-river internal into its export
 
-- [ ] Carried by move 21, #414
+- [x] Carried by move 21, #414 (merged in https://github.com/NewGraphEnvironment/fresh/pull/425)
 
 **Touches:** `R/frs_habitat_predicates.R`, `R/frs_habitat_classify.R`, `R/utils.R`, `tests/testthat/test-near_river_rules.R`, `tests/testthat/test-near_river_inherit.R`, `tests/testthat/test-link_exports.R`, `CLAUDE.md`, `NEWS.md`
 
