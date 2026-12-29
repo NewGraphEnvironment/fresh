@@ -21,3 +21,11 @@ What to change (issue body):
 - link origin/main 282578b9 (v0.120.0, floor `fresh (>= 0.62.0)`): `R/lnk_discharge.R:506` calls `fresh::frs_near_river_specs()`; no `getFromNamespace` of the internal. Other hits are tests of the export and a historical log under `data-raw/logs/`.
 - knowledge origin/main c6433a0e (v0.23.6, floor `fresh (>= 0.62.0)`): `R/compare_rules.R:711` calls `fresh::frs_near_river_specs()`; its own helper is named `.knw_near_river_specs`, not fresh's internal.
 - Org code search (default branches): no non-fresh hit outside `planning/` and `data-raw/logs/`.
+
+## Phase 5: verification (2026-12-28, UTC)
+
+- `devtools::test()` against the local fwapg: FAIL 0, WARN 0, SKIP 10, PASS 3999 (skips: no `bcfishpass` schema, fwapg migration gates not set).
+- Lint, six touched files, `main` against the branch by file, linter and source line: equal after one fix in `test-link_exports.R`. One added `object_usage_linter` hit on the call in `R/frs_habitat_classify.R`: lintr resolves against the older installed fresh (0.61.2), which has no export of that name, as it already does for `frs_habitat_models` two lines above; not a real lint.
+- `pkgdown::check_pkgdown()`: no problems. `NAMESPACE` and `man/`: zero diff after `devtools::document()`.
+- `devtools::check(document = FALSE, args = "--no-manual")`: 0 errors, 0 warnings, 0 notes.
+- link's suite (link origin/main 282578b9, v0.120.0) against fresh `main` (69afe8eb) and the branch (546fff31), each from its own library: 1894 tests each, 0 failing, 12 skipped each, no regression by `link_tests.R compare`. The run is link's own suite on the local machine, with its database-needing tests included where the local fwapg answers them.

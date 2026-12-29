@@ -44,9 +44,9 @@ Nothing is red in this phase: the export already delegates, so every test passes
 
 ## Phase 5: Verify
 
-- [ ] `devtools::test()` (combined grep form) against the local fwapg where it is up; the near-river test files, `test-link_exports.R`, `test-frs_habitat_classify.R` at least, with `NOT_CRAN=true` on a single-file run.
-- [ ] `lintr::lint_package()` on the touched files, compared with `main` per file; `pkgdown::check_pkgdown()`; `devtools::check()` passes.
-- [ ] link's suite on `main` and on the branch, each from its own temporary library, compared test by test (method in `CLAUDE.md`), with link at v0.115.1 or later, ideally `origin/main`: an older link takes the internal and fails on the branch for a reason the fold does not create. The `link-tests` workflow runs on the PR. The specs function reads params only, but the changed call sits inside `frs_habitat_classify()`, a database function, so the by-hand run against a local fwapg is still owed; say so if the fwapg is down.
+- [x] `devtools::test()` (combined grep form) against the local fwapg where it is up; the near-river test files, `test-link_exports.R`, `test-frs_habitat_classify.R` at least, with `NOT_CRAN=true` on a single-file run.
+- [x] `lintr::lint_package()` on the touched files, compared with `main` per file; `pkgdown::check_pkgdown()`; `devtools::check()` passes.
+- [x] link's suite on `main` and on the branch, each from its own temporary library, compared test by test (method in `CLAUDE.md`), with link at v0.115.1 or later, ideally `origin/main`: an older link takes the internal and fails on the branch for a reason the fold does not create. The `link-tests` workflow runs on the PR. The specs function reads params only, but the changed call sits inside `frs_habitat_classify()`, a database function, so the by-hand run against a local fwapg is still owed; say so if the fwapg is down.
 - [ ] `/code-check` once over the branch (three-round floor).
 
 ## Owed at the end (reported, done after merge)

@@ -71,10 +71,9 @@ test_that("frs_near_river_specs answers each set of species and models", {
                    distance_max = c(1000, 500))
   co <- data.frame(measure = "stream_order", threshold = 5,
                    distance_max = 500)
-  both <- data.frame(
-    measure = c("channel_width", "discharge", "stream_order"),
-    threshold = c(15.0412345678912, 3, 5),
-    distance_max = c(1000, 500, 500))
+  both <- data.frame(measure = c("channel_width", "discharge", "stream_order"),
+                     threshold = c(15.0412345678912, 3, 5),
+                     distance_max = c(1000, 500, 500))
   none <- data.frame(measure = character(0), threshold = numeric(0),
                      distance_max = numeric(0))
   # The pairs here are explicit, so they do not depend on the model, and
