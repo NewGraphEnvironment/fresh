@@ -47,7 +47,7 @@ Nothing is red in this phase: the export already delegates, so every test passes
 - [x] `devtools::test()` (combined grep form) against the local fwapg where it is up; the near-river test files, `test-link_exports.R`, `test-frs_habitat_classify.R` at least, with `NOT_CRAN=true` on a single-file run.
 - [x] `lintr::lint_package()` on the touched files, compared with `main` per file; `pkgdown::check_pkgdown()`; `devtools::check()` passes.
 - [x] link's suite on `main` and on the branch, each from its own temporary library, compared test by test (method in `CLAUDE.md`), with link at v0.115.1 or later, ideally `origin/main`: an older link takes the internal and fails on the branch for a reason the fold does not create. The `link-tests` workflow runs on the PR. The specs function reads params only, but the changed call sits inside `frs_habitat_classify()`, a database function, so the by-hand run against a local fwapg is still owed; say so if the fwapg is down.
-- [ ] `/code-check` once over the branch (three-round floor).
+- [x] `/code-check` once over the branch (three-round floor).
 
 ## Owed at the end (reported, done after merge)
 
@@ -55,8 +55,8 @@ Nothing is red in this phase: the export already delegates, so every test passes
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
-- [ ] `.frs_near_river_specs()` is gone and `frs_near_river_specs()` holds its code; an org code search and a grep of `origin/main` in link and knowledge (SHAs recorded) find no taker of it on a default branch; `CLAUDE.md`'s link paragraph says so; the NEWS entry is marked **Breaking** and names v0.23.4; a test still calls the export with `NULL`, an unknown species and no species (`character(0)`); `R CMD check` passes; link's suite passes on the branch as on `main`.
+- [x] `.frs_near_river_specs()` is gone and `frs_near_river_specs()` holds its code; an org code search and a grep of `origin/main` in link and knowledge (SHAs recorded) find no taker of it on a default branch; `CLAUDE.md`'s link paragraph says so; the NEWS entry is marked **Breaking** and names v0.23.4; a test still calls the export with `NULL`, an unknown species and no species (`character(0)`); `R CMD check` passes; link's suite passes on the branch as on `main`.
