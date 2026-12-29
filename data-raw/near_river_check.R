@@ -7,6 +7,10 @@
 # frs_near_river() at DISCHARGE m3/s with a 20 km reach, so the group's
 # outlet is the only cap that matters. Times the walk at 1 km and 20 km.
 #
+# The stamp names the load that discharge came from (near_river_load.R). A
+# table from before wet's build of 2026-12-27 has no `area_source` column and
+# stops the script before it writes anything, unless NR_OLD_LOAD=1 (#420).
+#
 # The reference is an independent walk on route measures over raw FWA and
 # the same discharge: a SQL function pg_temp.ch_dist_profile(blk, drm,
 # qmins, src) returning, per q, the distance to the centreline of the first
@@ -54,10 +58,12 @@
 # Usage (from the fresh repo root):
 #   Rscript data-raw/near_river_check.R [WSG] [DISCHARGE] [REFERENCE]
 #   Rscript data-raw/near_river_check.R BULK 3 /path/to/ch_dist_profile.sql
-# Writes data-raw/logs/near_river_259/<wsg>_compare.csv,
-# <wsg>_summary.csv and <wsg>_stamp.txt, then drops the scratch schema.
+# Writes <wsg>_compare.csv, <wsg>_summary.csv and <wsg>_stamp.txt to
+# data-raw/logs/near_river_259, or to the folder NR259_OUT names (to keep the
+# tracked record), then drops the scratch schema.
 
 pkgload::load_all(".", quiet = TRUE)
+source("data-raw/near_river_load.R")
 
 args <- commandArgs(trailingOnly = TRUE)
 wsg <- if (length(args) >= 1) toupper(args[1]) else "BULK"
@@ -68,10 +74,17 @@ if (!is.na(ref_sql) && !file.exists(ref_sql)) {
   stop("reference SQL not found: ", ref_sql, call. = FALSE)
 }
 d_far <- 20000
-out_dir <- file.path("data-raw", "logs", "near_river_259")
-dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+discharge <- "discharge.fwa_v1_segment_monthly"
+allow_old <- identical(Sys.getenv("NR_OLD_LOAD"), "1")
 
 conn <- frs_db_conn()
+# Before anything is written. The load is read here, once, so a reload during
+# the run cannot change what the stamp names.
+nr_load_guard(conn, discharge, allow_old)
+flow_load <- c(nr_load_stamp(conn, discharge),
+               older_allowed = if (allow_old) "yes" else "no")
+out_dir <- nr_out_dir(file.path("data-raw", "logs", "near_river_259"),
+                      "NR259_OUT")
 schema <- "near_river_check"
 tbl <- paste0(schema, ".streams")
 near <- paste0(schema, ".near")
@@ -83,9 +96,10 @@ DBI::dbExecute(conn, sprintf("CREATE SCHEMA %s", schema))
 frs_network_segment(conn, aoi = wsg, to = tbl, verbose = FALSE)
 DBI::dbExecute(conn, sprintf(
   "UPDATE %s s SET mad_m3s = (
-     SELECT nullif(q.q_m3s, 0) FROM discharge.fwa_v1_segment_monthly q
+     SELECT nullif(q.q_m3s, 0) FROM %s q
      WHERE q.linear_feature_id = s.linear_feature_id
-       AND q.scenario = 'historical' AND q.month = 0 AND q.pick)", tbl))
+       AND q.scenario = 'historical' AND q.month = 0 AND q.pick)", tbl,
+  discharge))
 counts <- DBI::dbGetQuery(conn, sprintf(
   "SELECT count(*)::int AS segments, count(mad_m3s)::int AS with_mad,
      count(*) FILTER (WHERE mad_m3s >= %s)::int AS at_or_above_q,
@@ -101,6 +115,11 @@ walk_timed <- function(d) {
 timing <- walk_timed(1000)
 DBI::dbExecute(conn, sprintf("CREATE TABLE %s.near_1km AS SELECT * FROM %s",
                              schema, near))
+# frs_near_river() keeps a table's rows for other threshold and distance pairs
+# (#293), so a second walk into the same table would hold every segment within
+# 1 km twice, and one direction of the comparison below would find the 1 km
+# walk among its own rows. near_1km keeps the 1 km walk for that comparison.
+DBI::dbExecute(conn, sprintf("DROP TABLE %s", near))
 timing <- c(timing, walk_timed(d_far))
 mismatch_1km <- DBI::dbGetQuery(conn, sprintf(
   "SELECT count(*)::int AS n FROM (
@@ -168,6 +187,7 @@ stamp <- c(
                             intern = TRUE)) > 0) " (dirty)" else ""),
   sprintf("date %s", format(Sys.time(), "%Y-%m-%d %H:%M:%S UTC", tz = "UTC")),
   sprintf("group %s, discharge %s m3/s, reach %s m", wsg, q, d_far),
+  sprintf("load %s: %s", gsub("_", " ", names(flow_load)), flow_load),
   sprintf("segments %d, with mad %d, at or above q %d, no local code %d",
           counts$segments, counts$with_mad, counts$at_or_above_q,
           counts$no_local_code),
