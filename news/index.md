@@ -1,6 +1,6 @@
 # Changelog
 
-## fresh (development version)
+## fresh 0.68.0
 
 - **Breaking** for the knowledge package before v0.23.4, and for link
   v0.67.0 to v0.115.0, which already stop on fresh 0.67.0: the internal
@@ -13,6 +13,10 @@
   the answers it gave, and nothing in a classification changes:
   [`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md)
   passes it only `"cw"` and `"mad"`.
+- No code change: each GitHub action the `link-tests` and
+  `sync-link-rules` workflows run is named by its commit, and a
+  pre-commit hook runs gitleaks on staged changes. Install the hook once
+  per clone with `pre-commit install --allow-missing-config`.
 
 ## fresh 0.67.0
 
