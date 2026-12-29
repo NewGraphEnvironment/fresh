@@ -93,3 +93,12 @@ mandate; the merge stays with me.
 ```
 
 built on 2026-12-28 by the plan session: PLAN-GATE pass 414-fold-frs-near-river-specs-into-its-expor base=main sha=69afe8ebce73848437150e8aa17d1a5512cec116 n=414
+
+### Build, 2026-12-28
+
+- Phase 1 (9dd19639): takers re-read on link and knowledge `origin/main`; none takes the internal.
+- Phase 2 (9dd19639): tests repointed at the export; the comparison loop replaced by literals; green before the move.
+- Phase 3 (546fff31): body folded into `frs_near_river_specs()`, internal and its roxygen block removed, caller and help comment repointed.
+- Phase 4 (546fff31): CLAUDE.md link paragraph and a Breaking NEWS entry under a new development heading.
+- Phase 5 (78ef0909, 39efb8de): full suite FAIL 0 / PASS 3999 / SKIP 10; lint level with main bar one resolution artefact; `check_pkgdown()` clean; `R CMD check` 0 errors, 0 warnings, 0 notes; link's suite 1894 tests on main and on the branch, no regression.
+- Code-check, three rounds, each clean (round files `review-round1.md` to `review-round3.md`); no round found a defect inside a fix.
