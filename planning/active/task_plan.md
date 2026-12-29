@@ -77,11 +77,11 @@ choices below are made in the plan, not asked.
 
 ## Phase 2: `data-raw/near_river_check.R`
 
-- [ ] Source the helper; run the guard before the first `DROP SCHEMA`, so a refusal leaves the
+- [x] Source the helper; run the guard before the first `DROP SCHEMA`, so a refusal leaves the
   database as it was.
-- [ ] Add the load's lines to the stamp, and the `NR_OLD_LOAD` state.
-- [ ] Output folder from `NR259_OUT`, made after the guard.
-- [ ] Drop the walk table after the `near_1km` copy and before the 20 km walk, with a comment
+- [x] Add the load's lines to the stamp, and the `NR_OLD_LOAD` state.
+- [x] Output folder from `NR259_OUT`, made after the guard.
+- [x] Drop the walk table after the `near_1km` copy and before the 20 km walk, with a comment
   saying why. The same doubled table fed the 1 km versus 20 km mismatch check, the bank-offset
   join, the Coffin Creek line, the count of rows at or above q and the starts pool, so all of
   them change. The mismatch check goes from comparing the 1 km walk with itself to a real
