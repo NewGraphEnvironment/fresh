@@ -58,5 +58,5 @@ Nothing is red in this phase: the export already delegates, so every test passes
 - [x] Tests pass
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 - [x] `.frs_near_river_specs()` is gone and `frs_near_river_specs()` holds its code; an org code search and a grep of `origin/main` in link and knowledge (SHAs recorded) find no taker of it on a default branch; `CLAUDE.md`'s link paragraph says so; the NEWS entry is marked **Breaking** and names v0.23.4; a test still calls the export with `NULL`, an unknown species and no species (`character(0)`); `R CMD check` passes; link's suite passes on the branch as on `main`.
