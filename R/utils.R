@@ -632,7 +632,7 @@ frs_sql_num <- function(x) {
 #' inherits no pair: under `cw` that is a rule whose stage has no width
 #' range, and a pair would make "near a river" its only size test,
 #' tightening it. One function for the compiler and for the walk's pair
-#' list (`.frs_near_river_specs()`), so the two cannot disagree.
+#' list (`frs_near_river_specs()`), so the two cannot disagree.
 #'
 #' @param size_parts The rule's size parts (`.frs_rule_size_parts()`).
 #' @return `NULL`, or a stored-form mapping (`measure`, `threshold`,

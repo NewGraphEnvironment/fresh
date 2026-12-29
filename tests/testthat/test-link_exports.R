@@ -64,16 +64,36 @@ test_that("frs_near_river_specs returns one typed row per distinct pair", {
     distance_max = c(1000, 500, 500)))
 })
 
-test_that("frs_near_river_specs answers as the internal does", {
-  # The knowledge package takes the internal by name and calls it by position,
-  # as (params, species, models): the calls below protect that.
+test_that("frs_near_river_specs answers each set of species and models", {
   p <- lx_params()
-  for (sp in list("CH", "CO", c("CO", "CH"), "ZZ", character(0), NULL)) {
-    for (m in list("cw", "mad", c("cw", "mad"), character(0))) {
-      expect_identical(frs_near_river_specs(p, sp, m),
-                       .frs_near_river_specs(p, sp, m))
-    }
+  ch <- data.frame(measure = c("channel_width", "discharge"),
+                   threshold = c(15.0412345678912, 3),
+                   distance_max = c(1000, 500))
+  co <- data.frame(measure = "stream_order", threshold = 5,
+                   distance_max = 500)
+  both <- data.frame(measure = c("channel_width", "discharge", "stream_order"),
+                     threshold = c(15.0412345678912, 3, 5),
+                     distance_max = c(1000, 500, 500))
+  none <- data.frame(measure = character(0), threshold = numeric(0),
+                     distance_max = numeric(0))
+  # The pairs here are explicit, so they do not depend on the model, and
+  # the species come back ordered by the pair, not by the order given.
+  for (m in list("cw", "mad", c("cw", "mad"), c("cw", "cw"))) {
+    expect_identical(frs_near_river_specs(p, "CH", m), ch)
+    expect_identical(frs_near_river_specs(p, "CO", m), co)
+    expect_identical(frs_near_river_specs(p, c("CO", "CH"), m), both)
+    expect_identical(frs_near_river_specs(p, c("CH", "CO"), m), both)
   }
+  # A species that is not in params, no species and a NULL one add no pair.
+  for (sp in list("ZZ", character(0), NULL)) {
+    expect_identical(frs_near_river_specs(p, sp), none)
+  }
+  # No model at all resolves no pair, as it always has.
+  expect_identical(frs_near_river_specs(p, c("CO", "CH"), character(0)), none)
+})
+
+test_that("frs_near_river_specs reads cw by default and passes the model on", {
+  p <- lx_params()
   expect_identical(frs_near_river_specs(p, "CH"),
                    frs_near_river_specs(p, "CH", "cw"))
   # The model reaches the resolver: a `model` measure reads width under cw
