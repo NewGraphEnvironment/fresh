@@ -57,3 +57,21 @@ Backlog sweep, 2026-12-28 (move 22, batch 28):
   own columns and does not depend on the wet version.
 - Both scripts' `stopifnot`/stamp lines are at the end; the guard must run before the first
   `DROP SCHEMA IF EXISTS`, which is before any other write.
+
+## Read at the build (2026-12-28)
+
+- On a database loaded from the build of 2026-12-27, read-only: `discharge.wet_load` has the
+  columns of wet 0.15.0 (`rows` double precision; `built` and `loaded_at` timestamptz; `subset`,
+  `manifest`, `built`, `wet_commit` and `recipe_id` nullable). The monthly `historical` load is
+  43 parts, 102,790,688 rows, one `wet_commit` (79ce4296), one `built` (2026-12-27T06:10:50Z),
+  one `recipe_id`, `subset` NULL (a whole load), loaded 2026-12-27T08:31:07Z. `nr_load_guard()`
+  passes there and `nr_load_stamp()` names those values.
+- The local database holds the older load: no `area_source`, no `wet_load`, and the table comment
+  names the build of 2026-10-24T12:23:01Z (wet b4bbc50).
+- Made-up session temp tables (local database, session time zone America/Vancouver) gave: two
+  monthly `historical` parts counted with the `ssp` and daily rows ignored; "not recorded" for NA
+  `built`, `wet_commit` and `recipe_id`; the comment when there is no load table or it holds daily
+  rows only; a note for a comment naming another scenario; "not recorded" with neither; the
+  default `wet_load` found in the temp table's own schema; a stop on a table without the column
+  (also one that had it dropped) unless asked, and on an absent table, schema or wrong-case name
+  whatever was asked; times in UTC.

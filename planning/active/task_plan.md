@@ -30,6 +30,9 @@ choices below are made in the plan, not asked.
   counts each segment once (since the #293 partition change `frs_near_river()` keeps the rows of
   other threshold and distance pairs).
 - No function of the package changes. The NEWS line is left to the merge.
+- Answered at the plan gate (issue body, "Answered at the plan gate, 2026-12-29"), decision 1,
+  whether the pull request closes #420: (a). The pull request says it relates to #420, and #420
+  stays open until the reload and a first rerun on the new load are done.
 - Review changes folded in (Plan review, 2026-12-28; no blockers): an absent table always
   stops, whatever `NR_OLD_LOAD` says; `NR_OLD_LOAD=1` is the only value that asks for the older
   load (any other, `0` included, does not); the load is read once, right after the guard and
@@ -42,18 +45,18 @@ choices below are made in the plan, not asked.
 
 ## Phase 1: the helper (`data-raw/near_river_load.R`)
 
-- [ ] Confirm wet's load record on a database that has a real load if one can be reached (the
+- [x] Confirm wet's load record on a database that has a real load if one can be reached (the
   columns were read from wet's published source, 0.15.0, in `findings.md`); the columns are `dataset`, `scenario`, `key` (one row per loaded part), `md5`, `rows`, `subset`,
   `manifest`, `built`, `wet_commit`, `recipe_id`, `loaded_at`; the monthly dataset is
   `discharge/fwa/v1/segment_monthly`. Write what was read into `findings.md`.
-- [ ] `nr_load_guard(conn, table, allow_old)`: resolves the table through `to_regclass()` and
+- [x] `nr_load_guard(conn, table, allow_old)`: resolves the table through `to_regclass()` and
   reads its columns from `pg_attribute` (`attnum > 0`, not dropped; not an `information_schema`
   match on the typed name), so a session temp table works. The name is built with
   `DBI::dbQuoteIdentifier(conn, DBI::Id(schema =, table =))`, so a mixed-case name in a demonstration
   resolves. An absent table always stops. A table with no `area_source` column stops with a
   message naming the load, unless `allow_old` is true; then it returns the answer and the stamp
   says the older load is in use. `allow_old` is `Sys.getenv("NR_OLD_LOAD") == "1"`.
-- [ ] `nr_load_stamp(conn, table, load_table)`: returns a named character vector (each script
+- [x] `nr_load_stamp(conn, table, load_table)`: returns a named character vector (each script
   formats it in its own stamp style: prose lines in `near_river_check.R`, `key: value` in
   `near_river_measure_check.R`), read once and carried to the stamp. `load_table` defaults to
   `wet_load` in the schema `to_regclass(table)` lives in (a temp table's own `pg_temp_N`), so a
@@ -65,9 +68,9 @@ choices below are made in the plan, not asked.
   table, or no such rows (a load of the daily dataset beside an older monthly table creates the
   table with no monthly row), the table's own comment, quoted whole. The comment names only the
   scenario loaded last, so the stamp says when that is not `historical`.
-- [ ] `nr_out_dir(default, var)`: the environment variable's folder when set, else the default;
+- [x] `nr_out_dir(default, var)`: the environment variable's folder when set, else the default;
   creates it.
-- [ ] Shown on made-up session temp tables, each with its own `wet_load`-shaped table where
+- [x] Shown on made-up session temp tables, each with its own `wet_load`-shaped table where
   needed: the build read from a load table; the comment fallback with no load table; the
   fallback with a load table holding only daily rows; the stop on a table without the column;
   the pass on one that has it; the stop on an absent table.
@@ -110,13 +113,6 @@ choices below are made in the plan, not asked.
   unless the owner's reference file is at hand; say which in the report.
 - [ ] `git status` shows the tracked files under `data-raw/logs/near_river_259/` and
   `data-raw/logs/near_river_262/` unchanged.
-
-## Open decisions
-
-1. **Should the pull request close #420, though its reload is link's task?** This branch names the load and refuses a table from before the change; it does not reload anything, so the checks still stop until link's reload is done.
-   - (a) Recommended: the pull request says it relates to #420, and #420 stays open until the reload and a first rerun on the new load are done. Nothing in live data changes either way.
-   - (b) the pull request closes #420, and the reload is tracked in link's own issue only. #420 closes with its first task not done here; reopening it later is possible.
-   If not answered: the build writes "relates to #420", as (a).
 
 ## Owed at the end (reported, done after merge)
 
