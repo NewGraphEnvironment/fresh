@@ -1,5 +1,19 @@
 # Changelog
 
+## fresh (development version)
+
+- **Breaking** for the knowledge package before v0.23.4, and for link
+  v0.67.0 to v0.115.0, which already stop on fresh 0.67.0: the internal
+  `.frs_near_river_specs()` is gone, and
+  [`frs_near_river_specs()`](https://newgraphenvironment.github.io/fresh/reference/frs_near_river_specs.md),
+  which did nothing but check `models` and call it, holds the code
+  ([\#414](https://github.com/NewGraphEnvironment/fresh/issues/414)).
+  The knowledge package calls the export from v0.23.4, the first version
+  that does, and link v0.115.1 or later calls it too. The export gives
+  the answers it gave, and nothing in a classification changes:
+  [`frs_habitat_classify()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_classify.md)
+  passes it only `"cw"` and `"mad"`.
+
 ## fresh 0.67.0
 
 - The database `docker/` starts is now published on 127.0.0.1; it was
