@@ -108,3 +108,5 @@ mandate; the merge stays with me.
   table was not run.
 - `/code-check branch`: rounds 1 and 2 clean; round 3 one finding (e35b4843); round 4 two
   (0cb308f7); round 5 reads every claim the branch wrote.
+- Round 5 (enumeration of 79 claims) found two, fixed in a85d95ad; verdict recorded. Package
+  tests run with no database: 2,625 passed, 0 failed, 292 skipped.

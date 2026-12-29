@@ -125,8 +125,9 @@ choices below are made in the plan, not asked.
 
 ## Validation
 
-- [ ] Tests pass (no package test changes; the suite is untouched by `data-raw/` edits)
-- [ ] `/code-check` clean (once over the branch, `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
-- [ ] Both scripts parse (`Rscript -e 'parse("data-raw/...")'`) and the Phase 4 runs above hold.
+- [x] Tests pass (no package test changes; the suite is untouched by `data-raw/` edits)
+  *Run with no database, as CI does: 2,625 passed, 0 failed, 292 skipped.*
+- [x] `/code-check` clean (once over the branch, `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
+- [x] Both scripts parse (`Rscript -e 'parse("data-raw/...")'`) and the Phase 4 runs above hold.
