@@ -91,3 +91,10 @@ Backlog sweep, 2026-12-28 (move 22, batch 28):
 - The 20 km walk took 311.9 s (October's stamp: 72.9 s) and the 1 km walk 9.7 s (16.3 s).
   Another query was running on the database during the run. The cause was not looked into.
 - The tracked files under `data-raw/logs/near_river_259/` and `near_river_262/` are unchanged.
+
+## Code-check round 3 (2026-12-29 UTC)
+
+- The 20,497 segments is the count of adjusted segments whose default is the balance. wet's
+  `research/discharge_publish.md` records that the 2026-12-27 build changed the default annual
+  flow on 20,186 of them against the build before it, and an older load (the 2026-10-24 one
+  included) differs on more. The helper's message and header therefore give no count.

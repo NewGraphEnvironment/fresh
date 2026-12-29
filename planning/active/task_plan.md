@@ -84,8 +84,8 @@ choices below are made in the plan, not asked.
 - [x] Drop the walk table after the `near_1km` copy and before the 20 km walk, with a comment
   saying why. The same doubled table fed the 1 km versus 20 km mismatch check, the bank-offset
   join, the Coffin Creek line, the count of rows at or above q and the starts pool, so all of
-  them change. The mismatch check goes from comparing the 1 km walk with itself to a real
-  comparison; say so in the comment. Update the header's usage and output lines.
+  them change. The mismatch check goes from comparing the 1 km walk with itself in one of its two
+  directions to a real comparison; say so in the comment. Update the header's usage and output lines.
 
 ## Phase 3: `data-raw/near_river_measure_check.R`
 
