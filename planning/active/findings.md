@@ -75,3 +75,19 @@ Backlog sweep, 2026-12-28 (move 22, batch 28):
   default `wet_load` found in the temp table's own schema; a stop on a table without the column
   (also one that had it dropped) unless asked, and on an absent table, schema or wrong-case name
   whatever was asked; times in UTC.
+
+## Verification runs (2026-12-29 UTC, local database, older load)
+
+- Refusal: without `NR_OLD_LOAD`, both scripts exit 1 and name the load (`NR_OLD_LOAD=0` too, run
+  on the first). A marker table planted in each scratch schema survived, the schema list was
+  unchanged, and neither output folder was made.
+- `NR_OLD_LOAD=1 near_river_check.R BULK 3`: exit 0. Against October's `bulk_stamp.txt` only the
+  version, date, walk times and the added load lines differ, plus the reference-walk lines, which
+  need the reference SQL file (not passed; that branch is parse-checked only). 2,118 within 1 km,
+  22,523 within 20 km, 0 mismatches between the two walks. The run used the label
+  `older_load_asked`, renamed to `older_allowed` afterwards.
+- `NR_OLD_LOAD=1 near_river_measure_check.R BULK`: exit 0. `coverage` and `equivalence` identical
+  to October's files; `found` differs in `walk_s` only.
+- The 20 km walk took 311.9 s (October's stamp: 72.9 s) and the 1 km walk 9.7 s (16.3 s).
+  Another query was running on the database during the run. The cause was not looked into.
+- The tracked files under `data-raw/logs/near_river_259/` and `near_river_262/` are unchanged.

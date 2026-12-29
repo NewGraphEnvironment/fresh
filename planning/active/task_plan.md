@@ -89,29 +89,30 @@ choices below are made in the plan, not asked.
 
 ## Phase 3: `data-raw/near_river_measure_check.R`
 
-- [ ] Same guard before its `DROP SCHEMA`, load lines in the stamp beside `wet_rows`, output
+- [x] Same guard before its `DROP SCHEMA`, load lines in the stamp beside `wet_rows`, output
   folder from `NR262_OUT`. Its walks already write to separate tables and are left alone.
 
 ## Phase 4: run both against the local database
 
-- [ ] Against the table with no `area_source`, each script stops before it touches its scratch
+- [x] Against the table with no `area_source`, each script stops before it touches its scratch
   schema and the message names the load (check the schema list is unchanged).
-- [ ] With `NR_OLD_LOAD=1` and the output variable set: `near_river_check.R BULK 3` (no
+- [x] With `NR_OLD_LOAD=1` and the output variable set: `near_river_check.R BULK 3` (no
   reference file, so it ends after its stamp) and `near_river_measure_check.R BULK` each finish
   into a folder of their own; each stamp names the load and says it is the older one; the first
   reads 2,118 segments within 1 km and 22,523 within 20 km, as October's does.
 - [ ] Where the local table has been reloaded by then, both scripts run on the new load without
   asking for the older one, each into its own folder, and the first's `within_1km` equals
   the row count of `near_1km` and its `within_20km` the row count of `near` after the 20 km walk.
-- [ ] With the older load, the new stamp matches October's `bulk_stamp.txt` line for line apart
+  *Not run: the local table had not been reloaded.*
+- [x] With the older load, the new stamp matches October's `bulk_stamp.txt` line for line apart
   from date, version, walk times and the added load lines: `segments 32472, with mad 30011, at or
   above q 1087`, `bank offsets: 16051 of 22501`, the Coffin Creek line (33 segments, 33
   measured) and `rows for segments at or above q: 0`.
-- [ ] The refusal is proved by listing schemas before and after, with a leftover
+- [x] The refusal is proved by listing schemas before and after, with a leftover
   `near_river_check` schema present to show it survives, and by a non-zero exit status.
-- [ ] The branch that reads the reference SQL file (an external file) is parse-checked only,
+- [x] The branch that reads the reference SQL file (an external file) is parse-checked only,
   unless the owner's reference file is at hand; say which in the report.
-- [ ] `git status` shows the tracked files under `data-raw/logs/near_river_259/` and
+- [x] `git status` shows the tracked files under `data-raw/logs/near_river_259/` and
   `data-raw/logs/near_river_262/` unchanged.
 
 ## Owed at the end (reported, done after merge)

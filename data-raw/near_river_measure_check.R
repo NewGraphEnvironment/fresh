@@ -18,15 +18,20 @@
 #
 # Discharge is wet's annual pick (discharge.fwa_v1_segment_monthly,
 # scenario 'historical', month 0, pick; 0 read as no value), as in
-# near_river_check.R.
+# near_river_check.R. The stamp names the load it came from
+# (near_river_load.R), and a table from before wet's build of 2026-12-27, with
+# no `area_source` column, stops the script before it writes anything, unless
+# NR_OLD_LOAD=1 (#420).
 #
 # Usage (from the fresh repo root):
 #   Rscript data-raw/near_river_measure_check.R [WSG] [Q] [WIDTH] [ORDER] [D]
 #   Rscript data-raw/near_river_measure_check.R BULK 3 20 5 1000
-# Writes data-raw/logs/near_river_262/<wsg>_{coverage,found,equivalence}.csv
-# and <wsg>_stamp.txt, then drops the scratch schema.
+# Writes <wsg>_{coverage,found,equivalence}.csv and <wsg>_stamp.txt to
+# data-raw/logs/near_river_262, or to the folder NR262_OUT names (to keep the
+# tracked record), then drops the scratch schema.
 
 pkgload::load_all(".", quiet = TRUE)
+source("data-raw/near_river_load.R")
 
 args <- commandArgs(trailingOnly = TRUE)
 arg <- function(i, default) if (length(args) >= i) args[i] else default
@@ -37,10 +42,17 @@ o <- as.numeric(arg(4, 5))
 d <- as.numeric(arg(5, 1000))
 stopifnot(grepl("^[A-Z]{4}$", wsg), all(is.finite(c(q, w, o, d))),
           all(c(q, w, o, d) > 0))
-out_dir <- file.path("data-raw", "logs", "near_river_262")
-dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+discharge <- "discharge.fwa_v1_segment_monthly"
+allow_old <- identical(Sys.getenv("NR_OLD_LOAD"), "1")
 
 conn <- frs_db_conn()
+# Before anything is written. The load is read here, once, so a reload during
+# the run cannot change what the stamp names.
+nr_load_guard(conn, discharge, allow_old)
+flow_load <- c(nr_load_stamp(conn, discharge),
+               older_allowed = if (allow_old) "yes" else "no")
+out_dir <- nr_out_dir(file.path("data-raw", "logs", "near_river_262"),
+                      "NR262_OUT")
 schema <- "near_river_measure_check"
 tbl <- paste0(schema, ".streams")
 DBI::dbExecute(conn, sprintf("DROP SCHEMA IF EXISTS %s CASCADE", schema))
@@ -49,9 +61,10 @@ DBI::dbExecute(conn, sprintf("CREATE SCHEMA %s", schema))
 frs_network_segment(conn, aoi = wsg, to = tbl, verbose = FALSE)
 DBI::dbExecute(conn, sprintf(
   "UPDATE %s s SET mad_m3s = (
-     SELECT nullif(q.q_m3s, 0) FROM discharge.fwa_v1_segment_monthly q
+     SELECT nullif(q.q_m3s, 0) FROM %s q
      WHERE q.linear_feature_id = s.linear_feature_id
-       AND q.scenario = 'historical' AND q.month = 0 AND q.pick)", tbl))
+       AND q.scenario = 'historical' AND q.month = 0 AND q.pick)", tbl,
+  discharge))
 
 coverage <- DBI::dbGetQuery(conn, sprintf(
   "SELECT edge_type, count(*)::int AS rows,
@@ -127,7 +140,8 @@ writeLines(c(
   sprintf("fresh_sha: %s", system("git rev-parse --short HEAD", intern = TRUE)),
   sprintf("args: %s", paste(c(wsg, q, w, o, d), collapse = " ")),
   sprintf("wet_rows: %s", DBI::dbGetQuery(conn,
-    "SELECT count(*) FROM discharge.fwa_v1_segment_monthly")[[1]])),
+    sprintf("SELECT count(*) FROM %s", discharge))[[1]]),
+  sprintf("load_%s: %s", names(flow_load), flow_load)),
   paste0(stem, "_stamp.txt"))
 
 DBI::dbExecute(conn, sprintf("DROP SCHEMA %s CASCADE", schema))
