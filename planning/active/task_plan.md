@@ -86,11 +86,11 @@ One, after a search for one already open. The pass does not place it. Title and 
 >
 > ## Proposed
 >
-> - [ ] Decide first: this step is part of the clustering rule fresh follows for parity with bcfishpass. Its queries for bull trout, chinook, coho, steelhead and westslope cutthroat hold it, each reading spawning in one watershed group only; its sockeye query does not hold it. fresh's check has no group filter, and `parameters_fresh.csv` clusters sockeye too. Guard it in fresh, or keep the rule as it is and say so in the help.
+> - [ ] Decide first: this step is part of the clustering rule fresh follows for parity with bcfishpass. Its queries for bull trout, chinook, coho, steelhead and westslope cutthroat hold it, each reading spawning in one watershed group only; its sockeye query does not hold it. fresh's check has no group filter, and `parameters_fresh.csv` clusters sockeye too. Guard it in fresh, or keep the rule as it is and say so in the help and in `research/fwa_upstream_predicate.md`, which will name this issue as the place it is decided.
 > - [ ] If guarded: try the parent stream only where the cluster's code has more than one label (`nlevel(cm.wscode_ltree) > 1`). One edit in `.frs_cluster_up_pred()` reaches both directions; the downstream check is another statement.
 > - [ ] A test for the first row of the table, in both directions.
 > - [ ] The statement is one frozen in `test-sql_baseline_323.R`; say why it changes.
-> - [ ] If guarded: correct the text that describes the unguarded step. That is the `subpath()` section of `research/fwa_upstream_predicate.md`, and the comments in `test-frs_connectivity_wsg.R` (above the `direction = "both"` tests, and in the test of another group's rearing) and `test-frs_cluster.R` (above the `connect_extra` tests). No test fails to say so.
+> - [ ] If guarded: correct each text that describes the unguarded step, or that says fresh runs this check as bcfishpass does. No test fails to name them, so search when the guard is written: `git grep -nE 'subpath|confluence|load_habitat_linear|[Tt]hree differences'`. On 2026-12-30 these were among them: the help of `frs_cluster()` and of `frs_habitat_connect()`; `research/fwa_upstream_predicate.md` and `research/bcfishpass_known_habitat.md`; the header of `data-raw/parameters_fresh.R`; comments in `test-frs_connectivity_wsg.R` and `test-frs_cluster.R`.
 > - [ ] link's suite before and after, and one LFRA run compared: `frs_habitat_connect()`, which link calls, runs this check.
 >
 > Not covered: on a side line whose code has several labels, the step tries the river's parent and not the line the side line joins.
@@ -106,7 +106,7 @@ One, after a search for one already open. The pass does not place it. Title and 
   > This is move 23 of `planning/backlog.md`; batch 29 there is the plan's source.
   >
   > - The third task's question is answered: a one-label code within 10 m of a mouth does occur in real data, on 3,754 segments in 35 watershed groups (2026-12-29). The file's sentence that it is met "in a synthetic fixture rather than in production" is wrong too.
-  > - In 7 of those groups the confluence step of `frs_cluster()` can reach another river. #<new> has the fix; this issue corrects the file only.
+  > - In 7 of those groups the confluence step of `frs_cluster()` can reach another river. #<new> is where fresh decides whether to guard it; this issue corrects the file only.
   > - None of the 144 `.bkt_seg()` calls in the tests puts two blue lines on one code. Fixtures built another way are still to be read.
 
 - **#420**: step 7's block adds the start line's wait, `**Waits on:** NewGraphEnvironment/link#687` with its parenthetical, from the file. No hand edit: the body already says what is left.

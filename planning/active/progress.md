@@ -102,3 +102,4 @@ mandate; the merge stays with me.
 - The counts were run again on a local fwapg: 3,754 segments in 35 groups, 3,456 of edge type 1450, 3 on their river's main line, the same 7 groups with a river sorting above.
 - Filed #428, the `frs_cluster()` mouth case, after a search for one already open. #420 took its wait line from the file; #423 took the added section, naming #428.
 - Code-check round 1 (3f025cbf): clean. Round 2: two findings, both in #428's body and neither in `planning/backlog.md`. Its first task now says how far the parity with bcfishpass goes (five species, one watershed group), and a task was added for the text a guard would make false.
+- Code-check round 3: two findings in #428's body, one of them inside round 2's fix, whose list of texts was closed and short. The task is now a search with the places known today, and the first task says where a decision to keep the rule is recorded. The loop ends on an enumeration.
