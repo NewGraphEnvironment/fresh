@@ -86,10 +86,11 @@ One, after a search for one already open. The pass does not place it. Title and 
 >
 > ## Proposed
 >
-> - [ ] Decide first: this step is part of the clustering rule fresh follows for parity with bcfishpass. Guard it in fresh, or keep the rule as it is and say so in the help.
+> - [ ] Decide first: this step is part of the clustering rule fresh follows for parity with bcfishpass. Its queries for bull trout, chinook, coho, steelhead and westslope cutthroat hold it, each reading spawning in one watershed group only; its sockeye query does not hold it. fresh's check has no group filter, and `parameters_fresh.csv` clusters sockeye too. Guard it in fresh, or keep the rule as it is and say so in the help.
 > - [ ] If guarded: try the parent stream only where the cluster's code has more than one label (`nlevel(cm.wscode_ltree) > 1`). One edit in `.frs_cluster_up_pred()` reaches both directions; the downstream check is another statement.
 > - [ ] A test for the first row of the table, in both directions.
 > - [ ] The statement is one frozen in `test-sql_baseline_323.R`; say why it changes.
+> - [ ] If guarded: correct the text that describes the unguarded step. That is the `subpath()` section of `research/fwa_upstream_predicate.md`, and the comments in `test-frs_connectivity_wsg.R` (above the `direction = "both"` tests, and in the test of another group's rearing) and `test-frs_cluster.R` (above the `connect_extra` tests). No test fails to say so.
 > - [ ] link's suite before and after, and one LFRA run compared: `frs_habitat_connect()`, which link calls, runs this check.
 >
 > Not covered: on a side line whose code has several labels, the step tries the river's parent and not the line the side line joins.

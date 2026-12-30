@@ -101,3 +101,4 @@ mandate; the merge stays with me.
 - One sentence of batch 29 narrowed before the commit: it said no test fixture relied on the wrong rule, and only the 144 `.bkt_seg()` calls had been read.
 - The counts were run again on a local fwapg: 3,754 segments in 35 groups, 3,456 of edge type 1450, 3 on their river's main line, the same 7 groups with a river sorting above.
 - Filed #428, the `frs_cluster()` mouth case, after a search for one already open. #420 took its wait line from the file; #423 took the added section, naming #428.
+- Code-check round 1 (3f025cbf): clean. Round 2: two findings, both in #428's body and neither in `planning/backlog.md`. Its first task now says how far the parity with bcfishpass goes (five species, one watershed group), and a task was added for the text a guard would make false.
