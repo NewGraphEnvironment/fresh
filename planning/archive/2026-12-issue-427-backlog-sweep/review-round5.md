@@ -32,7 +32,7 @@ BL is `planning/backlog.md`, BE `backlog_edits.py`, RM the archive's `README.md`
 | the version was corrected after the archive | PR | `git log` | 8a6800ac archive, then 9201c97d correction | held |
 | research file verified 2026-10-28 | BL, TP | its line 3 | `**Verified:** 2026-10-28` | held |
 | downstream file: re-verified 2026-12-24, oldest date 2026-10-21 | TP | its line 3 | "2026-10-21 to 2026-12-24" | held |
-| the research check flags two files, for age alone | TP | `research_check.sh` | `fwa_downstream_walk.md` FLAG age, `fwa_upstream_predicate.md` FLAG age, no other | held |
+| the research check flags two files, for age alone | TP | the research-file check | `fwa_downstream_walk.md` FLAG age, `fwa_upstream_predicate.md` FLAG age, no other | held |
 | wet's build published 2026-12-27 | BL | its public manifest | `built 2026-12-27T06:10:50Z` | held |
 | the local load is of 2026-10-24 | BL | the table's comment | `built 2026-10-24T12:23:01Z` | held |
 | October record | BL | both stamp files | 2026-10-21 | held |
