@@ -93,3 +93,11 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-30 (UTC), the build
+
+- Resumed from the park. Main had not moved since cc35d9ee, and the go's re-read found nothing new: 15 open issues against 15 frozen, moves 13, 22 and 23 unclaimed, both waits still open.
+- `planning/backlog.md` written from `backlog_edits.py`; coverage 15 of 15, public scan clean, ticks clean, lanes `FREE` for all three pairs.
+- One sentence of batch 29 narrowed before the commit: it said no test fixture relied on the wrong rule, and only the 144 `.bkt_seg()` calls had been read.
+- The counts were run again on a local fwapg: 3,754 segments in 35 groups, 3,456 of edge type 1450, 3 on their river's main line, the same 7 groups with a river sorting above.
+- Filed #428, the `frs_cluster()` mouth case, after a search for one already open. #420 took its wait line from the file; #423 took the added section, naming #428.
