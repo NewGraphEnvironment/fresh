@@ -44,6 +44,9 @@ the two, so every fresh pull request fails before a test starts.
 
 ## Phase 3: The check passes on the pull request
 
+This plan is archived before the pull request opens, so these two boxes stay open here. Their
+results are in the pull request.
+
 - [ ] Open the pull request with `Bump: patch`. `link-tests` passes on it, and its log has both
       a `base: N tests` and a `PR: N tests` line: the compare step can pass with no base
       results, so a green job is not enough. The last run that passed had 1894 on each.
@@ -57,9 +60,9 @@ the two, so every fresh pull request fails before a test starts.
 ## Validation
 
 - [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: Phase 1 by the pak solve before and after; Phase 3 by the
 `link-tests` run on the pull request itself, whose compare step must list both runs. No R code
