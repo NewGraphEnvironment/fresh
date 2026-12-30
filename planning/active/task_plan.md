@@ -23,23 +23,23 @@ the two, so every fresh pull request fails before a test starts.
 
 ## Phase 1: Give fresh's gq entry link's tag
 
-- [ ] Read link's `Remotes:` on its default branch again. If its `gq` tag is no longer
+- [x] Read link's `Remotes:` on its default branch again. If its `gq` tag is no longer
       `v0.25.2`, use the tag it has now and say so in the pull request.
-- [ ] `DESCRIPTION`: `NewGraphEnvironment/gq` becomes `NewGraphEnvironment/gq@v0.25.2`.
-- [ ] Compare the two `Remotes:` fields for any other package both name. Read on 2026-12-30:
+- [x] `DESCRIPTION`: `NewGraphEnvironment/gq` becomes `NewGraphEnvironment/gq@v0.25.2`.
+- [x] Compare the two `Remotes:` fields for any other package both name. Read on 2026-12-30:
       fresh names `gq` alone, so `gq` is the only one in common.
-- [ ] Resolve the workflow's package list with pak from the two `DESCRIPTION` files, before
+- [x] Resolve the workflow's package list with pak from the two `DESCRIPTION` files, before
       and after the edit: the first must refuse and the second must solve with `gq` at the tag.
 
 ## Phase 2: Write down that the two tags move together
 
-- [ ] `.github/workflows/link-tests.yaml`: a comment at the dependency step. fresh's `gq` tag
+- [x] `.github/workflows/link-tests.yaml`: a comment at the dependency step. fresh's `gq` tag
       is link's; on a conflict over `gq`, copy the tag link's default branch has.
-- [ ] `CLAUDE.md`, above the conventions marker, in the paragraph on link: one sentence with
+- [x] `CLAUDE.md`, above the conventions marker, in the paragraph on link: one sentence with
       the same rule and the order (link first, fresh next).
-- [ ] File an issue in link's repository asking for one line beside its own `gq` entry's
+- [x] File an issue in link's repository asking for one line beside its own `gq` entry's
       notes: when that tag moves, fresh's follows. Search its open issues first.
-- [ ] `NEWS.md`: one bullet under a development heading, starting "No code change": what an
+- [x] `NEWS.md`: one bullet under a development heading, starting "No code change": what an
       install with suggested packages now gets, and that `gq`'s tag follows link's.
 
 ## Phase 3: The check passes on the pull request

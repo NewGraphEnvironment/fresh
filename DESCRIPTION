@@ -44,5 +44,5 @@ Suggests:
 Config/DOI: 10.5281/zenodo.23524744
 Config/testthat/edition: 3
 Remotes:
-    NewGraphEnvironment/gq
+    NewGraphEnvironment/gq@v0.25.2
 VignetteBuilder: knitr

@@ -1,3 +1,7 @@
+# fresh (development version)
+
+- No code change: `Remotes:` asks for gq at v0.25.2, the release link asks for, where it named no release ([#430](https://github.com/NewGraphEnvironment/fresh/issues/430)). fresh and link can again be installed together with their suggested packages; pak refused the two references. An install of fresh with its suggested packages now gets that release of gq, which two vignettes use for map colours.
+
 # fresh 0.68.0
 
 - **Breaking** for the knowledge package before v0.23.4, and for link v0.67.0 to v0.115.0, which already stop on fresh 0.67.0: the internal `.frs_near_river_specs()` is gone, and `frs_near_river_specs()`, which did nothing but check `models` and call it, holds the code ([#414](https://github.com/NewGraphEnvironment/fresh/issues/414)). The knowledge package calls the export from v0.23.4, the first version that does, and link v0.115.1 or later calls it too. The export gives the answers it gave, and nothing in a classification changes: `frs_habitat_classify()` passes it only `"cw"` and `"mad"`.

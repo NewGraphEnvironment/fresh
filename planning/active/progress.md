@@ -7,6 +7,10 @@
 - Scaffolded PWF baseline from issue #430 with the drafted phases
 - Next: the plan gate passed; the build goes on in this session
 
+- Phases 1 and 2 done, in one commit. link's tag was still `v0.25.2` at v0.127.0. With the
+  workflow's package list, pak refuses the two `DESCRIPTION` files before the edit and solves
+  190 packages after it, with `gq` 0.25.2. The matching issue is filed in link's repository.
+
 ### Resume
 
 ```
