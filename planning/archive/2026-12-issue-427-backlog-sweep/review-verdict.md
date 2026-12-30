@@ -2,7 +2,7 @@
 
 mode: branch
 ended: enumeration
-rounds: 4
+rounds: 5
 inside-fix: yes
-reviewed: 7942b2e7e20190b8ae5dd2164204aa0ee02b0842
-set: the 106 sentences the branch and its issue texts wrote and the 25 places in the repo that describe the step
+reviewed: 7821bda1b28ac826591db81e9b9594e0e9b5809a
+set: the 106 sentences the branch and its issue texts wrote, the 25 places in the repo that describe the step, and 89 rows of hard facts printed from their sources
