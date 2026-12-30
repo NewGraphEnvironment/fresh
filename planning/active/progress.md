@@ -5,7 +5,7 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `430-link-tests-cannot-install-link-pins-gq-a` off origin/main
 - Scaffolded PWF baseline from issue #430 with the drafted phases
-- Next: parked 2026-12-30; paste the block under ### Resume into a fresh session
+- Next: the plan gate passed; the build goes on in this session
 
 ### Resume
 
@@ -91,3 +91,5 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+built on 2026-12-30 by the plan session: PLAN-GATE pass 430-link-tests-cannot-install-link-pins-gq-a base=main sha=cc35d9eebe1e6a478ddb7c5f6770b9c78a7b511a n=430
