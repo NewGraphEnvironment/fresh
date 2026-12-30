@@ -16,7 +16,7 @@ with open(path, encoding="utf-8", newline="") as f:
     text = f.read()
 
 HOW = "How to use this file: `/backlog-sweep` writes it."
-VERIFIED = """**Verified:** 2026-12-29 against 15 open issues · **Produced by:** a read of the one open issue this file did not place (#423), its premise checked against `origin/main` at cc35d9ee (v0.67.0) and against the `FWA_Upstream()` bodies a local fwapg holds; the stream network counted for one-label watershed codes near a mouth, by watershed group; `frs_cluster()` run on made-up session temp tables for the case #423's third task asks about; every `.bkt_seg()` call in the tests read for two blue lines on one code (144 calls, none); the fwapg checks move 13 and the #265 single wait on, and the reload move 22 waits on, read for state (all still open); a Plan review of the report, folded in · the sweep's own issue, #427
+VERIFIED = """**Verified:** 2026-12-29 against 15 open issues · **Produced by:** a read of the one open issue this file did not place (#423), its premise checked against `origin/main` at cc35d9ee (v0.68.0) and against the `FWA_Upstream()` bodies a local fwapg holds; the stream network counted for one-label watershed codes near a mouth, by watershed group; `frs_cluster()` run on made-up session temp tables for the case #423's third task asks about; every `.bkt_seg()` call in the tests read for two blue lines on one code (144 calls, none); the fwapg checks move 13 and the #265 single wait on, and the reload move 22 waits on, read for state (all still open); a Plan review of the report, folded in · the sweep's own issue, #427
 
 """
 

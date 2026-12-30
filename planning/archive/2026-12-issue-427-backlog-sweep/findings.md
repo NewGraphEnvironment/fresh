@@ -9,7 +9,7 @@ A backlog sweep, run as planned work (`/backlog-sweep`, "At scale the sweep is p
 Start it with `/planning-init <this issue> park review`.
 
 
-## What was read (2026-12-29, `origin/main` at cc35d9ee, v0.67.0)
+## What was read (2026-12-29, `origin/main` at cc35d9ee, v0.68.0)
 
 Every query below was a read, or ran on session temp tables, on a local fwapg.
 
