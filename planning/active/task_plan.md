@@ -29,39 +29,39 @@ No gate was held in the pane; these are mechanism choices made by the planning s
 
 ## Phase 1: one script measures every row and count
 
-- [ ] `body` section: save the installed 4-, 10- and 11-argument definitions of `FWA_Upstream()`
+- [x] `body` section: save the installed 4-, 10- and 11-argument definitions of `FWA_Upstream()`
       to `fwa_upstream_body.sql` and of `FWA_Downstream()` to `fwa_downstream_body.sql`, with the
       database image or version they were read from (review: the downstream forms are read too,
       since Phase 4 states what they return)
-- [ ] `truth` section, 4-argument form: the three rows the file has; a second segment with no local
+- [x] `truth` section, 4-argument form: the three rows the file has; a second segment with no local
       code; the branch for unequal codes, with the same pair of codes on both segments (TRUE, where
       the longer form on another line is FALSE) and a tributary above the local code (review)
-- [ ] `truth` section, 8-argument form: the three same-line rows the file has; two blue lines on
+- [x] `truth` section, 8-argument form: the three same-line rows the file has; two blue lines on
       one pair of codes, codes equal and codes different; equal codes with the other line on the
       same watershed code and a different local code (TRUE); a tributary below its own mouth; a
       tributary at, under and above the local code where the codes differ; a side channel with a
       larger local code; the same line, below in measure with a larger local code (TRUE where the
       codes differ); a missing local code on the first segment (FALSE, same line included) (review)
-- [ ] `truth` section, the last two arguments: `include_equivalents` both ways, each with the
+- [x] `truth` section, the last two arguments: `include_equivalents` both ways, each with the
       second segment below, at and above the measure within `tolerance`; `tolerance = 0`, where a
       segment counts as upstream of itself; the file says `frs_barriers_minimal()` passes 1 m by
       default, not the function's 0.001 (review)
-- [ ] `truth` section, both directions for `CLAUDE.md`'s note: for placeholder (`999`) and unmapped
+- [x] `truth` section, both directions for `CLAUDE.md`'s note: for placeholder (`999`) and unmapped
       rows, the 4-argument and measure forms of both functions. Say which side of each row is the
       placeholder or unmapped one, and take "another line" as two cases, a tributary and the same
       watershed code, which answer differently (review)
-- [ ] `confluence` section: `.frs_cluster_up_pred()` evaluated for a cluster on `100` at 0 m, on
+- [x] `confluence` section: `.frs_cluster_up_pred()` evaluated for a cluster on `100` at 0 m, on
       `100` at 1,000 m and on `100.300000` at 0 m, each against spawning on `900.100000`; for the
       first, also a spawning row with no local code and one with local code `050` (neither TRUE);
       and `999.1` on both codes (review)
-- [ ] `counts` section, by these predicates on `fwa_stream_networks_sp` (review):
+- [x] `counts` section, by these predicates on `fwa_stream_networks_sp` (review):
       segments `nlevel(wscode_ltree) = 1 AND downstream_route_measure < 10`, and their groups;
       connectors add `edge_type = 1450`; off the main line adds
       `blue_line_key <> watershed_key`; no local code adds `localcode_ltree IS NULL`; a group
       where another river sorts above has a row `o` with `o.wscode_ltree > w`,
       `NOT o.wscode_ltree <@ w` and `NOT o.wscode_ltree <@ '999'`; the placeholder count is the
       groups where only a `999.*` code does
-- [ ] Run it against a local fwapg and commit the logs; where a number differs from the one in
+- [x] Run it against a local fwapg and commit the logs; where a number differs from the one in
       `planning/backlog.md` (3,754 segments, 35 groups, 3,456 connectors, all but 3 off the main
       line; BARR, CHWK, FRCN, INKR, KISP, LFRA, LSKE), say why in `findings.md` and use the
       measured one

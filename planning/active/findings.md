@@ -48,3 +48,17 @@ Read from a local fwapg (`pg_get_functiondef`), read-only:
   them with a local code.
 - Callers of `.frs_stream_guards()` apply it to their queries, so the wrong comment changes no
   result; only the text is wrong.
+
+## Phase 1 (2026-12-30, Vancouver)
+
+- `data-raw/fwa_upstream_checks_423.R` on the local fwapg (PostgreSQL 17.5, PostGIS 3.5.2):
+  90 truth rows and 7 confluence rows matched the values read off the bodies before the run.
+- Every number in `planning/backlog.md` held: 3,754 segments, 35 groups, 3,456 connectors,
+  3,751 off the main line, BARR CHWK FRCN INKR KISP LFRA LSKE.
+- "Groups where only a placeholder code sorts above" has two answers. By the watershed code
+  alone it is 28 (every group of the 35 but the 7). Asking the second local code to sort above
+  the cluster's code too, which the statement does, it is 14, the figure the plan review gave.
+  The script's first run stopped on the difference; both are logged.
+- Asking the local code too leaves the 7 groups unchanged.
+- Every placeholder row carries one watershed code (`999.999999...`, 21 labels); its local code
+  is that code or none. So a placeholder row has no tributary of its own.
