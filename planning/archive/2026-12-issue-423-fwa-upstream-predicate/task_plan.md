@@ -126,4 +126,4 @@ both codes" misses pairs, so the test is whether the two forms disagree.
       connecting, since `frs_db_conn()` would otherwise follow the environment) (review)
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
