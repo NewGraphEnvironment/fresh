@@ -34,15 +34,17 @@ dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 # PGHOSTADDR and PGSERVICE are unset for the connect: libpq takes the address
 # from either ahead of `host`, so FRESH_PGHOST alone would not decide it (#311).
-conn <- withr::with_envvar(c(PGHOSTADDR = NA, PGSERVICE = NA), do.call(
-  DBI::dbConnect, c(list(
-    RPostgres::Postgres(),
-    host = Sys.getenv("FRESH_PGHOST", "localhost"),
-    port = as.integer(Sys.getenv("FRESH_PGPORT", "5432")),
-    dbname = Sys.getenv("FRESH_PGDATABASE", "fwapg"),
-    user = Sys.getenv("FRESH_PGUSER", "postgres"),
-    password = Sys.getenv("FRESH_PGPASSWORD", "postgres")
-  ), .frs_conn_bounds())))
+pars <- list(
+  RPostgres::Postgres(),
+  host = Sys.getenv("FRESH_PGHOST", "localhost"),
+  port = as.integer(Sys.getenv("FRESH_PGPORT", "5432")),
+  dbname = Sys.getenv("FRESH_PGDATABASE", "fwapg"),
+  user = Sys.getenv("FRESH_PGUSER", "postgres"),
+  password = Sys.getenv("FRESH_PGPASSWORD", "postgres")
+)
+conn <- withr::with_envvar(c(PGHOSTADDR = NA, PGSERVICE = NA), {
+  do.call(DBI::dbConnect, c(pars, .frs_conn_bounds()))
+})
 q <- function(...) DBI::dbGetQuery(conn, sprintf(...))
 invisible(DBI::dbExecute(conn, "SET statement_timeout = '10min'"))
 image <- q("SELECT 'PostgreSQL ' || current_setting('server_version') ||
@@ -171,9 +173,9 @@ section_truth <- function() {
       c("FALSE", "FALSE", "FALSE", "FALSE", "TRUE", "TRUE")
     }
     for (i in seq_along(measures)) {
-      ten[[length(ten) + 1L]] <- u8(
-        sprintf("same line at %s, tolerance 1", measures[i]), s,
-        seg(1, measures[i], "100"), expected[i], paste0(toupper(inc), ", 1"))
+      name <- sprintf("same line at %s, tolerance 1", measures[i])
+      ten[[length(ten) + 1L]] <- u8(name, s, seg(1, measures[i], "100"),
+                                    expected[i], paste0(toupper(inc), ", 1"))
     }
   }
   ten <- c(ten, list(

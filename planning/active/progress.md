@@ -92,3 +92,13 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-30, run to PR
+
+- Resumed; only `CLAUDE.md` had moved on main (convention sync), merged in 56e33274
+- Phase 1: script and logs (4d819329)
+- Phases 2 and 3: no test relied on the sentence; research file rewritten from the logs
+- Phase 4: `CLAUDE.md` and the `.frs_stream_guards()` comment (fecd5113)
+- Validation: whole suite 66 files, 0 failed, 7 skipped (fwapg gates, bcfishpass), 4,010 passed;
+  script rerun leaves logs unchanged bar the stamp; research check reads OK
+- Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`

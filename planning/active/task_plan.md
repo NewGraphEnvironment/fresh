@@ -117,10 +117,10 @@ both codes" misses pairs, so the test is whether the two forms disagree.
 
 ## Validation
 
-- [ ] Every truth-table row and count in the research file is in a log the script wrote
-- [ ] The script reruns and leaves the logs unchanged apart from any run stamp
-- [ ] The research-file check no longer flags the file (age, words, issue sections)
-- [ ] Tests pass (`test-utils.R`, and the cluster and connectivity files against a local fwapg:
+- [x] Every truth-table row and count in the research file is in a log the script wrote
+- [x] The script reruns and leaves the logs unchanged apart from any run stamp
+- [x] The research-file check no longer flags the file (age, words, issue sections)
+- [x] Tests pass (`test-utils.R`, and the cluster and connectivity files against a local fwapg:
       set `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` and `PGPASSWORD` to it inside R before
       connecting, since `frs_db_conn()` would otherwise follow the environment) (review)
 - [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
