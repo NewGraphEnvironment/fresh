@@ -44,8 +44,8 @@ either:
 watershed code are all upstream of each other, wherever they sit. A segment that
 must be excluded by this form needs a code that is not a descendant.
 
-The form says nothing about where on a stream either segment is, so
-`.frs_distance_filter()` handles one blue line by measure and asks `FWA_Upstream()`
+The form reads no measure, so two segments with the same codes are not ordered by
+it. So `.frs_distance_filter()` handles one blue line by measure and asks `FWA_Upstream()`
 only across blue lines.
 
 ## The longer form adds measures, and its own rules across blue lines
@@ -77,8 +77,8 @@ only across blue lines.
 | `100` / `100.200000` | tributary `100.300000` | TRUE |
 | `100` / `100.200000` | tributary `100.200000`, `100.100000` or `100.200000.500000` | FALSE |
 
-So across blue lines this is **not** the 4-argument rule. Two differences decide
-a fixture: two lines carrying one pair of codes are mutually upstream in the
+So across blue lines this is **not** the 4-argument rule. Two differences to watch
+in a fixture: two lines carrying one pair of codes are mutually upstream in the
 4-argument form and neither is upstream in the longer one, and where `a`'s codes
 differ, the same watershed code needs a strictly larger local code here and an
 equal one will do there.
@@ -98,7 +98,7 @@ Only the same-blue-line test changes. Against `a` at 1,000 m, `tolerance` 1:
 | 1001, 1002 | TRUE | TRUE |
 
 `include_equivalents` does not lift the exclusion of another line carrying the
-same codes. With `tolerance = 0` a segment is upstream of itself.
+same codes. With `tolerance = 0` a segment with both codes is upstream of itself.
 `frs_barriers_minimal()` passes 1 m by default, not the function's 0.001, and
 `frs_network_features()` passes 1 m.
 
@@ -112,12 +112,13 @@ No test relied on the sentence this file used to carry, that the longer form
 falls back to the 4-argument rule across blue lines. The suite was run
 (2026-12-30) with a probe at each function above that writes the longer form,
 comparing the two on every pair of rows on different blue lines in the tables
-each call read. No synthetic fixture holds a pair they answer differently. Live
-tests on real segments do, one way only (TRUE in the longer form, NULL in the
-4-argument one, for a second segment with no local code), and assert nothing that
-rests on it. The upstream walks in the `frs_network_features()` tests read whole
-networks and were not compared; they assert that two result modes agree, or only
-that ids come back.
+each call read; calls inside parallel workers, which run on real segments, were
+not seen. No synthetic fixture holds a pair that one form calls upstream and the
+other does not. Live tests on real segments do, one way only (TRUE in the longer
+form and not in the 4-argument one, for a second segment with no local code), and
+assert nothing that rests on it. The upstream walks in the
+`frs_network_features()` tests read whole networks and were not compared; they
+assert that two result modes agree, or only that ids come back.
 
 ## Missing and placeholder codes
 
@@ -132,7 +133,7 @@ candidate below it.
 |---|---|---|---|---|
 | `a`'s line | NULL | TRUE | NULL | TRUE |
 | another line, same watershed code | NULL | FALSE | NULL | NULL |
-| a tributary (upstream) or the stream `a` is a tributary of (downstream) | NULL | TRUE | NULL | NULL |
+| a tributary above `a` (upstream) or the stream `a` is a tributary of (downstream) | NULL | TRUE | NULL | NULL |
 
 `a` has no local code, `b` has both:
 
@@ -140,7 +141,7 @@ candidate below it.
 |---|---|---|---|---|
 | `a`'s line | NULL | FALSE | NULL | TRUE |
 | another line, same watershed code | NULL | FALSE | NULL | NULL |
-| a tributary (upstream) or the stream `a` is a tributary of (downstream) | NULL | FALSE | TRUE where `b`'s codes are equal, else NULL | TRUE where `b`'s codes are equal, else NULL |
+| a tributary above `a` (upstream) or the stream `a` is a tributary of (downstream) | NULL | FALSE | TRUE where `b`'s codes are equal, else NULL | TRUE where `b`'s codes are equal, else NULL |
 
 Where the longer form answers TRUE with a local code missing, the test that
 passed did not read the missing one: it compared measures on one blue line, or a
@@ -157,10 +158,7 @@ reverse. Between placeholder rows:
 | `a`'s line (above, or below for downstream) | TRUE | TRUE | FALSE | TRUE |
 | another placeholder line | TRUE | FALSE | FALSE | FALSE |
 
-That table is for rows with the local code. `.frs_stream_guards()` drops both
-kinds of row only where a query adds it, and `frs_network()` and its siblings
-add it for FWA's own stream network, not for a table of your own. A fixture
-cannot count on it.
+That table is for rows with the local code.
 
 ## The confluence step of `frs_cluster()`
 

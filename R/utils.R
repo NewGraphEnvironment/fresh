@@ -1056,11 +1056,10 @@ frs_sql_num <- function(x) {
 #' Stream filtering guards to exclude invalid FWA segments
 #'
 #' Returns SQL predicates that filter out placeholder streams (999 wscode)
-#' and unmapped tributaries (NULL localcode). The traversal functions do not
-#' drop these by themselves in every case (`fwa_upstream()` and
-#' `fwa_downstream()` called with measures return a row with no local code on
-#' the origin's own blue line), so a query that must leave them out carries
-#' these predicates. See `research/fwa_upstream_predicate.md`.
+#' and unmapped tributaries (NULL localcode). `fwa_upstream()` and
+#' `fwa_downstream()` do not drop these by themselves in every case: called with
+#' measures, from an origin that has both codes, they return a row with no local
+#' code on the origin's own blue line. See `research/fwa_upstream_predicate.md`.
 #'
 #' Subsurface flow (edge_type 1425 — underground conduits) and network
 #' connectors (edge_type 1410 — wetland connectivity) are NOT filtered by

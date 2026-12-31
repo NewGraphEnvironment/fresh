@@ -6,8 +6,8 @@
 #   truth       both functions evaluated on made-up pairs of segments
 #   confluence  the statement .frs_cluster_up_pred() writes, evaluated on
 #               made-up clusters and spawning rows
-#   counts      one-label watershed codes near a mouth, and what sorts above
-#               them, on the whole network
+#   counts      on the whole network: one-label watershed codes near a mouth,
+#               what sorts above them, and the placeholder and missing codes
 #
 # Each row of a log holds the value expected and the value measured. In `truth`
 # and `confluence` the expected value was read off the function bodies; in
@@ -311,8 +311,9 @@ section_counts <- function() {
   p <- q("
     SELECT count(*)::int AS n, count(localcode_ltree)::int AS with_local,
       count(DISTINCT wscode_ltree)::int AS wscodes,
+      count(*) FILTER (WHERE wscode_ltree = '%s'::ltree)::int AS this_code,
       count(*) FILTER (WHERE localcode_ltree <> wscode_ltree)::int AS differ
-    FROM %s WHERE wscode_ltree <@ '999'", fwa)
+    FROM %s WHERE wscode_ltree <@ '999'", placeholder, fwa)
   mixed <- q("
     SELECT count(*)::int AS n FROM (
       SELECT blue_line_key FROM %s GROUP BY blue_line_key
@@ -340,6 +341,8 @@ section_counts <- function() {
     count_row("placeholder (999) rows", 208189, p$n),
     count_row("placeholder rows with a local code", 37416, p$with_local),
     count_row("watershed codes among placeholder rows", 1, p$wscodes),
+    count_row("placeholder rows carrying the code the truth rows use", 208189,
+              p$this_code),
     count_row("placeholder rows whose two codes differ", 0, p$differ),
     count_row("blue lines holding both placeholder and other rows", 0, mixed),
     count_row("rows with no local code", 328961, nocode)

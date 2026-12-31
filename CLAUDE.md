@@ -332,7 +332,7 @@ Small durable technical reference for internal behavior worth remembering.
 - `.frs_stream_guards()` = placeholder (999 wscode) + unmapped (NULL localcode) only
 - `.frs_snap_guards()` excludes **only** edge type 1425 (subsurface flow). 1410 (network connector) is real wetland connectivity — NOT excluded (#52)
 - `frs_point_snap(exclude_edge_types = ...)` exposes this as a parameter (default 1425; NULL = no edge-type exclusion, placeholder and unmapped segments are still never candidates)
-- `fwa_upstream` / `fwa_downstream` do not keep these out by themselves in every case (`research/fwa_upstream_predicate.md`): the measure forms of both return a segment with no local code on the origin's own blue line, and `FWA_Upstream()`'s returns one on a tributary too. Placeholder segments all carry one code, so the 4-argument `FWA_Upstream()` answers TRUE between any two that have their local code; neither function returns a placeholder segment from a real-coded origin, or the reverse
+- `fwa_upstream` / `fwa_downstream` do not keep these out by themselves in every case (`research/fwa_upstream_predicate.md`): from an origin with both codes, the measure forms of both return a segment with no local code on the origin's own blue line, and `FWA_Upstream()`'s returns one on a tributary too. Placeholder segments all carry one code, so the 4-argument `FWA_Upstream()` answers TRUE between any two that have their local code; neither function returns a placeholder segment from a real-coded origin, or the reverse
 
 ### Gradient breaks (`frs_break_find()`)
 

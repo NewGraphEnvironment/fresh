@@ -85,8 +85,10 @@ writes the measure form with `include_equivalents` and a tolerance of 1.
 | `test-frs_network_features-{local,live}.R` | not compared (millions of rows) | local: compare result modes; live upstream: assert only shape and that ids come back |
 | `test-sql_baseline_323.R` | no rows (mocked connection) | frozen SQL text |
 
-Every differing pair (all from real segments) is TRUE in the measure form, NULL in the
-4-argument one, with no local code on the second segment. None is the case the old sentence
+"Differ" is on whether the answer is TRUE. Every such pair (all from real segments) is TRUE
+in the measure form and not in the 4-argument one, with no local code on the second segment.
+FALSE against NULL was not counted. Calls inside `frs_habitat(workers = 2)` daemons, on
+real segments, were not seen by the probe. None is the case the old sentence
 got wrong (one pair of codes on two lines). Nothing filed.
 
 The probe broke two tests of its own (`direction` is required; the frozen SQL, which recorded
