@@ -109,3 +109,4 @@ mandate; the merge stays with me.
   dc00e0d3); round 5, an enumeration of the one premise change, is running
 - Probe script copied into `planning/active/probe_423.R`
 - Next: triage round 5, verdict (step 4b), `/planning-archive`, `/gh-pr-push`
+- Rounds 5 and 6 done (80b3bd8c); round 6 clean; verdict written

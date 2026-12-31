@@ -124,6 +124,6 @@ both codes" misses pairs, so the test is whether the two forms disagree.
 - [x] Tests pass (`test-utils.R`, and the cluster and connectivity files against a local fwapg:
       set `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` and `PGPASSWORD` to it inside R before
       connecting, since `frs_db_conn()` would otherwise follow the environment) (review)
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
