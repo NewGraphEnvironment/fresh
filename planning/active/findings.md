@@ -62,3 +62,32 @@ Read from a local fwapg (`pg_get_functiondef`), read-only:
 - Asking the local code too leaves the 7 groups unchanged.
 - Every placeholder row carries one watershed code (`999.999999...`, 21 labels); its local code
   is that code or none. So a placeholder row has no tributary of its own.
+
+## Phase 2: did a fixture rely on the wrong sentence (2026-12-30, Vancouver)
+
+**No.** Method: the whole suite against the local fwapg with `NOT_CRAN=true` and a `trace()`
+on `.frs_cluster_upstream()`, `.frs_cluster_both()`, `frs_barriers_minimal()` and
+`frs_network_features(direction = "upstream")`, comparing the measure and 4-argument forms on
+every cross-blue-line pair of the tables each call read. A runtime list, so it holds what
+reached a caller and not what a reading of the test files would have guessed.
+
+The plan's list of callers missed `frs_network_features(direction = "upstream")`, which
+writes the measure form with `include_equivalents` and a tolerance of 1.
+
+| file | pairs that differ | verdict |
+|---|---|---|
+| `test-frs_cluster.R` synthetic (`.bkt_seg()`, `.ce_*`) | none | does not rely |
+| `test-frs_connectivity_wsg.R`, `test-frs_habitat_connect.R` | none | does not rely |
+| `helper-habitat_extent_322.R`, `test-habitat_extent_322.R`, `test-habitat_key_322.R` | none | does not rely |
+| `test-frs_barriers_minimal.R` | none | does not rely |
+| `test-frs_cluster.R` live ADMS test | yes | asserts `n_after <= n_before` only |
+| `test-frs_habitat.R`, `test-frs_habitat_classify.R`, `test-frs_habitat_schema.R`, `test-habitat_exits_85.R`, `test-habitat_key_322_pipeline.R`, `test-habitat_partition_293.R` (live ADMS runs) | yes | counts, schemas, keys and run-against-run comparisons; no expected value derived from the pair |
+| `test-frs_network_features-{local,live}.R` | not compared (millions of rows) | compare result modes of the same walk |
+| `test-sql_baseline_323.R` | no rows (mocked connection) | frozen SQL text |
+
+Every differing pair (all from real segments) is TRUE in the measure form, NULL in the
+4-argument one, with no local code on the second segment. None is the case the old sentence
+got wrong (one pair of codes on two lines). Nothing filed.
+
+The probe broke two tests of its own (`direction` is required; the frozen SQL, which recorded
+the probe's query through the mocked `dbGetQuery`); both files pass without it.

@@ -69,43 +69,43 @@ No gate was held in the pane; these are mechanism choices made by the planning s
 ## Phase 2: did any test fixture rely on the wrong sentence
 
 The review narrowed this: the old sentence is about the measure form, which only
-`frs_cluster()` upstream or both (so `frs_habitat()` and `frs_habitat_connect()` too) and
-`frs_barriers_minimal()` call. A fixture that reaches only the 4-argument form cannot have relied
+`frs_cluster()` upstream or both (so `frs_habitat()` and `frs_habitat_connect()` too),
+`frs_barriers_minimal()` and `frs_network_features()` upstream call (the last added at Phase 2). A fixture that reaches only the 4-argument form cannot have relied
 on it. And where a fixture's local codes differ from its watershed codes, "two blue lines share
 both codes" misses pairs, so the test is whether the two forms disagree.
 
-- [ ] List every fixture that carries watershed codes and reaches those callers: the
+- [x] List every fixture that carries watershed codes and reaches those callers: the
       `.bkt_seg()` calls, the helpers, the inline temp tables in the test files and
       `tests/testthat/fixtures/`
-- [ ] For each, evaluate both forms on every ordered pair of rows on different blue lines and list
+- [x] For each, evaluate both forms on every ordered pair of rows on different blue lines and list
       the pairs where `coalesce(x, false)` differs
-- [ ] For each such pair, say whether an expected result rests on it; record the verdict per file in
+- [x] For each such pair, say whether an expected result rests on it; record the verdict per file in
       `findings.md`
-- [ ] A fixture that did rely on it is reported and filed as its own issue, not rewritten here
+- [x] A fixture that did rely on it is reported and filed as its own issue, not rewritten here
 
 ## Phase 3: rewrite the research file from the logs
 
-- [ ] Header: new `**Verified:**` date; `**Issues:**` #242, #423, #428; produced by the script and
+- [x] Header: new `**Verified:**` date; `**Issues:**` #242, #423, #428; produced by the script and
       its logs; status no longer says the longer form was only probed
-- [ ] 4-argument section: keep what the rows hold, and check the sentence on the clause
+- [x] 4-argument section: keep what the rows hold, and check the sentence on the clause
       `.frs_distance_filter()` carries beside its call against the function as it is now
-- [ ] 8-argument section, from the 11-argument body's text: the call chain (8 arguments reach the
+- [x] 8-argument section, from the 11-argument body's text: the call chain (8 arguments reach the
       10-argument form, which calls the 11-argument one); the outer test that the second code lies
       under the first; what it does where the first segment's two codes are equal and where they
       differ; the same-line measure test with `include_equivalents` and `tolerance`; the
       distributary exclusion; a missing local code on either side
-- [ ] Replace "Across blue lines the 8-arg form falls back to the ltree rule above, equality
+- [x] Replace "Across blue lines the 8-arg form falls back to the ltree rule above, equality
       included"; keep the tributary-below-its-own-mouth sentence; say what Phase 2 found about
       fixtures
-- [ ] Confluence section: match the quoted statement to `.frs_cluster_up_pred()`; correct "a
+- [x] Confluence section: match the quoted statement to `.frs_cluster_up_pred()`; correct "a
       synthetic fixture rather than in production" with the counts and groups, as a count of
       segments that pass the measure test, not of clusters reached; correct the paraphrase of what
       is left of the test with an empty first code: the second watershed code sorts above the
       cluster's and is not under it, **and its local code sorts above the cluster's code** (a row
       with none gives NULL) (review); name #428 as where a guard is decided
-- [ ] A short section on missing and placeholder codes in both directions, from the truth rows,
+- [x] A short section on missing and placeholder codes in both directions, from the truth rows,
       consistent with `research/fwa_downstream_walk.md` (review)
-- [ ] The file's row in `research/README.md` agrees with the file
+- [x] The file's row in `research/README.md` agrees with the file
 
 ## Phase 4: the two places that repeat "never returned"
 
