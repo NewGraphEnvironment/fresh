@@ -1,82 +1,218 @@
-# `FWA_Upstream()`: what each arity actually compares
+# `FWA_Upstream()`: what each form compares
 
-**Verified:** 2026-10-28 · **Issues:** #242 · **Produced by:** `pg_get_functiondef('whse_basemapping.fwa_upstream')` on the 4-arg form, plus truth-table queries against a local fwapg; the fixtures that depend on it are in `tests/testthat/test-frs_connectivity_wsg.R` · **Status:** OPEN — measured on the arities fresh calls; the 8-arg body was not read, only probed.
+**Verified:** 2026-12-31 · **Issues:** #242, #423, #428 · **Produced by:** `data-raw/fwa_upstream_checks_423.R`, which reads the installed definitions and writes every row and count below to `data-raw/logs/fwa_upstream_423/` (a local fwapg, PostgreSQL 17.5) · **Status:** read from the function bodies and measured; whether fresh guards the confluence step is open in #428.
 
-Three facts that are easy to assume wrongly and that quietly decide what a
-synthetic fixture can prove. Each cost a wrong test before it was measured.
+`FWA_Upstream(a, b)` asks whether `b` is upstream of `a`. fresh calls two forms,
+and they answer differently. Below, a segment is written `wscode` / `localcode`,
+and its codes **differ** when both are there and are not equal.
 
-## The 4-arg form admits equality
+The rules below are the function bodies' and hold for any codes. The tables, and
+the consequences drawn from the rules, take each local code to be the segment's
+watershed code or under it. 569 rows of the network have a local code that is
+not, and for those a table or a consequence can fail: 172 of them are upstream of
+themselves in the 8-argument form.
 
-`fwa_upstream(wscode_a, localcode_a, wscode_b, localcode_b)` has a "simple case"
-branch that fires when `wscode_ltree_a = localcode_ltree_a`, and it reduces to
+| form | arguments | called by |
+|---|---|---|
+| 4 | the two codes of each segment | the confluence step of `frs_cluster()`, the access check in `frs_habitat_classify()`, `frs_classify(breaks = )`, `frs_network()` and its upstream, prune and waterbody siblings, `frs_aggregate()`, `frs_feature_index()`, and in `frs_habitat_connect()` the distance filter and the connected-waterbody step |
+| 8 or 10 | blue line, measure and the two codes of each; optionally `include_equivalents` and `tolerance` | `frs_cluster()` upstream or both (so `frs_habitat()` and `frs_habitat_connect()`), `frs_barriers_minimal()`, `frs_network_features(direction = "upstream")` |
 
-```sql
-wscode_ltree_b <@ wscode_ltree_a AND localcode_ltree_b <@ localcode_ltree_a
-```
+The 8-argument call reaches the 10-argument function by its two defaults
+(`include_equivalents = false`, `tolerance = 0.001`), and that one calls an
+11-argument function with its one measure given twice. The rule is in the
+11-argument body.
 
-`<@` is descendant-**or-equal**, so the predicate is TRUE when the two codes are
-the same. Measured:
+## The 4-argument form reads codes alone, and admits equality
 
-| a | b | result |
+Where `a`'s codes are equal, `b` is upstream when both of its codes sit under
+them. `<@` is descendant **or equal**, so the same codes are upstream of each
+other.
+
+Where `a`'s codes differ, `b`'s watershed code must be under `a`'s, and then
+either:
+
+- **tributary:** `b`'s watershed code sorts above `a`'s local code and is not under
+  it, and `b`'s local code is under `a`'s watershed code and sorts above `a`'s
+  local code; or
+- **same watershed code:** `b`'s local code is at least `a`'s.
+
+| `a` | `b` | result |
 |---|---|---|
 | `100` / `100` | `100` / `100` | TRUE |
 | `100` / `100` | `100.300000` / `100.300000` | TRUE |
 | `100` / `100` | `200` / `200` | FALSE |
+| `100` / `100.200000` | `100` / `100.200000` | TRUE |
+| `100` / `100.200000` | `100.300000` / `100.300000` | TRUE |
+| `100` / `100.200000` | `100.200000` / `100.200000` | FALSE |
+| `100` / `100.200000` | `100.100000` / `100.100000` | FALSE |
 
-**Consequence for a fixture.** Any set of segments built with
-`localcode_ltree = wscode_ltree` on one wscode is mutually "upstream", with no
-reference to position at all. So a segment that must be *excluded* by a
-4-arg-based predicate has to sit on a code that is not a descendant — a separate
-river — not merely further downstream. A fixture relying on downstream position
-within one wscode cannot fail.
+**For a fixture:** segments built with `localcode_ltree = wscode_ltree` on one
+watershed code are all upstream of each other, wherever they sit. A segment that
+must be excluded by this form needs a code that is not a descendant.
 
-This is also why `.frs_distance_filter()` carries a separate
-`r.blue_line_key = s.blue_line_key AND s.drm >= r.drm` clause beside its
-4-arg call: the ltree test alone says nothing about where on the stream either
-segment is.
+The form reads no measure, so two segments with the same codes are not ordered by
+it. So `.frs_distance_filter()` handles one blue line by measure and asks `FWA_Upstream()`
+only across blue lines.
 
-## The 8-arg form uses measures, and excludes self
+## The longer form adds measures, and its own rules across blue lines
 
-Probed rather than read. On one blue line it compares
-`downstream_route_measure`, and a segment is **not** upstream of itself:
+`b`'s watershed code must be under `a`'s. Then, with `include_equivalents = false`:
 
-| from | to | result |
+- **`a`'s codes equal:** `b` is on another blue line, or on the same one at
+  `a`'s measure plus `tolerance` or above. A segment on another blue line with
+  **both** codes equal to `a`'s is left out (the body's comment: "exclude
+  distributaries with equivalent codes and different blkeys"). So is one on
+  another blue line with `a`'s watershed code and no local code.
+- **`a`'s codes differ**, any one of:
+  - the same blue line, at `a`'s measure plus `tolerance` or above;
+  - a tributary: `b`'s watershed code sorts above `a`'s local code and is not
+    under it (`b`'s local code is not read);
+  - the same watershed code with a strictly larger local code. This reads no
+    blue line, so it also admits a segment **below** on `a`'s own line.
+
+| `a` (blue line 1 at 1,000 m) | `b` | result |
 |---|---|---|
-| blk 1 @ 1000 | blk 1 @ 1000 | FALSE |
-| blk 1 @ 1000 | blk 1 @ 2000 | TRUE |
-| blk 1 @ 1000 | blk 1 @ 0 | FALSE |
+| `100` / `100` | itself | FALSE |
+| `100` / `100` | line 1 at 2,000 m | TRUE |
+| `100` / `100` | line 1 at 0 m | FALSE |
+| `100` / `100` | line 2, `100` / `100` | FALSE |
+| `100` / `100.200000` | line 2, `100` / `100.200000` | FALSE |
+| `100` / `100` | line 2, `100` / `100.200000` | TRUE |
+| `100` / `100.200000` | line 2, `100` / `100.300000` | TRUE |
+| `100` / `100.200000` | line 1 at 500 m, `100` / `100.300000` | TRUE |
+| `100` / `100` | line 1 at 500 m, `100` / `100.300000` | FALSE |
+| `100` / `100.200000` | tributary `100.300000` | TRUE |
+| `100` / `100.200000` | tributary `100.200000`, `100.100000` or `100.200000.500000` | FALSE |
 
-So a single segment carrying both a cluster label and its connect label sits in
-a cluster that the upstream check finds invalid — which is what makes
-`frs_cluster(direction = "both")`'s on-spawning protection observable, and so
-testable, at all.
+So across blue lines this is **not** the 4-argument rule. Two differences to watch
+in a fixture: two lines carrying one pair of codes are mutually upstream in the
+4-argument form and neither is upstream in the longer one; and where `a`'s codes
+differ, the same watershed code needs a strictly larger local code here and an
+equal one will do there.
 
-Across blue lines the 8-arg form falls back to the ltree rule above, equality
-included. A tributary therefore counts as upstream of a mainstem position
-*below its own mouth*, whenever the mainstem row has `localcode = wscode`.
+A tributary counts as upstream of a mainstem position **below its own mouth**,
+whenever the mainstem row has `localcode = wscode`: `a` at 0 m on blue line 1,
+`100` / `100`, has `100.300000` upstream of it.
 
-## `subpath(wscode, 0, -1)` on a one-label code is the empty ltree
+### `include_equivalents` and `tolerance`
 
-And every ltree is a descendant of the empty one. `frs_cluster()`'s confluence
-boost reads
+Only the same-blue-line test changes. Against `a` at 1,000 m, `tolerance` 1:
+
+| `b`'s measure | `false` (needs `a + tolerance` or above) | `true` (above `a`, or within `tolerance` of it) |
+|---|---|---|
+| 998 | FALSE | FALSE |
+| 999.5, 1000, 1000.5 | FALSE | TRUE |
+| 1001, 1002 | TRUE | TRUE |
+
+`include_equivalents` does not lift the exclusion of another line carrying the
+same codes. With `tolerance = 0` a segment with both codes is upstream of itself.
+`frs_barriers_minimal()` passes 1 m by default, not the function's 0.001, and
+`frs_network_features()` passes 1 m.
+
+With the default `tolerance`, a single segment carrying both a cluster label and
+its connect label is not upstream of itself, which is what makes `frs_cluster(direction = "both")`'s on-spawning protection observable.
+
+### Test fixtures
+
+No test relied on the sentence this file used to carry, that the longer form
+falls back to the 4-argument rule across blue lines. The suite was run
+(2026-12-31) with a probe at each function above that writes the longer form,
+comparing the two on every pair of rows on different blue lines in the tables
+each call read; calls inside parallel workers, which run on real segments, were
+not seen. Every pair it saw that one form calls upstream and the other does not
+was on real segments (TRUE in the longer form, for a second segment with no local
+code), and the tests there assert nothing that rests on it. The upstream walks in
+the `frs_network_features()` tests read whole networks and were not compared; they
+assert that two result modes agree, or only that ids come back.
+
+## Missing and placeholder codes
+
+A row with no local code (328,961 in the network) or a placeholder `999.*`
+watershed code (208,189) is **not** kept out by these functions in every case.
+"Line" is a blue line. Upstream, `b` is the candidate above `a`; downstream, the
+candidate below it.
+
+`b` has no local code, `a` has both:
+
+| `b` is on | upstream, 4 | upstream, 8 | downstream, 4 | downstream, 8 |
+|---|---|---|---|---|
+| `a`'s line | NULL | TRUE | NULL | TRUE |
+| another line, same watershed code | NULL | FALSE | NULL | NULL |
+| a tributary above `a` (upstream) or the stream `a` is a tributary of (downstream) | NULL | TRUE | NULL | NULL |
+
+`a` has no local code, `b` has both:
+
+| `b` is on | upstream, 4 | upstream, 8 | downstream, 4 | downstream, 8 |
+|---|---|---|---|---|
+| `a`'s line | NULL | FALSE | NULL | TRUE |
+| another line, same watershed code | NULL | FALSE | NULL | NULL |
+| a tributary above `a` (upstream) or the stream `a` is a tributary of (downstream) | NULL | FALSE | TRUE where `b`'s codes are equal, else NULL | TRUE where `b`'s codes are equal, else NULL |
+
+Where the longer form answers TRUE with a local code missing, the test that
+passed did not read the missing one: it compared measures on one blue line, or a
+tributary's watershed code with the stream below it. `research/fwa_downstream_walk.md` has what this does to a downstream
+walk.
+
+Every placeholder row carries one watershed code, and its local code is that code
+or none; no blue line holds both placeholder and other rows. So a real-coded `a`
+never has a placeholder upstream or downstream of it, in either form, and the
+reverse. Between placeholder rows:
+
+| `b` is on | upstream, 4 | upstream, 8 | downstream, 4 | downstream, 8 |
+|---|---|---|---|---|
+| `a`'s line (above, or below for downstream) | TRUE | TRUE | FALSE | TRUE |
+| another placeholder line | TRUE | FALSE | FALSE | FALSE |
+
+That table is for rows with the local code.
+
+## The confluence step of `frs_cluster()`
+
+`subpath(wscode, 0, -1)` on a one-label code is the empty ltree, and every ltree
+descends from it. `.frs_cluster_up_pred()` writes:
 
 ```sql
-cm.downstream_route_measure < confluence_m
-AND FWA_Upstream(subpath(cm.wscode_ltree, 0, -1), cm.wscode_ltree,
-                 st.wscode_ltree, st.localcode_ltree)
+FWA_Upstream(
+  cm.blue_line_key, cm.downstream_route_measure,
+  cm.wscode_ltree, cm.localcode_ltree,
+  st.blue_line_key, st.downstream_route_measure,
+  st.wscode_ltree, st.localcode_ltree
+)
+OR (
+  cm.downstream_route_measure < <confluence_m>
+  AND FWA_Upstream(
+    subpath(cm.wscode_ltree, 0, -1), cm.wscode_ltree,
+    st.wscode_ltree, st.localcode_ltree
+  )
+)
 ```
 
-With a one-label `cm.wscode_ltree` the first argument is `''`, so
-`wscode_a != localcode_a` and the second branch applies, where
-`st.wscode_ltree <@ ''` is TRUE for everything. What remains is a string
-comparison (`st.wscode > localcode_a`), which admits `label_connect` on **any
-river sorting above this one**.
+The second call is the 4-argument form with `a` = (empty, the cluster's watershed
+code), whose codes differ. With an empty watershed code everything is under it, so
+what is left is the tributary test: the spawning row's watershed code sorts above
+the cluster's and is not under it, **and its local code sorts above the cluster's
+code**. So this call is never TRUE for a spawning row with no local code; the
+first call can be.
 
-Real FWA codes have several labels, so this is reachable in a synthetic fixture
-rather than in production. The practical rule when writing one: either use a
-multi-label wscode, or keep every cluster minimum at or above `confluence_m`,
-or the boost will validate clusters from unrelated rivers and the test will
-pass for a reason that has nothing to do with its subject.
+| cluster | spawning on | result (`confluence_m` 10) |
+|---|---|---|
+| `100` / `100` at 0 m | `900.100000` / `900.100000`, another river | TRUE |
+| `100` / `100` at 1,000 m | the same | FALSE |
+| `100.300000` / `100.300000` at 0 m | the same | FALSE |
+| `100` / `100` at 0 m | `900.100000`, no local code | NULL |
+| `200` / `200` at 0 m | `100.300000` / `100.300000` | FALSE |
+| `100` / `100` at 0 m | a placeholder row with its local code | TRUE |
 
-Not fixed in #242 — out of scope there, and worth its own look before anyone
-writes a fixture with single-label wscodes below the confluence tolerance.
+**This is met in real data.** 3,754 segments in 35 watershed groups have a
+one-label watershed code and start within 10 m of their mouth; 3,456 of them are
+connectors (`edge_type` 1450), 3,751 are off the main line, and 2,327 have no
+local code. In 7 of the 35 groups (BARR, CHWK, FRCN, INKR, KISP, LFRA, LSKE)
+another river's code sorts above, with a local code that does too. In the other
+28 only placeholder rows sort above, 14 of them with the local code the statement
+needs. These count segments that pass the measure test, not clusters reached:
+a segment matters only where it is a cluster's lowest. Whether to guard the step
+is #428.
+
+**For a fixture:** use a watershed code of two labels or more, or keep every
+cluster minimum at or above `confluence_m`; otherwise the step can validate a
+cluster from an unrelated river, and the test passes for a reason that has nothing
+to do with its subject.
