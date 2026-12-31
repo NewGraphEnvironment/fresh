@@ -109,11 +109,11 @@ both codes" misses pairs, so the test is whether the two forms disagree.
 
 ## Phase 4: the two places that repeat "never returned"
 
-- [ ] `CLAUDE.md`, "Stream guards": reword "Placeholder / unmapped segments are never returned by
+- [x] `CLAUDE.md`, "Stream guards": reword "Placeholder / unmapped segments are never returned by
       `fwa_upstream` / `fwa_downstream` anyway" to what holds for each form, from the truth rows
-- [ ] `R/utils.R`, the roxygen comment on `.frs_stream_guards()`: the same correction, comment
+- [x] `R/utils.R`, the roxygen comment on `.frs_stream_guards()`: the same correction, comment
       only; confirm the parsed code of the file is identical before and after
-- [ ] Search for any other copy of the sentence (`git grep`), outside `planning/`
+- [x] Search for any other copy of the sentence (`git grep`), outside `planning/`
 
 ## Validation
 
