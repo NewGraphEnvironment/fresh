@@ -1,5 +1,6 @@
-# fresh (development version)
+# fresh 0.68.1
 
+- No code change: `research/fwa_upstream_predicate.md` no longer says the forms of `FWA_Upstream()` that take measures fall back to the four-argument rule across blue lines; the longer form has its own test there ([#423](https://github.com/NewGraphEnvironment/fresh/issues/423)). The comment on the internal stream guards no longer says the traversal functions always drop placeholder and no-local-code segments.
 - No code change: `Remotes:` asks for gq at v0.25.2, the release link asks for, where it named no release ([#430](https://github.com/NewGraphEnvironment/fresh/issues/430)). The `link-tests` workflow, which installs what both packages need in one step, stopped there because pak refused the two references. An install of fresh with its suggested packages now gets that release of gq, which two vignettes use for map colours.
 
 # fresh 0.68.0
