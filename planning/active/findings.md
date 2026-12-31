@@ -82,7 +82,7 @@ writes the measure form with `include_equivalents` and a tolerance of 1.
 | `test-frs_barriers_minimal.R` | none | does not rely |
 | `test-frs_cluster.R` live ADMS test | yes | asserts `n_after <= n_before` only |
 | `test-frs_habitat.R`, `test-frs_habitat_classify.R`, `test-frs_habitat_schema.R`, `test-habitat_exits_85.R`, `test-habitat_key_322_pipeline.R`, `test-habitat_partition_293.R` (live ADMS runs) | yes | counts, schemas, keys and run-against-run comparisons; no expected value derived from the pair |
-| `test-frs_network_features-{local,live}.R` | not compared (millions of rows) | compare result modes of the same walk |
+| `test-frs_network_features-{local,live}.R` | not compared (millions of rows) | local: compare result modes; live upstream: assert only shape and that ids come back |
 | `test-sql_baseline_323.R` | no rows (mocked connection) | frozen SQL text |
 
 Every differing pair (all from real segments) is TRUE in the measure form, NULL in the

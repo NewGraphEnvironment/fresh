@@ -8,7 +8,7 @@ and its codes **differ** when the two are not equal.
 
 | form | arguments | called by |
 |---|---|---|
-| 4 | the two codes of each segment | the access check in `frs_habitat_classify()`, `frs_classify(breaks = )`, `frs_network()` and its upstream, prune and waterbody siblings, `frs_aggregate()`, `frs_feature_index()`, and in `frs_habitat_connect()` the distance filter and the connected-waterbody step |
+| 4 | the two codes of each segment | the confluence step of `frs_cluster()`, the access check in `frs_habitat_classify()`, `frs_classify(breaks = )`, `frs_network()` and its upstream, prune and waterbody siblings, `frs_aggregate()`, `frs_feature_index()`, and in `frs_habitat_connect()` the distance filter and the connected-waterbody step |
 | 8 or 10 | blue line, measure and the two codes of each; optionally `include_equivalents` and `tolerance` | `frs_cluster()` upstream or both (so `frs_habitat()` and `frs_habitat_connect()`), `frs_barriers_minimal()`, `frs_network_features(direction = "upstream")` |
 
 The 8-argument call reaches the 10-argument function by its two defaults
@@ -115,8 +115,9 @@ comparing the two on every pair of rows on different blue lines in the tables
 each call read. No synthetic fixture holds a pair they answer differently. Live
 tests on real segments do, one way only (TRUE in the longer form, NULL in the
 4-argument one, for a second segment with no local code), and assert nothing that
-rests on it. The `frs_network_features()` walks over the whole network were not
-compared; their tests check one result mode against another.
+rests on it. The upstream walks in the `frs_network_features()` tests read whole
+networks and were not compared; they assert that two result modes agree, or only
+that ids come back.
 
 ## Missing and placeholder codes
 
@@ -156,10 +157,10 @@ reverse. Between placeholder rows:
 | `a`'s line (above, or below for downstream) | TRUE | TRUE | FALSE | TRUE |
 | another placeholder line | TRUE | FALSE | FALSE | FALSE |
 
-That table is for rows with the local code. `frs_network()`,
-`frs_network_upstream()`, `frs_network_downstream()` and `frs_network_prune()`
-carry `.frs_stream_guards()` by default, which drops both kinds of row; the
-callers of the longer form read whatever the tables they are given hold.
+That table is for rows with the local code. `.frs_stream_guards()` drops both
+kinds of row only where a query adds it, and `frs_network()` and its siblings
+add it for FWA's own stream network, not for a table of your own. A fixture
+cannot count on it.
 
 ## The confluence step of `frs_cluster()`
 
@@ -186,7 +187,8 @@ The second call is the 4-argument form with `a` = (empty, the cluster's watershe
 code), whose codes differ. With an empty watershed code everything is under it, so
 what is left is the tributary test: the spawning row's watershed code sorts above
 the cluster's and is not under it, **and its local code sorts above the cluster's
-code**. A row with no local code gives NULL.
+code**. So this call is never TRUE for a spawning row with no local code; the
+first call can be.
 
 | cluster | spawning on | result (`confluence_m` 10) |
 |---|---|---|

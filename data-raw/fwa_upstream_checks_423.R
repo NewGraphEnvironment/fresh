@@ -185,7 +185,7 @@ section_truth <- function() {
   ))
 
   # -- missing and placeholder codes, both functions, both forms ---------------
-  # `o` is the first argument's segment. Upstream it is where the walk starts and
+  # `a` is the first argument's segment. Upstream it is where the walk starts and
   # the second is a candidate above it; downstream, a candidate below it
   both <- function(name, fun, a, b, e4, e8) {
     rbind(truth_row(name, fun, 4L, a, b, e4), truth_row(name, fun, 8L, a, b, e8))
