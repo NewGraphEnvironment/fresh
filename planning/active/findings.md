@@ -1,0 +1,50 @@
+# Findings — Re-verify research/fwa_upstream_predicate.md (#423)
+
+## Issue context
+
+**If we do it:** the file says what `FWA_Upstream()` does as installed today. **If we never do:** the next test fixture built from it can rest on a rule the function does not follow.
+
+The research-file check flags the file for age alone: 488 words, verified 2026-10-28. It also says the longer form was "not read, only probed".
+
+Read on 2026-12-28 against a local fwapg:
+
+- **One sentence is wrong.** "Across blue lines the 8-arg form falls back to the ltree rule above, equality included." Two segments on different blue lines with the same codes (`100` / `100` on both) return FALSE. The function leaves that case out on purpose, in a clause commented "exclude distributaries with equivalent codes and different blkeys".
+- The rows of both tables in the file still hold, and so does the sentence on a tributary below its own mouth.
+- The call with eight arguments reaches a 10-argument function, which only calls an 11-argument one. The rule is in the 11-argument body.
+
+- [ ] Read the 11-argument body, and say what it does where `localcode` and `wscode` differ, which the file does not cover for this form.
+- [ ] Correct the sentence above, and check whether any test fixture relied on it.
+- [ ] Check the third section against `.frs_cluster_up_pred()` in `R/frs_cluster.R`, which now holds the statement it quotes. Say whether a one-label code below the confluence distance can occur in real data.
+- [ ] A new `**Verified:**` date, and the row in `research/README.md`.
+
+## Added by the backlog sweep of 2026-12-30
+
+This is move 23 of `planning/backlog.md`; batch 29 there is the plan's source.
+
+- The third task's question is answered: a one-label code within 10 m of a mouth does occur in real data, on 3,754 segments in 35 watershed groups (2026-12-29). The file's sentence that it is met "in a synthetic fixture rather than in production" is wrong too.
+- In 7 of those groups the confluence step of `frs_cluster()` can reach another river. #428 is where fresh decides whether to guard it; this issue corrects the file only.
+- None of the 144 `.bkt_seg()` calls in the tests puts two blue lines on one code. Fixtures built another way are still to be read.
+
+## Exploration (2026-12-30, planning session)
+
+Read from a local fwapg (`pg_get_functiondef`), read-only:
+
+- Three `fwa_upstream` signatures: 4, 10 and 11 arguments, all `LANGUAGE sql`. The 10-argument one
+  passes its measure twice to the 11-argument one, so an 8-argument call has
+  `upstream_route_measure_a = downstream_route_measure_a`.
+- 11-argument body: `wscode_b <@ wscode_a` outside everything, then a `CASE` on
+  `include_equivalents` and on whether the first segment's two codes are equal. `ELSE FALSE`.
+  `include_equivalents` changes only the same-blue-line arm. The distributary exclusion is in the
+  equal-codes arms only; where the codes differ, a same-code segment on another blue line needs a
+  strictly larger local code.
+- Where the codes differ, the tributary arm does not read the second segment's local code. The
+  4-argument form does, and accepts an equal local code on the same watershed code (`>=`).
+- Probed: `100`/`100` on two blue lines gives FALSE (8-argument) and TRUE (4-argument). A second
+  segment with no local code (`100`/`100.2` to `100.3`) gives TRUE and NULL. `FWA_Downstream()`,
+  same blue line, second segment with no local code, gives TRUE (8-argument): the same-line
+  arm reads no code. So "never returned" in `CLAUDE.md` and in the comment on
+  `.frs_stream_guards()` does not hold for the measure forms.
+- `fwa_stream_networks_sp`: 328,961 rows with no local code, 208,189 placeholder rows, 37,416 of
+  them with a local code.
+- Callers of `.frs_stream_guards()` apply it to their queries, so the wrong comment changes no
+  result; only the text is wrong.
