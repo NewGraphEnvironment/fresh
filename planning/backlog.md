@@ -59,7 +59,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | - [x] 20 | #415 | 26: the docker README against the database the loader builds (1 issue) | done: https://github.com/NewGraphEnvironment/fresh/pull/421 | B | — | sonnet |
 | - [x] 21 | #414 | 27: fold the near-river internal into its export (1 issue) | done: https://github.com/NewGraphEnvironment/fresh/pull/425 | A | — | sonnet |
 | - [ ] 22 | #420 | 28: the near-river checks name the discharge load they read (1 issue) | **waiting** on NewGraphEnvironment/link#687 (its reload of the discharge table; the guard merged with PR #426) | B | — | sonnet |
-| - [ ] 23 | #423 | 29: the record of the upstream function re-verified (1 issue) | open | A | — | sonnet |
+| - [x] 23 | #423 | 29: the record of the upstream function re-verified (1 issue) | done: https://github.com/NewGraphEnvironment/fresh/pull/433 | A | — | sonnet |
 
 Lanes: a shared file is no wait. Moves that share one may run at once, and whichever merges second brings `main` in and resolves it; `waits on` names only a move whose merged code, decision or output another needs. Lane A is the core habitat code and every move that edits `CLAUDE.md`; lane B is documents, vignettes and the `data-raw/` checks, and lane D the docker database. No move waits on another that is open; what a waiting move waits on is in its row.
 
@@ -325,7 +325,7 @@ Five defects in what the connectivity step and the habitat readers take from the
 
 ### 29. The record of the upstream function re-verified
 
-- [ ] Carried by move 23, #423
+- [x] Carried by move 23, #423 (merged in https://github.com/NewGraphEnvironment/fresh/pull/433)
 
 **Touches:** `research/fwa_upstream_predicate.md`, `research/README.md`, `CLAUDE.md`, `R/utils.R`, a new `data-raw/fwa_upstream_checks_423.R`, a new `data-raw/logs/fwa_upstream_423/`
 
