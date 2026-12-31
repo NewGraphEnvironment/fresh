@@ -11,8 +11,8 @@
 #
 # Each row of a log holds the value expected and the value measured. In `truth`
 # and `confluence` the expected value was read off the function bodies; in
-# `counts` it is the value taken on 2026-12-29 and 2026-12-30. The script writes
-# the logs, then stops if any row differs, so a rerun after a fwapg migration
+# `counts` it is the value measured when the research file was written. The
+# script writes the logs, then stops if any row differs, so a rerun after a fwapg migration
 # says what moved.
 #
 # Usage (from the fresh repo root), the sections in any number:

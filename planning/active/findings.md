@@ -63,7 +63,7 @@ Read from a local fwapg (`pg_get_functiondef`), read-only:
 - Every placeholder row carries one watershed code (`999.999999...`, 21 labels); its local code
   is that code or none. So a placeholder row has no tributary of its own.
 
-## Phase 2: did a fixture rely on the wrong sentence (2026-12-30, Vancouver)
+## Phase 2: did a fixture rely on the wrong sentence (2026-12-31 UTC)
 
 **No.** Method: the whole suite against the local fwapg with `NOT_CRAN=true` and a `trace()`
 on `.frs_cluster_upstream()`, `.frs_cluster_both()`, `frs_barriers_minimal()` and

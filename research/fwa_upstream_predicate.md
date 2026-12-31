@@ -1,10 +1,16 @@
 # `FWA_Upstream()`: what each form compares
 
-**Verified:** 2026-12-30 · **Issues:** #242, #423, #428 · **Produced by:** `data-raw/fwa_upstream_checks_423.R`, which reads the installed definitions and writes every row and count below to `data-raw/logs/fwa_upstream_423/` (a local fwapg, PostgreSQL 17.5) · **Status:** read from the function bodies and measured; whether fresh guards the confluence step is open in #428.
+**Verified:** 2026-12-31 · **Issues:** #242, #423, #428 · **Produced by:** `data-raw/fwa_upstream_checks_423.R`, which reads the installed definitions and writes every row and count below to `data-raw/logs/fwa_upstream_423/` (a local fwapg, PostgreSQL 17.5) · **Status:** read from the function bodies and measured; whether fresh guards the confluence step is open in #428.
 
 `FWA_Upstream(a, b)` asks whether `b` is upstream of `a`. fresh calls two forms,
 and they answer differently. Below, a segment is written `wscode` / `localcode`,
 and its codes **differ** when the two are not equal.
+
+The rules below are the function bodies' and hold for any codes. The tables, and
+the consequences drawn from the rules, take each local code to be the segment's
+watershed code or under it. 569 rows of the network have a local code that is
+not, and for those a table or a consequence can fail: 172 of them are upstream of
+themselves in the 8-argument form.
 
 | form | arguments | called by |
 |---|---|---|
@@ -79,15 +85,10 @@ only across blue lines.
 | `100` / `100.200000` | tributary `100.200000`, `100.100000` or `100.200000.500000` | FALSE |
 
 So across blue lines this is **not** the 4-argument rule. Two differences to watch
-in a fixture, both where each local code is its watershed code or under it: two
-lines carrying one pair of codes are mutually upstream in the 4-argument form and
-neither is upstream in the longer one; and where `a`'s codes differ, the same
-watershed code needs a strictly larger local code here and an equal one will do
-there.
-
-569 rows of the network have a local code outside their watershed code. There the
-tributary test can pass for a pair of equal codes: 172 segments are upstream of
-themselves in the 8-argument form, all of them among the 569.
+in a fixture: two lines carrying one pair of codes are mutually upstream in the
+4-argument form and neither is upstream in the longer one; and where `a`'s codes
+differ, the same watershed code needs a strictly larger local code here and an
+equal one will do there.
 
 A tributary counts as upstream of a mainstem position **below its own mouth**,
 whenever the mainstem row has `localcode = wscode`: `a` at 0 m on blue line 1,
@@ -109,14 +110,13 @@ same codes. With `tolerance = 0` a segment with both codes is upstream of itself
 `frs_network_features()` passes 1 m.
 
 With the default `tolerance`, a single segment carrying both a cluster label and
-its connect label, its local code its watershed code or under it, is not upstream
-of itself, which is what makes `frs_cluster(direction = "both")`'s on-spawning protection observable.
+its connect label is not upstream of itself, which is what makes `frs_cluster(direction = "both")`'s on-spawning protection observable.
 
 ### Test fixtures
 
 No test relied on the sentence this file used to carry, that the longer form
 falls back to the 4-argument rule across blue lines. The suite was run
-(2026-12-30) with a probe at each function above that writes the longer form,
+(2026-12-31) with a probe at each function above that writes the longer form,
 comparing the two on every pair of rows on different blue lines in the tables
 each call read; calls inside parallel workers, which run on real segments, were
 not seen. Every pair it saw that one form calls upstream and the other does not
