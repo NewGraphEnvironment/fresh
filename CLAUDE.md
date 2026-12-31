@@ -762,7 +762,8 @@ S3 tool lists only its own provider's buckets; the backup script names the rest.
 an extractor reading its output, automation keyed to its layout), **search the peer repo's
 open issues and PRs for work that changes it**, and read the body of each adjacent hit, not
 only its title. Unquoted words match anywhere; a quoted phrase must match exactly and misses
-rewordings. A full 100 rows of either type means the list was cut: narrow the words.
+rewordings. An underscore name is not split: search it whole and as its words, and read 0 on one form
+alone as unmeasured. A full 100 rows of either type means the list was cut: narrow the words.
 
 ```bash
 for t in issue pr; do gh api -X GET search/issues -f q="repo:NewGraphEnvironment/<peer> is:$t is:open <artifact words>" -f per_page=100 --jq '.items[] | "\(.number) \(.title)"'; done
@@ -856,7 +857,9 @@ rather than propose (no imperative, a polite one included), and leave them every
 - **Upstream gets a short issue that offers:** thanks, a reprex, the options as we see them,
   and a pull request if it helps; about 200 words besides an inline diff, no SRED line, a design
   change as a question. Send one when asked, or first only where outside pull requests are
-  routinely merged. One open item per repo, timed around the maintainers' load.
+  routinely merged. One open item per repo, timed around the maintainers' load. Never say what
+  the maintainer is doing or testing. A separate defect gets its own issue, not a comment on a
+  related open one.
 - **Smallest first, written their way.** When they ask for more, send the smallest fix alone
   and offer the rest one at a time. Match their merged commits; leave their changelog to them
   where their log shows they write it.
@@ -1123,6 +1126,9 @@ Read a `cancelled` run's annotations before calling it superseded: its job ids f
 ## R workflows live in NewGraphEnvironment/flows
 Change a runner, timeout or step in flows, fast-forward `v1`, then re-run all jobs, since re-run failed reuses the old copy; a workflow marked at its top as its own is changed in its repo.
 
+## A workflow names an action by its commit
+Write `owner/action@<commit> # vX.Y.Z`, a version at least 7 days old; calls to our own `flows` workflows stay on `@v1`.
+
 ## A hung setup step holds the concurrency group for six hours
 A run `in_progress` long past its usual duration, a newer run `pending` behind, no step moving (`gh run view <id> --json jobs`) and no package compiling (`ℹ Building <pkg>`) is a hang: `gh run cancel <id>`; the lasting fix is `timeout-minutes:`.
 
@@ -1283,6 +1289,9 @@ Consume rows under one aggregate, check `pg_stat_activity` first, and run settin
 ### Decide on the server what a `drop … cascade` takes, and resolve each dependent's schema per catalog
 Count a schema's outside dependents in the drop's own transaction, resolving each one that `pg_identify_object()` leaves without a schema through its owner.
 
+### A killed `docker exec` client leaves the process running in the container
+Have the shell inside the container write the status to a file, and read that.
+
 ## Tailscale
 
 ### ACL "users" semantics
@@ -1296,6 +1305,44 @@ An S3 key is an opaque string.
 
 ### An IAM Deny on an object ARN leaves `s3:ListBucket` allowed, so the key names still list
 Restrict listing in the Allow, not with a Deny.
+
+# Code Check — Python
+Traps in Python: the interpreter, pytest, the HTTP stack under pystac, and MkDocs.
+
+*Index only: each rule's heading and first sentence. The full text is soul's `conventions/code-check-python.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
+
+### A script named after a stdlib module shadows that module when run by path
+Name a script so it cannot collide with the standard library (`enum_sites.py`, not `enum.py`).
+
+### Proxy variables do not take a pystac test offline: block at the socket
+To make Python tests network-proof, patch the socket layer to refuse every non-loopback lookup and connection, in `pytest_configure`, and clear the proxy variables with `NO_PROXY=*`.
+
+### A conftest guard covers only the invocations that load it
+Put a session-wide guard in the repository's root `conftest.py`, and pin it by behaviour in a child process.
+
+### `mkdocs build --strict -q` passes a dead link
+Run `mkdocs build --strict` without `-q`, and set all seven `validation:` keys to `warn` in `mkdocs.yml`.
+
+### `tempfile.mkstemp` then `os.replace` leaves the target at mode 0600
+Set the temp file's mode before the rename: the target's own (`os.stat(path).st_mode & 0o7777`) when it exists, `0o666 & ~umask` when it does not.
+
+### A line break inside an f-string's braces parses only on Python 3.12+
+Parse or test a script under its declared `requires-python` floor (`uv run --python 3.11 --script …`).
+
+### Drive LibreOffice over UNO as an `soffice` macro, not with its bundled Python
+Put the script in the private profile's `user/Scripts/python/` and start it as a macro, since on macOS LibreOffice's bundled interpreter run directly is killed at once.
+
+### `re.match` with `$` accepts a trailing newline
+Validate a whole string with `re.fullmatch()`, and write `[0-9]` for an ASCII digit.
+
+### A path recorded on Windows may not exist as written once copied
+Resolve it part by part with trailing dots and spaces stripped, and accept a rootless `Users/`.
+
+### `urllib.parse` normalises differently on different routes
+Remove dot segments yourself (RFC 3986 §5.2.4) and merge by hand before comparing a path from a URL with a key: `urljoin`, `urlsplit`, `urldefrag` and `posixpath.normpath` each normalise more, on some routes only.
+
+### `Path.glob()` matches hidden files, and `glob.glob()` does not
+Skip names that start with a dot when you list inputs with `pathlib.Path.glob()` or `rglob()`: `*.tif` matches `.x.partial.tif` there, while the shell and `glob.glob()` leave it out.
 
 # Code Check — R
 Traps in R: the language and base/utils behaviour, package internals (`R CMD build`, `.Rbuildignore`, roxygen, lintr, `data-raw/`, testthat, pak), and the DBI/duckdb/arrow data layer.
@@ -1343,6 +1390,9 @@ Before blaming a failure, or its absence, on a skip, find the `test_that()` bloc
 
 ### Reproducibility
 - Branch pins (`pkg@branch`) are not reproducible — document why used; the fuller pin policy (no suffix by default, never a bare SHA) is under "Two repos pinning the same remote" below
+
+### A duplicate knitr chunk label fails the build, and reading the diff will not find it
+Chunk labels must be unique **within a document**.
 
 ### `R CMD build` ships every top-level directory not in `.Rbuildignore`
 - Internal coordination directories (`comms/`, `research/`, `planning/`, `dev/`) land in the tarball and so in the library of anyone installing from GitHub.
@@ -1416,6 +1466,9 @@ The `encoding` argument to `file()` governs how bytes coming *in* are interprete
 ### Never name a durable artifact by a hash the library reserves the right to change
 `rlang::hash()` carries **no cross-version stability guarantee**, and rlang says so in its own NEWS for 1.3.0:
 
+### Two renders of one Rmd at the same time swap their text, because both write `<name>.knit.md`
+Render one Rmd's outputs one at a time, or give each `rmarkdown::render()` its own `intermediates_dir`: runs that overlap share `<name>.knit.md` beside the source, and each page can carry another run's text with exit 0.
+
 ### chromote waits on a private event loop, and a throw inside a paged.js hook hangs `chrome_print()`
 Serve a page chromote must load from a separate process, and never `throw` inside a paged.js hook.
 
@@ -1453,7 +1506,7 @@ A `warning =` handler is not a filter: it replaces the whole expression.
 `expect_equal(x, 12.529, tolerance = 2e-2)` accepts anything within **two percent**.
 
 ### `cli` reads `{.name}` as a STYLE, not a variable, and a fold can swallow an interpolation
-Three ways a `cli` message misleads: two lose a value, one runs code.
+A `cli` message can lose a value or run code.
 
 ### `[[` on a named ATOMIC vector with an absent key is an error, not `NULL`
 A list returns `NULL` for a missing `[[` key.
@@ -1475,6 +1528,9 @@ testthat 3e writes `tests/testthat/_problems/*.R` and `tests/testthat/testthat-p
 
 ### Postgres row order is never fixed unless the query fixes it, so a pick, a float sum and a presence check can each depend on it
 End every `ORDER BY` on a unique key.
+
+### A CTE used once can re-run for every outer row
+Time a slow statement's parts alone, and write `AS MATERIALIZED` where they take seconds and the whole takes hours.
 
 ### `sprintf("%g", x)` writes `Inf` and `NA` into SQL as bare words, which Postgres reads as column names
 A numeric formatter such as `sprintf("%.10g", x)` has no SQL form for non-finite values.
@@ -1498,7 +1554,10 @@ Search NASA's CMR and download with `curl` given the netrc, or check `earthdatal
 Bind per-group results under a zero-row template so an all-dropped result keeps its columns.
 
 ### `system2(stdout = TRUE)` warns on a non-zero exit instead of raising, so a `tryCatch(error =)` around it never fires
-Read the exit status off the result: `st <- attr(out, "status")`, which is `NULL` on success.
+Read the exit status off the result: `st <- attr(out, "status")`, `NULL` on success (exit 127 raises an error instead).
+
+### `c(name = x)` keeps `x`'s own name, so a value from a named vector becomes `name.X`
+Strip the name before you label it: `c(axis = unname(v[1]))` or `c(axis = v[[1]])`.
 
 ### `read.delim()` quotes by default, so a `"` in a field silently swallows rows
 Read a TSV you wrote unquoted with `quote = "", na.strings = character(), comment.char = "", fill = FALSE`.
@@ -1557,10 +1616,16 @@ Compute `vcov()` and `SE()` before probing a TMB objective, or save and restore 
 ### knitr and pandoc rewrite a caption: `fig.cap` is evaluated late, and `alt` copies it
 Set `fig.alt` from a call, not from the caption's value.
 
+### A test from n random resamples cannot report a p below 1/n, so a 0 is not "< 0.001"
+Print a resampling p of 0 from n draws as `< 1/n`, or compute it as `(r + 1) / (n + 1)`, where r counts the draws at least as extreme as the data.
+
+### `lme4::glmer()`'s default likelihood can be badly wrong when groups differ a lot and hold few rows
+Refit a mixed count or binary model at `nAGQ = 25` before reading its AIC or slopes.
+
 # Code Check — Shell
 Tool-level traps in bash, sed, git and `gh`, and in the host toolchain those commands depend on.
 
-*Index only: each rule's heading and first sentence. 27 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-shell.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
+*Index only: each rule's heading and first sentence. 28 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-shell.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
 
 ### Reading a file line-by-line drops the last line without a trailing newline
 - `while IFS= read -r line; do ...; done < file` skips a final line that has no newline after it.
@@ -1600,6 +1665,9 @@ Prefer a flavour-free form (`find -newermt`, `python3`), or call the binary by a
 
 ### A destructive setup and its undo must not share one timeout-able command
 Never chain a destructive setup and its undo (`git stash && slow && git stash pop`) in one timeout-able command.
+
+### `git checkout <path>` restores from the index, not from HEAD
+After a `git add`, `git checkout <path>` reinstates the broken *staged* copy, so the "fix" reproduces the failure.
 
 ### Git plumbing calls whose default answers a different question
 Pass the flag that names the question you mean.
@@ -1991,7 +2059,7 @@ Take a segment's top from the next segment's `downstream_route_measure`, and com
 Select main flow with `edge_type IN (1000, 1050, 1200, 1250, 1450)`, and test what the layer is for rather than that it is non-empty.
 
 ### FWA lookup area follows watershed codes, so side channels get the river's
-Never take a side channel's area (edge type 1100, 1150, 1300 or 1350) from `fwa_streams_watersheds_lut`, and check a mouth segment's polygon has its own `wscode_ltree`.
+Never take from `fwa_streams_watersheds_lut` the area of a side channel (edge type 1100, 1150, 1300 or 1350) or of a main-flow segment whose polygon's `localcode_ltree` sorts below its own, and check a mouth segment's polygon has its own `wscode_ltree`.
 
 ### A relation between FWA watershed codes is not a place
 A placement derived from watershed codes needs an independent check before it is trusted: codes say which watersheds are related, not which polygon a segment touches.
@@ -2012,13 +2080,19 @@ Before calling two DEMs the same surface, regress their difference on the refere
 Read a PNG that terra or GDAL wrote with `magick::image_convert(magick::image_read(f), matte = FALSE)`: their nodata becomes a tRNS chunk, which magick reads as alpha.
 
 ### An ogr2ogr load's column order depends on whether it was the database's first
-Set a loaded table's column order yourself when anything hashes its rows: the first load into a database puts the geometry last, every later one second.
+Set a loaded table's column order and row number yourself when anything hashes its rows: the first load into a database puts the geometry last, every later one second, and `ogc_fid` follows arrival order.
 
 ### Headless Chrome's `--screenshot` captures a MapLibre map before it draws
 Capture a mapgl or MapLibre page after a real wait (`chromote`, `Sys.sleep(15)`), never with Chrome's `--screenshot --virtual-time-budget`.
 
 ### tippecanoe stamps its command line into the file and tiles past an input it cannot open
 Run tippecanoe in its own directory with relative names, set `-n` and `-N`, and check each input exists before the call.
+
+### terra's `flowdir` is 0 at every pit, so fill depressions before accumulating flow
+Fill depressions before `terra::terrain(v = "flowdir")`, then check that only outlets keep `flowdir == 0`: the DEM's edge and the cells beside missing ones.
+
+### Read a GDAL `/vsizip/` path by GDAL's own split, never by a pattern of your own
+Name the archive in `/vsizip/`, `/vsitar/`, `/vsi7z/` or `/vsirar/` paths by the first leading part that ends in that handler's own extension list and exists, read braces (`/vsizip/{./a.zap}/x.shp`), and treat a remainder starting with `vsi` as a chained handler, never a local file.
 
 # Code Check Conventions
 Structured checklist for reviewing diffs before commit.
@@ -2191,6 +2265,11 @@ rather than redundant, and a mechanical resolution keeps whichever half git pref
 When main only moved under you, with other work and no duplicate, bring it in with
 `git merge origin/main`, not a rebase: `progress.md` and the archive README cite the
 branch's commit SHAs, and a rebase rewrites every one they name (2026-10-12).
+
+When a merge replaces an earlier, unpushed one that you resolved by hand, compare every file,
+not only the conflicted ones: read `git diff <old resolution> <new merge>` beside
+`git diff <old base> <new base>`, since a change only in the first can be a hand fix the new
+merge lost.
 
 ## Re-read the issue body before the baseline
 
@@ -2389,7 +2468,7 @@ This is the public-repo half of the rule that keeps project and client identifie
 public text. Both apply wherever the destination is public, whichever repo the session is
 running in.
 
-*49 lines of evidence for the rules above are in `conventions/feature-workflow.md`.*
+*52 lines of evidence for the rules above are in `conventions/feature-workflow.md`.*
 
 
 # LLM Behavioral Guidelines
@@ -2690,6 +2769,26 @@ Before a second attempt, name the failure class: re-run unchanged only a transie
 An error that took more than one attempt to get past goes in `findings.md`, so one task does not hit the same wall twice:
 
 ## Skills
+
+# Python Conventions
+How New Graph Environment repos declare and run Python, the sibling of `r-packages.md`.
+
+*Index only: each rule's heading and first sentence. The full text is soul's `conventions/python.md`; read a rule's section there before you act on it.*
+
+### Declare dependencies in `pyproject.toml` and commit `uv.lock`
+A repo whose Python is a package, or whose scripts import a shared module of the repo's own, declares its dependencies in `pyproject.toml`, commits the `uv.lock` that `uv lock` writes, runs through `uv run`, and adds no `environment.yml`.
+
+### A loose script carries its dependencies inline
+A standalone script that imports no module of the repo's own declares its third-party imports in PEP 723 inline metadata and runs with `uv run --script`; one that imports only the standard library needs none.
+
+### A script run unattended, or holding a credential, commits its lock
+A script that names a third-party package, and that a schedule or workflow runs or that reads a key or token itself, commits the `<script>.lock` that `uv lock --script <script>` writes.
+
+### Two exceptions, each named in the repo's `CLAUDE.md`
+Conda stays where a conda-forge binary that has no wheel is load-bearing, and PyQGIS scripts declare nothing, because QGIS's own interpreter runs them.
+
+### Never `conda run -n` an environment the repo does not declare
+A script that runs `conda run -n <env>` against an environment declared in no file of its own repo cannot run from a fresh clone, so declare the dependencies here instead.
 
 
 # R Package Development Conventions
@@ -3077,6 +3176,9 @@ Place each site by the river it joins and the nearest town with a compass direct
 
 ### Write each article to stand alone
 Describe each method, bar and comparison on its own terms, never by a sibling article, and carry the sentence the reader needs rather than the sibling's figure or paragraph.
+
+### Organize several articles as hubs and spokes
+When a package has more than one article, answer each question briefly in a hub, link it to the spoke with the full story, and link the spoke back.
 
 ### A number says what it is of, in the sentence that carries it
 Write a difference of two shares in percentage points, and a transformed value as what it means.
