@@ -1,5 +1,15 @@
 # Changelog
 
+## fresh (development version)
+
+- No code change: `Remotes:` asks for gq at v0.25.2, the release link
+  asks for, where it named no release
+  ([\#430](https://github.com/NewGraphEnvironment/fresh/issues/430)).
+  The `link-tests` workflow, which installs what both packages need in
+  one step, stopped there because pak refused the two references. An
+  install of fresh with its suggested packages now gets that release of
+  gq, which two vignettes use for map colours.
+
 ## fresh 0.68.0
 
 - **Breaking** for the knowledge package before v0.23.4, and for link

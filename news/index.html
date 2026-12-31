@@ -38,6 +38,10 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="fresh-development-version">fresh (development version)<a class="anchor" aria-label="anchor" href="#fresh-development-version"></a></h2>
+<ul><li>No code change: <code>Remotes:</code> asks for gq at v0.25.2, the release link asks for, where it named no release (<a href="https://github.com/NewGraphEnvironment/fresh/issues/430" class="external-link">#430</a>). The <code>link-tests</code> workflow, which installs what both packages need in one step, stopped there because pak refused the two references. An install of fresh with its suggested packages now gets that release of gq, which two vignettes use for map colours.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.68.0" id="fresh-0680">fresh 0.68.0<a class="anchor" aria-label="anchor" href="#fresh-0680"></a></h2>
 <ul><li>
 <strong>Breaking</strong> for the knowledge package before v0.23.4, and for link v0.67.0 to v0.115.0, which already stop on fresh 0.67.0: the internal <code>.frs_near_river_specs()</code> is gone, and <code><a href="../reference/frs_near_river_specs.html">frs_near_river_specs()</a></code>, which did nothing but check <code>models</code> and call it, holds the code (<a href="https://github.com/NewGraphEnvironment/fresh/issues/414" class="external-link">#414</a>). The knowledge package calls the export from v0.23.4, the first version that does, and link v0.115.1 or later calls it too. The export gives the answers it gave, and nothing in a classification changes: <code><a href="../reference/frs_habitat_classify.html">frs_habitat_classify()</a></code> passes it only <code>"cw"</code> and <code>"mad"</code>.</li>
