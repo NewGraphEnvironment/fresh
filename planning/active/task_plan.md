@@ -53,7 +53,8 @@ No gate was held in the pane; these are mechanism choices made by the planning s
 - [x] `confluence` section: `.frs_cluster_up_pred()` evaluated for a cluster on `100` at 0 m, on
       `100` at 1,000 m and on `100.300000` at 0 m, each against spawning on `900.100000`; for the
       first, also a spawning row with no local code and one with local code `050` (neither TRUE);
-      and `999.1` on both codes (review)
+      and the placeholder code on both codes (`999.1` in the review;
+      the script uses the network's own) (review)
 - [x] `counts` section, by these predicates on `fwa_stream_networks_sp` (review):
       segments `nlevel(wscode_ltree) = 1 AND downstream_route_measure < 10`, and their groups;
       connectors add `edge_type = 1450`; off the main line adds

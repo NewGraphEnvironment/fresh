@@ -1,91 +1,93 @@
 name	function_name	form	extra	first	second	expected	measured	ok	image	measured_utc
-same codes	fwa_upstream	4		blk1@1000 100/100	blk2@0 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-tributary	fwa_upstream	4		blk1@1000 100/100	blk2@0 100.300000/100.300000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-another river	fwa_upstream	4		blk1@1000 100/100	blk2@0 200/200	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second has no local code, tributary	fwa_upstream	4		blk1@1000 100/100	blk2@0 100.300000/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second has no local code, codes differ on the first	fwa_upstream	4		blk1@1000 100/100.200000	blk2@0 100.300000/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-same unequal pair of codes on both	fwa_upstream	4		blk1@1000 100/100.200000	blk2@0 100/100.200000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-tributary above the local code	fwa_upstream	4		blk1@1000 100/100.200000	blk2@0 100.300000/100.300000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-tributary at the local code	fwa_upstream	4		blk1@1000 100/100.200000	blk2@0 100.200000/100.200000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-tributary below the local code	fwa_upstream	4		blk1@1000 100/100.200000	blk2@0 100.100000/100.100000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first has no local code	fwa_upstream	4		blk1@1000 100/none	blk2@0 100.300000/100.300000	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-same line, the segment itself	fwa_upstream	8		blk1@1000 100/100	blk1@1000 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-same line, above	fwa_upstream	8		blk1@1000 100/100	blk1@2000 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-same line, below	fwa_upstream	8		blk1@1000 100/100	blk1@0 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-two lines, one pair of equal codes	fwa_upstream	8		blk1@1000 100/100	blk2@2000 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-two lines, one pair of unequal codes	fwa_upstream	8		blk1@1000 100/100.200000	blk2@2000 100/100.200000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-equal codes, other line on the watershed code with another local code	fwa_upstream	8		blk1@1000 100/100	blk2@0 100/100.200000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-tributary below its own mouth	fwa_upstream	8		blk1@0 100/100	blk2@0 100.300000/100.300000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-codes differ, tributary above the local code	fwa_upstream	8		blk1@1000 100/100.200000	blk2@0 100.300000/100.300000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-codes differ, tributary at the local code	fwa_upstream	8		blk1@1000 100/100.200000	blk2@0 100.200000/100.200000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-codes differ, tributary below the local code	fwa_upstream	8		blk1@1000 100/100.200000	blk2@0 100.100000/100.100000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-codes differ, tributary of the local code	fwa_upstream	8		blk1@1000 100/100.200000	blk2@0 100.200000.500000/100.200000.500000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-codes differ, side channel with a larger local code	fwa_upstream	8		blk1@1000 100/100.200000	blk2@0 100/100.300000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-codes differ, same line below with a larger local code	fwa_upstream	8		blk1@1000 100/100.200000	blk1@500 100/100.300000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-codes equal, same line below with a larger local code	fwa_upstream	8		blk1@1000 100/100	blk1@500 100/100.300000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first has no local code, same line above	fwa_upstream	8		blk1@1000 100/none	blk1@2000 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first has no local code, tributary	fwa_upstream	8		blk1@1000 100/none	blk2@0 100.300000/100.300000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-same line at 998, tolerance 1	fwa_upstream	10	FALSE, 1	blk1@1000 100/100	blk1@998 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-same line at 999.5, tolerance 1	fwa_upstream	10	FALSE, 1	blk1@1000 100/100	blk1@999.5 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-same line at 1000, tolerance 1	fwa_upstream	10	FALSE, 1	blk1@1000 100/100	blk1@1000 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-same line at 1000.5, tolerance 1	fwa_upstream	10	FALSE, 1	blk1@1000 100/100	blk1@1000.5 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-same line at 1001, tolerance 1	fwa_upstream	10	FALSE, 1	blk1@1000 100/100	blk1@1001 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-same line at 1002, tolerance 1	fwa_upstream	10	FALSE, 1	blk1@1000 100/100	blk1@1002 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-same line at 998, tolerance 1	fwa_upstream	10	TRUE, 1	blk1@1000 100/100	blk1@998 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-same line at 999.5, tolerance 1	fwa_upstream	10	TRUE, 1	blk1@1000 100/100	blk1@999.5 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-same line at 1000, tolerance 1	fwa_upstream	10	TRUE, 1	blk1@1000 100/100	blk1@1000 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-same line at 1000.5, tolerance 1	fwa_upstream	10	TRUE, 1	blk1@1000 100/100	blk1@1000.5 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-same line at 1001, tolerance 1	fwa_upstream	10	TRUE, 1	blk1@1000 100/100	blk1@1001 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-same line at 1002, tolerance 1	fwa_upstream	10	TRUE, 1	blk1@1000 100/100	blk1@1002 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-tolerance 0, the segment itself	fwa_upstream	10	FALSE, 0	blk1@1000 100/100	blk1@1000 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-include_equivalents, two lines on one pair of codes	fwa_upstream	10	TRUE, 1	blk1@1000 100/100	blk2@1000 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second unmapped, same line	fwa_upstream	4		blk1@1000 100/100	blk1@2000 100/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second unmapped, same line	fwa_upstream	8		blk1@1000 100/100	blk1@2000 100/none	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second unmapped, same watershed code	fwa_upstream	4		blk1@1000 100/100	blk2@2000 100/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second unmapped, same watershed code	fwa_upstream	8		blk1@1000 100/100	blk2@2000 100/none	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second unmapped, tributary	fwa_upstream	4		blk1@1000 100/100	blk2@2000 100.300000/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second unmapped, tributary	fwa_upstream	8		blk1@1000 100/100	blk2@2000 100.300000/none	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second unmapped, same watershed code, first's codes differ	fwa_upstream	4		blk1@1000 100/100.200000	blk2@2000 100/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second unmapped, same watershed code, first's codes differ	fwa_upstream	8		blk1@1000 100/100.200000	blk2@2000 100/none	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second unmapped, tributary, first's codes differ	fwa_upstream	4		blk1@1000 100/100.200000	blk2@2000 100.300000/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second unmapped, tributary, first's codes differ	fwa_upstream	8		blk1@1000 100/100.200000	blk2@2000 100.300000/none	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first unmapped, same line	fwa_upstream	4		blk1@1000 100/none	blk1@2000 100/100	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first unmapped, same line	fwa_upstream	8		blk1@1000 100/none	blk1@2000 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first unmapped, same watershed code	fwa_upstream	4		blk1@1000 100/none	blk2@2000 100/100.200000	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first unmapped, same watershed code	fwa_upstream	8		blk1@1000 100/none	blk2@2000 100/100.200000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first unmapped, tributary	fwa_upstream	4		blk1@1000 100/none	blk2@2000 100.300000/100.300000	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first unmapped, tributary	fwa_upstream	8		blk1@1000 100/none	blk2@2000 100.300000/100.300000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second unmapped, same line	fwa_downstream	4		blk1@1000 100/100.200000	blk1@0 100/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second unmapped, same line	fwa_downstream	8		blk1@1000 100/100.200000	blk1@0 100/none	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second unmapped, same watershed code	fwa_downstream	4		blk1@1000 100/100.200000	blk2@0 100/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second unmapped, same watershed code	fwa_downstream	8		blk1@1000 100/100.200000	blk2@0 100/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second unmapped, first on a tributary of it	fwa_downstream	4		blk3@1000 100.300000/100.300000	blk2@0 100/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second unmapped, first on a tributary of it	fwa_downstream	8		blk3@1000 100.300000/100.300000	blk2@0 100/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first unmapped, same line	fwa_downstream	4		blk1@1000 100/none	blk1@0 100/100	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first unmapped, same line	fwa_downstream	8		blk1@1000 100/none	blk1@0 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first unmapped, same watershed code	fwa_downstream	4		blk1@1000 100/none	blk2@0 100/100	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first unmapped, same watershed code	fwa_downstream	8		blk1@1000 100/none	blk2@0 100/100	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first unmapped, on a tributary of a bottom segment	fwa_downstream	4		blk3@1000 100.300000/none	blk2@0 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first unmapped, on a tributary of a bottom segment	fwa_downstream	8		blk3@1000 100.300000/none	blk2@0 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first unmapped, on a tributary of a segment with codes that differ	fwa_downstream	4		blk3@1000 100.300000/none	blk2@0 100/100.200000	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first unmapped, on a tributary of a segment with codes that differ	fwa_downstream	8		blk3@1000 100.300000/none	blk2@0 100/100.200000	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-both placeholder, same line	fwa_upstream	4		blk1@1000 999.*/999.*	blk1@2000 999.*/999.*	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-both placeholder, same line	fwa_upstream	8		blk1@1000 999.*/999.*	blk1@2000 999.*/999.*	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-both placeholder, another line	fwa_upstream	4		blk1@1000 999.*/999.*	blk2@2000 999.*/999.*	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-both placeholder, another line	fwa_upstream	8		blk1@1000 999.*/999.*	blk2@2000 999.*/999.*	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second placeholder, first real	fwa_upstream	4		blk1@1000 100/100	blk2@2000 999.*/999.*	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second placeholder, first real	fwa_upstream	8		blk1@1000 100/100	blk2@2000 999.*/999.*	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first placeholder, second real	fwa_upstream	4		blk1@1000 999.*/999.*	blk2@2000 100.300000/100.300000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first placeholder, second real	fwa_upstream	8		blk1@1000 999.*/999.*	blk2@2000 100.300000/100.300000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second placeholder with no local code, first placeholder, same line	fwa_upstream	4		blk1@1000 999.*/999.*	blk1@2000 999.*/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second placeholder with no local code, first placeholder, same line	fwa_upstream	8		blk1@1000 999.*/999.*	blk1@2000 999.*/none	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-both placeholder, same line	fwa_downstream	4		blk1@1000 999.*/999.*	blk1@0 999.*/999.*	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-both placeholder, same line	fwa_downstream	8		blk1@1000 999.*/999.*	blk1@0 999.*/999.*	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-both placeholder, another line	fwa_downstream	4		blk1@1000 999.*/999.*	blk2@0 999.*/999.*	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-both placeholder, another line	fwa_downstream	8		blk1@1000 999.*/999.*	blk2@0 999.*/999.*	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second placeholder, first real	fwa_downstream	4		blk1@1000 100/100	blk2@0 999.*/999.*	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second placeholder, first real	fwa_downstream	8		blk1@1000 100/100	blk2@0 999.*/999.*	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first placeholder, second real	fwa_downstream	4		blk1@1000 999.*/999.*	blk2@0 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-first placeholder, second real	fwa_downstream	8		blk1@1000 999.*/999.*	blk2@0 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second placeholder with no local code, first placeholder, same line	fwa_downstream	4		blk1@1000 999.*/999.*	blk1@0 999.*/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-second placeholder with no local code, first placeholder, same line	fwa_downstream	8		blk1@1000 999.*/999.*	blk1@0 999.*/none	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
+same codes	fwa_upstream	4		blk1@1000 100/100	blk2@0 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+tributary	fwa_upstream	4		blk1@1000 100/100	blk2@0 100.300000/100.300000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+another river	fwa_upstream	4		blk1@1000 100/100	blk2@0 200/200	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second has no local code, tributary	fwa_upstream	4		blk1@1000 100/100	blk2@0 100.300000/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second has no local code, codes differ on the first	fwa_upstream	4		blk1@1000 100/100.200000	blk2@0 100.300000/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+same unequal pair of codes on both	fwa_upstream	4		blk1@1000 100/100.200000	blk2@0 100/100.200000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+tributary above the local code	fwa_upstream	4		blk1@1000 100/100.200000	blk2@0 100.300000/100.300000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+tributary at the local code	fwa_upstream	4		blk1@1000 100/100.200000	blk2@0 100.200000/100.200000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+tributary below the local code	fwa_upstream	4		blk1@1000 100/100.200000	blk2@0 100.100000/100.100000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first has no local code	fwa_upstream	4		blk1@1000 100/none	blk2@0 100.300000/100.300000	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+same line, the segment itself	fwa_upstream	8		blk1@1000 100/100	blk1@1000 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+same line, above	fwa_upstream	8		blk1@1000 100/100	blk1@2000 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+same line, below	fwa_upstream	8		blk1@1000 100/100	blk1@0 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+two lines, one pair of equal codes	fwa_upstream	8		blk1@1000 100/100	blk2@2000 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+two lines, one pair of unequal codes	fwa_upstream	8		blk1@1000 100/100.200000	blk2@2000 100/100.200000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+equal codes, other line on the watershed code with another local code	fwa_upstream	8		blk1@1000 100/100	blk2@0 100/100.200000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+tributary below its own mouth	fwa_upstream	8		blk1@0 100/100	blk2@0 100.300000/100.300000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+codes differ, tributary above the local code	fwa_upstream	8		blk1@1000 100/100.200000	blk2@0 100.300000/100.300000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+codes differ, tributary at the local code	fwa_upstream	8		blk1@1000 100/100.200000	blk2@0 100.200000/100.200000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+codes differ, tributary below the local code	fwa_upstream	8		blk1@1000 100/100.200000	blk2@0 100.100000/100.100000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+codes differ, tributary of the local code	fwa_upstream	8		blk1@1000 100/100.200000	blk2@0 100.200000.500000/100.200000.500000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+codes differ, side channel with a larger local code	fwa_upstream	8		blk1@1000 100/100.200000	blk2@0 100/100.300000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+codes differ, same line below with a larger local code	fwa_upstream	8		blk1@1000 100/100.200000	blk1@500 100/100.300000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+codes equal, same line below with a larger local code	fwa_upstream	8		blk1@1000 100/100	blk1@500 100/100.300000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first has no local code, same line above	fwa_upstream	8		blk1@1000 100/none	blk1@2000 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first has no local code, tributary	fwa_upstream	8		blk1@1000 100/none	blk2@0 100.300000/100.300000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+same line at 998, tolerance 1	fwa_upstream	10	FALSE, 1	blk1@1000 100/100	blk1@998 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+same line at 999.5, tolerance 1	fwa_upstream	10	FALSE, 1	blk1@1000 100/100	blk1@999.5 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+same line at 1000, tolerance 1	fwa_upstream	10	FALSE, 1	blk1@1000 100/100	blk1@1000 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+same line at 1000.5, tolerance 1	fwa_upstream	10	FALSE, 1	blk1@1000 100/100	blk1@1000.5 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+same line at 1001, tolerance 1	fwa_upstream	10	FALSE, 1	blk1@1000 100/100	blk1@1001 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+same line at 1002, tolerance 1	fwa_upstream	10	FALSE, 1	blk1@1000 100/100	blk1@1002 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+same line at 998, tolerance 1	fwa_upstream	10	TRUE, 1	blk1@1000 100/100	blk1@998 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+same line at 999.5, tolerance 1	fwa_upstream	10	TRUE, 1	blk1@1000 100/100	blk1@999.5 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+same line at 1000, tolerance 1	fwa_upstream	10	TRUE, 1	blk1@1000 100/100	blk1@1000 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+same line at 1000.5, tolerance 1	fwa_upstream	10	TRUE, 1	blk1@1000 100/100	blk1@1000.5 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+same line at 1001, tolerance 1	fwa_upstream	10	TRUE, 1	blk1@1000 100/100	blk1@1001 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+same line at 1002, tolerance 1	fwa_upstream	10	TRUE, 1	blk1@1000 100/100	blk1@1002 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+tolerance 0, the segment itself	fwa_upstream	10	FALSE, 0	blk1@1000 100/100	blk1@1000 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+include_equivalents, two lines on one pair of codes	fwa_upstream	10	TRUE, 1	blk1@1000 100/100	blk2@1000 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+local code outside the watershed code, the segment itself	fwa_upstream	8		blk1@1000 100.500000/100.200000	blk1@1000 100.500000/100.200000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+local code outside the watershed code, two lines on the pair	fwa_upstream	8		blk1@1000 100.500000/100.200000	blk2@1000 100.500000/100.200000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second unmapped, same line	fwa_upstream	4		blk1@1000 100/100	blk1@2000 100/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second unmapped, same line	fwa_upstream	8		blk1@1000 100/100	blk1@2000 100/none	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second unmapped, same watershed code	fwa_upstream	4		blk1@1000 100/100	blk2@2000 100/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second unmapped, same watershed code	fwa_upstream	8		blk1@1000 100/100	blk2@2000 100/none	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second unmapped, tributary	fwa_upstream	4		blk1@1000 100/100	blk2@2000 100.300000/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second unmapped, tributary	fwa_upstream	8		blk1@1000 100/100	blk2@2000 100.300000/none	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second unmapped, same watershed code, first's codes differ	fwa_upstream	4		blk1@1000 100/100.200000	blk2@2000 100/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second unmapped, same watershed code, first's codes differ	fwa_upstream	8		blk1@1000 100/100.200000	blk2@2000 100/none	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second unmapped, tributary, first's codes differ	fwa_upstream	4		blk1@1000 100/100.200000	blk2@2000 100.300000/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second unmapped, tributary, first's codes differ	fwa_upstream	8		blk1@1000 100/100.200000	blk2@2000 100.300000/none	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first unmapped, same line	fwa_upstream	4		blk1@1000 100/none	blk1@2000 100/100	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first unmapped, same line	fwa_upstream	8		blk1@1000 100/none	blk1@2000 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first unmapped, same watershed code	fwa_upstream	4		blk1@1000 100/none	blk2@2000 100/100.200000	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first unmapped, same watershed code	fwa_upstream	8		blk1@1000 100/none	blk2@2000 100/100.200000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first unmapped, tributary	fwa_upstream	4		blk1@1000 100/none	blk2@2000 100.300000/100.300000	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first unmapped, tributary	fwa_upstream	8		blk1@1000 100/none	blk2@2000 100.300000/100.300000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second unmapped, same line	fwa_downstream	4		blk1@1000 100/100.200000	blk1@0 100/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second unmapped, same line	fwa_downstream	8		blk1@1000 100/100.200000	blk1@0 100/none	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second unmapped, same watershed code	fwa_downstream	4		blk1@1000 100/100.200000	blk2@0 100/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second unmapped, same watershed code	fwa_downstream	8		blk1@1000 100/100.200000	blk2@0 100/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second unmapped, first on a tributary of it	fwa_downstream	4		blk3@1000 100.300000/100.300000	blk2@0 100/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second unmapped, first on a tributary of it	fwa_downstream	8		blk3@1000 100.300000/100.300000	blk2@0 100/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first unmapped, same line	fwa_downstream	4		blk1@1000 100/none	blk1@0 100/100	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first unmapped, same line	fwa_downstream	8		blk1@1000 100/none	blk1@0 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first unmapped, same watershed code	fwa_downstream	4		blk1@1000 100/none	blk2@0 100/100	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first unmapped, same watershed code	fwa_downstream	8		blk1@1000 100/none	blk2@0 100/100	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first unmapped, on a tributary of a bottom segment	fwa_downstream	4		blk3@1000 100.300000/none	blk2@0 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first unmapped, on a tributary of a bottom segment	fwa_downstream	8		blk3@1000 100.300000/none	blk2@0 100/100	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first unmapped, on a tributary of a segment with codes that differ	fwa_downstream	4		blk3@1000 100.300000/none	blk2@0 100/100.200000	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first unmapped, on a tributary of a segment with codes that differ	fwa_downstream	8		blk3@1000 100.300000/none	blk2@0 100/100.200000	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+both placeholder, same line	fwa_upstream	4		blk1@1000 999.*/999.*	blk1@2000 999.*/999.*	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+both placeholder, same line	fwa_upstream	8		blk1@1000 999.*/999.*	blk1@2000 999.*/999.*	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+both placeholder, another line	fwa_upstream	4		blk1@1000 999.*/999.*	blk2@2000 999.*/999.*	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+both placeholder, another line	fwa_upstream	8		blk1@1000 999.*/999.*	blk2@2000 999.*/999.*	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second placeholder, first real	fwa_upstream	4		blk1@1000 100/100	blk2@2000 999.*/999.*	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second placeholder, first real	fwa_upstream	8		blk1@1000 100/100	blk2@2000 999.*/999.*	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first placeholder, second real	fwa_upstream	4		blk1@1000 999.*/999.*	blk2@2000 100.300000/100.300000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first placeholder, second real	fwa_upstream	8		blk1@1000 999.*/999.*	blk2@2000 100.300000/100.300000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second placeholder with no local code, first placeholder, same line	fwa_upstream	4		blk1@1000 999.*/999.*	blk1@2000 999.*/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second placeholder with no local code, first placeholder, same line	fwa_upstream	8		blk1@1000 999.*/999.*	blk1@2000 999.*/none	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+both placeholder, same line	fwa_downstream	4		blk1@1000 999.*/999.*	blk1@0 999.*/999.*	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+both placeholder, same line	fwa_downstream	8		blk1@1000 999.*/999.*	blk1@0 999.*/999.*	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+both placeholder, another line	fwa_downstream	4		blk1@1000 999.*/999.*	blk2@0 999.*/999.*	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+both placeholder, another line	fwa_downstream	8		blk1@1000 999.*/999.*	blk2@0 999.*/999.*	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second placeholder, first real	fwa_downstream	4		blk1@1000 100/100	blk2@0 999.*/999.*	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second placeholder, first real	fwa_downstream	8		blk1@1000 100/100	blk2@0 999.*/999.*	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first placeholder, second real	fwa_downstream	4		blk1@1000 999.*/999.*	blk2@0 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+first placeholder, second real	fwa_downstream	8		blk1@1000 999.*/999.*	blk2@0 100/100	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second placeholder with no local code, first placeholder, same line	fwa_downstream	4		blk1@1000 999.*/999.*	blk1@0 999.*/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+second placeholder with no local code, first placeholder, same line	fwa_downstream	8		blk1@1000 999.*/999.*	blk1@0 999.*/none	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z

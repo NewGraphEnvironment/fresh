@@ -1,8 +1,8 @@
 name	confluence_m	cluster	spawning	expected	measured	ok	image	measured_utc
-one-label cluster at its mouth, another river	10	blk1@0 100/100	blk2@0 900.100000/900.100000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-the same cluster above the confluence distance	10	blk1@1000 100/100	blk2@0 900.100000/900.100000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-two-label cluster at its mouth	10	blk1@0 100.300000/100.300000	blk2@0 900.100000/900.100000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-spawning with no local code	10	blk1@0 100/100	blk2@0 900.100000/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-spawning with a local code sorting below the cluster's	10	blk1@0 100/100	blk2@0 900.100000/050	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-spawning on a river sorting below the cluster's	10	blk1@0 200/200	blk2@0 100.300000/100.300000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
-spawning on a placeholder	10	blk1@0 100/100	blk2@0 999.*/999.*	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:35:47Z
+one-label cluster at its mouth, another river	10	blk1@0 100/100	blk2@0 900.100000/900.100000	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+the same cluster above the confluence distance	10	blk1@1000 100/100	blk2@0 900.100000/900.100000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+two-label cluster at its mouth	10	blk1@0 100.300000/100.300000	blk2@0 900.100000/900.100000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+spawning with no local code	10	blk1@0 100/100	blk2@0 900.100000/none	NULL	NULL	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+spawning with a local code sorting below the cluster's	10	blk1@0 100/100	blk2@0 900.100000/050	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+spawning on a river sorting below the cluster's	10	blk1@0 200/200	blk2@0 100.300000/100.300000	FALSE	FALSE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z
+spawning on a placeholder	10	blk1@0 100/100	blk2@0 999.*/999.*	TRUE	TRUE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:08Z

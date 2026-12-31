@@ -55,7 +55,8 @@ only across blue lines.
 - **`a`'s codes equal:** `b` is on another blue line, or on the same one at
   `a`'s measure plus `tolerance` or above. A segment on another blue line with
   **both** codes equal to `a`'s is left out (the body's comment: "exclude
-  distributaries with equivalent codes and different blkeys").
+  distributaries with equivalent codes and different blkeys"). So is one on
+  another blue line with `a`'s watershed code and no local code.
 - **`a`'s codes differ**, any one of:
   - the same blue line, at `a`'s measure plus `tolerance` or above;
   - a tributary: `b`'s watershed code sorts above `a`'s local code and is not
@@ -78,10 +79,15 @@ only across blue lines.
 | `100` / `100.200000` | tributary `100.200000`, `100.100000` or `100.200000.500000` | FALSE |
 
 So across blue lines this is **not** the 4-argument rule. Two differences to watch
-in a fixture: two lines carrying one pair of codes are mutually upstream in the
-4-argument form and neither is upstream in the longer one, and where `a`'s codes
-differ, the same watershed code needs a strictly larger local code here and an
-equal one will do there.
+in a fixture, both where each local code is its watershed code or under it: two
+lines carrying one pair of codes are mutually upstream in the 4-argument form and
+neither is upstream in the longer one; and where `a`'s codes differ, the same
+watershed code needs a strictly larger local code here and an equal one will do
+there.
+
+569 rows of the network have a local code outside their watershed code. There the
+tributary test can pass for a pair of equal codes: 172 segments are upstream of
+themselves in the 8-argument form, all of them among the 569.
 
 A tributary counts as upstream of a mainstem position **below its own mouth**,
 whenever the mainstem row has `localcode = wscode`: `a` at 0 m on blue line 1,
@@ -103,8 +109,8 @@ same codes. With `tolerance = 0` a segment with both codes is upstream of itself
 `frs_network_features()` passes 1 m.
 
 With the default `tolerance`, a single segment carrying both a cluster label and
-its connect label is not upstream of itself, which is what makes
-`frs_cluster(direction = "both")`'s on-spawning protection observable.
+its connect label, its local code its watershed code or under it, is not upstream
+of itself, which is what makes `frs_cluster(direction = "both")`'s on-spawning protection observable.
 
 ### Test fixtures
 
@@ -113,11 +119,10 @@ falls back to the 4-argument rule across blue lines. The suite was run
 (2026-12-30) with a probe at each function above that writes the longer form,
 comparing the two on every pair of rows on different blue lines in the tables
 each call read; calls inside parallel workers, which run on real segments, were
-not seen. No synthetic fixture holds a pair that one form calls upstream and the
-other does not. Live tests on real segments do, one way only (TRUE in the longer
-form and not in the 4-argument one, for a second segment with no local code), and
-assert nothing that rests on it. The upstream walks in the
-`frs_network_features()` tests read whole networks and were not compared; they
+not seen. Every pair it saw that one form calls upstream and the other does not
+was on real segments (TRUE in the longer form, for a second segment with no local
+code), and the tests there assert nothing that rests on it. The upstream walks in
+the `frs_network_features()` tests read whole networks and were not compared; they
 assert that two result modes agree, or only that ids come back.
 
 ## Missing and placeholder codes

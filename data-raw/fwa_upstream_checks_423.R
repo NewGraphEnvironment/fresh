@@ -184,6 +184,15 @@ section_truth <- function() {
        seg(2, 1000, "100"), "FALSE", "TRUE, 1")
   ))
 
+  # A local code that is not under the watershed code, as some rows have
+  out <- seg(1, 1000, "100.500000", "100.200000")
+  out_two <- seg(2, 1000, "100.500000", "100.200000")
+  ten <- c(ten, list(
+    u8("local code outside the watershed code, the segment itself", out, out, "TRUE"),
+    u8("local code outside the watershed code, two lines on the pair", out,
+       out_two, "TRUE")
+  ))
+
   # -- missing and placeholder codes, both functions, both forms ---------------
   # `a` is the first argument's segment. Upstream it is where the walk starts and
   # the second is a candidate above it; downstream, a candidate below it
@@ -319,6 +328,14 @@ section_counts <- function() {
       SELECT blue_line_key FROM %s GROUP BY blue_line_key
       HAVING count(DISTINCT coalesce(wscode_ltree <@ '999', false)) > 1) x", fwa)$n
   nocode <- q("SELECT count(*)::int AS n FROM %s WHERE localcode_ltree IS NULL", fwa)$n
+  self <- "blue_line_key, downstream_route_measure, wscode_ltree, localcode_ltree"
+  o <- q("
+    SELECT count(*) FILTER (WHERE NOT localcode_ltree <@ wscode_ltree)::int AS outside,
+      count(*) FILTER (WHERE up)::int AS self_up,
+      count(*) FILTER (WHERE up AND localcode_ltree <@ wscode_ltree)::int AS under
+    FROM (SELECT wscode_ltree, localcode_ltree,
+            whse_basemapping.fwa_upstream(%s, %s) AS up
+          FROM %s) s", self, self, fwa)
 
   count_row <- function(name, expected, measured) {
     data.frame(name = name, expected = as.character(expected),
@@ -345,7 +362,10 @@ section_counts <- function() {
               p$this_code),
     count_row("placeholder rows whose two codes differ", 0, p$differ),
     count_row("blue lines holding both placeholder and other rows", 0, mixed),
-    count_row("rows with no local code", 328961, nocode)
+    count_row("rows with no local code", 328961, nocode),
+    count_row("rows with a local code outside the watershed code", 569, o$outside),
+    count_row("segments upstream of themselves, 8 arguments", 172, o$self_up),
+    count_row("of those, with the local code under the watershed code", 0, o$under)
   ))
 }
 

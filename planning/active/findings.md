@@ -93,3 +93,15 @@ got wrong (one pair of codes on two lines). Nothing filed.
 
 The probe broke two tests of its own (`direction` is required; the frozen SQL, which recorded
 the probe's query through the mocked `dbGetQuery`); both files pass without it.
+
+## Code-check (branch)
+
+- 569 rows of the network have a local code that is not under the watershed code; 172 segments
+  are upstream of themselves at the 8-argument defaults, all among them. This corrects the
+  Exploration note that a same-code segment on another line always needs a larger local code.
+- `.nr_sideline()` (`helper-near_river.R`) holds a pair the two forms answer differently; no
+  caller of the measure form reads that fixture.
+- Cut from the research file rather than reworded a third time, for the owner: which queries
+  drop placeholder and no-local-code rows through `.frs_stream_guards()` (only on FWA's stream
+  table, not under `include_all = TRUE`, and not in `frs_waterbody_network()`, which has no
+  guard); and the claim that no synthetic fixture holds a differing pair.

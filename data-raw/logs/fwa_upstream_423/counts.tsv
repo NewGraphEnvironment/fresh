@@ -1,17 +1,20 @@
 name	expected	measured	ok	image	measured_utc
-one-label code within 10 m of a mouth: segments	3754	3754	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:36:17Z
-the same: watershed groups	35	35	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:36:17Z
-of those segments, connectors (edge_type 1450)	3456	3456	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:36:17Z
-of those segments, off the main line	3751	3751	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:36:17Z
-of those segments, with no local code	2327	2327	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:36:17Z
-groups where another river sorts above	BARR CHWK FRCN INKR KISP LFRA LSKE	BARR CHWK FRCN INKR KISP LFRA LSKE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:36:17Z
-the same, asking the local code to sort above too	BARR CHWK FRCN INKR KISP LFRA LSKE	BARR CHWK FRCN INKR KISP LFRA LSKE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:36:17Z
-groups where only a placeholder code sorts above	28	28	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:36:17Z
-groups where only a placeholder code passes, local code too	14	14	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:36:17Z
-placeholder (999) rows	208189	208189	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:36:17Z
-placeholder rows with a local code	37416	37416	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:36:17Z
-watershed codes among placeholder rows	1	1	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:36:17Z
-placeholder rows carrying the code the truth rows use	208189	208189	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:36:17Z
-placeholder rows whose two codes differ	0	0	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:36:17Z
-blue lines holding both placeholder and other rows	0	0	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:36:17Z
-rows with no local code	328961	328961	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:36:17Z
+one-label code within 10 m of a mouth: segments	3754	3754	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:39Z
+the same: watershed groups	35	35	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:39Z
+of those segments, connectors (edge_type 1450)	3456	3456	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:39Z
+of those segments, off the main line	3751	3751	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:39Z
+of those segments, with no local code	2327	2327	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:39Z
+groups where another river sorts above	BARR CHWK FRCN INKR KISP LFRA LSKE	BARR CHWK FRCN INKR KISP LFRA LSKE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:39Z
+the same, asking the local code to sort above too	BARR CHWK FRCN INKR KISP LFRA LSKE	BARR CHWK FRCN INKR KISP LFRA LSKE	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:39Z
+groups where only a placeholder code sorts above	28	28	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:39Z
+groups where only a placeholder code passes, local code too	14	14	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:39Z
+placeholder (999) rows	208189	208189	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:39Z
+placeholder rows with a local code	37416	37416	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:39Z
+watershed codes among placeholder rows	1	1	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:39Z
+placeholder rows carrying the code the truth rows use	208189	208189	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:39Z
+placeholder rows whose two codes differ	0	0	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:39Z
+blue lines holding both placeholder and other rows	0	0	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:39Z
+rows with no local code	328961	328961	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:39Z
+rows with a local code outside the watershed code	569	569	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:39Z
+segments upstream of themselves, 8 arguments	172	172	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:39Z
+of those, with the local code under the watershed code	0	0	TRUE	PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1), PostGIS 3.5.2	2026-12-31T07:49:39Z
