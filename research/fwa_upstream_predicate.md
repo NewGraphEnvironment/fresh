@@ -4,7 +4,7 @@
 
 `FWA_Upstream(a, b)` asks whether `b` is upstream of `a`. fresh calls two forms,
 and they answer differently. Below, a segment is written `wscode` / `localcode`,
-and its codes **differ** when the two are not equal.
+and its codes **differ** when both are there and are not equal.
 
 The rules below are the function bodies' and hold for any codes. The tables, and
 the consequences drawn from the rules, take each local code to be the segment's
@@ -199,7 +199,6 @@ first call can be.
 | `100` / `100` at 1,000 m | the same | FALSE |
 | `100.300000` / `100.300000` at 0 m | the same | FALSE |
 | `100` / `100` at 0 m | `900.100000`, no local code | NULL |
-| `100` / `100` at 0 m | `900.100000` / `050` | FALSE |
 | `200` / `200` at 0 m | `100.300000` / `100.300000` | FALSE |
 | `100` / `100` at 0 m | a placeholder row with its local code | TRUE |
 
