@@ -108,6 +108,10 @@ jobs:
           working-directory: link-base
           # pak takes one deps:: ref per package, so the base's fresh gets
           # whatever it needs beyond the PR's in the next step.
+          #
+          # pak takes one ref per Remotes: package too, so fresh's gq carries
+          # the tag link's has (#430). If this step says two gq refs conflict,
+          # copy the tag from link's default branch into fresh's DESCRIPTION.
           extra-packages: any::devtools, any::testthat, any::remotes, deps::../fresh-pr
 
       # link's Remotes: pull in a released fresh; each run must load only its own.
