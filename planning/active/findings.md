@@ -105,3 +105,8 @@ the probe's query through the mocked `dbGetQuery`); both files pass without it.
   drop placeholder and no-local-code rows through `.frs_stream_guards()` (only on FWA's stream
   table, not under `include_all = TRUE`, and not in `frs_waterbody_network()`, which has no
   guard); and the claim that no synthetic fixture holds a differing pair.
+
+- The probe script of Phase 2 is `probe_423.R`, beside this file.
+- Seen while running the research file check, outside #423: `research/fwa_downstream_walk.md`
+  (verified 2026-10-21) and `research/fwa_fetch_determinism.md` (verified 2026-10-31) are
+  flagged for age.

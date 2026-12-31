@@ -102,3 +102,10 @@ mandate; the merge stays with me.
 - Validation: whole suite 66 files, 0 failed, 7 skipped (fwapg gates, bcfishpass), 4,010 passed;
   script rerun leaves logs unchanged bar the stamp; research check reads OK
 - Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`
+
+## Session 2026-12-31 (UTC), code-check
+
+- `/code-check branch`: rounds 1 to 4 fixed and committed (9e3d4ddc, c8d1e101, 2ee5ee01,
+  dc00e0d3); round 5, an enumeration of the one premise change, is running
+- Probe script copied into `planning/active/probe_423.R`
+- Next: triage round 5, verdict (step 4b), `/planning-archive`, `/gh-pr-push`
