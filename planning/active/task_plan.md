@@ -41,7 +41,7 @@ No plan gate in this pane: a coordinator dispatched this park, and the coordinat
 - [x] "Below" is asked with `EXISTS` / `NOT EXISTS`, never with `NOT` in front of the function, which can give NULL for a missing watershed code
 - [x] Time old and new in turn, old, new, new, old, on the largest raw set of each of three groups. The new one takes no more than twice as long, or the plan of the slow step is read and fixed
 - [x] Show the tests can fail: a build without the measure rule, one without the kept-only rule, one that drops a ring, and one that ends when nothing was dropped. Each must fail at least one named test, and the log says which. The first passes all five of the issue's tests when a ring keeps its lowest row, as this one does, so the test of two rows at one position has to catch it
-- [x] Help: what is kept, that the call needs a session that can create temp tables, and that the result is a superset of the plain rule on lines whose codes fall. `devtools::document()`, `lintr::lint_package()`, `devtools::test()`
+- [x] Help: what is kept, that the call needs a session that can create temp tables, and that more points than strictly needed can stay. `devtools::document()`, `lintr::lint_package()`, `devtools::test()`
 
 ## Phase 3: link's outputs before and after
 

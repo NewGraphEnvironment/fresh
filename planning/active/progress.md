@@ -119,4 +119,5 @@ mandate; the merge stays with me.
 - Review round 3 (the enumeration, 133 sentences) found seven false sentences and no bug; fixed. Round 4 closes over the sentences round 3's fixes changed.
 - The whole suite again on the code as it stands, on a frozen copy, five parts side by side: 1,047 tests, 4,062 expectations, 0 failures, 7 skips.
 - The sixteen schemas of the test builds are dropped.
-- Review round 4 (66 entries) found seven more false sentences, three of them in round 3's rewording, and no bug. The sentences were cut, not reworded. Round 5 closes over what the cuts changed.
+- Review round 4 (66 entries) found seven more false sentences, four of them in sentences round 3's fixes wrote, and no bug. Three were cut and the others reworded. Round 5 closes over what the cuts changed.
+- Review round 5 (57 entries) found no bug in the function, one in the help's example (codes joined by line alone, so a barrier got the codes of any segment of its line; link joins by position) and three false statements. The new example was run on 400 lines of UFRA: 11,930 barriers, 11,923 with codes, all of them the codes of their own segment; the other 7 match no segment and get none.

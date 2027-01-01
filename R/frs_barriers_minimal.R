@@ -4,10 +4,8 @@
 #' point from the same table, downstream on the same flow path, makes redundant
 #' for access blocking.
 #'
-#' On a full watershed group this typically reduces ~27,000 raw gradient
-#' barriers to ~700 downstream-most per reach. Once the downstream-most
-#' barrier on a path is present, any barrier upstream of it is redundant
-#' for access-blocking purposes.
+#' Once the downstream-most barrier on a path is present, any barrier upstream
+#' of it is redundant for access-blocking purposes.
 #'
 #' Every point of `from` is kept, or has a kept one at or below it. A point is
 #' removed only where a point that is itself **kept** is downstream of it.
@@ -46,8 +44,8 @@
 #' \dontrun{
 #' conn <- frs_db_conn()
 #'
-#' # Typical pipeline: detect gradient barriers, enrich with ltree cols,
-#' # then reduce for segmentation.
+#' # Typical pipeline: detect gradient barriers, give each the ltree codes of
+#' # the segment it stands on, then reduce for segmentation.
 #' frs_break_find(conn,
 #'   table     = "whse_basemapping.fwa_stream_networks_sp",
 #'   to        = "working.barriers_raw",
@@ -55,9 +53,18 @@
 #'   classes   = c("15" = 0.15, "20" = 0.20, "25" = 0.25, "30" = 0.30))
 #'
 #' frs_col_join(conn, "working.barriers_raw",
-#'   from = "whse_basemapping.fwa_stream_networks_sp",
+#'   from = "(SELECT DISTINCT ON (b.blue_line_key, b.downstream_route_measure)
+#'                   b.blue_line_key, b.downstream_route_measure,
+#'                   s.wscode_ltree, s.localcode_ltree
+#'            FROM working.barriers_raw b
+#'            JOIN whse_basemapping.fwa_stream_networks_sp s
+#'              ON s.blue_line_key = b.blue_line_key
+#'             AND s.downstream_route_measure <= b.downstream_route_measure
+#'             AND s.upstream_route_measure > b.downstream_route_measure
+#'            ORDER BY b.blue_line_key, b.downstream_route_measure,
+#'                     s.downstream_route_measure, s.linear_feature_id)",
 #'   cols = c("wscode_ltree", "localcode_ltree"),
-#'   by   = "blue_line_key")
+#'   by   = c("blue_line_key", "downstream_route_measure"))
 #'
 #' n_before <- DBI::dbGetQuery(conn,
 #'   "SELECT count(*) FROM working.barriers_raw")[[1]]
