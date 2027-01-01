@@ -1,6 +1,6 @@
 # `FWA_Upstream()`: what each form compares
 
-**Verified:** 2026-12-31 · **Issues:** #242, #423, #428 · **Produced by:** `data-raw/fwa_upstream_checks_423.R`, which reads the installed definitions and writes every row and count below to `data-raw/logs/fwa_upstream_423/` (a local fwapg, PostgreSQL 17.5) · **Status:** read from the function bodies and measured; whether fresh guards the confluence step is open in #428.
+**Verified:** 2026-12-31; the section on one line 2027-01-01 · **Issues:** #242, #423, #428, #435, #439 · **Produced by:** `data-raw/fwa_upstream_checks_423.R`, which reads the installed definitions and writes every row and count below to `data-raw/logs/fwa_upstream_423/` (a local fwapg, PostgreSQL 17.5), but for the section on one line, which is `data-raw/barriers_minimal_435.R`'s, logs in `data-raw/logs/barriers_minimal_435/` · **Status:** read from the function bodies and measured; whether fresh guards the confluence step is open in #428.
 
 `FWA_Upstream(a, b)` asks whether `b` is upstream of `a`. fresh calls two forms,
 and they answer differently. Below, a segment is written `wscode` / `localcode`,
@@ -93,6 +93,35 @@ equal one will do there.
 A tributary counts as upstream of a mainstem position **below its own mouth**,
 whenever the mainstem row has `localcode = wscode`: `a` at 0 m on blue line 1,
 `100` / `100`, has `100.300000` upstream of it.
+
+### On one line the codes can contradict the measures
+
+The last two tests of the differing-codes rule ask neither which line `b` is on
+nor, on `a`'s own line, which measure is higher. Two kinds of line are caught:
+
+- **the local code falls going upstream:** `100` / `100.3` at 100 m and `100` /
+  `100.2` at 500 m are each upstream of the other, one by the measures and one
+  by the codes;
+- **the local code sorts below the line's own watershed code,** `100.5` /
+  `100.2`: any two positions on it, and on two such lines, are each upstream of
+  the other.
+
+On the network, 3,681 pairs of neighbouring segments on 1,695 lines have the
+lower one counted upstream of the higher. On 1,529 of those lines the pairs have
+ordinary codes, each local code being the watershed code or under it, so a
+search for odd codes does not find them (`falling.tsv`).
+
+**So where two positions can be on one line, let the measure decide there,** and
+where the answer removes something, remove it only for a row that stays.
+`frs_barriers_minimal()` does both (#435): on one line a barrier counts as
+downstream only at a lower measure, only a kept barrier removes another, and
+where every barrier left has another below it, the first is kept and the pass
+goes on. Until then it deleted every row with another downstream, in one
+statement, and two such barriers deleted each other. In link's two province-wide
+builds of 2027-01-01 that left 7,197 barriers with no kept one at or below them
+(counted per species), and 57 places in 19 watershed groups without a cut.
+`fwa_downstream()` has the same trait, and the access walk does not guard
+against it (#439; `research/fwa_downstream_walk.md`).
 
 ### `include_equivalents` and `tolerance`
 

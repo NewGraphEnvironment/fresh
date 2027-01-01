@@ -103,3 +103,6 @@ mandate; the merge stays with me.
 - 20:24 UTC: link#502 said the `default` run had passed its checks and that this measuring goes first. Five groups timed, then all 241 in 20 minutes on 4 connections.
 - Reported in #435 and on link#502. Filed #439 and #440. Phase 1 done; Phase 2 starts.
 - Phase 2 done: the three steps are in `frs_barriers_minimal()`, ten new live tests, help.
+- Phase 3: link v0.129.3 installed beside fresh main and beside the branch, each in its own library. TATR and ATNA built on both, and UFRA (the one group where habitat changes) and GLAR (where access does) added, since in TATR and ATNA the missing cuts stand on segments that read blocked. Working schemas are this session's own (`w435_*`), so the stored `working_tatr` was not touched and needed no copy.
+- link's live suite waits its turn after #432 and #428 (link#502).
+- Phase 4's records written: `research/fwa_upstream_predicate.md`, its README row, `CLAUDE.md`.
