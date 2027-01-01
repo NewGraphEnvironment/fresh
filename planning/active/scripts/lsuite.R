@@ -1,0 +1,5 @@
+# one shard of link's suite: args <side> <i> <n> <tree>
+a<-commandArgs(TRUE); i<-as.integer(a[2]);n<-as.integer(a[3]); setwd(a[4]); stopifnot(identical(exists(".frs_barriers_reduce",asNamespace("fresh")),a[1]=="after")); Sys.setenv(NOT_CRAN="true"); suppressMessages(pkgload::load_all(".",quiet=TRUE))
+f<-sub("^test-(.*)[.]R$","\\1",list.files("tests/testthat","^test-.*[.]R$")); sz<-file.size(file.path("tests/testthat",paste0("test-",f,".R"))); f<-f[order(-sz)]; g<-(seq_along(f)-1)%%n; g[f=="lnk_tiles_diff"]<-g[f=="lnk_tiles_build"]; f<-f[g==i]
+r<-as.data.frame(testthat::test_dir("tests/testthat",filter=paste0("^(",paste(gsub("[.]","[.]",f),collapse="|"),")$"),reporter="silent",package="link",load_package="none",stop_on_failure=FALSE))
+r$msg<-vapply(r$result,function(x) paste(vapply(x[vapply(x,inherits,NA,c("expectation_failure","expectation_error"))],function(e) gsub("\\s+"," ",substr(conditionMessage(e),1,300)),""),collapse=" || "),""); r$result<-NULL; saveRDS(r,file.path(a[5],sprintf("ls_%s_%d.rds",a[1],i))); cat(a[1],i,nrow(r),"tests",sum(r$nb),"exp",sum(r$failed),"failed",sum(r$error),"err",sum(r$skipped),"skip\n")

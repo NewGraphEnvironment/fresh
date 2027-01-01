@@ -106,3 +106,12 @@ mandate; the merge stays with me.
 - Phase 3: link v0.129.3 installed beside fresh main and beside the branch, each in its own library. TATR and ATNA built on both, and UFRA (the one group where habitat changes) and GLAR (where access does) added, since in TATR and ATNA the missing cuts stand on segments that read blocked. Working schemas are this session's own (`w435_*`), so the stored `working_tatr` was not touched and needed no copy.
 - link's live suite waits its turn after #432 and #428 (link#502).
 - Phase 4's records written: `research/fwa_upstream_predicate.md`, its README row, `CLAUDE.md`.
+
+### State at 2027-01-01, 21:50 UTC (before a compaction)
+
+- Done: Phases 1 and 2; Phase 3's four builds and their comparison; Phase 4's records; review rounds 1 and 2, fixed and committed (round 2 found a defect inside round 1's fix, so the verdict is an `enumeration` with inside = yes).
+- In flight: review round 3, the enumeration round, spawned 21:35 UTC, writes `planning/active/review-round3.md`.
+- Waiting: link's live suite, third after #432 and #428 (link#502; #428's session messages this one when it ends). Run with `scripts/lsuite.R`: one side at a time, five shards side by side, side `before` on fresh main and `after` on the branch, each with its own library and link v0.129.3's tree; then compare test by test. link's tests write fixed schema names.
+- Then: drop the schemas `bm435_*` and `w435_*` (list them first; this session made all of them), remove the throwaway container `fresh435-scratch` (port 55435) and the cache folder in the scratchpad; merge `origin/main` if #432 has merged (its clause and the test of the old statement go; its live tests at 0 and its help sentence stay); the whole suite again in shards, since the function changed after the last full run; verdict, archive, pull request with `Bump: minor`.
+- Owed after merge: the issue in link to move its fresh pin, naming groups and what moves.
+- `scripts/` holds the build, comparison, reference, broken-build and timing scripts.

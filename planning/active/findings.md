@@ -93,14 +93,15 @@ Script `data-raw/barriers_minimal_435.R`, logs `data-raw/logs/barriers_minimal_4
 
 ## Phase 3, 2027-01-01
 
-link v0.129.3, `default`, on fresh main and on the branch, each build in schemas of its own. Seeded with the barriers and overrides of other groups that the group's walks can reach (on its lines, or on a watershed code above it), from `fresh_default`. The build on fresh main gives the stored province build's access, habitat and mapping code row for row in TATR, UFRA and GLAR; stream lengths, gradients and near-river distances differ past the sixth decimal in TATR and GLAR.
+link v0.129.3, `default`, on fresh main and on the branch, each build in schemas of its own. Seeded with the barriers and overrides of other groups that the group's walks can reach (on its lines, or on a watershed code above it), from `fresh_default`. The build on fresh main gives the stored province build's access, habitat and mapping code row for row in all four; stream lengths, gradients and near-river distances differ past the sixth decimal in TATR, GLAR and ATNA. ATNA's first pair stalled together in the near-river walk for 11 minutes (link#487), was cancelled, and built alone in under 3 minutes each.
 
 | group | barriers with no kept one below, before / after | segments replaced | what changes |
 |---|---|---|---|
 | TATR | steelhead 51 / 0 | 1 by 2 | no flag |
 | UFRA | bull trout 14 / 0, rainbow trout 14 / 0 | 1 by 2 | both species lose 0.038 km of access, spawning and rearing |
 | GLAR | chinook 168 / 0, grayling 168 / 0 | 1 by 2 | both species lose 1.124 km of access; no habitat |
+| ATNA | five salmon species 807 / 0, steelhead 496 / 0 | 21 by 52 | no access; rainbow trout rearing moves on six pieces, 0.255 km less in all |
 
-Each change is the one Phase 1 gave, at a barrier that came back. Every barrier kept before is kept after, in every set. Review round 1 changed the function after these builds (ties in a ring); run again on every raw set of the builds it gives the same reduced tables.
+The access changes are the ones Phase 1 gave. **Phase 1 missed one kind of change:** a restored cut gives each piece its own gradient, for every species that reads the segment accessible, so ATNA's rainbow trout rearing moves at cuts that came back for salmon and steelhead. Exposed that way in the province: rainbow trout 31 to 32 segments (14 to 15 km, 1.6 km of it rearing today), bull trout 8 to 9 (2.3 km, 0.2 km rearing), other species no habitat. #435's body and the comment on link#502 are corrected. Every change is at a barrier that came back. Every barrier kept before is kept after, in every set. Review round 1 changed the function after these builds (ties in a ring); run again on every raw set of the builds it gives the same reduced tables.
 
 **Cut from the help in review round 2:** the `tolerance` argument said that two points within 1 m on one line are both kept. It was reworded once in round 1 and was still false where a local code sorts below its own watershed code, or where two codes differ. The measures alone never remove a point within the tolerance; the codes can. The sentence is gone rather than worded a third time.

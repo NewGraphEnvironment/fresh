@@ -47,14 +47,14 @@ No plan gate in this pane: a coordinator dispatched this park, and the coordinat
 
 - [ ] Read link's builds issue again before each block of database work here and in Phase 2. While a province-wide run is going, wait; no build of this phase runs beside one
 - [ ] link's test suite on fresh `main` and on the branch, each from its own temporary library, one after the other, compared test by test. The shared library is not touched: link is far behind its release there, and runs may be using it
-- [ ] TATR and ATNA, built with link's current release on fresh `main` and on the branch, into working and results schemas of their own. The results schemas are first given the `barriers` and `barrier_overrides` of the groups downstream, copied from the persisted build, or access there would read as if nothing blocked below. The stored working tables of those groups are copied first if they are still there, since the issue's counts rest on them
-- [ ] Every barrier of each raw table is kept or has a kept one at or below it. Every barrier kept before is kept after. Each segment, access or habitat flag that differs is explained by a barrier that came back. The change in km is set beside what Phase 1 gave for the same group
+- [x] TATR and ATNA, built with link's current release on fresh `main` and on the branch, into working and results schemas of their own. The results schemas are first given the `barriers` and `barrier_overrides` of the groups downstream, copied from the persisted build, or access there would read as if nothing blocked below. The stored working tables of those groups are copied first if they are still there, since the issue's counts rest on them
+- [x] Every barrier of each raw table is kept or has a kept one at or below it. Every barrier kept before is kept after. Each segment, access or habitat flag that differs is explained by a barrier that came back. The change in km is set beside what Phase 1 gave for the same group
 - [ ] Drop the schemas this phase made, by name
 
 ## Phase 4: Records
 
-- [ ] `research/fwa_upstream_predicate.md`: what the measure form does to two positions on one line whose local code falls, how many lines that reaches, and how `frs_barriers_minimal()` guards against it; its row in `research/README.md`
-- [ ] `CLAUDE.md`, technical notes: the rule the function holds to, in three lines
+- [x] `research/fwa_upstream_predicate.md`: what the measure form does to two positions on one line whose local code falls, how many lines that reaches, and how `frs_barriers_minimal()` guards against it; its row in `research/README.md`
+- [x] `CLAUDE.md`, technical notes: the rule the function holds to, in three lines
 - [ ] #432: its live tests at 0 pass on this branch; if it has not merged, its body says the clause is no longer needed
 - [ ] `/code-check branch`, then archive and open the pull request, `Bump: minor`. Its body says that link's output moves at its next fresh pin, and by how much. The NEWS line is left to the release step
 
