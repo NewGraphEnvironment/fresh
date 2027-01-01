@@ -116,3 +116,9 @@ mandate; the merge stays with me.
   name a `mock.` schema. The guard passes.
 - Still owed, all on the database: the live tests seen to fail and then pass, the restored
   faults, link's suite and fresh's whole suite.
+
+## `/code-check branch`
+
+- Three rounds: 1 finding (the help said rows at one position are all kept), 2 findings (two
+  planning sentences), then clean. No finding sat inside an earlier round's fix.
+- The verdict file is written after the database checks, in case they change code.
