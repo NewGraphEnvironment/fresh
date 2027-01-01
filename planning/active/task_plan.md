@@ -76,14 +76,14 @@ server answered before creating a table.
 
 ## Phase 2: the fix
 
-- [ ] `R/frs_barriers_minimal.R`: one `%s` directly after `b.ctid <> a.ctid`, given the
+- [x] `R/frs_barriers_minimal.R`: one `%s` directly after `b.ctid <> a.ctid`, given the
       clause (starting with its own newline) when `tolerance == 0` and `""` otherwise.
-- [ ] `@param tolerance`: at 0, rows at one position are not compared with each other, so all
+- [x] `@param tolerance`: at 0, rows at one position are not compared with each other, so all
       are kept, whatever their codes; a tolerance too small to move the measure it is added
       to (1e-12 at 1,000,000 m) acts as 0 inside the function, so pass 0.
       `devtools::document()`.
-- [ ] No `NEWS.md` line and no version change: batch 30 leaves NEWS to `/gh-pr-merge`.
-- [ ] Mocked tests pass.
+- [x] No `NEWS.md` line and no version change: batch 30 leaves NEWS to `/gh-pr-merge`.
+- [x] Mocked tests pass.
 - [ ] (database) The file's tests pass. Restore each fault and see a test fail: no clause;
       the clause at every tolerance (the pinned text); `blue_line_key` dropped from it (the
       tributary case); the codes added to it (the two-local-codes case); `NOT (...)` for

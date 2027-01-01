@@ -100,3 +100,10 @@ mandate; the merge stays with me.
 - Mocked tests: the statement above 0 passes on today's code at 1, 5 and 0.001; the clause at
   0 fails on it, as it should.
 - Live tests written. Seeing them fail on today's code waits on the database.
+
+## Phase 2: the fix
+
+- The clause is in, built only at `tolerance == 0`; help updated and documented. Mocked tests
+  pass (FAIL 0, 17 pass, 8 live skipped with the connection pointed at a closed port).
+- No `NEWS.md` line and no version change, as planned.
+- The live run and the restored faults wait on the database.
