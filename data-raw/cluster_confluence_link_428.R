@@ -31,7 +31,8 @@
 # touch both, and only its lowest segment is tested. Two rivers are two first
 # labels, so coastal rivers of one prefix read as one (fresh#438 has those).
 # Writes rivers.csv, with the pairs on one first label beside them, which shows
-# that the search finds pairs.
+# that the search finds pairs, and how many segments the group's smallest river
+# has, which bounds the spawning such a place could hold.
 #
 # Connects through PG*. Creates three schemas, zz428_<config>_<pid> and the same
 # with _a and _b, and drops them at the end or on an error; names no other. A
@@ -117,7 +118,9 @@ if (mode == "rivers") {
         count(*) FILTER (WHERE s.river = subltree(o.wscode_ltree, 0, 1))::int
           AS pairs_one_river,
         count(*) FILTER (WHERE s.river <> subltree(o.wscode_ltree, 0, 1))::int
-          AS pairs_two_rivers
+          AS pairs_two_rivers,
+        (SELECT min(n)::int FROM (SELECT count(*) AS n FROM s GROUP BY river) r)
+          AS segments_smallest_river
       FROM s
       JOIN whse_basemapping.fwa_stream_networks_sp o
         ON ST_DWithin(s.geom, o.geom, 1) AND s.id < o.linear_feature_id

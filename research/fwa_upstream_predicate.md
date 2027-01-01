@@ -233,6 +233,21 @@ another river's code sorts above, with a local code that does too. In the other
 needs. These count segments that pass the measure test, not clusters reached:
 a segment matters only where it is a cluster's lowest.
 
+**What the guard changes in a link build:** nothing in the one group measured. In
+LFRA on link's `default` and `bcfishpass` bundles (2027-01-01, link 0.129.3), four
+clusters each of bull trout, chinook, coho and steelhead have their lowest segment
+at a mouth on a one-label code. The unguarded step is TRUE for all of them, and so
+is the first call, so none rests on the step, and every habitat flag is the same
+with and without the guard (`data-raw/cluster_confluence_link_428.R`,
+`data-raw/logs/cluster_confluence_428/`).
+
+**One cluster on two rivers** could lose a real connection to the guard, since only
+its lowest segment is tested. It needs stream lines of two rivers within 1 m, the
+distance segments are clustered at. Six of the seven groups have none. LSKE has one
+such place: a 29 m connector on `910.784071` meets a side stream of the Skeena. That
+connector is the group's only segment of a river other than the Skeena, so in a
+table of LSKE alone it is the only spawning the guard could cut off.
+
 bcfishpass's queries for bull trout, chinook, coho, steelhead and westslope
 cutthroat run the step on every watershed code, each reading spawning in one
 watershed group; its sockeye query has no such step.
