@@ -13,7 +13,10 @@ frs_barriers_minimal(
 )
 }
 \arguments{
-\item{conn}{A \link[DBI:DBIConnection-class]{DBI::DBIConnection} object (from \code{\link[=frs_db_conn]{frs_db_conn()}}).}
+\item{conn}{A \link[DBI:DBIConnection-class]{DBI::DBIConnection} object (from \code{\link[=frs_db_conn]{frs_db_conn()}}). The
+call builds session temp tables, so the session must be able to create
+them, and every statement must reach the same backend (not pgbouncer's
+transaction pooling).}
 
 \item{from}{Character. Source table (schema-qualified) with barrier
 points. Must contain \code{blue_line_key}, \code{downstream_route_measure},
@@ -48,6 +51,19 @@ On a full watershed group this typically reduces ~27,000 raw gradient
 barriers to ~700 downstream-most per reach. Once the downstream-most
 barrier on a path is present, any barrier upstream of it is redundant
 for access-blocking purposes.
+
+Every point of \code{from} is kept, or has a kept one at or below it. A point is
+removed only where a point that is itself \strong{kept} is downstream of it.
+Between two points on one \code{blue_line_key} the measures decide: the one with
+the lower measure is downstream. Between two lines it is what
+\code{FWA_Upstream()} answers from the watershed codes.
+
+On a line whose local codes fall going upstream, the codes can put two
+points each upstream of the other, across lines too. Where every point left
+has another one left below it, the first of them by line, measure and codes
+is kept and the pass goes on. So such a line can keep a point more than it
+strictly needs, and never loses its last one. The result does not depend on
+the order of the rows in \code{from}.
 }
 \examples{
 \dontrun{

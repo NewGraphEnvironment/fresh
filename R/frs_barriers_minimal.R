@@ -11,7 +11,23 @@
 #' barrier on a path is present, any barrier upstream of it is redundant
 #' for access-blocking purposes.
 #'
-#' @param conn A [DBI::DBIConnection-class] object (from [frs_db_conn()]).
+#' Every point of `from` is kept, or has a kept one at or below it. A point is
+#' removed only where a point that is itself **kept** is downstream of it.
+#' Between two points on one `blue_line_key` the measures decide: the one with
+#' the lower measure is downstream. Between two lines it is what
+#' `FWA_Upstream()` answers from the watershed codes.
+#'
+#' On a line whose local codes fall going upstream, the codes can put two
+#' points each upstream of the other, across lines too. Where every point left
+#' has another one left below it, the first of them by line, measure and codes
+#' is kept and the pass goes on. So such a line can keep a point more than it
+#' strictly needs, and never loses its last one. The result does not depend on
+#' the order of the rows in `from`.
+#'
+#' @param conn A [DBI::DBIConnection-class] object (from [frs_db_conn()]). The
+#'   call builds session temp tables, so the session must be able to create
+#'   them, and every statement must reach the same backend (not pgbouncer's
+#'   transaction pooling).
 #' @param from Character. Source table (schema-qualified) with barrier
 #'   points. Must contain `blue_line_key`, `downstream_route_measure`,
 #'   `wscode_ltree`, and `localcode_ltree` columns. Enrich with ltree
@@ -109,29 +125,98 @@ frs_barriers_minimal <- function(conn, from,
     sprintf("CREATE TABLE %s AS SELECT * FROM %s", to, from)
   )
 
+  .frs_barriers_reduce(conn, to, tolerance)
   .frs_index_working(conn, to)
 
-  # Delete rows that have another row downstream of them on the same flow
-  # path. `whse_basemapping.fwa_upstream(A, B)` returns TRUE when B is
-  # upstream of A. Here the query-level `a` is passed as the function-level
-  # second point, and query `b` as function first — so the predicate
-  # evaluates "query a is upstream of query b", and we delete `a` when any
-  # such `b` exists. What remains is the downstream-most point per path.
-  sql <- sprintf("
-    DELETE FROM %s a
-    WHERE EXISTS (
-      SELECT 1 FROM %s b
-      WHERE b.ctid <> a.ctid
-        AND whse_basemapping.fwa_upstream(
+  invisible(conn)
+}
+
+
+#' Delete from a Barriers Table Every Row With a Kept One Downstream
+#'
+#' Works on session temp tables of the rows' keys: `left`, the rows not yet
+#' settled, and `kept`. Each pass keeps the rows of `left` that have no other
+#' row of `left` downstream, then drops from `left` what it kept and what now
+#' has a kept row downstream. Where a pass finds no such row, every row left
+#' has another below it (a ring), and the first by line, measure and codes is
+#' kept. It ends when that finds none either, so when `left` is empty, and not
+#' when a pass drops nothing: a ring can stand beside rows that settle.
+#'
+#' @param conn A [DBI::DBIConnection-class] object.
+#' @param table Character. The table to reduce, in place.
+#' @param tolerance Numeric. See [frs_barriers_minimal()].
+#' @return `NULL` invisibly.
+#' @noRd
+.frs_barriers_reduce <- function(conn, table, tolerance) {
+  tmp <- paste0("pg_temp.", gsub("[^a-z0-9_]", "", basename(tempfile("frs_tmp_"))))
+  tbl_left <- paste0(tmp, "_left")
+  tbl_kept <- paste0(tmp, "_kept")
+  # registered before the CREATEs, so a half-made pair is dropped too
+  on.exit(for (tbl in c(tbl_left, tbl_kept)) {
+    tryCatch(
+      .frs_db_execute(conn, sprintf("DROP TABLE IF EXISTS %s", tbl)),
+      error = function(e) NULL
+    )
+  }, add = TRUE)
+
+  # `b` is downstream of `a`. whse_basemapping.fwa_upstream(b, a) is TRUE when
+  # a is upstream of b. On one line it also answers from the codes alone, which
+  # can contradict the measures, so there it counts only where b's measure is
+  # the lower one. Use it under EXISTS or NOT EXISTS, never behind a bare NOT:
+  # a missing local code makes it NULL.
+  below <- sprintf("whse_basemapping.fwa_upstream(
           b.blue_line_key, b.downstream_route_measure,
           b.wscode_ltree, b.localcode_ltree,
           a.blue_line_key, a.downstream_route_measure,
           a.wscode_ltree, a.localcode_ltree,
           false, %s
         )
-    )", to, to, format(tolerance, nsmall = 0, scientific = FALSE))
+        AND (b.blue_line_key <> a.blue_line_key
+             OR b.downstream_route_measure < a.downstream_route_measure)",
+    format(tolerance, nsmall = 0, scientific = FALSE))
 
-  .frs_db_execute(conn, sql)
+  # `row_id` finds the row in `table`, which nothing else writes meanwhile.
+  # `id` is the fixed order: rows that tie on all four keys are alike to `below`.
+  .frs_db_execute(conn, sprintf(
+    "CREATE TEMP TABLE %s AS
+     SELECT (row_number() OVER (ORDER BY blue_line_key, downstream_route_measure,
+                                         wscode_ltree, localcode_ltree))::integer AS id,
+            ctid AS row_id, blue_line_key, downstream_route_measure,
+            wscode_ltree, localcode_ltree
+     FROM %s", tbl_left, table))
+  .frs_db_execute(conn, sprintf(
+    "CREATE TEMP TABLE %s AS SELECT * FROM %s WHERE false", tbl_kept, tbl_left))
+  for (tbl in c(tbl_left, tbl_kept)) {
+    .frs_db_execute(conn, sprintf("CREATE INDEX ON %s (blue_line_key)", tbl))
+    .frs_db_execute(conn, sprintf("CREATE INDEX ON %s USING gist (wscode_ltree)", tbl))
+  }
 
-  invisible(conn)
+  sql_keep_free <- sprintf(
+    "INSERT INTO %1$s
+     SELECT a.* FROM %2$s a
+     WHERE NOT EXISTS (
+       SELECT 1 FROM %2$s b WHERE b.id <> a.id AND %3$s)",
+    tbl_kept, tbl_left, below)
+  sql_keep_first <- sprintf(
+    "INSERT INTO %s SELECT * FROM %s ORDER BY id LIMIT 1", tbl_kept, tbl_left)
+  sql_settle <- sprintf(
+    "DELETE FROM %1$s a
+     WHERE EXISTS (SELECT 1 FROM %2$s b WHERE b.id = a.id)
+        OR EXISTS (SELECT 1 FROM %2$s b WHERE %3$s)",
+    tbl_left, tbl_kept, below)
+
+  repeat {
+    .frs_db_execute(conn, sprintf("ANALYZE %s", tbl_left))
+    if (!isTRUE(.frs_db_execute(conn, sql_keep_free) > 0) &&
+          !isTRUE(.frs_db_execute(conn, sql_keep_first) > 0)) break
+    .frs_db_execute(conn, sprintf("ANALYZE %s", tbl_kept))
+    .frs_db_execute(conn, sql_settle)
+  }
+
+  .frs_db_execute(conn, sprintf(
+    "DELETE FROM %s t
+     WHERE NOT EXISTS (SELECT 1 FROM %s k WHERE k.row_id = t.ctid)",
+    table, tbl_kept))
+
+  invisible(NULL)
 }

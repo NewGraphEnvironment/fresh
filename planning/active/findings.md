@@ -73,3 +73,20 @@ Script `data-raw/barriers_minimal_435.R`, logs `data-raw/logs/barriers_minimal_4
 - The walk's defect is #439.
 - **The three steps can start from what the plain rule keeps.** A row with nothing below it by the function is kept by the first step in any order, so the loop only has to decide the rows with no such row below. On 500 random sets and 5 groups this gave the same rows as the full loop. What cost time in the first version was indexes nobody read: 343 s to 74 s on TATR without them.
 - Subsurface flow is read from the group alone in link's raw set, as falls are, not from every line as the plan said. Neither build uses it.
+
+## Phase 2, 2027-01-01
+
+- **The new function against a second version in R:** 360 random sets at tolerances 0, 1 and 5, 113 with a ring: same rows kept in every one, and everything the plain rule keeps (at 1 and 5 m) is kept.
+- **Time, old, new, new, old, on the three largest raw sets of the province** (the three sets ran side by side, on a busy machine): KOTL kokanee, 84,259 rows, 5.7 / 6.4 / 8.5 / 5.8 s; SETN kokanee, 139,917 rows, 12.3 / 11.4 / 12.5 / 11.5 s; TOAD grayling, 102,193 rows, 11.2 / 12.8 / 10.6 / 11.0 s. No row the old one keeps is missing from the new. The indexes of `to` are now made after the reduction, on the rows that stay, which pays for the second pass.
+- **Builds with one step left out, and the tests that fail:**
+
+| left out | fails |
+|---|---|
+| the measure decides on one line | two barriers at one position; the SQL test |
+| only a kept row removes another | the tributary; both rings; the missing local code |
+| a ring keeps its first | both rings; the two lines upstream of each other |
+| the loop ends only when nothing is left (here: ends when nothing was dropped) | the ring beside another river's barrier |
+
+- **The third case of the issue keeps two barriers, not one:** 1 is kept and removes 2, and 2 was the only one below 3, so 3 stays. The test names both.
+- Old statement against the new tests: all five of the issue's cases fail on it, and the set of ordinary codes passes.
+- The whole suite against the local fwapg, in five parts side by side: 1,046 tests, 4,058 expectations, 0 failures, 7 skips.
