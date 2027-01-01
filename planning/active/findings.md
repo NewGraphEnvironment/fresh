@@ -62,3 +62,14 @@ This is not #432, which is two rows at one position at a tolerance of 0. Found b
 
 - **2027-01-01 (the owner):** the first task, the measuring, comes before link's next province-wide build, and that build waits for it (NewGraphEnvironment/link#502). Planning starts now. Anything that reads or writes the shared fwapg database waits until the `default` run there has ended and passed its checks: link#502 says when. Report what it changes in access and habitat to the owner as soon as it is measured, before the fix is built.
 
+
+## Phase 1, measured 2027-01-01 (20:24 to 21:05 UTC)
+
+Script `data-raw/barriers_minimal_435.R`, logs `data-raw/logs/barriers_minimal_435/`. The account is in #435 under `## Measured`.
+
+- Both builds: 7,197 barriers with no kept one at or below them, 84 places come back, 57 of them a missing cut, in 19 groups. Accessible stream above a missing cut: 2.9 km (`default_minimal`), 2.5 km (`default`), 0.04 km of it spawning and rearing. 34 of the segments with a missing cut read blocked already.
+- Checks: the issue's table and its two lines come out the same on both builds; all barriers kept today are cuts in the builds (0 exceptions); stored access equals the walk recomputed on every segment of the falling lines; no ring in 2,422 sets; the three steps lose nothing today's statement keeps.
+- The scan for accessible segments with a barrier inside found 430 rows that are not missing cuts. All have a kept barrier within a metre (rounded) of the segment's end: #440, not this issue.
+- The walk's defect is #439.
+- **The three steps can start from what the plain rule keeps.** A row with nothing below it by the function is kept by the first step in any order, so the loop only has to decide the rows with no such row below. On 500 random sets and 5 groups this gave the same rows as the full loop. What cost time in the first version was indexes nobody read: 343 s to 74 s on TATR without them.
+- Subsurface flow is read from the group alone in link's raw set, as falls are, not from every line as the plan said. Neither build uses it.

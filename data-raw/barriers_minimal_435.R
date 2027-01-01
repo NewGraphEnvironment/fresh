@@ -18,6 +18,9 @@
 #              C  the segments with a missing cut: access, km, habitat
 #              D  on the falling lines, segments that read blocked with no
 #                 barrier below them (the walk's defect, not this function's)
+#   near     segments that read accessible with a barrier 1 to 1.5 m above their
+#            start, which neither cuts (rounded to the metre it is within 1 m of
+#            the end) nor blocks (the access walk's tolerance is 1 m)
 #   summary  the logs, from the groups measured so far
 #
 # Two checks need no reduction of their own. `kept_uncut` counts barriers the old
@@ -39,7 +42,7 @@ opt <- function(name, default) {
   hit <- grep(paste0("^--", name, "="), args, value = TRUE)
   if (length(hit)) sub("^[^=]*=", "", hit[length(hit)]) else default
 }
-sections_all <- c("falling", "known", "measure", "summary")
+sections_all <- c("falling", "known", "measure", "near", "summary")
 sections <- args[!startsWith(args, "--")]
 stopifnot(all(sections %in% sections_all))
 if (!length(sections)) sections <- sections_all
@@ -72,7 +75,8 @@ bm_connect <- function() {
   ))
   for (s in c("SET client_min_messages = warning",
               "SET statement_timeout = '10min'", "SET lock_timeout = '30s'",
-              "SET search_path = public, whse_basemapping")) {
+              "SET search_path = public, whse_basemapping",
+              "SET temp_buffers = '128MB'", "SET maintenance_work_mem = '256MB'")) {
     DBI::dbExecute(conn, s)
   }
   conn
@@ -102,29 +106,31 @@ bm_below <- function(lo, hi) {
       %2$s.downstream_route_measure < %3$s.downstream_route_measure)",
           bm_up(lo, hi), lo, hi)
 }
-# a row of `raw` with no row of `kept` at or below it: on one line by the
-# measures alone, between two lines by the function
-bm_none_below <- function(conn, kept) {
-  bm_get(conn, "SELECT r.rid FROM raw r
+
+# Reduce the temp table `raw` (rid, blue_line_key, downstream_route_measure, both
+# codes) both ways. rid numbers the rows by line, measure and codes, so "the
+# first" of a ring is the lowest rid. Returns the rids each way keeps and the
+# rids each leaves with no kept row at or below: on one line by the measures
+# alone, between two lines by the function.
+#
+# The three steps start from what the old statement keeps. Those rows have no
+# row upstream-of which they count, so the first step keeps them whatever the
+# order, and what is left to decide is only the rows with none of them below.
+bm_reduce <- function(conn) {
+  cols <- "rid, blue_line_key, downstream_route_measure, wscode_ltree, localcode_ltree"
+  sel <- paste("SELECT", cols, "FROM raw")
+  count <- function(t) bm_get(conn, "SELECT count(*) n FROM ", t)$n
+  rids <- function(sql) bm_get(conn, sql, " ORDER BY rid")$rid
+  none_below <- function(kept) rids(paste0("SELECT r.rid FROM todo r
     WHERE NOT EXISTS (SELECT 1 FROM ", kept, " k WHERE k.rid = r.rid)
       AND NOT EXISTS (SELECT 1 FROM ", kept, " k
         WHERE k.blue_line_key = r.blue_line_key
           AND k.downstream_route_measure <= r.downstream_route_measure + 1)
       AND NOT EXISTS (SELECT 1 FROM ", kept, " k
-        WHERE k.blue_line_key <> r.blue_line_key AND ", bm_up("k", "r"), ")
-    ORDER BY r.rid")$rid
-}
+        WHERE k.blue_line_key <> r.blue_line_key AND ", bm_up("k", "r"), ")"))
 
-# Reduce the temp table `raw` (rid, blue_line_key, downstream_route_measure, both
-# codes) both ways. rid numbers the rows by line, measure and codes, so "the
-# first" of a ring is the lowest rid. Returns the rids each way keeps and the
-# rids each leaves with no kept row at or below.
-bm_reduce <- function(conn) {
-  cols <- "rid, blue_line_key, downstream_route_measure, wscode_ltree, localcode_ltree"
-  gist <- c("wscode_ltree", "localcode_ltree")
-  sel <- paste("SELECT", cols, "FROM raw")
   t0 <- Sys.time()
-  bm_temp(conn, "bm", sel, gist, "blue_line_key")
+  bm_temp(conn, "bm", sel, "wscode_ltree", "blue_line_key")
   # frs_barriers_minimal() at v0.68.1, word for word but for the table's name
   bm_run(conn, "
     DELETE FROM bm a
@@ -142,35 +148,32 @@ bm_reduce <- function(conn) {
   secs_old <- as.numeric(Sys.time() - t0, units = "secs")
 
   t0 <- Sys.time()
-  bm_temp(conn, "lft", sel, gist, c("blue_line_key", "rid"))
-  bm_temp(conn, "kn", paste(sel, "WHERE false"), gist, c("blue_line_key", "rid"))
+  bm_temp(conn, "kn", "SELECT * FROM bm", "wscode_ltree", c("blue_line_key", "rid"))
+  # every row dropped here has a kept one below it
+  bm_temp(conn, "todo", paste0(
+    "SELECT ", cols, " FROM raw a
+     WHERE NOT EXISTS (SELECT 1 FROM kn k WHERE k.rid = a.rid)
+       AND NOT EXISTS (SELECT 1 FROM kn k WHERE ", bm_below("k", "a"), ")"),
+    btree = "rid")
+  none_old <- none_below("kn")
+  bm_temp(conn, "lft", "SELECT * FROM todo", "wscode_ltree", c("blue_line_key", "rid"))
   rings <- 0L
-  rounds <- 0L
-  repeat {
-    rounds <- rounds + 1L
+  while (count("lft") > 0) {
     bm_temp(conn, "nw", paste0(
       "SELECT ", cols, " FROM lft a WHERE NOT EXISTS (
-         SELECT 1 FROM lft b WHERE b.rid <> a.rid AND ", bm_below("b", "a"), ")"),
-      "wscode_ltree", c("blue_line_key", "rid"))
-    if (bm_get(conn, "SELECT count(*) n FROM nw")$n == 0) {
+         SELECT 1 FROM lft b WHERE b.rid <> a.rid AND ", bm_below("b", "a"), ")"))
+    if (count("nw") == 0) {
       bm_run(conn, "INSERT INTO nw SELECT ", cols, " FROM lft ORDER BY rid LIMIT 1")
-      if (bm_get(conn, "SELECT count(*) n FROM nw")$n == 0) break
       rings <- rings + 1L
     }
     bm_run(conn, "INSERT INTO kn SELECT ", cols, " FROM nw")
     bm_run(conn, "DELETE FROM lft a
       WHERE EXISTS (SELECT 1 FROM nw k WHERE k.rid = a.rid)
          OR EXISTS (SELECT 1 FROM nw k WHERE ", bm_below("k", "a"), ")")
-    bm_run(conn, "ANALYZE lft")
   }
-  bm_run(conn, "ANALYZE kn")
-  secs_new <- as.numeric(Sys.time() - t0, units = "secs")
-  bm_run(conn, "CREATE INDEX ON bm (rid)")
-  bm_run(conn, "ANALYZE bm")
-  list(old = bm_get(conn, "SELECT rid FROM bm ORDER BY rid")$rid,
-       new = bm_get(conn, "SELECT rid FROM kn ORDER BY rid")$rid,
-       none_old = bm_none_below(conn, "bm"), none_new = bm_none_below(conn, "kn"),
-       rings = rings, rounds = rounds, secs_old = secs_old, secs_new = secs_new)
+  list(old = rids("SELECT rid FROM bm"), new = rids("SELECT rid FROM kn"),
+       none_old = none_old, none_new = none_below("kn"), rings = rings,
+       secs_old = secs_old, secs_new = as.numeric(Sys.time() - t0, units = "secs"))
 }
 
 # frs_break_apply()'s rule: the measure rounded to the metre, more than 1 m from
@@ -227,9 +230,10 @@ bm_measure <- function(g, builds, falling, cache) {
        JOIN %2$s.streams_access x USING (id_segment, watershed_group_code)
        WHERE s.watershed_group_code = '%3$s'",
       paste0("x.access_", sps, collapse = ", "), build, g),
-      "wscode_ltree", c("blue_line_key", "id_segment"))
+      btree = c("blue_line_key", "id_segment"))
 
-    # every natural or user-definite barrier on a line of the group, and the
+    # every natural or user-definite barrier on a line of the group (= ANY (ARRAY())
+    # so the two arms can each use their index), and the
     # ones link's own reduction reads: gradient on every line the group scans,
     # the other sources from the group alone
     bm_temp(conn, "rawall", sprintf(
@@ -239,7 +243,7 @@ bm_measure <- function(g, builds, falling, cache) {
                 OR b.watershed_group_code = '%2$s') AS in_raw
        FROM %1$s.barriers b
        WHERE b.barrier_source IN ('GRADIENT', 'FALLS', 'SUBSURFACE_FLOW', 'USER_DEFINITE')
-         AND (b.blue_line_key IN (SELECT blue_line_key FROM ln)
+         AND (b.blue_line_key = ANY (ARRAY(SELECT blue_line_key FROM ln))
               OR (b.barrier_source <> 'GRADIENT' AND b.watershed_group_code = '%2$s'))",
       build, g), btree = "blue_line_key")
 
@@ -248,7 +252,7 @@ bm_measure <- function(g, builds, falling, cache) {
     bm_temp(conn, "fl", paste0(
       "SELECT * FROM st WHERE blue_line_key = ANY ('{",
       paste(format(falling, scientific = FALSE, trim = TRUE), collapse = ","),
-      "}'::integer[])"), "wscode_ltree", "blue_line_key")
+      "}'::integer[])"), btree = "blue_line_key")
     has_fl <- bm_get(conn, "SELECT count(*) n FROM fl")$n > 0
     if (has_fl) {
       bm_temp(conn, "dn", sprintf(
@@ -256,7 +260,7 @@ bm_measure <- function(g, builds, falling, cache) {
                 b.downstream_route_measure, b.wscode_ltree, b.localcode_ltree
          FROM %s.barriers b
          WHERE b.barrier_source IN ('GRADIENT', 'FALLS', 'SUBSURFACE_FLOW', 'USER_DEFINITE')
-           AND (b.blue_line_key IN (SELECT blue_line_key FROM fl)
+           AND (b.blue_line_key = ANY (ARRAY(SELECT blue_line_key FROM fl))
                 OR b.wscode_ltree = ANY (ARRAY(
                   SELECT DISTINCT subpath(f.wscode_ltree, 0, k)
                   FROM (SELECT DISTINCT wscode_ltree FROM fl) f,
@@ -273,8 +277,7 @@ bm_measure <- function(g, builds, falling, cache) {
         "SELECT (row_number() OVER (ORDER BY blue_line_key, downstream_route_measure,
                    wscode_ltree, localcode_ltree, src, id_barrier))::integer AS rid,
                 src, blue_line_key, downstream_route_measure, wscode_ltree, localcode_ltree
-         FROM spall WHERE in_raw",
-        "wscode_ltree", c("blue_line_key", "rid"))
+         FROM spall WHERE in_raw", btree = "rid")
       # species, and the two builds, often share a set: reduce each once
       h <- bm_get(conn, "SELECT count(*) AS n, coalesce(md5(string_agg(
           concat_ws(':', blue_line_key, downstream_route_measure, wscode_ltree,
@@ -302,7 +305,7 @@ bm_measure <- function(g, builds, falling, cache) {
       add("reduction", cbind(key, data.frame(
         raw = h$n, kept_old = length(r$old), none_below_old = length(r$none_old),
         kept_new = length(r$new), none_below_new = length(r$none_new),
-        lost_by_new = length(setdiff(r$old, r$new)), rings = r$rings, rounds = r$rounds,
+        lost_by_new = length(setdiff(r$old, r$new)), rings = r$rings,
         back = nrow(bks), back_missing = sum(bks$missing),
         back_cut_already = sum(!bks$missing & bks$in_group),
         back_other_group = sum(!bks$in_group), kept_uncut = uncut,
@@ -464,7 +467,7 @@ if ("known" %in% sections) {
            wscode_ltree, localcode_ltree))::integer AS rid, blue_line_key,
            downstream_route_measure, wscode_ltree, localcode_ltree
          FROM (%s) t WHERE %s", src[[s]], k$where_sql),
-        "wscode_ltree", c("blue_line_key", "rid"))
+        btree = "rid")
       n <- bm_get(conn, "SELECT count(*) n FROM raw")$n
       r <- bm_reduce(conn)
       rows[[length(rows) + 1L]] <- data.frame(
@@ -492,7 +495,7 @@ if ("measure" %in% sections) {
   }
   mirai::daemons(workers)
   fns <- mget(c("bm_connect", "bm_run", "bm_get", "bm_temp", "bm_up", "bm_below",
-                "bm_none_below", "bm_reduce", "bm_cuts", "bm_blocks", "bm_measure"))
+                "bm_reduce", "bm_cuts", "bm_blocks", "bm_measure"))
   invisible(mirai::everywhere(
     for (n in names(fns)) assign(n, fns[[n]], envir = globalenv()), fns = fns))
   t0 <- Sys.time()
@@ -506,6 +509,53 @@ if ("measure" %in% sections) {
   cat(sprintf("measure: %d groups, %d failed, %.1f min on %d connections\n", length(groups),
               sum(bad), as.numeric(Sys.time() - t0, units = "mins"), workers))
   if (any(bad)) quit(status = 1)
+}
+
+# one species of one build; found by `scan`, which sees such a barrier only where
+# another lies above it in the same segment
+bm_near <- function(build, sp) {
+  conn <- bm_connect()
+  on.exit(DBI::dbDisconnect(conn))
+  x <- bm_get(conn, sprintf(
+    "SELECT s.watershed_group_code AS \"group\", s.id_segment, s.blue_line_key,
+            s.downstream_route_measure AS seg_from, s.upstream_route_measure AS seg_to,
+            min(b.downstream_route_measure) AS barrier, s.length_metre / 1000 AS km,
+            h.spawning, h.rearing
+     FROM %1$s.streams s
+     JOIN %1$s.streams_access x USING (id_segment, watershed_group_code)
+     JOIN %1$s.streams_habitat_%2$s h USING (id_segment, watershed_group_code)
+     JOIN (SELECT *, barrier_source AS src FROM %1$s.barriers) b
+       ON b.blue_line_key = s.blue_line_key
+      AND b.downstream_route_measure > s.downstream_route_measure + 1
+      AND b.downstream_route_measure < s.downstream_route_measure + 2
+     WHERE x.access_%2$s IN (1, 2)
+       AND round(b.downstream_route_measure::numeric, 0) - s.downstream_route_measure <= 1
+       AND s.upstream_route_measure - b.downstream_route_measure > 1
+       AND b.src IN ('GRADIENT', 'FALLS', 'SUBSURFACE_FLOW', 'USER_DEFINITE') AND %3$s
+     GROUP BY 1, 2, 3, 4, 5, 7, 8, 9 ORDER BY 1, 2",
+    build, sp, bm_blocks(build, toupper(sp))))
+  if (nrow(x)) cbind(build = build, species = toupper(sp), x) else NULL
+}
+
+if ("near" %in% sections) {
+  conn <- bm_connect()
+  jobs <- do.call(rbind, lapply(builds, function(b) {
+    cols <- names(bm_get(conn, "SELECT * FROM ", b, ".streams_access LIMIT 0"))
+    data.frame(build = b, sp = sub("^access_", "", grep("^access_[a-z]+$", cols, value = TRUE)))
+  }))
+  DBI::dbDisconnect(conn)
+  mirai::daemons(workers)
+  fns <- mget(c("bm_connect", "bm_get", "bm_blocks", "bm_near"))
+  invisible(mirai::everywhere(
+    for (n in names(fns)) assign(n, fns[[n]], envir = globalenv()), fns = fns))
+  out <- mirai::mirai_map(jobs, function(build, sp) globalenv()$bm_near(build, sp))[]
+  mirai::daemons(0)
+  bad <- vapply(out, mirai::is_error_value, logical(1))
+  if (any(bad)) stop("near failed: ", as.character(out[bad][[1]]))
+  near <- do.call(rbind, out)
+  log_write(near, "near")
+  u <- unique(near[c("build", "group", "id_segment", "km")])
+  print(stats::aggregate(cbind(segments = 1, km) ~ build, u, sum))
 }
 
 if ("summary" %in% sections) {

@@ -100,3 +100,5 @@ mandate; the merge stays with me.
 - Nothing on main had moved since the park, and no decision was open.
 - link#502 did not yet say that the `default` run had ended, so nothing read the shared database. A background check reads that issue every 10 minutes, for 12 hours at most.
 - Phase 1's script is written. Its SQL was tried in a throwaway Postgres container on made-up data: on 400 random sets (125 with a ring) the three steps kept the same rows as a second version written in R, and today's statement lost a barrier in 230.
+- 20:24 UTC: link#502 said the `default` run had passed its checks and that this measuring goes first. Five groups timed, then all 241 in 20 minutes on 4 connections.
+- Reported in #435 and on link#502. Filed #439 and #440. Phase 1 done; Phase 2 starts.
