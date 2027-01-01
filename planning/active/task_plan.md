@@ -71,34 +71,44 @@ The research check flags two files, both for age alone:
 
 Two, each after a search for one already open. The pass does not place them. Titles and bodies:
 
-**First, a defect found by this plan's review, at the default tolerance:**
+**First, a defect found by this plan's review, at the default tolerance** (corrected by round 1 of the build's review, which found the cause and the reach wrong; the text filed first is in this file's history):
 
-> **frs_barriers_minimal() can delete every barrier on a line whose local code is not under its watershed code**
+> **frs_barriers_minimal() can delete every barrier on a line whose local codes do not rise going upstream**
 >
 > **If we do it:** the lowest barrier on such a line stays in the reduced table. **If we never do:** the line can lose all its barriers at the default tolerance, and a network cut at the reduced table is not cut there or on the streams above.
 >
 > ## Problem
 >
-> Where a segment's local code is not under its watershed code, `FWA_Upstream()` (measure form) answers TRUE in both directions between two positions on that line: its tributary test reads the codes and not the measures. `frs_barriers_minimal()` deletes each row that has another row downstream of it, in one statement, so two such barriers delete each other. 569 segments on 210 lines in 107 watershed groups have such codes.
+> `frs_barriers_minimal()` deletes each row that has another row downstream of it, in one statement, and asks `FWA_Upstream()` (measure form) which is downstream. Where a row's two codes differ, that function also answers from the codes alone, and neither of these two tests reads a measure or asks whether both positions are on one line:
+>
+> - **same watershed code, larger local code.** Where the local code falls going upstream, the lower barrier counts as upstream of the higher one, which the measures already put upstream of it. The two delete each other.
+> - **tributary.** Where the local code sorts below the line's own watershed code, any two positions on the line count as upstream of each other.
+>
+> On the network, 3,681 pairs of neighbouring segments on 1,695 lines have the lower segment counted as upstream of the upper one. 3,329 of them, on 1,528 lines in 184 watershed groups, are on lines where every local code is the watershed code or under it, so a check for odd codes does not find them.
 >
 > Run on 2027-01-01 on a local fwapg with session temp tables and the function's `DELETE` at its default of 1 m:
 >
 > | rows | kept today | barriers with no kept one at or below them |
 > |---|---:|---:|
-> | two made-up barriers, `100.5` / `100.2`, at 100 m and 500 m | 0 of 2 | 2 |
+> | two made-up barriers on watershed code `100`, local codes `100.3` at 100 m and `100.2` at 500 m | 0 of 2 | 2 |
+> | two made-up barriers, both `100.5` / `100.2`, at 100 m and 500 m | 0 of 2 | 2 |
+> | steelhead barriers on line `360827040`, from a stored link run of TATR | 0 of 16 | 16 |
+> | grayling barriers on line `359442812`, from a stored link run of MMUS | 0 of 13 | 13 |
 > | chinook barriers on `910.275583.999439.282241` and under it, from a stored link run of ATNA | 1 of 808 | 807 |
 > | westslope cutthroat barriers on `300.625474.584724.668704`, under it and on the rivers it drains to, from a stored link run of ELKR | 4 of 40 | 9 |
 >
-> The last column asks `FWA_Upstream()` itself, or a kept barrier on the same line no more than 1 m above. link's stored reduced table for ATNA also holds 1 row there. In ATNA the four barriers with such codes are the lowest on the main line, 328 to 701 m, and 39 more lie above them on it.
+> The last column asks `FWA_Upstream()` itself, or a kept barrier on the same line no more than 1 m above. link's stored reduced tables agree where they were read: none of the TATR 16 or the MMUS 13 has a kept barrier at or below it there, and ATNA's holds 1 row.
+>
+> The codes are ordinary on the TATR and MMUS lines. In ATNA and ELKR some local codes are not under the watershed code (569 segments of the network, on 210 lines). In ATNA the four barriers with such codes are the lowest on the main line, 328 to 701 m, and the 39 above them on it have local codes that sort lower.
 >
 > Barriers were read, not access: link cuts its network at the reduced table, and what a missing cut does to the access of a segment was not traced.
 >
 > ## Proposed
 >
-> - [ ] Measure first: the groups and species whose reduced table loses a barrier this way, and what it changes in access and habitat.
-> - [ ] Let the measure decide between two barriers on one line. On the rows above, that keeps the lowest of the made-up pair and leaves no ELKR barrier without a kept one below. In ATNA it keeps the barrier at 328 m, and 764 barriers on the tributaries still have none by `FWA_Upstream()`, because the codes of that barrier do not count them as upstream. So that one line is not enough there.
+> - [ ] Measure first: the groups and species whose reduced table loses a barrier this way, and what it changes in access and habitat. Find them by comparing each raw table with its reduced one, not by looking for odd codes.
+> - [ ] Let the measure decide between two barriers on one line. On the rows above, that keeps the lowest of each made-up pair and of the TATR and MMUS lines, and leaves no ELKR barrier without a kept one at or below it. In ATNA it keeps the barrier at 328 m, and 764 barriers on the tributaries still have none by `FWA_Upstream()`, because the codes of that barrier do not count them as upstream. So that one line is not enough there.
 > - [ ] Decide for the tributaries above such a line: correct the codes where the barriers get them, or keep a barrier unless the one below it is itself kept.
-> - [ ] Tests with codes of this kind, and link's outputs compared before and after on a group that has them.
+> - [ ] Tests with both made-up pairs, and link's outputs compared before and after on a group of each kind (TATR or MMUS, and ATNA).
 >
 > This is not #432, which is two rows at one position at a tolerance of 0. Found by the backlog sweep #434.
 

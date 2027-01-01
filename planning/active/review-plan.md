@@ -9,7 +9,7 @@ Two `Plan` reviewers read the plan at once, one the code and data claims of batc
 
 | finding | verdict |
 |---|---|
-| Gap: barriers at different positions also delete each other at the default tolerance, where a line's local code is not under its watershed code | Reproduced: a made-up pair, 1 of 808 kept in a stored ATNA table, 4 of 40 in an ELKR one. Filed as its own issue; batch 30 says it does not cover it. Letting the measure decide on one line was tried here and is not enough in ATNA, which the issue says |
+| Gap: barriers at different positions also delete each other at the default tolerance, where a line's local code is not under its watershed code | Reproduced, though the cause and the reach given here were too narrow (`review-round1.md`): a made-up pair, 1 of 808 kept in a stored ATNA table, 4 of 40 in an ELKR one. Filed as its own issue; batch 30 says it does not cover it. Letting the measure decide on one line was tried here and is not enough in ATNA, which the issue says |
 | Gap: link's own description of the step goes stale if it is guarded | Held (one dictionary row and its README). Batch 31 files an issue in link |
 | Gap: the LFRA comparison names no bundle | Folded: `default` and `bcfishpass` |
 | Acceptance: batch 30's tests would pass two wrong fixes | Both run, both pass the old wording. Two cases added |

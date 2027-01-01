@@ -1,7 +1,7 @@
 # The probes behind findings.md (#434). Reads only, plus session temp tables, on a
 # local fwapg. Run from the repo root: Rscript planning/active/probe_434.R
 # Sections: the forms of fix for #432; #428's statement with and without the guard;
-# barriers that delete each other at the default tolerance. The last section reads
+# barriers that delete each other at the default tolerance. The third section reads
 # two tables of stored link runs, working_atna.barriers_ch and
 # working_elkr.barriers_wct, which another database will not hold.
 suppressMessages({library(DBI); pkgload::load_all(".", quiet=TRUE)})
@@ -60,4 +60,34 @@ con <- dbConnect(RPostgres::Postgres(), host="localhost", port=5432, dbname="fwa
 invisible(dbExecute(con,"set statement_timeout='30s'"))
 cat("ATNA main-line rows by code, and the line the odd rows are on\n")
 print(dbGetQuery(con,"select blue_line_key=(select blue_line_key from working_atna.barriers_ch where wscode_ltree='910.275583.999439.282241' and localcode_ltree='910.275583.999439.285079' limit 1) same_line, localcode_ltree=wscode_ltree eq, localcode_ltree <@ wscode_ltree under, count(*) n, min(downstream_route_measure) lo, max(downstream_route_measure) hi from working_atna.barriers_ch where wscode_ltree='910.275583.999439.282241' group by 1,2,3 order by 1 desc,5"))
+dbDisconnect(con)
+
+# Added by review round 1: a local code that falls going upstream, on ordinary codes too. It reads two
+# more stored tables, working_tatr.barriers_st and working_mmus.barriers_gr, and their reduced tables.
+library(DBI)
+con <- dbConnect(RPostgres::Postgres(), host="localhost", port=5432, dbname="fwapg", user="postgres", password="postgres", connect_timeout=8, bigint="integer")
+for (s in c("set client_min_messages=warning","set statement_timeout='100s'","set search_path=public,whse_basemapping")) invisible(dbExecute(con,s))
+q <- function(...) dbGetQuery(con, paste0(...))
+up <- function(a,am,b,bm,t=1) sprintf("whse_basemapping.fwa_upstream(%1$s.blue_line_key,%2$s,%1$s.wscode_ltree,%1$s.localcode_ltree,%3$s.blue_line_key,%4$s,%3$s.wscode_ltree,%3$s.localcode_ltree,false,%5$s)",a,am,b,bm,t)
+cat("odd rows, both ways on the row's own codes at 0 and 500 m\n")
+print(q("select localcode_ltree<wscode_ltree sorts_below, ",up("s","0","s","500")," and ",up("s","500","s","0")," both_ways, count(*) n, count(distinct blue_line_key) lines, count(distinct watershed_group_code) g from fwa_stream_networks_sp s where localcode_ltree is not null and not localcode_ltree <@ wscode_ltree group by 1,2"))
+dbExecute(con,paste0("create temp table inv as select * from (select blue_line_key,watershed_group_code g,downstream_route_measure lo,wscode_ltree w,localcode_ltree l,lead(downstream_route_measure) over x hi,lead(wscode_ltree) over x w2,lead(localcode_ltree) over x l2 from fwa_stream_networks_sp where localcode_ltree is not null window x as (partition by blue_line_key order by downstream_route_measure,linear_feature_id)) t where hi>lo and ((w=w2 and l>l2 and w2<>l2) or (w>l2 and w<@w2 and not w<@l2))"))
+cat("neighbour pairs, lower one counted upstream of the upper\n")
+print(q("select (l<@w and l2<@w2) under,w=w2 samew,count(*) n,count(distinct blue_line_key) lines,count(distinct g) groups, count(*) filter (where whse_basemapping.fwa_upstream(blue_line_key,hi,w2,l2,blue_line_key,lo,w,l,false,1)) fn_true, count(*) filter (where whse_basemapping.fwa_upstream(blue_line_key,lo,w,l,blue_line_key,hi,w2,l2,false,1)) fwd_true, count(*) filter (where hi-lo<1) under1m from inv group by 1,2"))
+print(q("with odd as (select distinct blue_line_key from fwa_stream_networks_sp where localcode_ltree is not null and not localcode_ltree<@wscode_ltree) select blue_line_key in (select blue_line_key from odd) on_odd_line,count(*) n,count(distinct blue_line_key) lines,count(distinct g) groups from inv group by 1"))
+base <- paste0("delete from bm a where exists (select 1 from bm b where b.ctid<>a.ctid and ",up("b","b.downstream_route_measure","a","a.downstream_route_measure")," %s)")
+line <- "and (b.blue_line_key<>a.blue_line_key or b.downstream_route_measure<a.downstream_route_measure)"
+run <- function(lab,src) for (e in c("",line)) { dbExecute(con,"drop table if exists bm"); dbExecute(con,paste("create temp table bm as",src)); n<-q("select count(*) n from bm")$n; dbExecute(con,sprintf(base,e)); cat(lab,if(nzchar(e))"measure decides:"else"as is:",n,"->",q("select count(*) n from bm")$n,"lowest kept",format(q("select min(downstream_route_measure) m from bm")$m),"\n") }
+v <- function(...) paste0("select * from (values ",paste(c(...),collapse=","),") v(blue_line_key,downstream_route_measure,wscode_ltree,localcode_ltree)")
+L <- function(b,m,w,l) sprintf("(%d,%s::float8,'%s'::ltree,'%s'::ltree)",b,m,w,l)
+run("made-up 100 / 100.3 at 100 m, 100 / 100.2 at 500 m",v(L(1,100,"100","100.3"),L(1,500,"100","100.2")))
+run("made-up rising 100.2 then 100.3",v(L(1,100,"100","100.2"),L(1,500,"100","100.3")))
+for (x in list(c("tatr","st",360827040),c("mmus","gr",359442812))) {
+ t <- sprintf("working_%s.barriers_%s",x[1],x[2])
+ run(paste(t,x[3]),sprintf("select blue_line_key,downstream_route_measure,wscode_ltree,localcode_ltree from %s where blue_line_key=%s",t,x[3]))
+ print(q(sprintf("select wscode_ltree::text w,localcode_ltree::text l,localcode_ltree<@wscode_ltree under,count(*) n,min(downstream_route_measure) lo,max(downstream_route_measure) hi from %s where blue_line_key=%s group by 1,2,3 order by 5",t,x[3])))
+ k <- sprintf("(k.blue_line_key=r.blue_line_key and k.downstream_route_measure<=r.downstream_route_measure+1) or %s",up("k","k.downstream_route_measure","r","r.downstream_route_measure"))
+ print(q(sprintf("select count(*) raw, count(*) filter (where not exists (select 1 from %s_min k where %s)) none_kept_at_or_below from %s r where blue_line_key=%s",t,k,t,x[3])))
+ print(q(sprintf("select count(*) minrows from %s_min",t)))
+}
 dbDisconnect(con)
