@@ -94,3 +94,9 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Resumed 2027-01-01, 18:23 UTC
+
+- Nothing on main had moved since the park, and no decision was open.
+- link#502 did not yet say that the `default` run had ended, so nothing read the shared database. A background check reads that issue every 10 minutes, for 12 hours at most.
+- Phase 1's script is written. Its SQL was tried in a throwaway Postgres container on made-up data: on 400 random sets (125 with a ring) the three steps kept the same rows as a second version written in R, and today's statement lost a barrier in 230.
