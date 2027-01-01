@@ -12,8 +12,8 @@ Batch 30 of `planning/backlog.md` is the source of this plan and of its "Done wh
 No plan gate was held in a pane; these are mechanism, settled by the backlog sweep of
 2027-01-01 (in batch 30 and the issue body) or while drafting and reviewing this plan.
 
-- At `tolerance = 0`, rows at one position are not compared with each other, so all of them
-  stay. 0 is not refused, and no tie-break drops a row (sweep).
+- At `tolerance = 0`, rows at one position are not compared with each other, so none of them
+  removes another (a barrier downstream still removes them). 0 is not refused, and no tie-break drops a row (sweep).
 - The `DELETE` for a tolerance above 0 keeps its text, byte for byte, and a test pins it
   (sweep).
 - "One position" is one `blue_line_key` and one `downstream_route_measure`, whatever the
@@ -56,8 +56,8 @@ server answered before creating a table.
 ## Phase 1: tests, and the tie to #435
 
 - [x] Re-read #432 and #435, then add one line to both bodies under their decisions: the
-      order above, and that the second to merge keeps all rows at one position at
-      tolerance 0. Edit the bodies; add no comment.
+      order above, and that the second to merge keeps rows at one position from
+      removing each other at tolerance 0. Edit the bodies; add no comment.
 - [x] Mocked tests in `tests/testthat/test-frs_barriers_minimal.R`: `expect_identical()` on
       the whole `DELETE` at tolerance 1, 5 and 0.001, the text taken from today's code (they
       pass today); and the exact clause at 0.
@@ -78,8 +78,8 @@ server answered before creating a table.
 
 - [x] `R/frs_barriers_minimal.R`: one `%s` directly after `b.ctid <> a.ctid`, given the
       clause (starting with its own newline) when `tolerance == 0` and `""` otherwise.
-- [x] `@param tolerance`: at 0, rows at one position are not compared with each other, so all
-      are kept, whatever their codes; a tolerance too small to move the measure it is added
+- [x] `@param tolerance`: at 0, rows at one position are not compared with each other, so none
+      removes another, whatever their codes, and a barrier downstream still removes them; a tolerance too small to move the measure it is added
       to (1e-12 at 1,000,000 m) acts as 0 inside the function, so pass 0.
       `devtools::document()`.
 - [x] No `NEWS.md` line and no version change: batch 30 leaves NEWS to `/gh-pr-merge`.

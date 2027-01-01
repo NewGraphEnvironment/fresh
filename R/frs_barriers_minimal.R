@@ -24,10 +24,11 @@
 #'   bcfishpass convention; prevents near-coincident gradient barriers
 #'   (different gradient classes at the same vertex) from cancelling each
 #'   other out. At `0`, rows at one position (one `blue_line_key` and one
-#'   `downstream_route_measure`) are not compared with each other, so all of
-#'   them are kept, whatever their codes. A tolerance too small to move the
-#'   measure it is added to (1e-12 at 1,000,000 m) acts as `0` inside the
-#'   database function and gets none of this, so pass `0` itself.
+#'   `downstream_route_measure`) are not compared with each other, so none of
+#'   them removes another, whatever their codes. A barrier downstream of them
+#'   still removes them. A tolerance too small to move the measure it is added
+#'   to (1e-12 at 1,000,000 m) acts as `0` inside the database function and
+#'   gets none of this, so pass `0` itself.
 #' @param overwrite Logical. If `TRUE` (default), drop `to` before
 #'   creating.
 #'

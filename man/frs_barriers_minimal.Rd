@@ -29,10 +29,11 @@ on the same reach. Default \code{1} — two points within 1 m on the same
 bcfishpass convention; prevents near-coincident gradient barriers
 (different gradient classes at the same vertex) from cancelling each
 other out. At \code{0}, rows at one position (one \code{blue_line_key} and one
-\code{downstream_route_measure}) are not compared with each other, so all of
-them are kept, whatever their codes. A tolerance too small to move the
-measure it is added to (1e-12 at 1,000,000 m) acts as \code{0} inside the
-database function and gets none of this, so pass \code{0} itself.}
+\code{downstream_route_measure}) are not compared with each other, so none of
+them removes another, whatever their codes. A barrier downstream of them
+still removes them. A tolerance too small to move the measure it is added
+to (1e-12 at 1,000,000 m) acts as \code{0} inside the database function and
+gets none of this, so pass \code{0} itself.}
 
 \item{overwrite}{Logical. If \code{TRUE} (default), drop \code{to} before
 creating.}
