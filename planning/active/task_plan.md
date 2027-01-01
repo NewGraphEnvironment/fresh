@@ -2,14 +2,11 @@
 
 When a cluster starts within `confluence_m` (10 m) of its line's mouth, the upstream check also tries the parent stream, `subpath(cm.wscode_ltree, 0, -1)` (`.frs_cluster_up_pred()` in `R/frs_cluster.R`). A code of one label, such as `100`, has no parent: `subpath()` returns the empty code, and every code lies under it. `FWA_Upstream()` then returns TRUE for any segment that has a local code, on any river whose code sorts above. So a rearing cluster at the mouth of a line on a top-level river can be kept by spawning on another river in the same table.
 
-## Open decisions
-
-1. **Should fresh stop crediting young-fish (rearing) habitat near the mouth of a big river, such as the Fraser, because of spawning on a different river?** In the one finished Lower Fraser run read for the issue, nothing depended on this.
-   - (a) Recommended: stop. A few stretches could lose their rearing mark in future runs, and fresh could differ there from bcfishpass. No existing map or table changes until link takes the new version and is run again. It can be undone by restoring the rule and running again.
-   - (b) leave it. No map changes, now or later, fresh keeps matching bcfishpass here, and the help page says it can happen. It can be changed later.
-   If not answered: the build stops it, as (a).
-
 ## Decided at the gate
+
+**The owner's answer, 2027-01-01** (issue body, "Answered at the plan gate, 2027-01-01"):
+
+1. Should fresh stop crediting young-fish (rearing) habitat near the mouth of a big river because of spawning on a different river? **(a) stop.** A few stretches could lose their rearing mark in future runs, and fresh could differ there from bcfishpass. No existing map or table changes until link takes the new version and is run again. It can be undone by restoring the rule and running again.
 
 Nobody approved this plan in the session that wrote it. These are mechanism, decided by the planning session on 2027-01-01:
 
@@ -26,17 +23,17 @@ Nobody approved this plan in the session that wrote it. These are mechanism, dec
 
 ## Phase 1: the guard and its tests (answer (a))
 
-- [ ] Read the owner's answer first: the last dated `### Answered at the plan gate` in the issue body. Record it under "Decided at the gate" and take the question out of "Open decisions". With no answer there, ask; where nobody can be asked, take the `If not answered` line and say so in the PR body. On (b), skip to "If the rule is kept" and do none of phases 1 to 4.
-- [ ] Tests first, on the synthetic fixture (`.bkt_seg()`), each in both directions (`direction` looped over `"upstream"` and `"both"`), and seen to fail on today's statement where marked. Clusters are on `blk = 1L`; every spawning row is at 0 m on a line of its own, `blk = 2L, y = 5000`. On the cluster's own line the downstream trace of `"both"` would find it by measure alone, whatever its code.
+- [x] Read the owner's answer first: the last dated `### Answered at the plan gate` in the issue body. Record it under "Decided at the gate" and take the question out of "Open decisions". With no answer there, ask; where nobody can be asked, take the `If not answered` line and say so in the PR body. On (b), skip to "If the rule is kept" and do none of phases 1 to 4.
+- [x] Tests first, on the synthetic fixture (`.bkt_seg()`), each in both directions (`direction` looped over `"upstream"` and `"both"`), and seen to fail on today's statement where marked. Clusters are on `blk = 1L`; every spawning row is at 0 m on a line of its own, `blk = 2L, y = 5000`. On the cluster's own line the downstream trace of `"both"` would find it by measure alone, whatever its code.
   In `tests/testthat/test-frs_connectivity_wsg.R`, calling `frs_cluster()` directly (`.clb_run()` only runs `"both"`):
   - a cluster on `100` from 0 m, the only spawning on `900.100000`: removed (fails today);
   - a cluster on `100` from 0 m, spawning on its tributary `100.500000`: kept;
   - a cluster on `100.300000` from 0 m, spawning on `100.500000`: kept, and the same cluster from 1,000 m: removed, which shows that only the parent step finds it.
   In `tests/testthat/test-frs_cluster.R`, beside the other `connect_extra` tests, because `.ce_extra()` and `.ce_cluster()` live in that file and no other can see them:
   - a cluster on `100` from 0 m, the only known spawning on `900.100000`, given through `connect_extra`: removed (fails today).
-- [ ] Add the line to `.frs_cluster_up_pred()`; correct its roxygen and that of `.frs_cluster_upstream()`.
-- [ ] `test-frs_cluster.R`, "upstream SQL includes FWA_Upstream and confluence check": also expect the `nlevel` line, with `fixed = TRUE` (it holds parentheses).
-- [ ] Prove the tests: take the line out, see the marked tests fail; replace `> 1` by `> 2`, see the `100.300000` test fail; put it back.
+- [x] Add the line to `.frs_cluster_up_pred()`; correct its roxygen and that of `.frs_cluster_upstream()`.
+- [x] `test-frs_cluster.R`, "upstream SQL includes FWA_Upstream and confluence check": also expect the `nlevel` line, with `fixed = TRUE` (it holds parentheses).
+- [x] Prove the tests: take the line out, see the marked tests fail; replace `> 1` by `> 2`, see the `100.300000` test fail; put it back.
 - [ ] Run the whole of `test-frs_cluster.R`, `test-frs_connectivity_wsg.R`, `test-frs_habitat_connect.R` and `test-frs_bucket_connected.R`, one process each, side by side.
 
 ## Phase 2: the frozen statements (its own commit, straight after phase 1)
