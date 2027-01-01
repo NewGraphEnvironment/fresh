@@ -72,10 +72,11 @@ cluster's most-downstream point is within this distance of a
 confluence, the upstream check also considers the parent stream. It does
 so only where the watershed code has more than one label: a code of one
 label, such as \code{100}, has no parent, so a cluster there is never kept by
-\code{label_connect} on another river. A coastal river has a code of two
-labels, such as \code{920.388982}, and the first is a stretch of coast, not a
-stream. There the check can still count \code{label_connect} on another river
-of that coast (fresh#438). Default \code{10}.}
+\code{label_connect} on another river. On a longer code, whether any stream
+carries the parent code is not checked. Where none does, as with the \code{920}
+of \code{920.388982}, a stretch of coast, the check can still count
+\code{label_connect} on another river under that code (fresh#438). Default
+\code{10}.}
 
 \item{connect_extra}{Character or \code{NULL}. Schema-qualified table of
 segments that count as \code{label_connect} TRUE for the cluster checks

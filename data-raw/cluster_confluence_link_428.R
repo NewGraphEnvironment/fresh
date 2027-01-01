@@ -29,7 +29,7 @@
 # one-label code at a mouth, for stream lines of two rivers within 1 m of each
 # other, the distance frs_cluster() joins segments at. There one cluster could
 # touch both, and only its lowest segment is tested. Two rivers are two first
-# labels, so coastal rivers of one prefix read as one (fresh#438 has those).
+# labels, so two rivers of one coast prefix read as one (fresh#438 is theirs).
 # Writes rivers.csv, with the pairs on one first label beside them, which shows
 # that the search finds pairs, and rivers_pairs.csv, each pair of two rivers with
 # how many segments the group has of each.

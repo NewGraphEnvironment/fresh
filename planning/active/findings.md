@@ -28,6 +28,7 @@
 
 - On a scratch database, `FWA_Upstream('900', '900.100000', '900.200000', '900.200000')` is TRUE, so with the guard a cluster on `900.100000` from 0 m is still kept by spawning on `900.200000`. The first label there is a stretch of coast (GeoBC 2010, section 2.5.1.2).
 - 37 watershed groups have their outlet at 0 m on a two-label 9xx code (`inst/extdata/wsg_outlet.csv`: 900 7, 910 12, 920 9, 930 7, 940 1, 950 1). Filed as #438; how many clusters it reaches is not measured.
+- Counted on the local fwapg the same day, placeholders left out: 32,893 segments (25,990 watershed codes) have a code of two labels or more, start within 10 m of a mouth, and have a parent code no segment carries. 31,420 of them are on codes that start with 9: 20,369 with two labels and 11,051 with three (the islands). The other 1,473 are on 100, 200, 300, 600 and 800.
 
 ## Issue context
 

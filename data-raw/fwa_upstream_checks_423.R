@@ -8,7 +8,7 @@
 #   confluence  the statement .frs_cluster_up_pred() writes, evaluated on
 #               made-up clusters and spawning rows; since #428 it tries the
 #               parent stream only where the watershed code has more than one
-#               label, which a coastal river's has (#438)
+#               label, whether or not any stream carries the parent code (#438)
 #   counts      on the whole network: one-label watershed codes near a mouth,
 #               what sorts above them, and the placeholder and missing codes
 #

@@ -716,7 +716,7 @@ test_that("without linear_feature_id, another group's rearing lends no origin", 
 # `subpath(wscode, 0, -1)`. A one-label wscode has no parent: that is the empty
 # ltree, every ltree is its descendant, and the step then found spawning on any
 # river whose code sorts above. It is tried only on a code of two labels or more
-# (a coastal river's two-label code is fresh#438).
+# (one whose parent code no stream carries is fresh#438).
 #
 # Each spawning row sits on a blue line of its own: on the cluster's own line
 # the downstream half of "both" would find it by measure, whatever its code.
