@@ -92,6 +92,8 @@ for (x in list(c("tatr","st",360827040),c("mmus","gr",359442812))) {
 }
 dbDisconnect(con)
 
+# "none below" here reads one line by the measures alone, and asks the function between lines only
+# (review round 4); the sections above ask it on one line too, and the table's counts are the same.
 # Added by review round 2: each line of the section above with everything under it, as ATNA and ELKR are
 # run; then that and a second rule, a barrier kept unless a KEPT one is below it, the measure deciding on
 # one line. Where every row left has another one left below it (a ring), the third form keeps the first of
@@ -107,7 +109,7 @@ rules <- function(lab, src) {
   # every pair (lo is below hi), by the function and with the measure deciding on one line
   p <- q("select b.id lo,a.id hi,",line," m, (b.blue_line_key=a.blue_line_key) same, b.downstream_route_measure<=a.downstream_route_measure+1 le from r a join r b on a.id<>b.id and ",up("b","a"))
   x <- q("select id,blue_line_key k,downstream_route_measure d from r order by id"); n <- nrow(x)
-  none <- function(keep) sum(!vapply(x$id, function(i) i %in% keep || any(p$lo[p$hi==i] %in% keep) || any(x$k[match(keep,x$id)]==x$k[i] & x$d[match(keep,x$id)]<=x$d[i]+1), logical(1)))
+  none <- function(keep) sum(!vapply(x$id, function(i) i %in% keep || any(p$lo[p$hi==i & !p$same] %in% keep) || any(x$k[match(keep,x$id)]==x$k[i] & x$d[match(keep,x$id)]<=x$d[i]+1), logical(1)))
   k1 <- setdiff(x$id,p$hi); pm <- p[p$m,]; k2 <- setdiff(x$id,pm$hi)
   keep <- integer(); left <- x$id; rings <- 0L
   repeat { left <- setdiff(left,c(keep,pm$hi[pm$lo %in% keep])); new <- setdiff(left,pm$hi[pm$lo %in% left]); if (!length(left)) break; if (!length(new)) { new <- left[1]; rings <- rings+1L }; keep <- c(keep,new) }

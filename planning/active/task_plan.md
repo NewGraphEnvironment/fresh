@@ -71,7 +71,7 @@ The research check flags two files, both for age alone:
 
 Two, each after a search for one already open. The pass does not place them. Titles and bodies:
 
-**First, a defect found by this plan's review, at the default tolerance** (corrected by rounds 1 to 3 of the build's review, which found the cause, the reach and the remedy wrong or short; the text filed first is in this file's history):
+**First, a defect found by this plan's review, at the default tolerance** (corrected by rounds 1 to 4 of the build's review, which found the cause, the reach and the remedy wrong or short; the text filed first is in this file's history):
 
 > **frs_barriers_minimal() can delete every barrier on a line whose local codes do not rise going upstream**
 >
@@ -97,7 +97,7 @@ Two, each after a search for one already open. The pass does not place them. Tit
 > | ATNA chinook, `910.275583.999439.282241` | 808 | 807 | 764 | 0 |
 > | ELKR westslope cutthroat, `300.625474.584724.668704` | 40 | 9 | 0 | 0 |
 >
-> "At or below" asks `FWA_Upstream()` itself, or a kept barrier on the same line no more than 1 m above. The codes of the TATR and MMUS barriers are ordinary; 4 of the ATNA and 3 of the ELKR ones have a local code that is not under the watershed code. link's stored reduced tables show the loss: none of the 16 barriers on TATR's line `360827040`, or the 13 on MMUS's line `359442812`, has a kept one at or below it there.
+> "At or below" means, here and in the tasks: on one line, by the measures alone (the same measure, a lower one, or no more than 1 m above); between two lines, what `FWA_Upstream()` answers. Asked of the function on one line too, a barrier at 500 m would count as below one at 100 m wherever the local code falls, and a wrong fix would pass. The codes of the TATR and MMUS barriers are ordinary; 4 of the ATNA and 3 of the ELKR ones have a local code that is not under the watershed code. link's stored reduced tables show the loss: none of the 16 barriers on TATR's line `360827040`, or the 13 on MMUS's line `359442812`, has a kept one at or below it there.
 >
 > Barriers were read, not access: link cuts its network at the reduced table, and what a missing cut does to the access of a segment was not traced.
 >
@@ -105,7 +105,7 @@ Two, each after a search for one already open. The pass does not place them. Tit
 >
 > - [ ] Measure first: the groups and species whose reduced table loses a barrier this way, and what it changes in access and habitat. Find them by comparing each raw table with its reduced one, not by looking for odd codes.
 > - [ ] What must hold, whatever the codes: every barrier of the input is kept, or has a kept one at or below it. Three steps together give that on every set tried: between two barriers on one line the measure decides; a barrier goes only where a **kept** one is below it; and where every barrier left has another one left below it, one of them is kept and the pass goes on. The first alone leaves tributaries with none (the table). The third is for a ring across two lines, the third and fifth of the tests below: none of the four sets in the table has one, but 293 places on the network, on 197 lines, have the codes for it.
-> - [ ] Tests at 1 m, written as watershed code / local code. Each keeps nothing today, and each is held to the rule above, with the barrier named here kept:
+> - [ ] Tests at 1 m, written as watershed code / local code. Each keeps nothing today. Run each with its rows in both orders, and hold it to the rule above, with the barrier named here kept:
 >   - one line, `100` / `100.3` at 100 m and `100` / `100.2` at 500 m: the first;
 >   - that pair, and `100.3` / `100.3` at 0 m on another line: the first and the one on the other line;
 >   - that pair, and `100` / `100.25` on another line: no one barrier is named;
@@ -113,7 +113,7 @@ Two, each after a search for one already open. The pass does not place them. Tit
 >   - `100.5` / `100.2` on each of two lines: no one barrier is named.
 > - [ ] link's outputs compared before and after on TATR or MMUS and on ATNA: every barrier of a raw table is kept or has a kept one at or below it, and each changed flag is explained by a barrier that came back.
 >
-> NewGraphEnvironment/fwapg#3 is the first of the two tests above met on one segment, and proposes to correct that segment's code. Correcting single codes does not replace this: 1,528 of the lines hold only ordinary ones.
+> NewGraphEnvironment/fwapg#3 is the first of the two tests above met on one segment, and proposes to correct that segment's code. It is one of the 3,681 pairs counted above.
 >
 > This is not #432, which is two rows at one position at a tolerance of 0. Found by the backlog sweep #434.
 
