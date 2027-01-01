@@ -35,9 +35,7 @@
 #' @param to Character. Destination table for minimal barriers.
 #'   Default `<schema>.barriers_minimal`, where the schema is `getOption("fresh.schema_working", "working")`.
 #' @param tolerance Numeric. Tolerance in metres when comparing positions
-#'   on the same reach. Default `1` — two points within 1 m on the same
-#'   `blue_line_key`, with the same codes, are treated as coincident and neither
-#'   removes the other. Matches
+#'   on the same reach. Default `1`. Matches
 #'   bcfishpass convention; prevents near-coincident gradient barriers
 #'   (different gradient classes at the same vertex) from cancelling each
 #'   other out.

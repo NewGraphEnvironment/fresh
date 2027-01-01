@@ -27,9 +27,7 @@ columns via \code{\link[=frs_col_join]{frs_col_join()}} if needed.}
 Default \verb{<schema>.barriers_minimal}, where the schema is \code{getOption("fresh.schema_working", "working")}.}
 
 \item{tolerance}{Numeric. Tolerance in metres when comparing positions
-on the same reach. Default \code{1} — two points within 1 m on the same
-\code{blue_line_key}, with the same codes, are treated as coincident and neither
-removes the other. Matches
+on the same reach. Default \code{1}. Matches
 bcfishpass convention; prevents near-coincident gradient barriers
 (different gradient classes at the same vertex) from cancelling each
 other out.}

@@ -77,7 +77,7 @@ Script `data-raw/barriers_minimal_435.R`, logs `data-raw/logs/barriers_minimal_4
 ## Phase 2, 2027-01-01
 
 - **The new function against a second version in R:** 480 random sets at tolerances 0, 1 and 5, 180 with a ring: same rows kept in every one, and everything the plain rule keeps (at 1 and 5 m) is kept. (Taken again after review round 1; before it, 360 sets.)
-- **Time, old, new, new, old, on the three largest raw sets of the province** (the three sets ran side by side, on a busy machine): KOTL kokanee, 84,259 rows, 5.7 / 6.4 / 8.5 / 5.8 s; SETN kokanee, 139,917 rows, 12.3 / 11.4 / 12.5 / 11.5 s; TOAD grayling, 102,193 rows, 11.2 / 12.8 / 10.6 / 11.0 s. No row the old one keeps is missing from the new. The indexes of `to` are now made after the reduction, on the rows that stay, which pays for the second pass.
+- **Time, old, new, new, old, on the largest raw set of each of the three groups with the largest ones** (the three ran side by side, on a busy machine): KOTL kokanee, 84,259 rows, 5.7 / 6.4 / 8.5 / 5.8 s; SETN kokanee, 139,917 rows, 12.3 / 11.4 / 12.5 / 11.5 s; TOAD grayling, 102,193 rows, 11.2 / 12.8 / 10.6 / 11.0 s. No row the old one keeps is missing from the new. The indexes of `to` are now made after the reduction, on the rows that stay, which pays for the second pass.
 - **Builds with one step left out, and the tests that fail:**
 
 | left out | fails |
@@ -102,3 +102,5 @@ link v0.129.3, `default`, on fresh main and on the branch, each build in schemas
 | GLAR | chinook 168 / 0, grayling 168 / 0 | 1 by 2 | both species lose 1.124 km of access; no habitat |
 
 Each change is the one Phase 1 gave, at a barrier that came back. Every barrier kept before is kept after, in every set. Review round 1 changed the function after these builds (ties in a ring); run again on every raw set of the builds it gives the same reduced tables.
+
+**Cut from the help in review round 2:** the `tolerance` argument said that two points within 1 m on one line are both kept. It was reworded once in round 1 and was still false where a local code sorts below its own watershed code, or where two codes differ. The measures alone never remove a point within the tolerance; the codes can. The sentence is gone rather than worded a third time.
