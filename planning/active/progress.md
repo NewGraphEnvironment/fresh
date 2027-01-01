@@ -153,3 +153,15 @@ The issue's test file, 15 blocks and 26 expectations, each variant in its own co
 | `blue_line_key` dropped | 2: the pinned clause, the tributary case |
 | the two codes added | 2: the pinned clause, the two-local-codes case |
 | `NOT (...)` for `(...) IS NOT TRUE` | 1: the pinned clause |
+
+## 2027-01-01: both suites, and the check for the #435 fix
+
+- link's suite at `2788cad4` with `link_tests.R` `run` and `compare`, fresh `79b7144` against
+  `1e387f2f`, one side at a time: 2,011 tests, none failing and 11 skipped on both sides; no
+  regression. The commits since `1e387f2f` change `planning/` only.
+- fresh's whole suite on the local fwapg: `main` 1,036 tests and the branch 1,043, none
+  failing or erroring, the same 7 skipped on both. The 7 extra tests are the issue's own.
+- At 21:38 UTC `origin/main` was still `79b7144`, so the #435 fix has not landed and this
+  branch goes ahead as planned. It is on its own branch and replaces the `DELETE`; whoever
+  merges it drops the clause and the test pinning the old statement, and keeps the live tests
+  and the help sentence.

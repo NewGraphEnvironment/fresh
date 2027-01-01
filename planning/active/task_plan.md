@@ -92,24 +92,24 @@ server answered before creating a table.
 
 ## Phase 3: checks, then the PR
 
-- [ ] (database) link's suite at its `origin/main`, against fresh `origin/main` and against
+- [x] (database) link's suite at its `origin/main`, against fresh `origin/main` and against
       the branch, with `.github/scripts/link_tests.R` `run` and `compare`: two scratch
       clones of link set up as `.github/workflows/link-tests.yaml` does, each fresh in its
       own scratch library, on the local fwapg. link's live tests use schemas of fixed names,
       so read the errors before the counts: a collision with another run is not a failure of
       the branch. This is a regression check only, since none of link's tests reads the
       reduced table; the pinned text is the proof.
-- [ ] (database) fresh's whole suite on the local fwapg: no failure, and the skip count
+- [x] (database) fresh's whole suite on the local fwapg: no failure, and the skip count
       matches `origin/main`'s.
 - [x] `lintr` on the two changed files adds no lint against `origin/main`;
       `pkgdown::check_pkgdown()` passes.
-- [ ] Before the PR, fetch and check whether #435's fix is on `origin/main`; if so, follow
+- [x] Before the PR, fetch and check whether #435's fix is on `origin/main`; if so, follow
       "How this fits with #435". The PR body says it merges after #435's measuring is
       reported and before #435's fix, and carries `Bump: patch`.
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
