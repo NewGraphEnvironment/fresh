@@ -197,8 +197,8 @@ above it.
 
 Whether any stream carries the parent's code is not checked. Where none does, as
 with the `920` of `920.388982`, a stretch of coast, the second call counts spawning
-on another river under that code whose codes sort above the cluster's. #438 holds
-how many mouths that is, and whether to leave the step out there too.
+on another river under that code whose codes sort above the cluster's. #438 has
+the counts, and whether to leave the step out there too.
 
 Without the `nlevel` line a one-label code gives `a` = (empty, the cluster's
 watershed code). Everything is under an empty code, so what is left is the
