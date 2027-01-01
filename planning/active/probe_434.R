@@ -93,8 +93,9 @@ for (x in list(c("tatr","st",360827040),c("mmus","gr",359442812))) {
 dbDisconnect(con)
 
 # Added by review round 2: each line of the section above with everything under it, as ATNA and ELKR are
-# run; then the two rules together, a barrier kept unless a KEPT one is below it, the measure deciding on
-# one line. "left" counts rows that rule cannot place: each has another unplaced row below it.
+# run; then that and a second rule, a barrier kept unless a KEPT one is below it, the measure deciding on
+# one line. Where every row left has another one left below it (a ring), the third form keeps the first of
+# them and goes on (review round 3); "rings" counts how often. It ends with every row kept or above a kept one.
 library(DBI)
 con <- dbConnect(RPostgres::Postgres(), host="localhost", port=5432, dbname="fwapg", user="postgres", password="postgres", connect_timeout=8, bigint="integer")
 for (s in c("set client_min_messages=warning","set statement_timeout='60s'","set search_path=public,whse_basemapping")) invisible(dbExecute(con,s))
@@ -108,15 +109,21 @@ rules <- function(lab, src) {
   x <- q("select id,blue_line_key k,downstream_route_measure d from r order by id"); n <- nrow(x)
   none <- function(keep) sum(!vapply(x$id, function(i) i %in% keep || any(p$lo[p$hi==i] %in% keep) || any(x$k[match(keep,x$id)]==x$k[i] & x$d[match(keep,x$id)]<=x$d[i]+1), logical(1)))
   k1 <- setdiff(x$id,p$hi); pm <- p[p$m,]; k2 <- setdiff(x$id,pm$hi)
-  keep <- integer(); left <- x$id
-  repeat { left <- setdiff(left,c(keep,pm$hi[pm$lo %in% keep])); new <- setdiff(left,pm$hi[pm$lo %in% left]); if (!length(new)) break; keep <- c(keep,new) }
-  cat(sprintf("%-46s rows %3d | as is: kept %d, none below %d | measure decides: kept %d, none below %d | both rules: kept %d, none below %d, left %d\n",lab,n,length(k1),none(k1),length(k2),none(k2),length(keep),none(keep),length(left)))
+  keep <- integer(); left <- x$id; rings <- 0L
+  repeat { left <- setdiff(left,c(keep,pm$hi[pm$lo %in% keep])); new <- setdiff(left,pm$hi[pm$lo %in% left]); if (!length(left)) break; if (!length(new)) { new <- left[1]; rings <- rings+1L }; keep <- c(keep,new) }
+  cat(sprintf("%-46s rows %3d | as is: kept %d, none below %d | measure decides: kept %d, none below %d | both rules: kept %d, none below %d, rings %d\n",lab,n,length(k1),none(k1),length(k2),none(k2),length(keep),none(keep),rings))
 }
 v <- function(...) paste0("select * from (values ",paste(c(...),collapse=","),") v(blue_line_key,downstream_route_measure,wscode_ltree,localcode_ltree)")
 L <- function(b,m,w,l) sprintf("(%d,%s::float8,'%s'::ltree,'%s'::ltree)",b,m,w,l)
 rules("made-up: falling pair, and 100.3 at 0 m",v(L(1,100,"100","100.3"),L(1,500,"100","100.2"),L(2,0,"100.3","100.3")))
+rules("made-up: falling pair, and a side channel",v(L(1,100,"100","100.3"),L(1,500,"100","100.2"),L(2,0,"100","100.25")))
+rules("made-up: 100.5 / 100.2 on each of two lines",v(L(1,100,"100.5","100.2"),L(2,100,"100.5","100.2")))
+rules("made-up: 100.5 / 100.2 twice on one line",v(L(1,100,"100.5","100.2"),L(1,500,"100.5","100.2")))
 for (x in list(c("working_tatr.barriers_st","990.295215.297059.168420"),c("working_mmus.barriers_gr","200.692231.350733.577347.402991.245140.841879"),c("working_atna.barriers_ch","910.275583.999439.282241"),c("working_elkr.barriers_wct","300.625474.584724.668704"))) {
   rules(x[1],sprintf("select blue_line_key,downstream_route_measure,wscode_ltree,localcode_ltree from %s where wscode_ltree <@ '%s'",x[1],x[2]))
   print(q(sprintf("select count(*) filter (where '%1$s'::ltree <@ wscode_ltree and wscode_ltree<>'%1$s') on_rivers_it_drains_to, count(*) filter (where wscode_ltree <@ '%1$s' and not localcode_ltree<@wscode_ltree) odd from %2$s",x[2],x[1])))
 }
+cat("places on the network with the codes of such a ring: a falling pair, and another line of the same watershed code between the two\n")
+invisible(dbExecute(con,"create temp table fall as select * from (select blue_line_key k,watershed_group_code g,wscode_ltree w,localcode_ltree l,downstream_route_measure lo,lead(downstream_route_measure) over x hi,lead(wscode_ltree) over x w2,lead(localcode_ltree) over x l2 from fwa_stream_networks_sp where localcode_ltree is not null window x as (partition by blue_line_key order by downstream_route_measure,linear_feature_id)) c where hi>lo and w=w2 and l>l2 and w2<>l2")); invisible(dbExecute(con,"analyze fall"))
+print(q("select count(*) n,count(distinct k) lines,count(distinct g) groups from fall f where exists (select 1 from fwa_stream_networks_sp o where o.wscode_ltree=f.w and o.blue_line_key<>f.k and o.localcode_ltree>f.l2 and o.localcode_ltree<f.l)"))
 dbDisconnect(con)

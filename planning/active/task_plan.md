@@ -13,7 +13,7 @@ No plan gate in this pane: a coordinator dispatched this park, and the coordinat
 - **#428 and #432 become a move each, and each is its own umbrella.** They share no file. #428 needs an answer before it is built and #432 does not, so one move would hold the small fix back for it. The two other open moves both wait on something outside this repo and take no fold that could start now.
 - **#432 is settled as a third form, neither of the two its body names:** at a tolerance of 0, rows at one position all stay. The help already says that of coincident points at the default. Keeping one row would drop the others silently, and rows at one vertex can carry different gradient classes.
 - **#428's question stays a gate of its own plan:** guard the step, or keep the rule fresh follows for parity with bcfishpass. This pass recommends the guard and decides nothing.
-- **The defect the Plan review found is filed as its own issue, and not added to #432.** `frs_barriers_minimal()` can also lose barriers at its default tolerance, on lines with out-of-step codes. It needs measuring and a design, and reaches link's runs; #432 is small and reaches none.
+- **The defect the Plan review found is filed as its own issue, and not added to #432.** `frs_barriers_minimal()` can also lose barriers at its default tolerance, on lines whose local codes do not rise going upstream and on the tributaries above them. It needs measuring and a design, and reaches link's runs; #432 is small and reaches none.
 - **One research file is flagged for age alone,** so the build files an issue to re-verify it. The next pass places both new issues.
 - **The Plan review ran before this baseline,** in two halves: no blocker, 21 findings, 19 folded in, 1 folded in part, 1 settled another way (`review-plan.md`).
 - **No closure, and no change to moves 13 and 22, their batches, or any track.**
@@ -71,7 +71,7 @@ The research check flags two files, both for age alone:
 
 Two, each after a search for one already open. The pass does not place them. Titles and bodies:
 
-**First, a defect found by this plan's review, at the default tolerance** (corrected by rounds 1 and 2 of the build's review, which found the cause, the reach and the remedy wrong or short; the text filed first is in this file's history):
+**First, a defect found by this plan's review, at the default tolerance** (corrected by rounds 1 to 3 of the build's review, which found the cause, the reach and the remedy wrong or short; the text filed first is in this file's history):
 
 > **frs_barriers_minimal() can delete every barrier on a line whose local codes do not rise going upstream**
 >
@@ -104,9 +104,16 @@ Two, each after a search for one already open. The pass does not place them. Tit
 > ## Proposed
 >
 > - [ ] Measure first: the groups and species whose reduced table loses a barrier this way, and what it changes in access and habitat. Find them by comparing each raw table with its reduced one, not by looking for odd codes.
-> - [ ] Two rules, and both are needed. Between two barriers on one line, the measure decides. And a barrier goes only where a **kept** one is below it. The first alone leaves tributaries with none (the fourth column). The second alone cannot choose between two barriers that each count as below the other.
-> - [ ] Tests at 1 m, each of which keeps nothing today: `100` / `100.3` at 100 m and `100` / `100.2` at 500 m on one line, where the first stays; `100.5` / `100.2` at 100 m and at 500 m on one line, where the first stays; and the first pair with a barrier `100.3` / `100.3` at 0 m on another line, where the first and that one stay.
-> - [ ] link's outputs compared before and after on TATR or MMUS and on ATNA: no barrier of a raw table is without a kept one at or below it, and each changed flag is explained by a barrier that came back.
+> - [ ] What must hold, whatever the codes: every barrier of the input is kept, or has a kept one at or below it. Three steps together give that on every set tried: between two barriers on one line the measure decides; a barrier goes only where a **kept** one is below it; and where every barrier left has another one left below it, one of them is kept and the pass goes on. The first alone leaves tributaries with none (the table). The third is for a ring across two lines, the third and fifth of the tests below: none of the four sets in the table has one, but 293 places on the network, on 197 lines, have the codes for it.
+> - [ ] Tests at 1 m, written as watershed code / local code. Each keeps nothing today, and each is held to the rule above, with the barrier named here kept:
+>   - one line, `100` / `100.3` at 100 m and `100` / `100.2` at 500 m: the first;
+>   - that pair, and `100.3` / `100.3` at 0 m on another line: the first and the one on the other line;
+>   - that pair, and `100` / `100.25` on another line: no one barrier is named;
+>   - one line, `100.5` / `100.2` at 100 m and at 500 m: the first;
+>   - `100.5` / `100.2` on each of two lines: no one barrier is named.
+> - [ ] link's outputs compared before and after on TATR or MMUS and on ATNA: every barrier of a raw table is kept or has a kept one at or below it, and each changed flag is explained by a barrier that came back.
+>
+> NewGraphEnvironment/fwapg#3 is the first of the two tests above met on one segment, and proposes to correct that segment's code. Correcting single codes does not replace this: 1,528 of the lines hold only ordinary ones.
 >
 > This is not #432, which is two rows at one position at a tolerance of 0. Found by the backlog sweep #434.
 
@@ -146,7 +153,7 @@ Step 7's block finds nothing to write in #428 and #432, since a one-issue move i
   >
   > - The first task is settled as a third form: at 0, rows at one position are not compared with each other, so all of them stay. A tie-break would drop all but one, and rows at one vertex can carry different gradient classes. The help already says coincident points are both kept at the default.
   > - Three identical rows all go today, and so does a barrier above them, which leaves nothing on that line.
-  > - The statement for any tolerance above 0 keeps its text. In every statement the new test would also change an answer at 1 m, for two rows at one position with different local codes.
+  > - The statement for any tolerance above 0 keeps its text. In every statement the new test would also change an answer at 1 m, for two rows at one position with two different local codes, neither of them the watershed code.
   > - Barriers at different positions that delete each other, at the default too, are #<new>, not this issue.
   > - This goes before #167 tags the same test file.
 
@@ -156,7 +163,7 @@ Step 7's block finds nothing to write in #428 and #432, since a one-issue move i
   >
   > This is move 25 of `planning/backlog.md`. The body above stays the plan's source; batch 31 there adds what this pass ran and the files it touches. Its gate is the first task above.
   >
-  > - With the guard, the first row of the table reads "removed", and spawning on the cluster's own tributaries still counts, from a one-label code and from a longer one.
+  > - With the guard, the first row of the table reads "removed", and two other answers stay TRUE: spawning on `100.5` for a cluster on `100` (its own tributary), and for one on `100.3` at its mouth (a tributary of the river it joins, which only this step finds).
   > - `data-raw/fwa_upstream_checks_423.R` evaluates the same statement and stops when a row differs from the value it expects. Three rows of its `confluence` section change with the guard.
   > - The LFRA run is made on link's `default` and `bcfishpass` bundles.
   > - This goes before #265 changes the downstream walks, and before #167 tags the same test files.
