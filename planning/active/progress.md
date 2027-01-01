@@ -92,3 +92,11 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1: tests, and the tie to #435
+
+- Nothing had moved on `origin/main` since the park, so the plan stands.
+- #432 and #435 bodies each carry the order line under "Decisions".
+- Mocked tests: the statement above 0 passes on today's code at 1, 5 and 0.001; the clause at
+  0 fails on it, as it should.
+- Live tests written. Seeing them fail on today's code waits on the database.

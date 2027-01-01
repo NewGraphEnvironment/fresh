@@ -55,13 +55,13 @@ server answered before creating a table.
 
 ## Phase 1: tests, and the tie to #435
 
-- [ ] Re-read #432 and #435, then add one line to both bodies under their decisions: the
+- [x] Re-read #432 and #435, then add one line to both bodies under their decisions: the
       order above, and that the second to merge keeps all rows at one position at
       tolerance 0. Edit the bodies; add no comment.
-- [ ] Mocked tests in `tests/testthat/test-frs_barriers_minimal.R`: `expect_identical()` on
+- [x] Mocked tests in `tests/testthat/test-frs_barriers_minimal.R`: `expect_identical()` on
       the whole `DELETE` at tolerance 1, 5 and 0.001, the text taken from today's code (they
       pass today); and the exact clause at 0.
-- [ ] Live tests at `tolerance = 0` in the same file, each on a per-run table
+- [x] Live tests at `tolerance = 0` in the same file, each on a per-run table
       (`frs_test_tbl()`, `to =` passed by name), connected with `frs_db_conn()`, with literal
       codes, so no FWA rows are read. Rows as (blue line, measure, watershed code, local
       code), the pair being two of (1, 1000, `100`, `100`):
