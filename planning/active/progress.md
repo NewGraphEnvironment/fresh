@@ -96,3 +96,15 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2027-01-01, build
+
+- Resumed: nothing had moved on main since the park. The owner's answer is (a); recorded in `task_plan.md`.
+- The province-wide build of link's `default` bundle still held the local fwapg (18:43 UTC). Until it is done, the tests on made-up rows run in a scratch container of this session's own, which holds `FWA_Upstream()` and `FWA_Downstream()` as `data-raw/logs/fwa_upstream_423/` saved them and no stream rows. Tests that read real rows error there, on the branch as on `main`.
+- **Phase 1** (124bd17d). On the unguarded statement the two marked tests fail, in both directions, and so does the test of the statement's text. With the guard all pass. Changed to `> 2`, the `100.300000` test fails; to `> 0`, the two marked tests fail again.
+- **Phase 2.** `sql_baseline_323.rds` recorded again. Compared with the old record:
+
+  ```
+  cluster_upstream_lfid 1, cluster_both_lfid 1, cluster_upstream_nolfid 1, cluster_both_nolfid 1, run_connectivity 3, others 0: total 7
+  identical with the line removed: TRUE
+  ```

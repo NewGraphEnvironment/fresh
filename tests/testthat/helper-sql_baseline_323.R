@@ -1,7 +1,8 @@
 # Record every statement a fixed set of calls sends, for #323's baseline of
-# today's SQL. `data-raw/sql_baseline_323.R` runs this on unedited code and
-# writes `fixtures/sql_baseline_323.rds`; `test-sql_baseline_323.R` runs it on
-# the tree under test and compares. A change that should leave a default call's
+# today's SQL. `data-raw/sql_baseline_323.R` runs this and writes
+# `fixtures/sql_baseline_323.rds` (on code #323 had not edited, then again for
+# #428's one added line); `test-sql_baseline_323.R` runs it on the tree under
+# test and compares. A change that should leave a default call's
 # SQL alone is judged by that comparison.
 #
 # The statements are caught by a fake connection, not by mocking

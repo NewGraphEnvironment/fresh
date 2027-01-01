@@ -38,9 +38,9 @@ Nobody approved this plan in the session that wrote it. These are mechanism, dec
 
 ## Phase 2: the frozen statements (its own commit, straight after phase 1)
 
-- [ ] Record `tests/testthat/fixtures/sql_baseline_323.rds` again with `Rscript data-raw/sql_baseline_323.R`.
-- [ ] Show that the line is the only difference: removing it from the new record gives the old one, `identical()`, and it was added in exactly 7 places (1 each in `cluster_upstream_lfid`, `cluster_both_lfid`, `cluster_upstream_nolfid`, `cluster_both_nolfid`; 3 in `run_connectivity`). Put the output in `progress.md`.
-- [ ] Say why it changed in the headers of `data-raw/sql_baseline_323.R` (run line), `test-sql_baseline_323.R` (comment and test name, which say "before #323") and, where it says the same, `helper-sql_baseline_323.R`.
+- [x] Record `tests/testthat/fixtures/sql_baseline_323.rds` again with `Rscript data-raw/sql_baseline_323.R`.
+- [x] Show that the line is the only difference: removing it from the new record gives the old one, `identical()`, and it was added in exactly 7 places (1 each in `cluster_upstream_lfid`, `cluster_both_lfid`, `cluster_upstream_nolfid`, `cluster_both_nolfid`; 3 in `run_connectivity`). Put the output in `progress.md`.
+- [x] Say why it changed in the headers of `data-raw/sql_baseline_323.R` (run line), `test-sql_baseline_323.R` (comment and test name, which say "before #323") and, where it says the same, `helper-sql_baseline_323.R`.
 
 ## Phase 3: the texts and the evidence script
 
