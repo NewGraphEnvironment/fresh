@@ -26,9 +26,8 @@
 #
 # Two checks need no reduction of their own. `kept_uncut` counts barriers the old
 # statement keeps where frs_break_apply()'s rule would still cut the build: it is
-# 0 when the rebuilt set is the set link reduced. A kept barrier the rule skips,
-# within a rounded metre of a segment's end, is not counted there (`near` is). `scan` lists accessible segments with a barrier inside
-# them that are not among the missing cuts.
+# 0 when the rebuilt set is the set link reduced. `scan` lists accessible segments
+# with a barrier inside them that are not among the missing cuts.
 #
 # Usage (from the fresh repo root):
 #   Rscript data-raw/barriers_minimal_435.R [section ...] [--groups=TATR,ATNA]

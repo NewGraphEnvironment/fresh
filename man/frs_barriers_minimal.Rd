@@ -36,12 +36,9 @@ creating.}
 \code{conn} invisibly, for pipe chaining.
 }
 \description{
-Given a point table on an FWA stream network, remove any points that
-have another point from the same table downstream of them on the same
-upstream flow path. What is left is the points needed to define access
-blocking per reach. Where local codes rise going upstream it is the set
-bcfishpass's "non-minimal removal" step leaves; where they do not, it can
-hold more (below).
+Given a point table on an FWA stream network, remove the points that a
+point from the same table, downstream on the same flow path, makes redundant
+for access blocking.
 }
 \details{
 On a full watershed group this typically reduces ~27,000 raw gradient
@@ -55,11 +52,10 @@ What is downstream is what \code{FWA_Upstream()} answers, and between two points
 one \code{blue_line_key} that counts only where the downstream one has the lower
 measure.
 
-Where local codes do not rise going upstream, points can count as upstream of
-one another in a ring, on one line or across several. Where every point left
-has another one left below it, the first position by line, measure and codes
-is kept, with every point at it, and the pass goes on. So on such codes a
-point more than strictly needed can stay. The result does not depend on the
+Points on different lines can count as upstream of one another in a ring.
+Where every point left has another one left below it, the first position by
+line, measure and codes is kept, with every point at it, and the pass goes on.
+So a point more than strictly needed can stay. The result does not depend on the
 order of the rows in \code{from}.
 }
 \examples{
@@ -67,7 +63,7 @@ order of the rows in \code{from}.
 conn <- frs_db_conn()
 
 # Typical pipeline: detect gradient barriers, enrich with ltree cols,
-# then reduce to the minimal set for segmentation.
+# then reduce for segmentation.
 frs_break_find(conn,
   table     = "whse_basemapping.fwa_stream_networks_sp",
   to        = "working.barriers_raw",

@@ -38,8 +38,8 @@ No plan gate in this pane: a coordinator dispatched this park, and the coordinat
 - [x] Five more, at 1 m: on a set of ordinary rising codes the rows kept equal today's; two rows at one position with local codes `100.2` and `100.3` on `100` both stay; the ring of the third test beside a barrier on an unrelated river, where both the river's barrier and one of the ring are kept; a row with no local code ends kept or above a kept one; the output table has the columns of the input and no others
 - [x] `R/frs_barriers_minimal.R`: copy the input to `to` as now; take the rows' keys into a session temp table with a fixed order; then repeat until no row is left: keep the rows with no remaining row below them, or the first remaining row where every one has another below it, and drop the rows that have a kept one below them. Delete from `to` what was not kept, and drop the temp table on exit. "Below" is the function's answer, and on one line also a lower measure
 - [x] The loop ends only when no row is left: when the step that keeps free rows keeps none, the step for a ring runs, and when that keeps none either, it is done. It never ends because nothing was dropped. Both steps are read from the number of rows a statement reports, so the tests that use a stand-in connection still run; rewrite the one that pins the `DELETE`
-- [x] "Below" is asked with `EXISTS` / `NOT EXISTS`, never with `NOT` in front of the function, which gives NULL for a missing code
-- [x] Time old and new in turn, old, new, new, old, on the three largest raw sets of Phase 1. The new one takes no more than twice as long, or the plan of the slow step is read and fixed
+- [x] "Below" is asked with `EXISTS` / `NOT EXISTS`, never with `NOT` in front of the function, which can give NULL for a missing watershed code
+- [x] Time old and new in turn, old, new, new, old, on the largest raw set of each of three groups. The new one takes no more than twice as long, or the plan of the slow step is read and fixed
 - [x] Show the tests can fail: a build without the measure rule, one without the kept-only rule, one that drops a ring, and one that ends when nothing was dropped. Each must fail at least one named test, and the log says which. The first passes all five of the issue's tests when a ring keeps its lowest row, as this one does, so the test of two rows at one position has to catch it
 - [x] Help: what is kept, that the call needs a session that can create temp tables, and that the result is a superset of the plain rule on lines whose codes fall. `devtools::document()`, `lintr::lint_package()`, `devtools::test()`
 
@@ -49,7 +49,7 @@ No plan gate in this pane: a coordinator dispatched this park, and the coordinat
 - [ ] link's test suite on fresh `main` and on the branch, each from its own temporary library, one after the other, compared test by test. The shared library is not touched: link is far behind its release there, and runs may be using it
 - [x] TATR and ATNA, built with link's current release on fresh `main` and on the branch, into working and results schemas of their own. The results schemas are first given the `barriers` and `barrier_overrides` of the groups downstream, copied from the persisted build, or access there would read as if nothing blocked below. The stored working tables of those groups are copied first if they are still there, since the issue's counts rest on them
 - [x] Every barrier of each raw table is kept or has a kept one at or below it. Every barrier kept before is kept after. Each segment, access or habitat flag that differs is explained by a barrier that came back. The change in km is set beside what Phase 1 gave for the same group
-- [ ] Drop the schemas this phase made, by name
+- [x] Drop the schemas this phase made, by name
 
 ## Phase 4: Records
 

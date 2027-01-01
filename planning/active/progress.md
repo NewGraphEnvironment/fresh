@@ -103,7 +103,7 @@ mandate; the merge stays with me.
 - 20:24 UTC: link#502 said the `default` run had passed its checks and that this measuring goes first. Five groups timed, then all 241 in 20 minutes on 4 connections.
 - Reported in #435 and on link#502. Filed #439 and #440. Phase 1 done; Phase 2 starts.
 - Phase 2 done: the three steps are in `frs_barriers_minimal()`, ten new live tests, help.
-- Phase 3: link v0.129.3 installed beside fresh main and beside the branch, each in its own library. TATR and ATNA built on both, and UFRA (the one group where habitat changes) and GLAR (where access does) added, since in TATR and ATNA the missing cuts stand on segments that read blocked. Working schemas are this session's own (`w435_*`), so the stored `working_tatr` was not touched and needed no copy.
+- Phase 3: link v0.129.3 installed beside fresh main and beside the branch, each in its own library. TATR and ATNA built on both, and UFRA (the one group where Phase 1 found a habitat change) and GLAR (where access does) added, since in TATR and ATNA the missing cuts stand on segments that read blocked. Working schemas are this session's own (`w435_*`), so the stored `working_tatr` was not touched and needed no copy.
 - link's live suite waits its turn after #432 and #428 (link#502).
 - Phase 4's records written: `research/fwa_upstream_predicate.md`, its README row, `CLAUDE.md`.
 
@@ -116,3 +116,7 @@ mandate; the merge stays with me.
 - Owed after merge: the issue in link to move its fresh pin, naming groups and what moves.
 - `scripts/` holds the build, comparison, reference, broken-build and timing scripts.
 - 21:44 UTC: #432's pull request is open (fresh PR 441) and its last run of link's suite has ended; #428 is next on the suite, then this branch. Merging 441 is the owner's call.
+- Review round 3 (the enumeration, 133 sentences) found seven false sentences and no bug; fixed. Round 4 closes over the sentences round 3's fixes changed.
+- The whole suite again on the code as it stands, on a frozen copy, five parts side by side: 1,047 tests, 4,062 expectations, 0 failures, 7 skips.
+- The sixteen schemas of the test builds are dropped.
+- Review round 4 (66 entries) found seven more false sentences, three of them in round 3's rewording, and no bug. The sentences were cut, not reworded. Round 5 closes over what the cuts changed.
