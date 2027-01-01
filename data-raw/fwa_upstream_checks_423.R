@@ -1,5 +1,6 @@
-# Re-derive every truth table and count research/fwa_upstream_predicate.md gives
-# (#423).
+# Re-derive the truth tables and the network counts of
+# research/fwa_upstream_predicate.md (#423). Its counts on a link build and of
+# two rivers' lines come from data-raw/cluster_confluence_link_428.R.
 #
 #   body        the installed FWA_Upstream() and FWA_Downstream(), each arity,
 #               saved beside the logs
@@ -7,7 +8,7 @@
 #   confluence  the statement .frs_cluster_up_pred() writes, evaluated on
 #               made-up clusters and spawning rows; since #428 it tries the
 #               parent stream only where the watershed code has more than one
-#               label, which a river that runs into the sea has (#438)
+#               label, which a coastal river's has (#438)
 #   counts      on the whole network: one-label watershed codes near a mouth,
 #               what sorts above them, and the placeholder and missing codes
 #

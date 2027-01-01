@@ -1,8 +1,8 @@
-"watershed_group","segments","rivers","pairs_one_river","pairs_two_rivers","segments_smallest_river"
-"BARR",17033,2,24322,0,6907
-"CHWK",5736,2,8190,0,1
-"FRCN",20288,2,28978,0,1
-"INKR",39700,2,56581,0,243
-"KISP",24058,2,33294,0,1
-"LFRA",19520,3,27543,0,213
-"LSKE",32093,2,46100,2,1
+"watershed_group","segments","rivers","pairs_one_river","pairs_two_rivers"
+"BARR",17033,2,24322,0
+"CHWK",5736,2,8190,0
+"FRCN",20288,2,28978,0
+"INKR",39700,2,56581,0
+"KISP",24058,2,33294,0
+"LFRA",19520,3,27543,0
+"LSKE",32093,2,46100,2

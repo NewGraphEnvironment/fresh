@@ -50,7 +50,7 @@
 #'   confluence, the upstream check also considers the parent stream. It does
 #'   so only where the watershed code has more than one label: a code of one
 #'   label, such as `100`, has no parent, so a cluster there is never kept by
-#'   `label_connect` on another river. A river that runs into the sea has two
+#'   `label_connect` on another river. A coastal river has a code of two
 #'   labels, such as `920.388982`, and the first is a stretch of coast, not a
 #'   stream. There the check can still count `label_connect` on another river
 #'   of that coast (fresh#438). Default `10`.

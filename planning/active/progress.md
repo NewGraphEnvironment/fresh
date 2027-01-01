@@ -117,5 +117,5 @@ mandate; the merge stays with me.
 - **Phase 1, the four test files on the local fwapg:** 66 tests, 193 expectations, none failing, none skipped.
 - **Phase 3:** `confluence.tsv` written from the local fwapg, 10 rows, none differing.
 - **Phase 4, LFRA:** on both bundles no row in one copy alone and no flag changed. At a mouth on a one-label code: 4 clusters each for BT, CH, CO and ST, none for SK (and KO on `default`). The parent step answers TRUE for all of them today and none rests on it alone. The step takes away 772 `rearing` flags on `default` and 753 on `bcfishpass` with either fresh, so the copies compared are ones it worked on. The builds took 8.8 and 8.2 minutes.
-- **Phase 4, two rivers within 1 m:** none in BARR, CHWK, FRCN, INKR, KISP and LFRA; 2 pairs in LSKE, at one place: a 29 m connector on `910.784071`, the group's only segment of a river other than the Skeena, meets a side stream of the Skeena.
+- **Phase 4, two rivers within 1 m:** none in BARR, CHWK, FRCN, INKR, KISP and LFRA; 2 pairs in LSKE, at one place: a connector on `910.784071`, the group's only segment of that river, meets a side stream of the Skeena.
 - **Phase 5, the full suite on the local fwapg:** 1,040 tests, 4,026 expectations, none failing. 7 skip: 5 need fwapg fixes this database lacks, or a trial of them, and 2 need the `bcfishpass` schema.

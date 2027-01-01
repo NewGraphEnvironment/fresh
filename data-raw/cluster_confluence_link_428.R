@@ -31,8 +31,8 @@
 # touch both, and only its lowest segment is tested. Two rivers are two first
 # labels, so coastal rivers of one prefix read as one (fresh#438 has those).
 # Writes rivers.csv, with the pairs on one first label beside them, which shows
-# that the search finds pairs, and how many segments the group's smallest river
-# has, which bounds the spawning such a place could hold.
+# that the search finds pairs, and rivers_pairs.csv, each pair of two rivers with
+# how many segments the group has of each.
 #
 # Connects through PG*. Creates three schemas, zz428_<config>_<pid> and the same
 # with _a and _b, and drops them at the end or on an error; names no other. A
@@ -107,32 +107,53 @@ if (mode == "rivers") {
     conn <- db()
     on.exit(DBI::dbDisconnect(conn))
     DBI::dbExecute(conn, "SET statement_timeout = '10min'")
-    ask(conn, "
-      WITH s AS MATERIALIZED (
-        SELECT linear_feature_id AS id, subltree(wscode_ltree, 0, 1) AS river, geom
-        FROM whse_basemapping.fwa_stream_networks_sp
-        WHERE watershed_group_code = '{g}' AND NOT wscode_ltree <@ '999')
-      SELECT '{g}' AS watershed_group,
-        (SELECT count(*)::int FROM s) AS segments,
-        (SELECT count(DISTINCT river)::int FROM s) AS rivers,
-        count(*) FILTER (WHERE s.river = subltree(o.wscode_ltree, 0, 1))::int
-          AS pairs_one_river,
-        count(*) FILTER (WHERE s.river <> subltree(o.wscode_ltree, 0, 1))::int
-          AS pairs_two_rivers,
-        (SELECT min(n)::int FROM (SELECT count(*) AS n FROM s GROUP BY river) r)
-          AS segments_smallest_river
-      FROM s
-      JOIN whse_basemapping.fwa_stream_networks_sp o
-        ON ST_DWithin(s.geom, o.geom, 1) AND s.id < o.linear_feature_id
-       AND o.watershed_group_code = '{g}' AND NOT o.wscode_ltree <@ '999'", g = g)
+    run(conn, "
+      CREATE TEMP TABLE s AS
+      SELECT linear_feature_id::text AS id, subltree(wscode_ltree, 0, 1) AS river,
+        wscode_ltree AS ws, blue_line_key AS blk, edge_type,
+        round(length_metre::numeric, 1)::float8 AS length_m, geom
+      FROM whse_basemapping.fwa_stream_networks_sp
+      WHERE watershed_group_code = '{g}' AND NOT wscode_ltree <@ '999'", g = g)
+    run(conn, "CREATE INDEX ON s USING gist (geom)")
+    run(conn, "ANALYZE s")
+    run(conn, "
+      CREATE TEMP TABLE pair AS
+      SELECT a.id AS a, b.id AS b, a.river <> b.river AS two
+      FROM s a JOIN s b ON ST_DWithin(a.geom, b.geom, 1) AND a.id < b.id")
+    list(
+      counts = ask(conn, "
+        SELECT '{g}' AS watershed_group,
+          (SELECT count(*)::int FROM s) AS segments,
+          (SELECT count(DISTINCT river)::int FROM s) AS rivers,
+          count(*) FILTER (WHERE NOT two)::int AS pairs_one_river,
+          count(*) FILTER (WHERE two)::int AS pairs_two_rivers
+        FROM pair", g = g),
+      pairs = ask(conn, "
+        WITH n AS (SELECT river, count(*)::int AS segments FROM s GROUP BY river)
+        SELECT '{g}' AS watershed_group,
+          lo.id AS lower_id, lo.blk AS lower_blk, lo.ws::text AS lower_wscode,
+          lo.edge_type AS lower_edge_type, lo.length_m AS lower_length_m,
+          nl.segments AS lower_river_segments,
+          hi.id AS upper_id, hi.blk AS upper_blk, hi.ws::text AS upper_wscode,
+          hi.edge_type AS upper_edge_type, hi.length_m AS upper_length_m,
+          nh.segments AS upper_river_segments
+        FROM pair p
+        JOIN s lo ON lo.id IN (p.a, p.b) JOIN s hi ON hi.id IN (p.a, p.b)
+         AND lo.river < hi.river
+        JOIN n nl ON nl.river = lo.river JOIN n nh ON nh.river = hi.river
+        WHERE p.two ORDER BY lo.id, hi.id", g = g))
   }
   r <- parallel::mclapply(groups, one, mc.cores = 3L)
   bad <- vapply(r, inherits, logical(1), "try-error")
   if (any(bad)) stop(paste(groups[bad], unlist(r[bad]), collapse = "\n"))
-  r <- do.call(rbind, r)
-  stopifnot(nrow(r) == length(groups), r$pairs_one_river > 0)
+  pairs <- do.call(rbind, lapply(r, `[[`, "pairs"))
+  r <- do.call(rbind, lapply(r, `[[`, "counts"))
+  stopifnot(nrow(r) == length(groups), r$pairs_one_river > 0,
+            nrow(pairs) == sum(r$pairs_two_rivers))
   utils::write.csv(r, file.path(out_dir, "rivers.csv"), row.names = FALSE)
+  utils::write.csv(pairs, file.path(out_dir, "rivers_pairs.csv"), row.names = FALSE)
   print(r, row.names = FALSE)
+  print(pairs, row.names = FALSE)
   quit(save = "no")
 }
 

@@ -1,6 +1,6 @@
 # `FWA_Upstream()`: what each form compares
 
-**Verified:** 2026-12-31, the confluence step 2027-01-01 · **Issues:** #242, #423, #428 · **Produced by:** `data-raw/fwa_upstream_checks_423.R`, which reads the installed definitions and writes every row and count below to `data-raw/logs/fwa_upstream_423/` (a local fwapg, PostgreSQL 17.5) · **Status:** read from the function bodies and measured; the confluence step is left out on a one-label watershed code since the release after 0.68.1 (#428); on a coastal river it still tries the coast's prefix (#438).
+**Verified:** 2026-12-31, the confluence step 2027-01-01 · **Issues:** #242, #423, #428 · **Produced by:** `data-raw/fwa_upstream_checks_423.R`, which reads the installed definitions and writes the truth tables and the network counts to `data-raw/logs/fwa_upstream_423/` (a local fwapg, PostgreSQL 17.5); the link build and the lines of two rivers by `data-raw/cluster_confluence_link_428.R`, to `data-raw/logs/cluster_confluence_428/` · **Status:** read from the function bodies and measured; the confluence step is left out on a one-label watershed code since the release after 0.68.1 (#428); on a coastal river it still tries the coast's prefix (#438).
 
 `FWA_Upstream(a, b)` asks whether `b` is upstream of `a`. fresh calls two forms,
 and they answer differently. Below, a segment is written `wscode` / `localcode`,
@@ -171,8 +171,8 @@ Where a cluster's lowest segment starts within `confluence_m` of its line's mout
 the upstream check also tries the parent stream, `subpath(wscode, 0, -1)`. A
 one-label code has no parent: that expression is the empty ltree, and every ltree
 descends from it. So the step is tried only where the code has more than one
-label (#428, in the release after 0.68.1). A river that runs into the sea has two
-labels, and its first is a stretch of coast, not a stream: there the step still
+label (#428, in the release after 0.68.1). A coastal river's code
+has two, and its first is a stretch of coast, not a stream: there the step still
 runs (#438, below). `.frs_cluster_up_pred()` writes:
 
 ```sql
@@ -197,8 +197,8 @@ cluster's watershed code), whose codes differ: a spawning row counts where it is
 above the cluster's stream on the parent, or on a tributary that joins the parent
 above it.
 
-On a river that runs into the sea the parent's code is a coast prefix (900, 910,
-920 and so on, GeoBC 2010, section 2.5.1.2), which is no stream. So there the
+On a coastal river the parent's code is a coast prefix (900, 910, 920 and so on,
+GeoBC 2010, section 2.5.1.2), which is no stream. So there the
 second call counts spawning on any other river of that prefix whose code sorts
 above. 37 watershed groups have their outlet at 0 m on such a code
 (`inst/extdata/wsg_outlet.csv`). Whether to leave the step out there too is #438.
@@ -212,7 +212,7 @@ codes are under the cluster's. So the guard takes away nothing on the cluster's 
 river. What the first call does not find there (a cluster with no local code, or
 spawning on another line with the same two codes), the second did not find either.
 
-| cluster | spawning on | result (`confluence_m` 10) | through 0.68.1 |
+| cluster | spawning on | result (`confluence_m` 10) | through 0.68.1 (no longer in the log) |
 |---|---|---|---|
 | `100` / `100` at 0 m | `900.100000` / `900.100000`, another river | FALSE | TRUE |
 | `100` / `100` at 1,000 m | the same | FALSE | FALSE |
@@ -244,9 +244,8 @@ with and without the guard (`data-raw/cluster_confluence_link_428.R`,
 **One cluster on two rivers** could lose a real connection to the guard, since only
 its lowest segment is tested. It needs stream lines of two rivers within 1 m, the
 distance segments are clustered at. Six of the seven groups have none. LSKE has one
-such place: a 29 m connector on `910.784071` meets a side stream of the Skeena. That
-connector is the group's only segment of a river other than the Skeena, so in a
-table of LSKE alone it is the only spawning the guard could cut off.
+such place: a connector on `910.784071`, the group's only segment of that river,
+meets a side stream of the Skeena (`rivers_pairs.csv`).
 
 bcfishpass's queries for bull trout, chinook, coho, steelhead and westslope
 cutthroat run the step on every watershed code, each reading spawning in one
