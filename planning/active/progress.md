@@ -122,3 +122,18 @@ mandate; the merge stays with me.
 - Three rounds: 1 finding (the help said rows at one position are all kept), 2 findings (two
   planning sentences), then clean. No finding sat inside an earlier round's fix.
 - The verdict file is written after the database checks, in case they change code.
+
+## 2027-01-01: waiting on the database
+
+Branch at `1e387f2f`. Everything that needs no database is done.
+
+- At 20:04 UTC the consumer's province-wide `default` run had left its build stage and its
+  verification was still running; [link#502](https://github.com/NewGraphEnvironment/link/issues/502)
+  had not yet said it passed. Start the database steps only on that word.
+- Then, in order: live tests seen to fail on the old statement and pass on the fix, each listed
+  fault restored; link's suite, base against branch; fresh's whole suite.
+- link's comparison uses `.github/scripts/link_tests.R` `run` and `compare`. Each link checkout
+  needs `refs/remotes/origin/main` pointed at the same link commit
+  (`git update-ref refs/remotes/origin/main <sha>`), and each fresh its own scratch library.
+- After that: the review verdict (`/code-check` step 4b, 3 rounds, clean), the check for the
+  #435 fix on `origin/main`, `/planning-archive`, `/gh-pr-push`.
