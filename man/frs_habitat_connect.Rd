@@ -116,8 +116,8 @@ rearing into its coho model, which this function does not.
 The upstream check also differs with or without \code{known}. Here it reads
 spawning in every watershed group \code{table} holds, where bcfishpass's queries
 read one. And for a cluster at a confluence it also tries the parent stream,
-here only where the watershed code has a parent (see \code{confluence_m} in
-\code{\link[=frs_cluster]{frs_cluster()}}), where bcfishpass's queries for bull trout, chinook, coho,
+here only where the watershed code has more than one label (see
+\code{confluence_m} in \code{\link[=frs_cluster]{frs_cluster()}}), where bcfishpass's queries for bull trout, chinook, coho,
 steelhead and westslope cutthroat do so on every code.
 }
 }

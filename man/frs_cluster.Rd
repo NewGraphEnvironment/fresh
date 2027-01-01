@@ -70,9 +70,12 @@ metres to search for connection downstream. Default \code{10000} (10 km).}
 \item{confluence_m}{Numeric. Confluence tolerance in metres. When a
 cluster's most-downstream point is within this distance of a
 confluence, the upstream check also considers the parent stream. It does
-so only where the watershed code has a parent: a code of one label, such
-as \code{100}, is a top-level river and joins none, so a cluster there is never
-kept by \code{label_connect} on another river. Default \code{10}.}
+so only where the watershed code has more than one label: a code of one
+label, such as \code{100}, has no parent, so a cluster there is never kept by
+\code{label_connect} on another river. A river that runs into the sea has two
+labels, such as \code{920.388982}, and the first is a stretch of coast, not a
+stream. There the check can still count \code{label_connect} on another river
+of that coast (fresh#438). Default \code{10}.}
 
 \item{connect_extra}{Character or \code{NULL}. Schema-qualified table of
 segments that count as \code{label_connect} TRUE for the cluster checks

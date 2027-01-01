@@ -24,6 +24,11 @@
 - No two stream lines of different rivers lie within 1 m of each other in LFRA (placeholders left out; the plan review's query). The other six groups were not read.
 - No open issue or pull request in link names the cluster check.
 
+## Review round 2, 2027-01-01: coastal rivers
+
+- On a scratch database, `FWA_Upstream('900', '900.100000', '900.200000', '900.200000')` is TRUE, so with the guard a cluster on `900.100000` from 0 m is still kept by spawning on `900.200000`. The first label there is a stretch of coast (GeoBC 2010, section 2.5.1.2).
+- 37 watershed groups have their outlet at 0 m on a two-label 9xx code (`inst/extdata/wsg_outlet.csv`: 900 7, 910 12, 920 9, 930 7, 940 1, 950 1). Filed as #438; how many clusters it reaches is not measured.
+
 ## Issue context
 
 **If we do it:** a rearing cluster is kept only for spawning it connects to. **If we never do:** a cluster at the mouth of a line on a top-level river can be kept by spawning on another river in the same table. No stored flag was seen to rest on it.

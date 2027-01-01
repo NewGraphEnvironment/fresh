@@ -92,7 +92,7 @@ test_that("upstream SQL includes FWA_Upstream and confluence check", {
   expect_match(sql_log[1], "ST_ClusterDBSCAN")
   expect_match(sql_log[1], "FWA_Upstream")
   expect_match(sql_log[1], "subpath")
-  # The parent stream is tried only where the code has one (fresh#428).
+  # The parent stream is tried only on a code of two labels or more (fresh#428).
   expect_match(sql_log[1], "AND nlevel(cm.wscode_ltree) > 1", fixed = TRUE)
   expect_match(sql_log[1], "cluster_minimums")
   expect_match(sql_log[1], "SET rearing = FALSE")

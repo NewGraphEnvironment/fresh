@@ -1075,8 +1075,8 @@ frs_habitat_access <- function(conn, table, threshold,
 #' The upstream check also differs with or without `known`. Here it reads
 #' spawning in every watershed group `table` holds, where bcfishpass's queries
 #' read one. And for a cluster at a confluence it also tries the parent stream,
-#' here only where the watershed code has a parent (see `confluence_m` in
-#' [frs_cluster()]), where bcfishpass's queries for bull trout, chinook, coho,
+#' here only where the watershed code has more than one label (see
+#' `confluence_m` in [frs_cluster()]), where bcfishpass's queries for bull trout, chinook, coho,
 #' steelhead and westslope cutthroat do so on every code.
 #'
 #' @param conn A [DBI::DBIConnection-class] object (from [frs_db_conn()]).

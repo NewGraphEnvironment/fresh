@@ -48,9 +48,12 @@
 #' @param confluence_m Numeric. Confluence tolerance in metres. When a
 #'   cluster's most-downstream point is within this distance of a
 #'   confluence, the upstream check also considers the parent stream. It does
-#'   so only where the watershed code has a parent: a code of one label, such
-#'   as `100`, is a top-level river and joins none, so a cluster there is never
-#'   kept by `label_connect` on another river. Default `10`.
+#'   so only where the watershed code has more than one label: a code of one
+#'   label, such as `100`, has no parent, so a cluster there is never kept by
+#'   `label_connect` on another river. A river that runs into the sea has two
+#'   labels, such as `920.388982`, and the first is a stretch of coast, not a
+#'   stream. There the check can still count `label_connect` on another river
+#'   of that coast (fresh#438). Default `10`.
 #' @param connect_extra Character or `NULL`. Schema-qualified table of
 #'   segments that count as `label_connect` TRUE for the cluster checks
 #'   without being written into it: one row per segment and species, with
@@ -269,7 +272,7 @@ frs_cluster <- function(conn, table, habitat,
 #' Uses 8-arg `FWA_Upstream()` for positional precision. When the
 #' cluster minimum is within `confluence_m` of a confluence, also
 #' checks the parent stream via `subpath(wscode_ltree, 0, -1)`, where the
-#' watershed code has one (more than one label, fresh#428).
+#' watershed code has more than one label (fresh#428).
 #'
 #' Note: upstream check is boolean (spawning exists anywhere upstream),
 #' not path-based. FWA_Upstream returns all upstream segments including
@@ -742,12 +745,13 @@ frs_cluster <- function(conn, table, habitat,
 #' known-spawning branch of each (fresh#189), at the indent each statement
 #' has always carried.
 #'
-#' The parent stream is tried only where the watershed code has one. On a code
-#' of one label `subpath(wscode_ltree, 0, -1)` is the empty ltree, every code
+#' The parent stream is tried only where the watershed code has more than one
+#' label. On a code of one label `subpath(wscode_ltree, 0, -1)` is the empty ltree, every code
 #' lies under it, and the call is TRUE for any river whose code sorts above
 #' (fresh#428). Nothing on the cluster's own river is lost: on an empty code the
-#' call is never TRUE for a code under the cluster's own. See
-#' `research/fwa_upstream_predicate.md`.
+#' call is never TRUE for a code under the cluster's own. The first label of a
+#' coastal river's code is no stream either, and there the step still runs
+#' (fresh#438). See `research/fwa_upstream_predicate.md`.
 #'
 #' @param conf_m Character. The confluence distance, as `.frs_sql_num()`
 #'   writes it.

@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
-# Does trying the parent stream only where the watershed code has one
-# (fresh#428) change what link builds?
+# Does trying the parent stream only where the watershed code has more than one
+# label (fresh#428) change what link builds?
 #
 #   Rscript data-raw/cluster_confluence_link_428.R link <link checkout> \
 #     <lib with fresh main> <lib with the branch> <watershed group> \
@@ -28,8 +28,10 @@
 # `rivers` looks, in the seven groups where another river's code sorts above a
 # one-label code at a mouth, for stream lines of two rivers within 1 m of each
 # other, the distance frs_cluster() joins segments at. There one cluster could
-# touch both, and only its lowest segment is tested. Writes rivers.csv, with the
-# pairs on one river beside them, which shows that the search finds pairs.
+# touch both, and only its lowest segment is tested. Two rivers are two first
+# labels, so coastal rivers of one prefix read as one (fresh#438 has those).
+# Writes rivers.csv, with the pairs on one first label beside them, which shows
+# that the search finds pairs.
 #
 # Connects through PG*. Creates three schemas, zz428_<config>_<pid> and the same
 # with _a and _b, and drops them at the end or on an error; names no other. A

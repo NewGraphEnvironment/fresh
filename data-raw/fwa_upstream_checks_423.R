@@ -6,7 +6,8 @@
 #   truth       both functions evaluated on made-up pairs of segments
 #   confluence  the statement .frs_cluster_up_pred() writes, evaluated on
 #               made-up clusters and spawning rows; since #428 it tries the
-#               parent stream only where the watershed code has one
+#               parent stream only where the watershed code has more than one
+#               label, which a river that runs into the sea has (#438)
 #   counts      on the whole network: one-label watershed codes near a mouth,
 #               what sorts above them, and the placeholder and missing codes
 #
@@ -286,7 +287,9 @@ section_confluence <- function() {
     one("one-label cluster at its mouth, its own tributary", mouth,
         seg(2, 0, "100.500000"), "TRUE"),
     one("two-label cluster at its mouth, a tributary of its parent",
-        seg(1, 0, "100.300000"), seg(2, 0, "100.500000"), "TRUE")
+        seg(1, 0, "100.300000"), seg(2, 0, "100.500000"), "TRUE"),
+    one("coastal river's cluster at its mouth, another river of that coast",
+        seg(1, 0, "900.100000"), seg(2, 0, "900.200000"), "TRUE")
   ))
 }
 
