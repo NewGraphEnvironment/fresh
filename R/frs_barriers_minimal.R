@@ -13,16 +13,16 @@
 #'
 #' Every point of `from` is kept, or has a kept one at or below it. A point is
 #' removed only where a point that is itself **kept** is downstream of it.
-#' Between two points on one `blue_line_key` the measures decide: the one with
-#' the lower measure is downstream. Between two lines it is what
-#' `FWA_Upstream()` answers from the watershed codes.
+#' What is downstream is what `FWA_Upstream()` answers, and between two points on
+#' one `blue_line_key` that counts only where the downstream one has the lower
+#' measure.
 #'
 #' On a line whose local codes fall going upstream, the codes can put two
 #' points each upstream of the other, across lines too. Where every point left
-#' has another one left below it, the first of them by line, measure and codes
-#' is kept and the pass goes on. So such a line can keep a point more than it
-#' strictly needs, and never loses its last one. The result does not depend on
-#' the order of the rows in `from`.
+#' has another one left below it, the first position by line, measure and codes
+#' is kept, with every point at it, and the pass goes on. So on such codes a
+#' point more than strictly needed can stay. The result does not depend on the
+#' order of the rows in `from`.
 #'
 #' @param conn A [DBI::DBIConnection-class] object (from [frs_db_conn()]). The
 #'   call builds session temp tables, so the session must be able to create
@@ -36,7 +36,8 @@
 #'   Default `<schema>.barriers_minimal`, where the schema is `getOption("fresh.schema_working", "working")`.
 #' @param tolerance Numeric. Tolerance in metres when comparing positions
 #'   on the same reach. Default `1` — two points within 1 m on the same
-#'   `blue_line_key` are treated as coincident and both are kept. Matches
+#'   `blue_line_key`, with the same codes, are treated as coincident and neither
+#'   removes the other. Matches
 #'   bcfishpass convention; prevents near-coincident gradient barriers
 #'   (different gradient classes at the same vertex) from cancelling each
 #'   other out.
@@ -138,9 +139,9 @@ frs_barriers_minimal <- function(conn, from,
 #' settled, and `kept`. Each pass keeps the rows of `left` that have no other
 #' row of `left` downstream, then drops from `left` what it kept and what now
 #' has a kept row downstream. Where a pass finds no such row, every row left
-#' has another below it (a ring), and the first by line, measure and codes is
-#' kept. It ends when that finds none either, so when `left` is empty, and not
-#' when a pass drops nothing: a ring can stand beside rows that settle.
+#' has another below it (a ring), and the first position by line, measure and
+#' codes is kept. It ends when that finds none either, so when `left` is empty,
+#' and not when a pass drops nothing: a ring can stand beside rows that settle.
 #'
 #' @param conn A [DBI::DBIConnection-class] object.
 #' @param table Character. The table to reduce, in place.
@@ -176,11 +177,13 @@ frs_barriers_minimal <- function(conn, from,
     format(tolerance, nsmall = 0, scientific = FALSE))
 
   # `row_id` finds the row in `table`, which nothing else writes meanwhile.
-  # `id` is the fixed order: rows that tie on all four keys are alike to `below`.
+  # `pos` is the fixed order. Rows that tie on all four keys share one and are
+  # settled together, so no choice rests on the order they were written in. A
+  # row is never below itself or a tie: that takes a lower measure.
   .frs_db_execute(conn, sprintf(
     "CREATE TEMP TABLE %s AS
-     SELECT (row_number() OVER (ORDER BY blue_line_key, downstream_route_measure,
-                                         wscode_ltree, localcode_ltree))::integer AS id,
+     SELECT rank() OVER (ORDER BY blue_line_key, downstream_route_measure,
+                                  wscode_ltree, localcode_ltree) AS pos,
             ctid AS row_id, blue_line_key, downstream_route_measure,
             wscode_ltree, localcode_ltree
      FROM %s", tbl_left, table))
@@ -195,13 +198,14 @@ frs_barriers_minimal <- function(conn, from,
     "INSERT INTO %1$s
      SELECT a.* FROM %2$s a
      WHERE NOT EXISTS (
-       SELECT 1 FROM %2$s b WHERE b.id <> a.id AND %3$s)",
+       SELECT 1 FROM %2$s b WHERE %3$s)",
     tbl_kept, tbl_left, below)
   sql_keep_first <- sprintf(
-    "INSERT INTO %s SELECT * FROM %s ORDER BY id LIMIT 1", tbl_kept, tbl_left)
+    "INSERT INTO %1$s SELECT * FROM %2$s WHERE pos = (SELECT min(pos) FROM %2$s)",
+    tbl_kept, tbl_left)
   sql_settle <- sprintf(
     "DELETE FROM %1$s a
-     WHERE EXISTS (SELECT 1 FROM %2$s b WHERE b.id = a.id)
+     WHERE EXISTS (SELECT 1 FROM %2$s b WHERE b.pos = a.pos)
         OR EXISTS (SELECT 1 FROM %2$s b WHERE %3$s)",
     tbl_left, tbl_kept, below)
 

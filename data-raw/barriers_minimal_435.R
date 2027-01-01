@@ -431,10 +431,12 @@ if ("falling" %in% sections) {
   DBI::dbDisconnect(conn)
   saveRDS(falling, falling_file)
   log_write(falling, "falling")
-  cat(sprintf("falling: %d pairs on %d lines; with ordinary codes throughout: %d lines in %d groups\n",
-              sum(falling$pairs), length(unique(falling$blue_line_key)),
-              length(unique(falling$blue_line_key[falling$ordinary_codes])),
-              length(unique(falling$group[falling$ordinary_codes]))))
+  # a line can have rows in several groups: it is ordinary where all of them are
+  odd <- falling$blue_line_key[!falling$ordinary_codes]
+  ordinary <- falling[!falling$blue_line_key %in% odd, ]
+  cat(sprintf("falling: %d pairs on %d lines; with ordinary codes throughout: %d pairs, %d lines, %d groups\n",
+              sum(falling$pairs), length(unique(falling$blue_line_key)), sum(ordinary$pairs),
+              length(unique(ordinary$blue_line_key)), length(unique(ordinary$group))))
 }
 
 if ("known" %in% sections) {

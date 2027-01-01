@@ -28,7 +28,8 @@ Default \verb{<schema>.barriers_minimal}, where the schema is \code{getOption("f
 
 \item{tolerance}{Numeric. Tolerance in metres when comparing positions
 on the same reach. Default \code{1} — two points within 1 m on the same
-\code{blue_line_key} are treated as coincident and both are kept. Matches
+\code{blue_line_key}, with the same codes, are treated as coincident and neither
+removes the other. Matches
 bcfishpass convention; prevents near-coincident gradient barriers
 (different gradient classes at the same vertex) from cancelling each
 other out.}
@@ -54,16 +55,16 @@ for access-blocking purposes.
 
 Every point of \code{from} is kept, or has a kept one at or below it. A point is
 removed only where a point that is itself \strong{kept} is downstream of it.
-Between two points on one \code{blue_line_key} the measures decide: the one with
-the lower measure is downstream. Between two lines it is what
-\code{FWA_Upstream()} answers from the watershed codes.
+What is downstream is what \code{FWA_Upstream()} answers, and between two points on
+one \code{blue_line_key} that counts only where the downstream one has the lower
+measure.
 
 On a line whose local codes fall going upstream, the codes can put two
 points each upstream of the other, across lines too. Where every point left
-has another one left below it, the first of them by line, measure and codes
-is kept and the pass goes on. So such a line can keep a point more than it
-strictly needs, and never loses its last one. The result does not depend on
-the order of the rows in \code{from}.
+has another one left below it, the first position by line, measure and codes
+is kept, with every point at it, and the pass goes on. So on such codes a
+point more than strictly needed can stay. The result does not depend on the
+order of the rows in \code{from}.
 }
 \examples{
 \dontrun{

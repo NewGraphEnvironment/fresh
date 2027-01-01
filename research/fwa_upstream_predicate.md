@@ -107,16 +107,17 @@ nor, on `a`'s own line, which measure is higher. Two kinds of line are caught:
   the other.
 
 On the network, 3,681 pairs of neighbouring segments on 1,695 lines have the
-lower one counted upstream of the higher. On 1,529 of those lines the pairs have
-ordinary codes, each local code being the watershed code or under it, so a
-search for odd codes does not find them (`falling.tsv`).
+lower one counted upstream of the higher. On 1,528 of those lines every such
+pair has ordinary codes, each local code being the watershed code or under it,
+so a search for odd codes does not find them (`falling.tsv`).
 
-**So where two positions can be on one line, let the measure decide there,** and
-where the answer removes something, remove it only for a row that stays.
+**So where two positions can be on one line, take the answer there only where the
+measures agree with it,** and where the answer removes something, remove it only
+for a row that stays.
 `frs_barriers_minimal()` does both (#435): on one line a barrier counts as
 downstream only at a lower measure, only a kept barrier removes another, and
 where every barrier left has another below it, the first is kept and the pass
-goes on. Until then it deleted every row with another downstream, in one
+goes on. Before that it deleted every row with another downstream, in one
 statement, and two such barriers deleted each other. In link's two province-wide
 builds of 2027-01-01 that left 7,197 barriers with no kept one at or below them
 (counted per species), and 57 places in 19 watershed groups without a cut.

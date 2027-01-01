@@ -330,6 +330,14 @@ test_that("two barriers at one position both stay, whatever their local codes", 
   expect_identical(.bm_reduce_rows(conn, rows), c(1L, 2L))
 })
 
+test_that("a ring keeps every barrier at its first position", {
+  conn <- .bm_live_conn()
+  # 1 and 4 are at one position, as two gradient classes at one vertex are
+  rows <- rbind(.bm_falling_pair(), .bm_row(3, 2, 0, "100", "100.25"),
+                .bm_row(4, 1, 100, "100", "100.3"))
+  expect_identical(.bm_reduce_rows(conn, rows), c(1L, 3L, 4L))
+})
+
 test_that("a ring is settled although another river's barrier was kept first", {
   conn <- .bm_live_conn()
   rows <- rbind(.bm_falling_pair(), .bm_row(3, 2, 0, "100", "100.25"),

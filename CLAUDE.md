@@ -360,7 +360,7 @@ Small durable technical reference for internal behavior worth remembering.
 
 ### Minimal barriers (`frs_barriers_minimal()`)
 
-- The rule it holds to, whatever the codes: every barrier of the input is kept, or has a kept one at or below it. Three parts give it together (#435): on one blue line the measure decides which is lower, since `fwa_upstream()` also answers from the codes alone there; only a **kept** barrier removes another; and where every barrier left has another below it (a ring), the first by line, measure and codes is kept and the loop goes on.
+- The rule it holds to, whatever the codes: every barrier of the input is kept, or has a kept one at or below it. Three parts give it together (#435): on one blue line `fwa_upstream()`'s answer counts only where the lower barrier has the lower measure, since it also answers from the codes alone there; only a **kept** barrier removes another; and where every barrier left has another below it (a ring), the first position by line, measure and codes is kept, with every row at it, and the loop goes on.
 - The loop ends when nothing is left, never because a pass dropped nothing. A test of it checks "at or below" by the measures on one line, not by the function, or a wrong build passes. `research/fwa_upstream_predicate.md` has the codes.
 
 ### Numbers in SQL text (`.frs_sql_exact()`, `.frs_sql_num()`)
