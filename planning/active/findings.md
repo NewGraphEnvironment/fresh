@@ -11,7 +11,7 @@ Start it with `/planning-init <this issue> park review`.
 
 ## What was read (2027-01-01, `origin/main` at 4102bbc9, v0.68.1)
 
-Every query below was a read, or ran on session temp tables, on a local fwapg (PostgreSQL 17.5, PostGIS 3.5.2).
+Every query below was a read, or ran on session temp tables, on a local fwapg (PostgreSQL 17.5, PostGIS 3.5.2). `probe_434.R` beside this file runs the #432, #428 and default-tolerance probes again.
 
 - **Two issues were unplaced: #428 and #432.** Neither has a comment. `git log` shows no commit to `R/frs_cluster.R` or `R/frs_barriers_minimal.R` since either was filed.
 - **#432, the function's `DELETE` on made-up rows** (code `100` / `100`, one blue line). The ids left, by form of the statement:
