@@ -1,6 +1,6 @@
 # `FWA_Upstream()`: what each form compares
 
-**Verified:** 2026-12-31 · **Issues:** #242, #423, #428 · **Produced by:** `data-raw/fwa_upstream_checks_423.R`, which reads the installed definitions and writes every row and count below to `data-raw/logs/fwa_upstream_423/` (a local fwapg, PostgreSQL 17.5) · **Status:** read from the function bodies and measured; whether fresh guards the confluence step is open in #428.
+**Verified:** 2026-12-31, the confluence step 2027-01-01 · **Issues:** #242, #423, #428 · **Produced by:** `data-raw/fwa_upstream_checks_423.R`, which reads the installed definitions and writes every row and count below to `data-raw/logs/fwa_upstream_423/` (a local fwapg, PostgreSQL 17.5) · **Status:** read from the function bodies and measured; the confluence step is guarded since the release after 0.68.1 (#428).
 
 `FWA_Upstream(a, b)` asks whether `b` is upstream of `a`. fresh calls two forms,
 and they answer differently. Below, a segment is written `wscode` / `localcode`,
@@ -167,8 +167,11 @@ That table is for rows with the local code.
 
 ## The confluence step of `frs_cluster()`
 
-`subpath(wscode, 0, -1)` on a one-label code is the empty ltree, and every ltree
-descends from it. `.frs_cluster_up_pred()` writes:
+Where a cluster's lowest segment starts within `confluence_m` of its line's mouth,
+the upstream check also tries the parent stream, `subpath(wscode, 0, -1)`. A
+one-label code has no parent: that expression is the empty ltree, and every ltree
+descends from it. So the step is tried only where the code has more than one
+label (#428, in the release after 0.68.1). `.frs_cluster_up_pred()` writes:
 
 ```sql
 FWA_Upstream(
@@ -179,6 +182,7 @@ FWA_Upstream(
 )
 OR (
   cm.downstream_route_measure < <confluence_m>
+  AND nlevel(cm.wscode_ltree) > 1
   AND FWA_Upstream(
     subpath(cm.wscode_ltree, 0, -1), cm.wscode_ltree,
     st.wscode_ltree, st.localcode_ltree
@@ -186,33 +190,42 @@ OR (
 )
 ```
 
-The second call is the 4-argument form with `a` = (empty, the cluster's watershed
-code), whose codes differ. With an empty watershed code everything is under it, so
-what is left is the tributary test: the spawning row's watershed code sorts above
-the cluster's and is not under it, **and its local code sorts above the cluster's
-code**. So this call is never TRUE for a spawning row with no local code; the
-first call can be.
+The second call is the 4-argument form with `a` = (the parent's watershed code, the
+cluster's watershed code), whose codes differ: a spawning row counts where it is
+above the cluster's stream on the parent, or on a tributary that joins the parent
+above it.
 
-| cluster | spawning on | result (`confluence_m` 10) |
-|---|---|---|
-| `100` / `100` at 0 m | `900.100000` / `900.100000`, another river | TRUE |
-| `100` / `100` at 1,000 m | the same | FALSE |
-| `100.300000` / `100.300000` at 0 m | the same | FALSE |
-| `100` / `100` at 0 m | `900.100000`, no local code | NULL |
-| `200` / `200` at 0 m | `100.300000` / `100.300000` | FALSE |
-| `100` / `100` at 0 m | a placeholder row with its local code | TRUE |
+Without the `nlevel` line a one-label code gives `a` = (empty, the cluster's
+watershed code). Everything is under an empty code, so what is left is the
+tributary test: the spawning row's watershed code sorts above the cluster's and is
+not under it, **and its local code sorts above the cluster's code**. That is
+another river, or a placeholder row, and never the cluster's own river, whose
+codes are under the cluster's. So the guard takes away nothing on the cluster's own
+river: the first call finds that.
 
-**This is met in real data.** 3,754 segments in 35 watershed groups have a
+| cluster | spawning on | result (`confluence_m` 10) | through 0.68.1 |
+|---|---|---|---|
+| `100` / `100` at 0 m | `900.100000` / `900.100000`, another river | FALSE | TRUE |
+| `100` / `100` at 1,000 m | the same | FALSE | FALSE |
+| `100.300000` / `100.300000` at 0 m | the same | FALSE | FALSE |
+| `100` / `100` at 0 m | `900.100000`, no local code | FALSE | NULL |
+| `200` / `200` at 0 m | `100.300000` / `100.300000` | FALSE | FALSE |
+| `100` / `100` at 0 m | a placeholder row with its local code | FALSE | TRUE |
+| `100` / `100` at 0 m | `100.500000` / `100.500000`, its own tributary | TRUE | TRUE |
+| `100.300000` / `100.300000` at 0 m | `100.500000` / `100.500000`, a tributary of its parent | TRUE | TRUE |
+
+**Real data has the case.** 3,754 segments in 35 watershed groups have a
 one-label watershed code and start within 10 m of their mouth; 3,456 of them are
 connectors (`edge_type` 1450), 3,751 are off the main line, and 2,327 have no
 local code. In 7 of the 35 groups (BARR, CHWK, FRCN, INKR, KISP, LFRA, LSKE)
 another river's code sorts above, with a local code that does too. In the other
 28 only placeholder rows sort above, 14 of them with the local code the statement
 needs. These count segments that pass the measure test, not clusters reached:
-a segment matters only where it is a cluster's lowest. Whether to guard the step
-is #428.
+a segment matters only where it is a cluster's lowest.
 
-**For a fixture:** use a watershed code of two labels or more, or keep every
-cluster minimum at or above `confluence_m`; otherwise the step can validate a
-cluster from an unrelated river, and the test passes for a reason that has nothing
-to do with its subject.
+bcfishpass's queries for bull trout, chinook, coho, steelhead and westslope
+cutthroat run the step on every watershed code, each reading spawning in one
+watershed group; its sockeye query has no such step.
+
+On a side line whose code has several labels, the step tries the river's parent,
+not the line the side line joins.

@@ -108,3 +108,7 @@ mandate; the merge stays with me.
   cluster_upstream_lfid 1, cluster_both_lfid 1, cluster_upstream_nolfid 1, cluster_both_nolfid 1, run_connectivity 3, others 0: total 7
   identical with the line removed: TRUE
   ```
+- **Phase 3.** The search `git grep -nE 'subpath|confluence|load_habitat_linear|[Tt]hree differences'` was run again outside `planning/archive`.
+  - Changed: the help of `frs_cluster()` and `frs_habitat_connect()`, two internal notes in `R/frs_cluster.R`, `research/fwa_upstream_predicate.md`, `research/bcfishpass_known_habitat.md` (two places), `research/README.md`, the headers of `data-raw/parameters_fresh.R`, `data-raw/fwa_upstream_checks_423.R` and `data-raw/sql_baseline_323.R`, and comments in `test-frs_cluster.R`, `test-frs_connectivity_wsg.R` (two), `test-sql_baseline_323.R` and its helper.
+  - Left, because they stay true: the `confluence_m` arguments and the `cluster_*confluence_m` columns; the comment above the clustering of `.frs_cluster_both()` (#186: a cluster's lowest segment); released NEWS entries; `frs_order_child()`, `frs_near_river()` and `frs_network_features()`, which speak of other steps.
+  - The `confluence` section gives its nine expected values on the scratch container. Its log is written from the local fwapg, once that is free.
