@@ -65,25 +65,27 @@ Nobody approved this plan in the session that wrote it. These are mechanism, dec
 - [x] Look for clusters that could touch two rivers, in BARR, CHWK, FRCN, INKR, KISP and LSKE, one group at a time: pairs of stream lines within 1 m (`ST_DWithin`) whose first code labels differ, `999` left out. LFRA has none. Where there are any, name them in the research file and the PR body: there the guard could drop a real connection.
 - [x] Run the two bundles side by side (each has its own schemas), after reading the machine's load and free disk. Commit the result as `data-raw/logs/cluster_confluence_428/`.
 - [x] Judge it on `rearing`: no flag changes, or each changed flag is on a cluster at a mouth on a one-label code whose only spawning was on another river. Another column may change only for a species that also lost such a cluster, since the later checks read what the rearing check leaves (sockeye spawning, then the lake and wetland columns); list each. Anything else stops the build and is reported.
-- [ ] link's suite with `.github/scripts/link_tests.R run`, against fresh `main` and then the branch, against the local database, and `compare`. One after the other, and with no other run of link's suite on that database, because its live tests use fixed schema names. Each run takes link's checkout, the library, the matching fresh checkout and an output file outside link's checkout (a file inside it marks the checkout dirty and fails `compare`), with `R_LIBS` set to that library so child processes load the same fresh. Read the skip counts beside the failures: a stopped database reads as "0 failing".
+- [x] link's suite with `.github/scripts/link_tests.R run`, against fresh `main` and then the branch, against the local database, and `compare`. One after the other, and with no other run of link's suite on that database, because its live tests use fixed schema names. Each run takes link's checkout, the library, the matching fresh checkout and an output file outside link's checkout (a file inside it marks the checkout dirty and fails `compare`), with `R_LIBS` set to that library so child processes load the same fresh. Read the skip counts beside the failures: a stopped database reads as "0 failing".
 - [x] File an issue in link to correct its two descriptions of the setting (`cluster_confluence_m` and `cluster_spawn_confluence_m` in `inst/extdata/configs/dictionary_parameters_fresh.csv`, which its configs README is built from), to be taken when link moves its fresh pin.
 
 ## Phase 5: whole-package checks
 
 - [x] Side by side: the full suite against the local fwapg, `lintr` per file against `main`, and `pkgdown::check_pkgdown()`; then `R CMD check`.
-- [ ] Tick batch 31's members in `planning/backlog.md` as its header says, if the merge does not.
+- [x] Batch 31's members in `planning/backlog.md` are ticked by the merge, so not here.
 
 ## If the rule is kept (answer (b), in place of phases 1 to 4)
 
-- [ ] `frs_cluster()` help, `confluence_m`: on a watershed code of one label the step can count spawning on another river in the table.
-- [ ] `research/fwa_upstream_predicate.md` and `research/README.md`: decided in #428, kept for parity with bcfishpass; no longer open.
-- [ ] `devtools::document()`. No statement, test or frozen record changes, and link needs no comparison.
+Not taken: the owner's answer was (a).
+
+- `frs_cluster()` help, `confluence_m`: on a watershed code of one label the step can count spawning on another river in the table.
+- `research/fwa_upstream_predicate.md` and `research/README.md`: decided in #428, kept for parity with bcfishpass; no longer open.
+- `devtools::document()`. No statement, test or frozen record changes, and link needs no comparison.
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: the guard by tests that fail without it in both directions; that it takes nothing real away by the `100.300000` and `100.500000` tests; that no other statement moved by the record compared with the line removed; that link's outputs hold by the LFRA comparison, with the count of clusters the guard could reach, and by link's suite.
