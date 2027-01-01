@@ -745,8 +745,9 @@ frs_cluster <- function(conn, table, habitat,
 #' The parent stream is tried only where the watershed code has one. On a code
 #' of one label `subpath(wscode_ltree, 0, -1)` is the empty ltree, every code
 #' lies under it, and the call is TRUE for any river whose code sorts above
-#' (fresh#428). Nothing on the cluster's own river is lost: the first call
-#' finds that. See `research/fwa_upstream_predicate.md`.
+#' (fresh#428). Nothing on the cluster's own river is lost: on an empty code the
+#' call is never TRUE for a code under the cluster's own. See
+#' `research/fwa_upstream_predicate.md`.
 #'
 #' @param conf_m Character. The confluence distance, as `.frs_sql_num()`
 #'   writes it.

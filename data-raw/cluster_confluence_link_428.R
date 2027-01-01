@@ -18,8 +18,9 @@
 #            answers TRUE for, and how many of these the first call does not.
 #            The last is the most clusters the guard can remove
 #   compare  every habitat row of the two copies on (id_segment, species_code):
-#            rows, rows in one copy alone, rows that differ per flag column, and
-#            the `rearing` changes outside the clusters `reach` names
+#            rows, rows in one copy alone, rows that differ per flag column,
+#            the `rearing` changes outside the clusters `reach` names, and the
+#            `rearing` flags the step takes away with fresh `main`
 # It stops when a row is in one copy alone, when a `rearing` flag changes outside
 # those clusters, or when another flag changes for a species with no `rearing`
 # change.
@@ -30,7 +31,11 @@
 # touch both, and only its lowest segment is tested. Writes rivers.csv, with the
 # pairs on one river beside them, which shows that the search finds pairs.
 #
-# Connects through PG*. Creates three schemas and drops them; names no other.
+# Connects through PG*. Creates three schemas, zz428_<config>_<pid> and the same
+# with _a and _b, and drops them at the end or on an error; names no other. A
+# signal (a timeout's SIGTERM) ends R before it can drop them, so run it where
+# nothing will, and drop leftovers no running script owns:
+#   SELECT nspname FROM pg_namespace WHERE nspname ~ '^zz428_';
 
 args <- commandArgs(trailingOnly = TRUE)
 mode <- args[1]
@@ -42,14 +47,15 @@ db <- function() {
   DBI::dbExecute(conn, "SET lock_timeout = 60000")
   conn
 }
-# Fill `{name}` in `sql` from the named arguments, and run it
-fill <- function(sql, ...) {
+# Fill `{name}` in a statement from the named arguments, and run it. The dots
+# keep R from matching a short name such as `s` to a formal by its first letters
+fill <- function(.sql, ...) {
   v <- list(...)
-  for (k in names(v)) sql <- gsub(paste0("{", k, "}"), v[[k]], sql, fixed = TRUE)
-  sql
+  for (k in names(v)) .sql <- gsub(paste0("{", k, "}"), v[[k]], .sql, fixed = TRUE)
+  .sql
 }
-ask <- function(conn, sql, ...) DBI::dbGetQuery(conn, fill(sql, ...))
-run <- function(conn, sql, ...) invisible(DBI::dbExecute(conn, fill(sql, ...)))
+ask <- function(.conn, .sql, ...) DBI::dbGetQuery(.conn, fill(.sql, ...))
+run <- function(.conn, .sql, ...) invisible(DBI::dbExecute(.conn, fill(.sql, ...)))
 
 # -- One step of link's, in a process of its own --------------------------------
 if (mode %in% c("build", "connect")) {
@@ -262,13 +268,15 @@ main <- function() {
     FROM {m}.streams_habitat a FULL JOIN {b}.streams_habitat b
       ON a.id_segment = b.id_segment AND a.species_code = b.species_code
     GROUP BY 1 ORDER BY 1"), m = schemas[["main"]], b = schemas[["branch"]])
-  # The step must have removed something, or equal copies say nothing
+  # The step must have taken something away, or equal copies say nothing
   removed <- ask(conn, "
-    SELECT count(*)::int AS n FROM {src}.streams_habitat a
+    SELECT species_code, count(*)::int AS n FROM {src}.streams_habitat a
     JOIN {m}.streams_habitat b USING (id_segment, species_code)
-    WHERE a.rearing AND NOT b.rearing", src = schemas[["src"]], m = schemas[["main"]])$n
-  cat("rearing flags the step removes with fresh main:", removed, "\n")
-  stopifnot(removed > 0L)
+    WHERE a.rearing AND b.rearing IS NOT TRUE GROUP BY 1",
+    src = schemas[["src"]], m = schemas[["main"]])
+  stopifnot(nrow(removed) > 0L)
+  n <- removed$n[match(compare$species_code, removed$species_code)]
+  compare$rearing_removed_main <- ifelse(is.na(n), 0L, n)
 
   save <- function(x, what) {
     utils::write.csv(x, file.path(out_dir, sprintf("%s_%s_%s.csv", a$group,
@@ -276,7 +284,6 @@ main <- function() {
     cat("\n", what, "\n", sep = "")
     print(x, row.names = FALSE)
   }
-  compare$removed_by_step_main <- removed
   save(reach, "reach")
   save(compare, "compare")
   differ <- as.matrix(compare[paste0(cols, "_differ")]) > 0

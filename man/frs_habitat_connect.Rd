@@ -113,10 +113,11 @@ rearing-on-spawning block has no access test, where here an inaccessible
 segment has no \code{rearing} to keep; and bcfishpass writes coho's known
 rearing into its coho model, which this function does not.
 
-The upstream check has one difference of its own, with or without \code{known}.
-For a cluster at a confluence it also tries the parent stream, and here only
-where the watershed code has a parent (see \code{confluence_m} in
-\code{\link[=frs_cluster]{frs_cluster()}}); bcfishpass's queries for bull trout, chinook, coho,
+The upstream check also differs with or without \code{known}. Here it reads
+spawning in every watershed group \code{table} holds, where bcfishpass's queries
+read one. And for a cluster at a confluence it also tries the parent stream,
+here only where the watershed code has a parent (see \code{confluence_m} in
+\code{\link[=frs_cluster]{frs_cluster()}}), where bcfishpass's queries for bull trout, chinook, coho,
 steelhead and westslope cutthroat do so on every code.
 }
 }

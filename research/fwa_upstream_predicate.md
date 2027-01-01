@@ -201,7 +201,8 @@ tributary test: the spawning row's watershed code sorts above the cluster's and 
 not under it, **and its local code sorts above the cluster's code**. That is
 another river, or a placeholder row, and never the cluster's own river, whose
 codes are under the cluster's. So the guard takes away nothing on the cluster's own
-river: the first call finds that.
+river. What the first call does not find there (a cluster with no local code, or
+spawning on another line with the same two codes), the second did not find either.
 
 | cluster | spawning on | result (`confluence_m` 10) | through 0.68.1 |
 |---|---|---|---|
