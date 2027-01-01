@@ -1,3 +1,4 @@
+Sys.unsetenv(c("PGSERVICE","PGHOSTADDR","PG_DB_SHARE","PG_HOST_SHARE","PG_PORT_SHARE","PG_USER_SHARE","PG_PASS_SHARE")); Sys.setenv(PGHOST="localhost",PGPORT="5432",PGDATABASE="fwapg",PGUSER="postgres",PGPASSWORD="postgres"); local({k<-fresh::frs_db_conn(); stopifnot(DBI::dbGetQuery(k,"select count(*)::int n from pg_namespace where nspname=$$fresh_default$$")$n==1L); DBI::dbDisconnect(k)})
 # one shard of link's suite: args <side> <i> <n> <tree>
 a<-commandArgs(TRUE); i<-as.integer(a[2]);n<-as.integer(a[3]); setwd(a[4]); stopifnot(identical(exists(".frs_barriers_reduce",asNamespace("fresh")),a[1]=="after")); Sys.setenv(NOT_CRAN="true"); suppressMessages(pkgload::load_all(".",quiet=TRUE))
 f<-sub("^test-(.*)[.]R$","\\1",list.files("tests/testthat","^test-.*[.]R$")); sz<-file.size(file.path("tests/testthat",paste0("test-",f,".R"))); f<-f[order(-sz)]; g<-(seq_along(f)-1)%%n; g[f=="lnk_tiles_diff"]<-g[f=="lnk_tiles_build"]; f<-f[g==i]

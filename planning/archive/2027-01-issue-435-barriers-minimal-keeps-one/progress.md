@@ -124,3 +124,4 @@ mandate; the merge stays with me.
 - Review round 6 (34 entries) found one fragile place, in round 5's example: where two segments overlap and both hold a barrier's measure it took the lower one's codes, against fresh's own rule. It takes the upper one now. Round 7 reads that change alone.
 - Review round 7 (28 entries) is clean: the loop ends on an enumeration.
 - 22:05 UTC: #428's last run of link's suite has ended; this branch's turn. Both sides run on link 0.129.3, five processes a side, fresh `main` first.
+- 22:36 UTC: link's suite is done. 2,011 tests on fresh `main` (79b71441) and on the branch (575ad4ef), the same answer for every one. Seven tests failed on both sides in the split run because of the launch (a copy of link with no git history; background processes ignore an interrupt) and pass on both from a clone in the foreground. 11 skipped on both. Posted on link#502.
