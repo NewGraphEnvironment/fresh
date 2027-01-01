@@ -54,7 +54,7 @@ Nobody approved this plan in the session that wrote it. These are mechanism, dec
 
 ## Phase 4: link, before and after
 
-- [ ] Two checkouts of fresh (`main` and the branch), each installed in a library of its own, and a clean checkout of link's default branch (v0.129.3 or later; it asks for fresh 0.68.1 and gq 0.25.2). The link installed on this machine is older and is not used.
+- [x] Two checkouts of fresh (`main` and the branch), each installed in a library of its own, and a clean checkout of link's default branch (v0.129.3 or later; it asks for fresh 0.68.1 and gq 0.25.2). The link installed on this machine is older and is not used.
 - [ ] Write `data-raw/cluster_confluence_link_428.R`, modelled on `data-raw/habitat_extent_link_322.R`. For LFRA on link's `default` and `bcfishpass` bundles:
   - run link's own steps once with fresh `main`, in a schema of the script's own, in the order `lnk_pipeline_run()` has them: `lnk_pipeline_setup()`, `_load()`, `_prepare(conn_tunnel = conn)`, `_crossings()`, `_break()`, `_classify()`. Without `conn_tunnel` no dams table is made and `_crossings()` stops;
   - copy the streams, habitat and known-habitat (`user_habitat_classification`) tables to two schemas, and run `lnk_pipeline_connect()` on one with each fresh, each in its own R process, since a session holds one fresh;
