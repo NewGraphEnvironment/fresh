@@ -12,10 +12,10 @@ base <- "delete from bm a where exists (select 1 from bm b where b.ctid<>a.ctid 
 ex <- c("as is"="", "one stays"="and not (b.blue_line_key=a.blue_line_key and b.downstream_route_measure=a.downstream_route_measure and b.ctid>a.ctid)",
         "all stay"="and not (b.blue_line_key=a.blue_line_key and b.downstream_route_measure=a.downstream_route_measure)")
 L <- function(id,blk,m,w="100",l="100") sprintf("(%d,%d,%s::float8,'%s'::ltree,'%s'::ltree)",id,blk,m,w,l)
-cases <- list("two identical"=c(L(1,1,100),L(2,1,100)), "two identical + one above"=c(L(1,1,100),L(2,1,100),L(3,1,500)),
+cases <- list("two identical"=c(L(1,1,100),L(2,1,100)), "three identical"=c(L(1,1,100),L(2,1,100),L(3,1,100)), "two identical at 1,000,000 m"=c(L(1,1,1e6),L(2,1,1e6)), "two identical + one above"=c(L(1,1,100),L(2,1,100),L(3,1,500)),
   "two identical, one below"=c(L(1,1,100),L(2,1,100),L(3,1,50)),
   "same position, local codes 100.2/100.3"=c(L(1,1,100,"100","100.2"),L(2,1,100,"100","100.3")))
-for (cn in names(cases)) for (t in c("1","0.000000000001","0")) { s<-character(); for (e in names(ex)) { dbExecute(con,"drop table if exists bm"); dbExecute(con,paste0("create temp table bm as select * from (values ",paste(cases[[cn]],collapse=","),") v(id,blue_line_key,downstream_route_measure,wscode_ltree,localcode_ltree)")); dbExecute(con,sprintf(base,t,ex[[e]])); s<-c(s,sprintf("%s {%s}",e,paste(dbGetQuery(con,"select id from bm order by 1")$id,collapse=",")))}; cat(sprintf("%-40s tol %-15s %s\n",cn,t,paste(s,collapse="  | "))) }
+for (cn in names(cases)) for (t in c("1","0.001","0.000000000001","0")) { s<-character(); for (e in names(ex)) { dbExecute(con,"drop table if exists bm"); dbExecute(con,paste0("create temp table bm as select * from (values ",paste(cases[[cn]],collapse=","),") v(id,blue_line_key,downstream_route_measure,wscode_ltree,localcode_ltree)")); dbExecute(con,sprintf(base,t,ex[[e]])); s<-c(s,sprintf("%s {%s}",e,paste(dbGetQuery(con,"select id from bm order by 1")$id,collapse=",")))}; cat(sprintf("%-40s tol %-15s %s\n",cn,t,paste(s,collapse="  | "))) }
 # 428: statement as written and guarded
 p <- .frs_cluster_up_pred("10", 0); g <- sub("AND FWA_Upstream(\n    subpath", "AND nlevel(cm.wscode_ltree) > 1\n  AND FWA_Upstream(\n    subpath", p, fixed=TRUE); stopifnot(g!=p)
 g <- sub("  AND nlevel","  AND nlevel",g,fixed=TRUE)
@@ -89,5 +89,34 @@ for (x in list(c("tatr","st",360827040),c("mmus","gr",359442812))) {
  k <- sprintf("(k.blue_line_key=r.blue_line_key and k.downstream_route_measure<=r.downstream_route_measure+1) or %s",up("k","k.downstream_route_measure","r","r.downstream_route_measure"))
  print(q(sprintf("select count(*) raw, count(*) filter (where not exists (select 1 from %s_min k where %s)) none_kept_at_or_below from %s r where blue_line_key=%s",t,k,t,x[3])))
  print(q(sprintf("select count(*) minrows from %s_min",t)))
+}
+dbDisconnect(con)
+
+# Added by review round 2: each line of the section above with everything under it, as ATNA and ELKR are
+# run; then the two rules together, a barrier kept unless a KEPT one is below it, the measure deciding on
+# one line. "left" counts rows that rule cannot place: each has another unplaced row below it.
+library(DBI)
+con <- dbConnect(RPostgres::Postgres(), host="localhost", port=5432, dbname="fwapg", user="postgres", password="postgres", connect_timeout=8, bigint="integer")
+for (s in c("set client_min_messages=warning","set statement_timeout='60s'","set search_path=public,whse_basemapping")) invisible(dbExecute(con,s))
+q <- function(...) dbGetQuery(con, paste0(...))
+up <- function(a,b) sprintf("whse_basemapping.fwa_upstream(%1$s.blue_line_key,%1$s.downstream_route_measure,%1$s.wscode_ltree,%1$s.localcode_ltree,%2$s.blue_line_key,%2$s.downstream_route_measure,%2$s.wscode_ltree,%2$s.localcode_ltree,false,1)",a,b)
+line <- "(b.blue_line_key<>a.blue_line_key or b.downstream_route_measure<a.downstream_route_measure)"
+rules <- function(lab, src) {
+  invisible(dbExecute(con,"drop table if exists r")); invisible(dbExecute(con,paste("create temp table r as select row_number() over (order by blue_line_key,downstream_route_measure) id, * from (",src,") s")))
+  # every pair (lo is below hi), by the function and with the measure deciding on one line
+  p <- q("select b.id lo,a.id hi,",line," m, (b.blue_line_key=a.blue_line_key) same, b.downstream_route_measure<=a.downstream_route_measure+1 le from r a join r b on a.id<>b.id and ",up("b","a"))
+  x <- q("select id,blue_line_key k,downstream_route_measure d from r order by id"); n <- nrow(x)
+  none <- function(keep) sum(!vapply(x$id, function(i) i %in% keep || any(p$lo[p$hi==i] %in% keep) || any(x$k[match(keep,x$id)]==x$k[i] & x$d[match(keep,x$id)]<=x$d[i]+1), logical(1)))
+  k1 <- setdiff(x$id,p$hi); pm <- p[p$m,]; k2 <- setdiff(x$id,pm$hi)
+  keep <- integer(); left <- x$id
+  repeat { left <- setdiff(left,c(keep,pm$hi[pm$lo %in% keep])); new <- setdiff(left,pm$hi[pm$lo %in% left]); if (!length(new)) break; keep <- c(keep,new) }
+  cat(sprintf("%-46s rows %3d | as is: kept %d, none below %d | measure decides: kept %d, none below %d | both rules: kept %d, none below %d, left %d\n",lab,n,length(k1),none(k1),length(k2),none(k2),length(keep),none(keep),length(left)))
+}
+v <- function(...) paste0("select * from (values ",paste(c(...),collapse=","),") v(blue_line_key,downstream_route_measure,wscode_ltree,localcode_ltree)")
+L <- function(b,m,w,l) sprintf("(%d,%s::float8,'%s'::ltree,'%s'::ltree)",b,m,w,l)
+rules("made-up: falling pair, and 100.3 at 0 m",v(L(1,100,"100","100.3"),L(1,500,"100","100.2"),L(2,0,"100.3","100.3")))
+for (x in list(c("working_tatr.barriers_st","990.295215.297059.168420"),c("working_mmus.barriers_gr","200.692231.350733.577347.402991.245140.841879"),c("working_atna.barriers_ch","910.275583.999439.282241"),c("working_elkr.barriers_wct","300.625474.584724.668704"))) {
+  rules(x[1],sprintf("select blue_line_key,downstream_route_measure,wscode_ltree,localcode_ltree from %s where wscode_ltree <@ '%s'",x[1],x[2]))
+  print(q(sprintf("select count(*) filter (where '%1$s'::ltree <@ wscode_ltree and wscode_ltree<>'%1$s') on_rivers_it_drains_to, count(*) filter (where wscode_ltree <@ '%1$s' and not localcode_ltree<@wscode_ltree) odd from %2$s",x[2],x[1])))
 }
 dbDisconnect(con)
