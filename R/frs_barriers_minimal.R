@@ -45,7 +45,8 @@
 #' conn <- frs_db_conn()
 #'
 #' # Typical pipeline: detect gradient barriers, give each the ltree codes of
-#' # the segment it stands on, then reduce for segmentation.
+#' # the segment holding its measure (the upper one where two do), then reduce
+#' # for segmentation.
 #' frs_break_find(conn,
 #'   table     = "whse_basemapping.fwa_stream_networks_sp",
 #'   to        = "working.barriers_raw",
@@ -62,7 +63,7 @@
 #'             AND s.downstream_route_measure <= b.downstream_route_measure
 #'             AND s.upstream_route_measure > b.downstream_route_measure
 #'            ORDER BY b.blue_line_key, b.downstream_route_measure,
-#'                     s.downstream_route_measure, s.linear_feature_id)",
+#'                     s.downstream_route_measure DESC, s.linear_feature_id)",
 #'   cols = c("wscode_ltree", "localcode_ltree"),
 #'   by   = c("blue_line_key", "downstream_route_measure"))
 #'
