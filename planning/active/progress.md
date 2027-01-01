@@ -122,3 +122,5 @@ mandate; the merge stays with me.
 - Review round 4 (66 entries) found seven more false sentences, four of them in sentences round 3's fixes wrote, and no bug. Three were cut and the others reworded. Round 5 closes over what the cuts changed.
 - Review round 5 (57 entries) found no bug in the function, one in the help's example (codes joined by line alone, so a barrier got the codes of any segment of its line; link joins by position) and three false statements. The new example was run on 400 lines of UFRA: 11,930 barriers, 11,923 with codes, each the codes of a segment holding its measure; the other 7 match no segment and get none.
 - Review round 6 (34 entries) found one fragile place, in round 5's example: where two segments overlap and both hold a barrier's measure it took the lower one's codes, against fresh's own rule. It takes the upper one now. Round 7 reads that change alone.
+- Review round 7 (28 entries) is clean: the loop ends on an enumeration.
+- 22:05 UTC: #428's last run of link's suite has ended; this branch's turn. Both sides run on link 0.129.3, five processes a side, fresh `main` first.

@@ -55,7 +55,7 @@ No plan gate in this pane: a coordinator dispatched this park, and the coordinat
 
 - [x] `research/fwa_upstream_predicate.md`: what the measure form does to two positions on one line whose local code falls, how many lines that reaches, and how `frs_barriers_minimal()` guards against it; its row in `research/README.md`
 - [x] `CLAUDE.md`, technical notes: the rule the function holds to, in three lines
-- [ ] #432: its live tests at 0 pass on this branch; if it has not merged, its body says the clause is no longer needed
+- [x] #432: its live tests at 0 pass on this branch; if it has not merged, its body says the clause is no longer needed
 - [ ] `/code-check branch`, then archive and open the pull request, `Bump: minor`. Its body says that link's output moves at its next fresh pin, and by how much. The NEWS line is left to the release step
 
 ## Owed at the end (reported, done after merge)
