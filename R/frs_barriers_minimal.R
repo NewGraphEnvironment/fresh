@@ -2,9 +2,10 @@
 #'
 #' Given a point table on an FWA stream network, remove any points that
 #' have another point from the same table downstream of them on the same
-#' upstream flow path. The result is the minimal set of points needed to
-#' define access blocking per reach — equivalent to bcfishpass's
-#' "non-minimal removal" step.
+#' upstream flow path. What is left is the points needed to define access
+#' blocking per reach. Where local codes rise going upstream it is the set
+#' bcfishpass's "non-minimal removal" step leaves; where they do not, it can
+#' hold more (below).
 #'
 #' On a full watershed group this typically reduces ~27,000 raw gradient
 #' barriers to ~700 downstream-most per reach. Once the downstream-most
@@ -17,8 +18,8 @@
 #' one `blue_line_key` that counts only where the downstream one has the lower
 #' measure.
 #'
-#' On a line whose local codes fall going upstream, the codes can put two
-#' points each upstream of the other, across lines too. Where every point left
+#' Where local codes do not rise going upstream, points can count as upstream of
+#' one another in a ring, on one line or across several. Where every point left
 #' has another one left below it, the first position by line, measure and codes
 #' is kept, with every point at it, and the pass goes on. So on such codes a
 #' point more than strictly needed can stay. The result does not depend on the
@@ -35,10 +36,7 @@
 #' @param to Character. Destination table for minimal barriers.
 #'   Default `<schema>.barriers_minimal`, where the schema is `getOption("fresh.schema_working", "working")`.
 #' @param tolerance Numeric. Tolerance in metres when comparing positions
-#'   on the same reach. Default `1`. Matches
-#'   bcfishpass convention; prevents near-coincident gradient barriers
-#'   (different gradient classes at the same vertex) from cancelling each
-#'   other out.
+#'   on the same reach. Default `1`, which matches bcfishpass convention.
 #' @param overwrite Logical. If `TRUE` (default), drop `to` before
 #'   creating.
 #'
@@ -162,7 +160,7 @@ frs_barriers_minimal <- function(conn, from,
   # a is upstream of b. On one line it also answers from the codes alone, which
   # can contradict the measures, so there it counts only where b's measure is
   # the lower one. Use it under EXISTS or NOT EXISTS, never behind a bare NOT:
-  # a missing local code makes it NULL.
+  # a missing watershed code can make it NULL.
   below <- sprintf("whse_basemapping.fwa_upstream(
           b.blue_line_key, b.downstream_route_measure,
           b.wscode_ltree, b.localcode_ltree,

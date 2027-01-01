@@ -102,9 +102,9 @@ nor, on `a`'s own line, which measure is higher. Two kinds of line are caught:
 - **the local code falls going upstream:** `100` / `100.3` at 100 m and `100` /
   `100.2` at 500 m are each upstream of the other, one by the measures and one
   by the codes;
-- **the local code sorts below the line's own watershed code,** `100.5` /
-  `100.2`: any two positions on it, and on two such lines, are each upstream of
-  the other.
+- **the local code sorts below the line's own watershed code and is not an
+  ancestor of it,** `100.5` / `100.2`: any two positions on it, and on two such
+  lines of one watershed code, are each upstream of the other.
 
 On the network, 3,681 pairs of neighbouring segments on 1,695 lines have the
 lower one counted upstream of the higher. On 1,528 of those lines every such

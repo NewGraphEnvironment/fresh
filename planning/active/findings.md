@@ -23,7 +23,7 @@ No database was read: link's `default` run was still going on the shared one.
 `frs_barriers_minimal()` deletes each row that has another row downstream of it, in one statement, and asks `FWA_Upstream()` (measure form) which is downstream. Where the two codes of the row it is given as the downstream one differ, that function also answers from the codes alone, and neither of these two tests reads a measure or asks whether both positions are on one line:
 
 - **same watershed code, larger local code.** Where the local code falls going upstream, the lower barrier counts as upstream of the higher one, which the measures already put upstream of it. The two delete each other.
-- **tributary.** Where the local code sorts below the line's own watershed code, any two positions on the line count as upstream of each other.
+- **tributary.** Where the local code sorts below the line's own watershed code and is not an ancestor of it, any two positions on the line count as upstream of each other.
 
 A barrier on a tributary can then go too, deleted by one that is itself deleted.
 
@@ -68,7 +68,7 @@ This is not #432, which is two rows at one position at a tolerance of 0. Found b
 Script `data-raw/barriers_minimal_435.R`, logs `data-raw/logs/barriers_minimal_435/`. The account is in #435 under `## Measured`.
 
 - Both builds: 7,197 barriers with no kept one at or below them, 84 places come back, 57 of them a missing cut, in 19 groups. Accessible stream above a missing cut: 2.9 km (`default_minimal`), 2.5 km (`default`), 0.04 km of it spawning and rearing. 34 of the segments with a missing cut read blocked already.
-- Checks: the issue's table and its two lines come out the same on both builds; all barriers kept today are cuts in the builds (0 exceptions); stored access equals the walk recomputed on every segment of the falling lines; no ring in 2,422 sets; the three steps lose nothing today's statement keeps.
+- Checks: the issue's table and its two lines come out the same on both builds; no barrier kept today is a missing cut by the break rule (0 in every set; those the rule skips, near a segment's end, are #440); stored access equals the walk recomputed on every segment of the falling lines; no ring in 2,422 sets; the three steps lose nothing today's statement keeps.
 - The scan for accessible segments with a barrier inside found 430 rows that are not missing cuts. All have a kept barrier within a metre (rounded) of the segment's end: #440, not this issue.
 - The walk's defect is #439.
 - **The three steps can start from what the plain rule keeps.** A row with nothing below it by the function is kept by the first step in any order, so the loop only has to decide the rows with no such row below. On 500 random sets and 5 groups this gave the same rows as the full loop. What cost time in the first version was indexes nobody read: 343 s to 74 s on TATR without them.
@@ -82,7 +82,7 @@ Script `data-raw/barriers_minimal_435.R`, logs `data-raw/logs/barriers_minimal_4
 
 | left out | fails |
 |---|---|
-| the measure decides on one line | two barriers at one position; the SQL test |
+| the lower measure on one line | two barriers at one position; the SQL test |
 | only a kept row removes another | the tributary; the three rings; the missing local code |
 | a ring keeps its first position | the three rings; the two lines upstream of each other |
 | the loop ends only when nothing is left (here: ends when nothing was dropped) | the ring beside another river's barrier |

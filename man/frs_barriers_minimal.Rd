@@ -27,10 +27,7 @@ columns via \code{\link[=frs_col_join]{frs_col_join()}} if needed.}
 Default \verb{<schema>.barriers_minimal}, where the schema is \code{getOption("fresh.schema_working", "working")}.}
 
 \item{tolerance}{Numeric. Tolerance in metres when comparing positions
-on the same reach. Default \code{1}. Matches
-bcfishpass convention; prevents near-coincident gradient barriers
-(different gradient classes at the same vertex) from cancelling each
-other out.}
+on the same reach. Default \code{1}, which matches bcfishpass convention.}
 
 \item{overwrite}{Logical. If \code{TRUE} (default), drop \code{to} before
 creating.}
@@ -41,9 +38,10 @@ creating.}
 \description{
 Given a point table on an FWA stream network, remove any points that
 have another point from the same table downstream of them on the same
-upstream flow path. The result is the minimal set of points needed to
-define access blocking per reach — equivalent to bcfishpass's
-"non-minimal removal" step.
+upstream flow path. What is left is the points needed to define access
+blocking per reach. Where local codes rise going upstream it is the set
+bcfishpass's "non-minimal removal" step leaves; where they do not, it can
+hold more (below).
 }
 \details{
 On a full watershed group this typically reduces ~27,000 raw gradient
@@ -57,8 +55,8 @@ What is downstream is what \code{FWA_Upstream()} answers, and between two points
 one \code{blue_line_key} that counts only where the downstream one has the lower
 measure.
 
-On a line whose local codes fall going upstream, the codes can put two
-points each upstream of the other, across lines too. Where every point left
+Where local codes do not rise going upstream, points can count as upstream of
+one another in a ring, on one line or across several. Where every point left
 has another one left below it, the first position by line, measure and codes
 is kept, with every point at it, and the pass goes on. So on such codes a
 point more than strictly needed can stay. The result does not depend on the

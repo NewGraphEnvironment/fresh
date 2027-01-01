@@ -44,7 +44,7 @@ test_that("frs_barriers_minimal reduces its copy on temp tables it drops", {
   expect_match(sql, "CREATE TABLE working.barriers_minimal AS SELECT \\* FROM working.barriers_raw")
   expect_match(sql, "DELETE FROM working.barriers_minimal")
   expect_match(sql, "whse_basemapping.fwa_upstream")
-  # on one line the measure decides
+  # on one line the answer counts only at a lower measure
   expect_match(sql, "b.downstream_route_measure < a.downstream_route_measure")
   # the source table is only ever read
   writes <- grep("^\\s*(DROP|DELETE|INSERT|UPDATE|ALTER|TRUNCATE)", captured, value = TRUE)

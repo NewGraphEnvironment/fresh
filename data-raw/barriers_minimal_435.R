@@ -5,8 +5,9 @@
 # at what is left, and drops its working tables. So the set each group reduced is
 # rebuilt here from the build's stored `barriers` and `barrier_overrides`, and
 # reduced twice: by the statement frs_barriers_minimal() ran at v0.68.1, whose
-# text is written below, and by the three steps of the issue (on one line the
-# measure decides; only a KEPT barrier removes another; a ring keeps its first).
+# text is written below, and by the three steps of the issue (on one line
+# the function's answer counts only where the measure is the lower one; only a
+# KEPT barrier removes another; a ring keeps its first).
 #
 #   falling  the lines whose codes put a lower segment upstream of a higher one
 #   known    the issue's own figures, taken again on the stored tables it names
@@ -24,8 +25,9 @@
 #   summary  the logs, from the groups measured so far
 #
 # Two checks need no reduction of their own. `kept_uncut` counts barriers the old
-# statement keeps that the build did not cut at: it is 0 when the rebuilt set is
-# the set link reduced. `scan` lists accessible segments with a barrier inside
+# statement keeps where frs_break_apply()'s rule would still cut the build: it is
+# 0 when the rebuilt set is the set link reduced. A kept barrier the rule skips,
+# within a rounded metre of a segment's end, is not counted there (`near` is). `scan` lists accessible segments with a barrier inside
 # them that are not among the missing cuts.
 #
 # Usage (from the fresh repo root):
@@ -410,8 +412,8 @@ falling_file <- file.path(cache, "falling.rds")
 if ("falling" %in% sections) {
   conn <- bm_connect()
   # neighbouring segments with the lower one counted upstream of the upper one:
-  # one watershed code and a falling local code, or a local code that sorts
-  # below its own watershed code. Edge cases are left to the function itself.
+  # one watershed code and a falling local code, or most local codes that sort
+  # below their own watershed code. The function itself decides.
   falling <- bm_get(conn, "
     SELECT blue_line_key, watershed_group_code AS \"group\", count(*) AS pairs,
            bool_or(w = w2 AND l > l2) AS local_code_falls,
