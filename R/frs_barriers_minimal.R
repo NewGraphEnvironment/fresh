@@ -144,8 +144,7 @@ frs_barriers_minimal <- function(conn, from,
           a.wscode_ltree, a.localcode_ltree,
           false, %s
         )
-    )", to, to, same_position,
-    format(tolerance, nsmall = 0, scientific = FALSE))
+    )", to, to, same_position, format(tolerance, nsmall = 0, scientific = FALSE))
 
   .frs_db_execute(conn, sql)
 

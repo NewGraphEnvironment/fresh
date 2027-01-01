@@ -84,9 +84,9 @@ test_that("frs_barriers_minimal skips drop when overwrite is FALSE", {
 # The whole DELETE statement, with `clause` where the position test goes (#432)
 .delete_statement <- function(tolerance, clause = "") {
   paste0("
-    DELETE FROM working.barriers_minimal a
+    DELETE FROM mock.barriers_minimal a
     WHERE EXISTS (
-      SELECT 1 FROM working.barriers_minimal b
+      SELECT 1 FROM mock.barriers_minimal b
       WHERE b.ctid <> a.ctid", clause, "
         AND whse_basemapping.fwa_upstream(
           b.blue_line_key, b.downstream_route_measure,
@@ -106,10 +106,12 @@ test_that("frs_barriers_minimal skips drop when overwrite is FALSE", {
       invisible(NULL)
     }
   )
-  frs_barriers_minimal("mock-conn",
-    from = "working.barriers_raw",
-    to = "working.barriers_minimal",
-    tolerance = tolerance)
+  frs_barriers_minimal(
+    "mock-conn",
+    from = "mock.barriers_raw",
+    to = "mock.barriers_minimal",
+    tolerance = tolerance
+  )
   grep("DELETE FROM", captured, value = TRUE)
 }
 
@@ -290,14 +292,16 @@ test_that("tolerance 0 keeps two rows at one position, not one above them", {
   skip_if_not(.frs_db_available(), "DB not available")
   expect_identical(
     .kept_at_0(blk = c(1L, 1L, 1L), drm = c(1000L, 1000L, 1400L)),
-    c(1L, 2L))
+    c(1L, 2L)
+  )
 })
 
 test_that("tolerance 0 removes two rows at one position above another row", {
   skip_if_not(.frs_db_available(), "DB not available")
   expect_identical(
     .kept_at_0(blk = c(1L, 1L, 1L), drm = c(1000L, 1000L, 600L)),
-    3L)
+    3L
+  )
 })
 
 test_that("tolerance 0 compares the same measure on two blue lines", {
@@ -306,7 +310,8 @@ test_that("tolerance 0 compares the same measure on two blue lines", {
     .kept_at_0(blk = c(1L, 1L, 2L), drm = c(1000L, 1000L, 1000L),
                wscode = c("100", "100", "100.300000"),
                localcode = c("100", "100", "100.300000")),
-    c(1L, 2L))
+    c(1L, 2L)
+  )
 })
 
 test_that("tolerance 0 keeps two rows at one position with different local codes", {
@@ -314,12 +319,14 @@ test_that("tolerance 0 keeps two rows at one position with different local codes
   expect_identical(
     .kept_at_0(blk = c(1L, 1L), drm = c(1000L, 1000L),
                localcode = c("100.200000", "100.300000")),
-    c(1L, 2L))
+    c(1L, 2L)
+  )
 })
 
 test_that("tolerance 0 keeps three identical rows", {
   skip_if_not(.frs_db_available(), "DB not available")
   expect_identical(
     .kept_at_0(blk = c(1L, 1L, 1L), drm = c(1000L, 1000L, 1000L)),
-    c(1L, 2L, 3L))
+    c(1L, 2L, 3L)
+  )
 })

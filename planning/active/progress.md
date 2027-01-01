@@ -107,3 +107,12 @@ mandate; the merge stays with me.
   pass (FAIL 0, 17 pass, 8 live skipped with the connection pointed at a closed port).
 - No `NEWS.md` line and no version change, as planned.
 - The live run and the restored faults wait on the database.
+
+## Phase 3: checks that need no database
+
+- `lintr` on the two changed files: 10 lints on `origin/main`, 10 on the branch, the same
+  ones. `pkgdown::check_pkgdown()` passes.
+- The table-name guard flagged the fixed `working.` names in the new mocked helpers; they now
+  name a `mock.` schema. The guard passes.
+- Still owed, all on the database: the live tests seen to fail and then pass, the restored
+  faults, link's suite and fresh's whole suite.

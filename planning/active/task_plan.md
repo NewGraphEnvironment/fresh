@@ -100,7 +100,7 @@ server answered before creating a table.
       reduced table; the pinned text is the proof.
 - [ ] (database) fresh's whole suite on the local fwapg: no failure, and the skip count
       matches `origin/main`'s.
-- [ ] `lintr` on the two changed files adds no lint against `origin/main`;
+- [x] `lintr` on the two changed files adds no lint against `origin/main`;
       `pkgdown::check_pkgdown()` passes.
 - [ ] Before the PR, fetch and check whether #435's fix is on `origin/main`; if so, follow
       "How this fits with #435". The PR body says it merges after #435's measuring is
