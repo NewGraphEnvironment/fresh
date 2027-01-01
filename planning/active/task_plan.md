@@ -1,0 +1,210 @@
+# Task: Backlog sweep 2027-01-01 (#434)
+
+**If we do it:** this repo's `planning/backlog.md` places every open issue in a move again, so the next move can be started. **If we never do:** the issues filed since the last sweep stay in no move, and nothing starts them.
+
+A backlog sweep run as planned work: this plan is the sweep's report (`/backlog-sweep` steps 0 to 4).
+
+Sweep: 2 moves, 2 batches, 0 closures, 16/16 placed
+
+## Decided at the gate
+
+No plan gate in this pane: a coordinator dispatched this park, and the coordinator's plan gate reads it. These were decided while planning, as mechanism, and nothing is left for the owner in this pass:
+
+- **#428 and #432 become a move each, and each is its own umbrella.** They share no file. #428 needs an answer before it is built and #432 does not, so one move would hold the small fix back for it. The two other open moves both wait on something outside this repo and take no fold that could start now.
+- **#432 is settled as a third form, neither of the two its body names:** at a tolerance of 0, rows at one position all stay. The help already says that of coincident points at the default. Keeping one row would drop the others silently, and rows at one vertex can carry different gradient classes.
+- **#428's question stays a gate of its own plan:** guard the step, or keep the rule fresh follows for parity with bcfishpass. This pass recommends the guard and decides nothing.
+- **The defect the Plan review found is filed as its own issue, and not added to #432.** `frs_barriers_minimal()` can also lose barriers at its default tolerance, on lines with out-of-step codes. It needs measuring and a design, and reaches link's runs; #432 is small and reaches none.
+- **One research file is flagged for age alone,** so the build files an issue to re-verify it. The next pass places both new issues.
+- **The Plan review ran before this baseline,** in two halves: no blocker, 21 findings, 19 folded in, 1 folded in part, 1 settled another way (`review-plan.md`).
+- **No closure, and no change to moves 13 and 22, their batches, or any track.**
+
+## The report
+
+### Proposed closures
+
+None.
+
+### The moves and their batches
+
+- **Move 24, #432** (new, lane A, waits on nothing, model `sonnet`: a well-specified small fix with tests in place).
+  - **Batch 30, coincident barriers at zero tolerance.** No gate, headless `likely`. `frs_barriers_minimal(tolerance = 0)` deletes every copy of a barrier listed twice, and with it the block on everything upstream. The fix applies at 0 only, so link, which calls the function at its default, sends the statement it sends now.
+- **Move 25, #428** (new, lane A, waits on nothing, model `opus`: a change to a rule that link's runs reach, with a frozen baseline and several texts to set right).
+  - **Batch 31, the cluster check's confluence step on a one-label watershed code.** Gate: guard the step in fresh (recommended), or keep bcfishpass's rule and say so. Headless `—`.
+
+### Ranked top three
+
+1. **Move 25 (#428).** The only one of the three that can touch a habitat flag in a link run, though none was seen to rest on it.
+2. **#391, on the gradient track.** Its prerequisite, move 8, merged on 2026-12-23. The track's own umbrella sets its order, and names another repo's issue as next.
+3. **Move 24 (#432).** Small and free now; no caller in link uses a tolerance of 0.
+
+Once the first new issue below has a number, the next pass should weigh it ahead of these: it is the only one seen to change a table link stored.
+
+No failure has recurred since its issue was filed.
+
+### The waits
+
+- **Move 13** waits on fwapg's fix to the lookup table's fallback predicate, noted since 2026-12-03. Read 2027-01-01: that issue is open, and the load script on fwapg's `newgraph` branch still tests with `ST_Intersects` (line 45). It stays waiting.
+- **Move 22** waits on NewGraphEnvironment/link#687. Read the same day: open.
+- The #265 single waits on fwapg's choice of downstream walk, still open. The #41 single waits on a repo that does not exist yet.
+
+### What claimed branches already build
+
+Nothing: no move is claimed, and no pull request is open.
+
+### Lanes
+
+`lanes` over the draft prints `FREE` for all six pairs of 13, 22, 24 and 25: no clash and no `UNKNOWN`. No file is one that two open moves name. `NEWS.md` and `docker/README.md` are named above the Moves table as things an earlier pass read, not as files each move adds to.
+
+### Orders outside the moves
+
+- **#265** (single, waiting) would change the downstream walks in `R/frs_cluster.R` and `R/frs_habitat.R`, and with them the frozen statements in `tests/testthat/fixtures/sql_baseline_323.rds`, all of which move 25 edits if it guards the step. Move 25 goes first.
+- **#167** (speed track) would tag the test files that reach a database, `tests/testthat/test-frs_barriers_minimal.R`, `tests/testthat/test-frs_cluster.R` and `tests/testthat/test-frs_connectivity_wsg.R` among them. Moves 24 and 25 go first.
+
+### Research files
+
+The research check flags two files, both for age alone:
+
+- **`research/fwa_fetch_determinism.md`** (verified 2026-10-31): the second issue below.
+- **`research/fwa_downstream_walk.md`**: no issue. #399 re-verified it on 2026-12-24, and the flag comes from its oldest date, 2026-10-21, kept on figures that were not taken again. Putting the newer date first would silence the check and hide those figures, so it is left.
+
+### Issues the build files
+
+Two, each after a search for one already open. The pass does not place them. Titles and bodies:
+
+**First, a defect found by this plan's review, at the default tolerance:**
+
+> **frs_barriers_minimal() can delete every barrier on a line whose local code is not under its watershed code**
+>
+> **If we do it:** the lowest barrier on such a line stays in the reduced table. **If we never do:** the line can lose all its barriers at the default tolerance, and a network cut at the reduced table is not cut there or on the streams above.
+>
+> ## Problem
+>
+> Where a segment's local code is not under its watershed code, `FWA_Upstream()` (measure form) answers TRUE in both directions between two positions on that line: its tributary test reads the codes and not the measures. `frs_barriers_minimal()` deletes each row that has another row downstream of it, in one statement, so two such barriers delete each other. 569 segments on 210 lines in 107 watershed groups have such codes.
+>
+> Run on 2027-01-01 on a local fwapg with session temp tables and the function's `DELETE` at its default of 1 m:
+>
+> | rows | kept today | barriers with no kept one at or below them |
+> |---|---:|---:|
+> | two made-up barriers, `100.5` / `100.2`, at 100 m and 500 m | 0 of 2 | 2 |
+> | chinook barriers on `910.275583.999439.282241` and under it, from a stored link run of ATNA | 1 of 808 | 807 |
+> | westslope cutthroat barriers on `300.625474.584724.668704`, under it and on the rivers it drains to, from a stored link run of ELKR | 4 of 40 | 9 |
+>
+> The last column asks `FWA_Upstream()` itself, or a kept barrier on the same line no more than 1 m above. link's stored reduced table for ATNA also holds 1 row there. In ATNA the four barriers with such codes are the lowest on the main line, 328 to 701 m, and 39 more lie above them on it.
+>
+> Barriers were read, not access: link cuts its network at the reduced table, and what a missing cut does to the access of a segment was not traced.
+>
+> ## Proposed
+>
+> - [ ] Measure first: the groups and species whose reduced table loses a barrier this way, and what it changes in access and habitat.
+> - [ ] Let the measure decide between two barriers on one line. On the rows above, that keeps the lowest of the made-up pair and leaves no ELKR barrier without a kept one below. In ATNA it keeps the barrier at 328 m, and 764 barriers on the tributaries still have none by `FWA_Upstream()`, because the codes of that barrier do not count them as upstream. So that one line is not enough there.
+> - [ ] Decide for the tributaries above such a line: correct the codes where the barriers get them, or keep a barrier unless the one below it is itself kept.
+> - [ ] Tests with codes of this kind, and link's outputs compared before and after on a group that has them.
+>
+> This is not #432, which is two rows at one position at a tolerance of 0. Found by the backlog sweep #434.
+
+**Second, the research file flagged for age:**
+
+> **Re-verify research/fwa_fetch_determinism.md**
+>
+> **If we do it:** the file that says what makes a fetch return the same `sf` twice describes the code and database as they are now, and the counts one database can give can be taken again by running a script. **If we never do:** it keeps figures from October and November 2026, the October ones with no kept script.
+>
+> ## Why now
+>
+> The research check flags the file for age: its `**Verified:**` date is 2026-10-31, and the section added for #324 is dated 2026-11-26. It is 556 words with no issue-headed section, so it needs re-reading, not consolidating.
+>
+> ## Read on 2027-01-01, and still true
+>
+> - Bulkley holds 1,754 lakes, 3,684 wetlands and 32,472 streams, and the three tables have unique indexes on `waterbody_poly_id` (lakes and wetlands) and `linear_feature_id` (streams).
+> - `.frs_resolve_aoi()` passes `digits = 15`, the lake and wetland fetchers wrap the simplifier in `ST_Normalize()` and the stream fetcher does not, and `docker/docker-compose.yml` defaults to the PostGIS 3.6.1 image.
+>
+> ## Proposed
+>
+> - [ ] One script in `data-raw/` that takes again the counts one local fwapg can give, with its log: the row order without `ORDER BY`, the line `ST_Normalize()` reverses, the `upstream_route_measure` values that reach the next segment's start at 15 digits, and the round trip of random doubles through Postgres.
+> - [ ] The Tahtsa Reach table: `data-raw/docker_image_probe.sh` takes it again, and `data-raw/logs/docker_rebuild_324/simplify_repeat.R` the 20 calls through `frs_lake_fetch()`. #335 runs both again once an existing database is on the new image; whichever comes second uses the other's logs.
+> - [ ] The comparison of streams and lakes between GEOS 3.9.0 and 3.10.2 needs a second full fwapg, and its script was not kept. Keep those figures with their date, or take them between two databases that exist.
+> - [ ] Give each section its own `**Verified:**` date, say what each figure was taken on, and correct what has changed. Set the file's row in `research/README.md` to agree. Where figures of 2026-10-31 are kept, the check goes on flagging the file, and the header says which they are.
+>
+> Found by the backlog sweep #434.
+
+### Issue bodies the build edits
+
+Step 7's block finds nothing to write in #428 and #432, since a one-issue move is its own umbrella. By hand, each of these goes at the end of its issue, with the first new issue's number in place of `<new>`:
+
+- **#432**, whose first task is also rewritten, since the merge closes the issue and the task as written must not be done: "- [ ] At `tolerance = 0`, do not compare rows at one position with each other, so all of them stay. (First written as: refuse 0, or keep one row. Settled by the sweep of 2027-01-01, below.)"
+
+  > ## Added by the backlog sweep of 2027-01-01
+  >
+  > This is move 24 of `planning/backlog.md`; batch 30 there is the plan's source.
+  >
+  > - The first task is settled as a third form: at 0, rows at one position are not compared with each other, so all of them stay. A tie-break would drop all but one, and rows at one vertex can carry different gradient classes. The help already says coincident points are both kept at the default.
+  > - Three identical rows all go today, and so does a barrier above them, which leaves nothing on that line.
+  > - The statement for any tolerance above 0 keeps its text. In every statement the new test would also change an answer at 1 m, for two rows at one position with different local codes.
+  > - Barriers at different positions that delete each other, at the default too, are #<new>, not this issue.
+  > - This goes before #167 tags the same test file.
+
+- **#428**:
+
+  > ## Added by the backlog sweep of 2027-01-01
+  >
+  > This is move 25 of `planning/backlog.md`. The body above stays the plan's source; batch 31 there adds what this pass ran and the files it touches. Its gate is the first task above.
+  >
+  > - With the guard, the first row of the table reads "removed", and spawning on the cluster's own tributaries still counts, from a one-label code and from a longer one.
+  > - `data-raw/fwa_upstream_checks_423.R` evaluates the same statement and stops when a row differs from the value it expects. Three rows of its `confluence` section change with the guard.
+  > - The LFRA run is made on link's `default` and `bcfishpass` bundles.
+  > - This goes before #265 changes the downstream walks, and before #167 tags the same test files.
+
+- **#265**:
+
+  > **Order** (backlog sweep of 2027-01-01): #428 goes first. It may change the upstream check in `R/frs_cluster.R`, help in `R/frs_habitat.R`, and the frozen statements in `tests/testthat/fixtures/sql_baseline_323.rds`. The downstream walks in those two files are this issue's.
+
+- **#167**:
+
+  > **Order** (backlog sweep of 2027-01-01): #432 adds tests to `tests/testthat/test-frs_barriers_minimal.R`, and #428 may add tests to `tests/testthat/test-frs_cluster.R` and edit `tests/testthat/test-frs_connectivity_wsg.R`. Both go first; tag those files after them.
+
+### Placed count
+
+All 16 of the frozen set are placed:
+
+- 2 in new batches: #432 (batch 30), #428 (batch 31).
+- 1 in move 22's batch: #420.
+- 2 in move 13's batch: #335, #304; and its umbrella, #358.
+- 2 singles: #265, #41.
+- 7 on tracks: speed #65, #167, #275; package boundaries #288; gradient #391, #392, #393.
+- This sweep's own issue: #434, on the `**Verified:**` line.
+
+None was left open by a ticked batch.
+
+public repo: the file and the issue bodies will be scanned before writing.
+
+## Phase 1: Write the pass and check it (`/backlog-sweep` steps 0, 5 and 6)
+
+- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`). Write `findings.md`'s `## Frozen set` numbers to `$GD/backlog_frozen.txt` every time, replacing whatever file is there. Refuse when that section is missing or empty. The record stays in `findings.md`.
+- [ ] Step 5's re-read with `SWEEP_ISSUE=434`, which makes the draft with `backlog_edits.py`. Apply each line it prints as that step says.
+- [ ] Copy the draft over `planning/backlog.md`, then the coverage check with `SWEEP_ISSUE=434`.
+- [ ] Write the six texts above (without the `> ` marks) to `$GD/umbrella_432.md` (its rewritten task included), `umbrella_428.md`, `umbrella_265.md`, `umbrella_167.md`, `umbrella_codes.md` and `umbrella_research.md`, after the go stamp, so step 6's scan reads them. Set `UMBRELLAS=6` and scan them with `planning/backlog.md`.
+
+## Phase 2: File what was agreed (`/backlog-sweep` step 7)
+
+- [ ] No umbrella to file and no stand-in number to replace. Run the tick check on a copy (every open move), `lanes` (no clash, no `UNKNOWN`) and the model read.
+- [ ] File the two new issues, each after a search for one already open. Place neither in the file.
+- [ ] Step 7's body block with `MOVES="24 25"`, which should say both agree. Then the four hand edits, with the first new issue's number in #432's, each through `gh_issue_set_body`.
+- [ ] No closure to comment.
+
+## Phase 3: Commit, review, PR (`/backlog-sweep` step 8)
+
+- [ ] Step 8's `prwaits` / `unwait` block (no row waits on a pull request of this repo, so it should print nothing).
+- [ ] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 2 moves, 2 batches, 0 closures"). Run step 8's `git add`, `git commit` and scratch `rm -f` lines, not its `git push`.
+- [ ] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads. After any fix to batch 30, batch 31 or their rows, run step 6's scan and step 7's body block again, and correct the hand-written texts where they repeat the changed fact: the commit above removed the drafts, so write each corrected text to `$GD/umbrella_<n>.md` again and run step 6's scan block (not its count block) over it before `gh_issue_set_body`.
+- [ ] Step 8's re-read with `MODE=push` before each push.
+- [ ] `/planning-archive`, then the push re-read over the archived `findings.md` (`FROZEN=`), then `/gh-pr-push`, the PR body carrying `Closes #434` outside any code span and `Bump: none` (there are no agreed closures to add).
+
+## Validation
+
+- [ ] Coverage check: all 16 frozen issues placed (#434 exempt)
+- [ ] Public scan clean over `planning/backlog.md` and the six texts
+- [ ] Every open move ticks cleanly on a copy
+- [ ] `/code-check` clean (once over the branch)
+- [ ] PWF checkboxes match landed work
+- [ ] `/planning-archive` on completion
+
+How each change is proved: the coverage check proves placement; `lanes` and the tick check prove the file still parses; the public scan proves the text names nothing private.
