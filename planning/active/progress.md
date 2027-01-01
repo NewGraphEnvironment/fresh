@@ -103,3 +103,7 @@ mandate; the merge stays with me.
 - `planning/backlog.md` written from `backlog_edits.py`, the same bytes as the parked draft. Coverage 16 of 16, scan clean, every open move ticks on a copy, all six pairs `FREE`.
 - Filed #435 (barriers that delete each other at the default tolerance) and #436 (re-verify `research/fwa_fetch_determinism.md`). Neither is placed: the next pass does that.
 - Edited the bodies of #432, #428, #265 and #167 as the plan gives them, with #435 in #432's.
+- `/code-check branch`: five rounds, six reviewers (round 3 was split in two), ended by enumeration. Rounds 2, 3 and 4 each found a fault in the last rewrite of #435; round 5 found none. Commits 1f86650a, a70cfd52, 0cd9b7a6, f5cc020c.
+  - #435 was rewritten, title included: barriers delete each other on lines with ordinary codes too, the remedy is three steps and not one, and its requirement is stated as what must hold. Its text differs from the one the parked plan showed.
+  - One test case in batch 30 and #432, and one sentence in batch 31 and #428, now name the codes that were run.
+- Round 5 finished without the database, which another job needed; its findings file says which checks that covers.
