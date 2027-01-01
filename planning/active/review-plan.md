@@ -15,7 +15,8 @@ read-only probes on a local fwapg. Each finding and what was done with it:
    barrier below the pair, and the pair in the tributary case.
 4. **Gap: the help lacked the tiny-tolerance sentence.** Confirmed in batch 30. Folded.
 5. **Gap, raised as an owner decision: identical rows are still both deleted at 1 m where
-   the local code sorts below the watershed code.** True by the function body. Not put to the
+   the local code sorts below the watershed code.** True by the function body where the
+   watershed code is also not under the local code. Not put to the
    owner: batch 30 settles that the statement above 0 keeps its text and that rows deleting
    each other at the default are #435, whose fix compares only a lower measure on one line.
 6. **Gap: the NULL handling was untested.** Folded into the exact-clause pin. A live NULL

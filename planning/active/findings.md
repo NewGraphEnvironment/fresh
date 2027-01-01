@@ -46,7 +46,7 @@ Ids kept ("-" is none):
   every tolerance would keep both, so the clause is built only at 0.
 - A clause keyed on the measure alone keeps both rows of the two-line case.
 - At tolerance `1e-12` the identical rows are kept today: 1000 + 1e-12 is not 1000 in double
-  precision. Near 1e-13 and below at 1,000 m it would be.
+  precision. At 5e-14 and below at 1,000 m it would be.
 - #435's plan, being drafted the same day, replaces the `DELETE` with a loop that counts a
   row on one line as below another only where its measure is lower. That keeps rows at one
   position at any tolerance, and expects the two-local-codes pair to stay at 1 m too.

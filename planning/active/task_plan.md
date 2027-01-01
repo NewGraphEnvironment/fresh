@@ -25,8 +25,8 @@ No plan gate was held in a pane; these are mechanism, settled by the backlog swe
   as it is today (drafting).
 - The condition is `tolerance == 0`. A positive tolerance too small to move the measure it
   is added to acts as 0 inside the function; the help says so and says to pass 0 (sweep).
-- Identical rows are still both deleted at any tolerance above 0 where the local code sorts
-  below the watershed code and is not under it. That is #435's, not this issue's (sweep).
+- Identical rows are still both deleted at any tolerance above 0 where the watershed code sorts
+  above the local code and is not under it. That is #435's, not this issue's (sweep).
 
 ## How this fits with #435
 
@@ -45,9 +45,10 @@ clause: only those tests and the help.
 
 **Every step marked (database) waits until the shared local database is free.** link's
 province-wide run holds it; the coordinator says when it is done. Until then run no test,
-probe or suite that connects: for a run of the mocked tests, point `PG*` at a closed port
-inside R (`Sys.setenv(PGHOST = "localhost", PGPORT = "1")`) before loading, so the live
-tests skip.
+probe or suite that connects: for a run of this issue's test file alone, point `PG*` at a
+closed port inside R (`Sys.setenv(PGHOST = "localhost", PGPORT = "1")`) before loading, so
+its live tests skip. A wider run is not held off by that: some test files connect through
+`FRESH_PG*` or their own settings.
 
 Once it is free, name the local fwapg inside R with `Sys.setenv()` before any connect (a
 shell export can be overridden; `CLAUDE.md`, "Testing on alternate hosts"), and check which
