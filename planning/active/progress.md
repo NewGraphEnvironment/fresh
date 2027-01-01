@@ -137,3 +137,19 @@ Branch at `1e387f2f`. Everything that needs no database is done.
   (`git update-ref refs/remotes/origin/main <sha>`), and each fresh its own scratch library.
 - After that: the review verdict (`/code-check` step 4b, 3 rounds, clean), the check for the
   #435 fix on `origin/main`, `/planning-archive`, `/gh-pr-push`.
+
+## 2027-01-01: live tests, on the local fwapg
+
+link#502's `default` run finished and passed its checks (its comment of 20:19 UTC), and freed
+the database. The suites read the province schemas only, and write under per-run names.
+
+The issue's test file, 15 blocks and 26 expectations, each variant in its own copy:
+
+| variant | blocks failing |
+|---|---|
+| the fix | 0, none skipped |
+| no clause (`origin/main`) | 5: the pinned clause and the live cases at one position; the 600 m case passes |
+| clause at every tolerance | 1: the pinned statement above 0 |
+| `blue_line_key` dropped | 2: the pinned clause, the tributary case |
+| the two codes added | 2: the pinned clause, the two-local-codes case |
+| `NOT (...)` for `(...) IS NOT TRUE` | 1: the pinned clause |

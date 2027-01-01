@@ -72,7 +72,7 @@ server answered before creating a table.
         row goes;
       - (1, 1000, `100`, `100.200000`) and (1, 1000, `100`, `100.300000`): both stay;
       - three identical rows: all three stay.
-- [ ] (database) See the live tests fail on today's code. The second case is the one that
+- [x] (database) See the live tests fail on today's code. The second case is the one that
       passes today.
 
 ## Phase 2: the fix
@@ -85,7 +85,7 @@ server answered before creating a table.
       `devtools::document()`.
 - [x] No `NEWS.md` line and no version change: batch 30 leaves NEWS to `/gh-pr-merge`.
 - [x] Mocked tests pass.
-- [ ] (database) The file's tests pass. Restore each fault and see a test fail: no clause;
+- [x] (database) The file's tests pass. Restore each fault and see a test fail: no clause;
       the clause at every tolerance (the pinned text); `blue_line_key` dropped from it (the
       tributary case); the codes added to it (the two-local-codes case); `NOT (...)` for
       `(...) IS NOT TRUE` (the pinned clause).
