@@ -96,3 +96,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Build, 2027-01-01
+
+- Resumed by the owner. Nothing the plan names moved on main since the park, and the go's re-read found no issue closed, filed, edited or claimed. Both waits still hold: line 45 of the lookup table's load script tests with `ST_Intersects`, and NewGraphEnvironment/link#687 is open.
+- `planning/backlog.md` written from `backlog_edits.py`, the same bytes as the parked draft. Coverage 16 of 16, scan clean, every open move ticks on a copy, all six pairs `FREE`.
+- Filed #435 (barriers that delete each other at the default tolerance) and #436 (re-verify `research/fwa_fetch_determinism.md`). Neither is placed: the next pass does that.
+- Edited the bodies of #432, #428, #265 and #167 as the plan gives them, with #435 in #432's.

@@ -178,31 +178,31 @@ public repo: the file and the issue bodies will be scanned before writing.
 
 ## Phase 1: Write the pass and check it (`/backlog-sweep` steps 0, 5 and 6)
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`). Write `findings.md`'s `## Frozen set` numbers to `$GD/backlog_frozen.txt` every time, replacing whatever file is there. Refuse when that section is missing or empty. The record stays in `findings.md`.
-- [ ] Step 5's re-read with `SWEEP_ISSUE=434`, which makes the draft with `backlog_edits.py`. Apply each line it prints as that step says.
-- [ ] Copy the draft over `planning/backlog.md`, then the coverage check with `SWEEP_ISSUE=434`.
-- [ ] Write the six texts above (without the `> ` marks) to `$GD/umbrella_432.md` (its rewritten task included), `umbrella_428.md`, `umbrella_265.md`, `umbrella_167.md`, `umbrella_codes.md` and `umbrella_research.md`, after the go stamp, so step 6's scan reads them. Set `UMBRELLAS=6` and scan them with `planning/backlog.md`.
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`). Write `findings.md`'s `## Frozen set` numbers to `$GD/backlog_frozen.txt` every time, replacing whatever file is there. Refuse when that section is missing or empty. The record stays in `findings.md`.
+- [x] Step 5's re-read with `SWEEP_ISSUE=434`, which makes the draft with `backlog_edits.py`. Apply each line it prints as that step says.
+- [x] Copy the draft over `planning/backlog.md`, then the coverage check with `SWEEP_ISSUE=434`.
+- [x] Write the six texts above (without the `> ` marks) to `$GD/umbrella_432.md` (its rewritten task included), `umbrella_428.md`, `umbrella_265.md`, `umbrella_167.md`, `umbrella_codes.md` and `umbrella_research.md`, after the go stamp, so step 6's scan reads them. Set `UMBRELLAS=6` and scan them with `planning/backlog.md`.
 
 ## Phase 2: File what was agreed (`/backlog-sweep` step 7)
 
-- [ ] No umbrella to file and no stand-in number to replace. Run the tick check on a copy (every open move), `lanes` (no clash, no `UNKNOWN`) and the model read.
-- [ ] File the two new issues, each after a search for one already open. Place neither in the file.
-- [ ] Step 7's body block with `MOVES="24 25"`, which should say both agree. Then the four hand edits, with the first new issue's number in #432's, each through `gh_issue_set_body`.
-- [ ] No closure to comment.
+- [x] No umbrella to file and no stand-in number to replace. Run the tick check on a copy (every open move), `lanes` (no clash, no `UNKNOWN`) and the model read.
+- [x] File the two new issues, each after a search for one already open. Place neither in the file.
+- [x] Step 7's body block with `MOVES="24 25"`, which should say both agree. Then the four hand edits, with the first new issue's number in #432's, each through `gh_issue_set_body`.
+- [x] No closure to comment.
 
 ## Phase 3: Commit, review, PR (`/backlog-sweep` step 8)
 
-- [ ] Step 8's `prwaits` / `unwait` block (no row waits on a pull request of this repo, so it should print nothing).
-- [ ] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 2 moves, 2 batches, 0 closures"). Run step 8's `git add`, `git commit` and scratch `rm -f` lines, not its `git push`.
+- [x] Step 8's `prwaits` / `unwait` block (no row waits on a pull request of this repo, so it should print nothing).
+- [x] Commit `planning/backlog.md` on this branch, never the default branch ("Backlog pass: 2 moves, 2 batches, 0 closures"). Run step 8's `git add`, `git commit` and scratch `rm -f` lines, not its `git push`.
 - [ ] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads. After any fix to batch 30, batch 31 or their rows, run step 6's scan and step 7's body block again, and correct the hand-written texts where they repeat the changed fact: the commit above removed the drafts, so write each corrected text to `$GD/umbrella_<n>.md` again and run step 6's scan block (not its count block) over it before `gh_issue_set_body`.
 - [ ] Step 8's re-read with `MODE=push` before each push.
 - [ ] `/planning-archive`, then the push re-read over the archived `findings.md` (`FROZEN=`), then `/gh-pr-push`, the PR body carrying `Closes #434` outside any code span and `Bump: none` (there are no agreed closures to add).
 
 ## Validation
 
-- [ ] Coverage check: all 16 frozen issues placed (#434 exempt)
-- [ ] Public scan clean over `planning/backlog.md` and the six texts
-- [ ] Every open move ticks cleanly on a copy
+- [x] Coverage check: all 16 frozen issues placed (#434 exempt)
+- [x] Public scan clean over `planning/backlog.md` and the six texts
+- [x] Every open move ticks cleanly on a copy
 - [ ] `/code-check` clean (once over the branch)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
