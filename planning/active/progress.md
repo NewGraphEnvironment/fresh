@@ -115,3 +115,4 @@ mandate; the merge stays with me.
 - Then: drop the schemas `bm435_*` and `w435_*` (list them first; this session made all of them), remove the throwaway container `fresh435-scratch` (port 55435) and the cache folder in the scratchpad; merge `origin/main` if #432 has merged (its clause and the test of the old statement go; its live tests at 0 and its help sentence stay); the whole suite again in shards, since the function changed after the last full run; verdict, archive, pull request with `Bump: minor`.
 - Owed after merge: the issue in link to move its fresh pin, naming groups and what moves.
 - `scripts/` holds the build, comparison, reference, broken-build and timing scripts.
+- 21:44 UTC: #432's pull request is open (fresh PR 441) and its last run of link's suite has ended; #428 is next on the suite, then this branch. Merging 441 is the owner's call.
