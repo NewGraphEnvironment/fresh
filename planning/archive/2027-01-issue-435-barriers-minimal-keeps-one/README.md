@@ -19,6 +19,12 @@ Wrong turns:
 - The first version of the measuring took 343 s on one group; dropping indexes nobody read took it to 74 s.
 - `/code-check` ran seven rounds (`review-verdict.md`). Round 1 found that a ring's pick hung on row order. Rounds 2 to 6 found no bug in the function: they found sentences that state for every code what holds for ordinary ones, and a help example that gave a barrier the codes of any segment on its line.
 
+After the merge of `main` at 0.68.3 (#432, #428), 2027-01-01:
+
+- #432's clause for a tolerance of 0 went, with the two tests of the old statement; its five live tests stay and pass, and a new one shows that a tolerance too small to move the measure also keeps barriers at one position.
+- The 25 tests of the function pass on a throwaway database with fwapg's two functions and made-up rows. The whole suite: 0 failures with no database (313 of 1,054 tests skip); on the throwaway database the same 142 tests fail on the branch and on `main`, as it holds no Freshwater Atlas data, and no other fails. Not run again on a real fwapg, which a long build held, nor was link's suite.
+- Rounds 8 to 10 of `/code-check` read the resolution: two untrue sentences in the help on a tolerance of 0, one script header that left out a source, then clean.
+
 ## Evidence
 
 `data-raw/logs/barriers_minimal_435/`, written by `data-raw/barriers_minimal_435.R`. `scripts/` holds the scripts for the builds, the comparisons, the random sets and link's suite (`SCRATCH` stands for a scratch folder).

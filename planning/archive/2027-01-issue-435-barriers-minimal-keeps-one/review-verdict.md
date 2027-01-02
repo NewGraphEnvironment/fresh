@@ -2,7 +2,7 @@
 
 mode: branch
 ended: enumeration
-rounds: 7
+rounds: 10
 inside-fix: yes
-reviewed: 575ad4ef2ea6cf8bb494c55b91705b10b42be15b
-set: the 28 entries the last fix reaches: each line it changed, each copy of its rule in the repo, and the help example run on made-up rows
+reviewed: b9a3224b266e830c685335411c5883c80e92daa3
+set: the 41 entries the last fix reaches: each count in research/fwa_upstream_predicate.md with the script and log it comes from, each other place that names those scripts, and each sentence on either side of the merge that speaks of what the other side changed
