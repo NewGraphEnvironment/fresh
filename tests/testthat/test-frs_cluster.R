@@ -92,6 +92,8 @@ test_that("upstream SQL includes FWA_Upstream and confluence check", {
   expect_match(sql_log[1], "ST_ClusterDBSCAN")
   expect_match(sql_log[1], "FWA_Upstream")
   expect_match(sql_log[1], "subpath")
+  # The parent stream is tried only on a code of two labels or more (fresh#428).
+  expect_match(sql_log[1], "AND nlevel(cm.wscode_ltree) > 1", fixed = TRUE)
   expect_match(sql_log[1], "cluster_minimums")
   expect_match(sql_log[1], "SET rearing = FALSE")
   # Every habitat match carries the parent segment, and the cluster rows carry
@@ -238,8 +240,8 @@ test_that("frs_cluster upstream removes disconnected rearing", {
 # Known spawning reaches the rearing cluster as a trigger only: the extra rows
 # count as `spawning` for the cluster checks and are never written into it.
 # One fixture per SQL site that reads label_connect, because one kept cluster
-# proves one site. Cluster minima sit at drm >= 1000 (see the note in
-# test-frs_connectivity_wsg.R on the confluence boost).
+# proves one site. Cluster minima sit at drm >= 1000, out of reach of the
+# parent-stream step, except in the test of that step (#428).
 
 # pg_temp.ce_x from the streams rows `ids`, for `species`, plus any extra rows
 # given as a data frame (id_segment, watershed_group_code, linear_feature_id,
@@ -392,6 +394,26 @@ test_that("connect_extra: both keeps a rearing segment that is itself known spaw
   }
   expect_false(run(FALSE))
   expect_true(run(TRUE))
+})
+
+test_that("connect_extra: known spawning on another river keeps no cluster at a mouth (#428)", {
+  skip_if_no_conn()
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  # The cluster {2} starts at the mouth of a river with a one-label code, which
+  # has no parent stream to look up. Segment 1 is the only known spawning.
+  run <- function(direction, ws_known) {
+    .bkt_fixture(conn, rbind(
+      .bkt_seg(1, 0, blk = 2L, wscode = ws_known, y = 5000),
+      .bkt_seg(2, 0, rear = TRUE)))
+    .ce_cluster(conn, direction, extra = .ce_extra(conn, 1))
+    .bkt_flags(conn, "rearing")[["2"]]
+  }
+  for (direction in c("upstream", "both")) {
+    expect_false(run(direction, "900.100000"), label = direction)
+    # Its own tributary still counts, so the known row does reach the check.
+    expect_true(run(direction, "100.500000"), label = direction)
+  }
 })
 
 test_that("connect_extra must carry the keys the habitat match uses (#189)", {

@@ -1,19 +1,22 @@
-# Re-derive every truth table and count research/fwa_upstream_predicate.md gives
-# (#423).
+# Re-derive the truth tables and the network counts of
+# research/fwa_upstream_predicate.md (#423). Its counts on a link build and of
+# two rivers' lines come from data-raw/cluster_confluence_link_428.R.
 #
 #   body        the installed FWA_Upstream() and FWA_Downstream(), each arity,
 #               saved beside the logs
 #   truth       both functions evaluated on made-up pairs of segments
 #   confluence  the statement .frs_cluster_up_pred() writes, evaluated on
-#               made-up clusters and spawning rows
+#               made-up clusters and spawning rows; since #428 it tries the
+#               parent stream only where the watershed code has more than one
+#               label, whether or not any stream carries the parent code (#438)
 #   counts      on the whole network: one-label watershed codes near a mouth,
 #               what sorts above them, and the placeholder and missing codes
 #
 # Each row of a log holds the value expected and the value measured. In `truth`
-# and `confluence` the expected value was read off the function bodies; in
-# `counts` it is the value measured when the research file was written. The
-# script writes the logs, then stops if any row differs, so a rerun after a fwapg migration
-# says what moved.
+# and `confluence` the expected value was read off the function bodies (and, in
+# `confluence`, the statement); in `counts` it is the value measured when the
+# research file was written. The script writes the logs, then stops if any row
+# differs, so a rerun after a fwapg migration says what moved.
 #
 # Usage (from the fresh repo root), the sections in any number:
 #   Rscript data-raw/fwa_upstream_checks_423.R [section ...]
@@ -273,15 +276,21 @@ section_confluence <- function() {
   river <- seg(2, 0, "900.100000")
   mouth <- seg(1, 0, "100")
   write_log("confluence", rbind(
-    one("one-label cluster at its mouth, another river", mouth, river, "TRUE"),
+    one("one-label cluster at its mouth, another river", mouth, river, "FALSE"),
     one("the same cluster above the confluence distance", seg(1, 1000, "100"), river, "FALSE"),
     one("two-label cluster at its mouth", seg(1, 0, "100.300000"), river, "FALSE"),
-    one("spawning with no local code", mouth, seg(2, 0, "900.100000", NA), "NULL"),
+    one("spawning with no local code", mouth, seg(2, 0, "900.100000", NA), "FALSE"),
     one("spawning with a local code sorting below the cluster's", mouth,
         seg(2, 0, "900.100000", "050"), "FALSE"),
     one("spawning on a river sorting below the cluster's", seg(1, 0, "200"),
         seg(2, 0, "100.300000"), "FALSE"),
-    one("spawning on a placeholder", mouth, seg(2, 0, placeholder), "TRUE")
+    one("spawning on a placeholder", mouth, seg(2, 0, placeholder), "FALSE"),
+    one("one-label cluster at its mouth, its own tributary", mouth,
+        seg(2, 0, "100.500000"), "TRUE"),
+    one("two-label cluster at its mouth, a tributary of its parent",
+        seg(1, 0, "100.300000"), seg(2, 0, "100.500000"), "TRUE"),
+    one("coastal river's cluster at its mouth, another river of that coast",
+        seg(1, 0, "900.100000"), seg(2, 0, "900.200000"), "TRUE")
   ))
 }
 

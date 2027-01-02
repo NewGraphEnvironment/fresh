@@ -1072,6 +1072,13 @@ frs_habitat_access <- function(conn, table, threshold,
 #' segment has no `rearing` to keep; and bcfishpass writes coho's known
 #' rearing into its coho model, which this function does not.
 #'
+#' Other differences have nothing to do with `known`. Both cluster checks read
+#' spawning in every watershed group `table` holds, where bcfishpass's queries
+#' read one. And for a cluster at a confluence the upstream check also tries the
+#' parent stream, here only where the watershed code has more than one label (see
+#' `confluence_m` in [frs_cluster()]), where bcfishpass's queries for bull trout, chinook, coho,
+#' steelhead and westslope cutthroat do so on every code.
+#'
 #' @param conn A [DBI::DBIConnection-class] object (from [frs_db_conn()]).
 #' @param table Character. Schema-qualified segmented streams table (from
 #'   [frs_network_segment()]), carrying `watershed_group_code`, and

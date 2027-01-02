@@ -21,6 +21,9 @@
 #   (ST_ClusterDBSCAN, spawning upstream of the cluster or of the stream it
 #   joins within 10 m of the confluence) and rearing upstream of spawning
 #   (downstream trace capped at 10,000 m, no grade of 5% or more between).
+#   Two parts are fresh's own: the stream a cluster joins is tried only where
+#   the watershed code has more than one label (fresh#428), and spawning is
+#   read in every watershed group the streams table holds, not one.
 #   BT clusters like the others (load_habitat_linear_bt.sql; fresh#219).
 #   CM and PK have no rearing blocks. SK's rearing is lake-based in
 #   bcfishpass; fresh clusters its stream rearing and its spawning against

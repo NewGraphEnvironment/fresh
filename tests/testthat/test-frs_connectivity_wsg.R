@@ -103,10 +103,8 @@ test_that("the additive spawn_connected step promotes no other group's row", {
 
 # --- frs_cluster(direction = "both") ---
 #
-# Cluster minima sit at drm >= 1000 throughout: below `confluence_m` the
-# upstream check also tries `subpath(wscode, 0, -1)`, which on a one-label
-# wscode is the empty ltree, and every ltree is its descendant — so the boost
-# would validate a cluster from spawning on an unrelated river.
+# Cluster minima sit at drm >= 1000 here, out of reach of the parent-stream step
+# below `confluence_m`. That step has its own tests at the end of this file.
 
 .clb_run <- function(conn, bridge_distance = 10000, species = "BT") {
   frs_cluster(conn, "pg_temp.bkt_streams", "pg_temp.bkt_habitat",
@@ -401,9 +399,8 @@ test_that("another group's rearing on an id this group calls FALSE does not move
   skip_if_no_conn()
   conn <- frs_db_conn()
   on.exit(DBI::dbDisconnect(conn))
-  # One mainstem on a multi-label wscode, so the empty-`subpath` confluence
-  # boost is not in play. Spawning at drm 0; the rearing segment under test at
-  # drm 2000, whose own cluster minimum is 2000 m up and so 1000 m short of
+  # One mainstem. Spawning at drm 0; the rearing segment under test at drm
+  # 2000, whose own cluster minimum is 2000 m up and so 1000 m short of
   # spawning under a 500 m cap. Segment 3 sits between them and is NOT rearing
   # for TEST.
   w <- "100.100000"
@@ -710,4 +707,59 @@ test_that("without linear_feature_id, another group's rearing lends no origin", 
   own <- .bkt_flags(conn, "spawning")
   expect_true(own[["2"]])
   expect_false(own[["4"]])
+})
+
+
+# --- frs_cluster(): the parent-stream step at a mouth (fresh#428) ---
+#
+# Below `confluence_m` the upstream check also tries the parent stream,
+# `subpath(wscode, 0, -1)`. A one-label wscode has no parent: that is the empty
+# ltree, every ltree is its descendant, and the step then found spawning on any
+# river whose code sorts above. It is tried only on a code of two labels or more
+# (one whose parent code no stream carries is fresh#438).
+#
+# Each spawning row sits on a blue line of its own: on the cluster's own line
+# the downstream half of "both" would find it by measure, whatever its code.
+
+# Whether a rearing cluster on `ws` from `drm` is kept when the only spawning is
+# on `ws_spawn`, in both directions that run the upstream check.
+.clm_kept <- function(conn, ws, drm, ws_spawn) {
+  vapply(c("upstream", "both"), function(direction) {
+    .bkt_fixture(conn, rbind(
+      .bkt_seg(1, drm, rear = TRUE, wscode = ws),
+      .bkt_seg(2, 0, spawn = TRUE, blk = 2L, wscode = ws_spawn, y = 5000)))
+    frs_cluster(conn, "pg_temp.bkt_streams", "pg_temp.bkt_habitat",
+      label_cluster = "rearing", label_connect = "spawning", species = "BT",
+      direction = direction, bridge_gradient = 0.05, bridge_distance = 10000,
+      confluence_m = 10, verbose = FALSE)
+    .bkt_flags(conn, "rearing")[["1"]]
+  }, logical(1))
+}
+
+test_that("a cluster at a mouth on a one-label code is not kept by another river (#428)", {
+  skip_if_no_conn()
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  expect_identical(.clm_kept(conn, "100", 0, "900.100000"),
+                   c(upstream = FALSE, both = FALSE))
+})
+
+test_that("a cluster at a mouth on a one-label code is kept by its own tributary (#428)", {
+  skip_if_no_conn()
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  expect_identical(.clm_kept(conn, "100", 0, "100.500000"),
+                   c(upstream = TRUE, both = TRUE))
+})
+
+test_that("a cluster at a tributary's mouth is kept by spawning above it on the parent (#428)", {
+  skip_if_no_conn()
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  expect_identical(.clm_kept(conn, "100.300000", 0, "100.500000"),
+                   c(upstream = TRUE, both = TRUE))
+  # The same cluster away from the mouth is not, so only the parent step
+  # finds that spawning.
+  expect_identical(.clm_kept(conn, "100.300000", 1000, "100.500000"),
+                   c(upstream = FALSE, both = FALSE))
 })
