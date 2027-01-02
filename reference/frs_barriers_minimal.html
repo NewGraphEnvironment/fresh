@@ -91,7 +91,12 @@ on the same reach. Default <code>1</code> — two points within 1 m on the same
 <code>blue_line_key</code> are treated as coincident and both are kept. Matches
 bcfishpass convention; prevents near-coincident gradient barriers
 (different gradient classes at the same vertex) from cancelling each
-other out.</p></dd>
+other out. At <code>0</code>, rows at one position (one <code>blue_line_key</code> and one
+<code>downstream_route_measure</code>) are not compared with each other, so none of
+them removes another, whatever their codes. A barrier downstream of them
+still removes them. A tolerance too small to move the measure it is added
+to (1e-12 at 1,000,000 m) acts as <code>0</code> inside the database function and
+gets none of this, so pass <code>0</code> itself.</p></dd>
 
 
 <dt id="arg-overwrite">overwrite<a class="anchor" aria-label="anchor" href="#arg-overwrite"></a></dt>
