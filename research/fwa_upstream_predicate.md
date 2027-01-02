@@ -1,6 +1,6 @@
 # `FWA_Upstream()`: what each form compares
 
-**Verified:** 2026-12-31, the confluence step 2027-01-01 · **Issues:** #242, #423, #428 · **Produced by:** `data-raw/fwa_upstream_checks_423.R`, which reads the installed definitions and writes the truth tables and the network counts to `data-raw/logs/fwa_upstream_423/` (a local fwapg, PostgreSQL 17.5); the link build and the lines of two rivers by `data-raw/cluster_confluence_link_428.R`, to `data-raw/logs/cluster_confluence_428/` · **Status:** read from the function bodies and measured; the confluence step is left out on a one-label watershed code since the release after 0.68.1 (#428); on a longer code it runs whether or not any stream carries the parent code (#438).
+**Verified:** 2026-12-31; the confluence step and the section on one line 2027-01-01 · **Issues:** #242, #423, #428, #435, #438, #439 · **Produced by:** `data-raw/fwa_upstream_checks_423.R`, which reads the installed definitions and writes the truth tables and the network counts to `data-raw/logs/fwa_upstream_423/` (a local fwapg, PostgreSQL 17.5); the section on one line by `data-raw/barriers_minimal_435.R`, to `data-raw/logs/barriers_minimal_435/`; the link build and the lines of two rivers by `data-raw/cluster_confluence_link_428.R`, to `data-raw/logs/cluster_confluence_428/` · **Status:** read from the function bodies and measured; the confluence step is left out on a one-label watershed code since 0.68.3 (#428); on a longer code it runs whether or not any stream carries the parent code (#438).
 
 `FWA_Upstream(a, b)` asks whether `b` is upstream of `a`. fresh calls two forms,
 and they answer differently. Below, a segment is written `wscode` / `localcode`,
@@ -94,6 +94,36 @@ A tributary counts as upstream of a mainstem position **below its own mouth**,
 whenever the mainstem row has `localcode = wscode`: `a` at 0 m on blue line 1,
 `100` / `100`, has `100.300000` upstream of it.
 
+### On one line the codes can contradict the measures
+
+The last two tests of the differing-codes rule ask neither which line `b` is on
+nor, on `a`'s own line, which measure is higher. Two kinds of line are caught:
+
+- **the local code falls going upstream:** `100` / `100.3` at 100 m and `100` /
+  `100.2` at 500 m are each upstream of the other, one by the measures and one
+  by the codes;
+- **the local code sorts below the line's own watershed code and is not an
+  ancestor of it,** `100.5` / `100.2`: any two positions on it, and on two such
+  lines of one watershed code, are each upstream of the other.
+
+On the network, 3,681 pairs of neighbouring segments on 1,695 lines have the
+lower one counted upstream of the higher. On 1,528 of those lines every such
+pair has ordinary codes, each local code being the watershed code or under it,
+so a search for odd codes does not find them (`falling.tsv`).
+
+**So where two positions can be on one line, take the answer there only where the
+measures agree with it,** and where the answer removes something, remove it only
+for a row that stays.
+`frs_barriers_minimal()` does both (#435): on one line a barrier counts as
+downstream only at a lower measure, only a kept barrier removes another, and
+where every barrier left has another below it, the first is kept and the pass
+goes on. Before that it deleted every row with another downstream, in one
+statement, and two such barriers deleted each other. In link's two province-wide
+builds of 2027-01-01 that left 7,197 barriers with no kept one at or below them
+(counted per species), and 57 places in 19 watershed groups without a cut.
+`fwa_downstream()` has the same trait, and the access walk does not guard
+against it (#439; `research/fwa_downstream_walk.md`).
+
 ### `include_equivalents` and `tolerance`
 
 Only the same-blue-line test changes. Against `a` at 1,000 m, `tolerance` 1:
@@ -171,7 +201,7 @@ Where a cluster's lowest segment starts within `confluence_m` of its line's mout
 the upstream check also tries the parent stream, `subpath(wscode, 0, -1)`. A
 one-label code has no parent: that expression is the empty ltree, and every ltree
 descends from it. So the step is tried only where the code has more than one
-label (#428, in the release after 0.68.1). `.frs_cluster_up_pred()` writes:
+label (#428, since 0.68.3). `.frs_cluster_up_pred()` writes:
 
 ```sql
 FWA_Upstream(
@@ -209,7 +239,7 @@ codes are under the cluster's. So the guard takes away nothing on the cluster's 
 river. What the first call does not find there (a cluster with no local code, or
 spawning on another line with the same two codes), the second did not find either.
 
-| cluster | spawning on | result (`confluence_m` 10) | through 0.68.1 (no longer in the log) |
+| cluster | spawning on | result (`confluence_m` 10) | through 0.68.2 (no longer in the log) |
 |---|---|---|---|
 | `100` / `100` at 0 m | `900.100000` / `900.100000`, another river | FALSE | TRUE |
 | `100` / `100` at 1,000 m | the same | FALSE | FALSE |

@@ -358,6 +358,11 @@ Small durable technical reference for internal behavior worth remembering.
 - On FWA's own codes the blue-line arm is redundant (no blue line carries two wscodes); it keeps a feature table with missing or different codes correct. A test that drops an arm needs a group and features that reach it: `research/fwa_downstream_walk.md`, "Prefiltering the feature side".
 - `result = "exists"` (#281) is the array walk's own join reduced to `SELECT DISTINCT` segment ids. Both results take their FROM, predicate and `aoi` filter from one string, `walk_from`, so the exists mode cannot drift from the array walk; a test pins the two texts equal. Its rows are the array walk's rows, so a segment whose only features have NULL ids counts. A correlated `EXISTS` was 1.1-15x slower: it drives from the segments, against a materialized feature list (`research/fwa_downstream_walk.md`, "Existence walks").
 
+### Minimal barriers (`frs_barriers_minimal()`)
+
+- The rule it holds to, whatever the codes: every barrier of the input is kept, or has a kept one at or below it. Three parts give it together (#435): on one blue line `fwa_upstream()`'s answer counts only where the lower barrier has the lower measure, since it also answers from the codes alone there; only a **kept** barrier removes another; and where every barrier left has another below it (a ring), the first position by line, measure and codes is kept, with every row at it, and the loop goes on.
+- The loop ends when nothing is left, never because a pass dropped nothing. A test of it checks "at or below" by the measures on one line, not by the function, or a wrong build passes. `research/fwa_upstream_predicate.md` has the codes.
+
 ### Numbers in SQL text (`.frs_sql_exact()`, `.frs_sql_num()`)
 
 - A route measure written into SQL as a **position** goes through `.frs_sql_exact()` (`%.17g`), and a blue line key through `%d` on `as.integer()`. `%s` on a double keeps 15 significant digits, which can name a point past a segment's end or below its start, and writes a round key as `3.56e+08` (#274, #286).

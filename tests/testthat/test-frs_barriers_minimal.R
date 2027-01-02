@@ -26,7 +26,7 @@ test_that("frs_barriers_minimal rejects invalid tolerance", {
   )
 })
 
-test_that("frs_barriers_minimal generates SQL with fwa_upstream self-join", {
+test_that("frs_barriers_minimal reduces its copy on temp tables it drops", {
   captured <- character(0)
   local_mocked_bindings(
     .frs_db_execute = function(conn, sql, ...) {
@@ -39,12 +39,20 @@ test_that("frs_barriers_minimal generates SQL with fwa_upstream self-join", {
     from = "working.barriers_raw",
     to   = "working.barriers_minimal")
 
-  delete_sql <- paste(captured, collapse = "\n")
-  expect_match(delete_sql, "DROP TABLE IF EXISTS working.barriers_minimal")
-  expect_match(delete_sql, "CREATE TABLE working.barriers_minimal AS SELECT \\* FROM working.barriers_raw")
-  expect_match(delete_sql, "DELETE FROM working.barriers_minimal")
-  expect_match(delete_sql, "whse_basemapping.fwa_upstream")
-  expect_match(delete_sql, "b.ctid <> a.ctid")
+  sql <- paste(captured, collapse = "\n")
+  expect_match(sql, "DROP TABLE IF EXISTS working.barriers_minimal")
+  expect_match(sql, "CREATE TABLE working.barriers_minimal AS SELECT \\* FROM working.barriers_raw")
+  expect_match(sql, "DELETE FROM working.barriers_minimal")
+  expect_match(sql, "whse_basemapping.fwa_upstream")
+  # on one line the answer counts only at a lower measure
+  expect_match(sql, "b.downstream_route_measure < a.downstream_route_measure")
+  # the source table is only ever read
+  writes <- grep("^\\s*(DROP|DELETE|INSERT|UPDATE|ALTER|TRUNCATE)", captured, value = TRUE)
+  expect_false(any(grepl("barriers_raw", writes)))
+  made <- regmatches(sql, gregexpr("CREATE TEMP TABLE \\S+", sql))[[1]]
+  dropped <- utils::tail(captured, 2)
+  expect_setequal(sub("CREATE TEMP TABLE ", "", made),
+                  sub("DROP TABLE IF EXISTS ", "", dropped))
 })
 
 test_that("frs_barriers_minimal passes tolerance into SQL", {
@@ -77,57 +85,9 @@ test_that("frs_barriers_minimal skips drop when overwrite is FALSE", {
   )
   frs_barriers_minimal("mock-conn",
     from = "working.barriers_raw",
+    to   = "working.barriers_minimal",
     overwrite = FALSE)
-  expect_false(any(grepl("DROP TABLE", captured)))
-})
-
-# The whole DELETE statement, with `clause` where the position test goes (#432)
-.delete_statement <- function(tolerance, clause = "") {
-  paste0("
-    DELETE FROM mock.barriers_minimal a
-    WHERE EXISTS (
-      SELECT 1 FROM mock.barriers_minimal b
-      WHERE b.ctid <> a.ctid", clause, "
-        AND whse_basemapping.fwa_upstream(
-          b.blue_line_key, b.downstream_route_measure,
-          b.wscode_ltree, b.localcode_ltree,
-          a.blue_line_key, a.downstream_route_measure,
-          a.wscode_ltree, a.localcode_ltree,
-          false, ", tolerance, "
-        )
-    )")
-}
-
-.captured_delete <- function(tolerance) {
-  captured <- character(0)
-  local_mocked_bindings(
-    .frs_db_execute = function(conn, sql, ...) {
-      captured <<- c(captured, sql)
-      invisible(NULL)
-    }
-  )
-  frs_barriers_minimal(
-    "mock-conn",
-    from = "mock.barriers_raw",
-    to = "mock.barriers_minimal",
-    tolerance = tolerance
-  )
-  grep("DELETE FROM", captured, value = TRUE)
-}
-
-test_that("frs_barriers_minimal's statement above a tolerance of 0 is unchanged (#432)", {
-  expect_identical(.captured_delete(1), .delete_statement("1"))
-  expect_identical(.captured_delete(5), .delete_statement("5"))
-  expect_identical(.captured_delete(0.001), .delete_statement("0.001"))
-})
-
-test_that("frs_barriers_minimal does not compare rows at one position at tolerance 0 (#432)", {
-  clause <- paste0(
-    "\n        AND (b.blue_line_key = a.blue_line_key",
-    "\n             AND b.downstream_route_measure = a.downstream_route_measure)",
-    " IS NOT TRUE"
-  )
-  expect_identical(.captured_delete(0), .delete_statement("0", clause))
+  expect_false(any(grepl("DROP TABLE IF EXISTS working", captured)))
 })
 
 # -- live DB tests -----------------------------------------------------------
@@ -263,6 +223,161 @@ test_that("frs_barriers_minimal errors on source table missing ltree columns", {
   )
 })
 
+# -- lines whose codes fall going upstream (#435) ------------------------------
+
+# One made-up barrier: id, line, measure, watershed code / local code.
+.bm_row <- function(id, blk, drm, wscode, localcode) {
+  data.frame(id = id, blk = blk, drm = drm, wscode = wscode, localcode = localcode)
+}
+
+# Reduce made-up barriers, with the rows written in the order given and in
+# reverse, and hold each result to the rule: every barrier is kept, or has a
+# kept one at or below it. On one line that is read by the measures alone (no
+# more than `tolerance` above), since fwa_upstream() also answers from the codes
+# there and would pass a wrong reduction; between two lines it is what
+# fwa_upstream() answers. Returns the ids kept, which must not depend on order.
+.bm_reduce_rows <- function(conn, rows, tolerance = 1) {
+  raw <- frs_test_tbl("bm_codes_raw")
+  min <- frs_test_tbl("bm_codes_min")
+  on.exit({
+    .frs_test_drop(conn, raw)
+    .frs_test_drop(conn, min)
+  })
+  orders <- list(given = rows, reversed = rows[rev(seq_len(nrow(rows))), ])
+  kept <- lapply(orders, function(x) {
+    .setup_synthetic_barriers(conn, raw)
+    localcode <- ifelse(is.na(x$localcode), "NULL", sprintf("'%s'::ltree", x$localcode))
+    values <- sprintf("(%d, %d, %.17g, '%s'::ltree, %s)", as.integer(x$id),
+                      as.integer(x$blk), x$drm, x$wscode, localcode)
+    DBI::dbExecute(conn, sprintf("INSERT INTO %s VALUES %s", raw, paste(values, collapse = ", ")))
+    frs_barriers_minimal(conn, from = raw, to = min, tolerance = tolerance)
+    lost <- DBI::dbGetQuery(conn, sprintf(
+      "SELECT r.id FROM %1$s r WHERE NOT EXISTS (
+         SELECT 1 FROM %2$s k WHERE k.id = r.id
+           OR (k.blue_line_key = r.blue_line_key
+               AND k.downstream_route_measure <= r.downstream_route_measure + %3$s)
+           OR (k.blue_line_key <> r.blue_line_key AND whse_basemapping.fwa_upstream(
+                 k.blue_line_key, k.downstream_route_measure, k.wscode_ltree, k.localcode_ltree,
+                 r.blue_line_key, r.downstream_route_measure, r.wscode_ltree, r.localcode_ltree,
+                 false, %3$s)))
+       ORDER BY r.id", raw, min, format(tolerance, scientific = FALSE)))$id
+    expect_equal(lost, integer(0), label = "barriers with no kept one at or below them")
+    DBI::dbGetQuery(conn, sprintf("SELECT id FROM %s ORDER BY id", min))$id
+  })
+  expect_identical(kept$given, kept$reversed)
+  kept$given
+}
+
+# The local code falls going upstream: 100.3 below, 100.2 above.
+.bm_falling_pair <- function() {
+  rbind(.bm_row(1, 1, 100, "100", "100.3"), .bm_row(2, 1, 500, "100", "100.2"))
+}
+
+.bm_live_conn <- function(env = parent.frame()) {
+  skip_if_not(.frs_db_available(), "DB not available")
+  conn <- frs_db_conn()
+  withr::defer(DBI::dbDisconnect(conn), envir = env)
+  conn
+}
+
+test_that("two barriers on a line whose local code falls leave the lower one", {
+  conn <- .bm_live_conn()
+  expect_identical(.bm_reduce_rows(conn, .bm_falling_pair()), 1L)
+})
+
+test_that("a tributary barrier is not deleted by one that is itself deleted", {
+  conn <- .bm_live_conn()
+  rows <- rbind(.bm_falling_pair(), .bm_row(3, 2, 0, "100.3", "100.3"))
+  expect_identical(.bm_reduce_rows(conn, rows), c(1L, 3L))
+})
+
+test_that("a ring across two lines keeps its first barrier and goes on", {
+  conn <- .bm_live_conn()
+  # 3 is above 2, 1 is above 3, and 2 is above 1 by its measure. Keeping 1
+  # removes 2, which was the only one below 3
+  rows <- rbind(.bm_falling_pair(), .bm_row(3, 2, 0, "100", "100.25"))
+  expect_identical(.bm_reduce_rows(conn, rows), c(1L, 3L))
+})
+
+test_that("a local code sorting below its watershed code keeps the lower barrier", {
+  conn <- .bm_live_conn()
+  rows <- rbind(.bm_row(1, 1, 100, "100.5", "100.2"), .bm_row(2, 1, 500, "100.5", "100.2"))
+  expect_identical(.bm_reduce_rows(conn, rows), 1L)
+})
+
+test_that("two lines that each count as upstream of the other keep one barrier", {
+  conn <- .bm_live_conn()
+  rows <- rbind(.bm_row(1, 1, 100, "100.5", "100.2"), .bm_row(2, 2, 100, "100.5", "100.2"))
+  expect_identical(.bm_reduce_rows(conn, rows), 1L)
+})
+
+test_that("on codes that rise going upstream the lowest barrier of each path is kept", {
+  conn <- .bm_live_conn()
+  rows <- rbind(
+    .bm_row(1, 1, 100, "100", "100.2"), .bm_row(2, 1, 500, "100", "100.4"),
+    .bm_row(3, 1, 900, "100", "100.6"),
+    .bm_row(4, 2, 50, "100.1", "100.1"), .bm_row(5, 2, 400, "100.1", "100.1"), # joins below 1
+    .bm_row(6, 3, 50, "100.3", "100.3"),                                       # joins above 1
+    .bm_row(7, 4, 0, "100", "100.5"),                                          # side channel
+    .bm_row(8, 5, 10, "200", "200")                                            # another river
+  )
+  expect_identical(.bm_reduce_rows(conn, rows), c(1L, 4L, 8L))
+})
+
+test_that("two barriers at one position both stay, whatever their local codes", {
+  conn <- .bm_live_conn()
+  rows <- rbind(.bm_row(1, 1, 100, "100", "100.2"), .bm_row(2, 1, 100, "100", "100.3"))
+  expect_identical(.bm_reduce_rows(conn, rows), c(1L, 2L))
+})
+
+test_that("a ring keeps every barrier at its first position", {
+  conn <- .bm_live_conn()
+  # 1 and 4 are at one position, as two gradient classes at one vertex are
+  rows <- rbind(.bm_falling_pair(), .bm_row(3, 2, 0, "100", "100.25"),
+                .bm_row(4, 1, 100, "100", "100.3"))
+  expect_identical(.bm_reduce_rows(conn, rows), c(1L, 3L, 4L))
+})
+
+test_that("a ring is settled although another river's barrier was kept first", {
+  conn <- .bm_live_conn()
+  rows <- rbind(.bm_falling_pair(), .bm_row(3, 2, 0, "100", "100.25"),
+                .bm_row(4, 3, 10, "200", "200"))
+  expect_identical(.bm_reduce_rows(conn, rows), c(1L, 3L, 4L))
+})
+
+test_that("a barrier with no local code is kept or has a kept one below it", {
+  conn <- .bm_live_conn()
+  rows <- rbind(.bm_falling_pair(), .bm_row(3, 1, 300, "100", NA),
+                .bm_row(4, 2, 50, "100.25", NA), .bm_row(5, 3, 10, "200", NA))
+  kept <- .bm_reduce_rows(conn, rows)
+  expect_true(all(c(1L, 5L) %in% kept))
+})
+
+test_that("the reduced table has the columns of its source and leaves no temp table", {
+  conn <- .bm_live_conn()
+  raw <- frs_test_tbl("bm_cols_raw")
+  min <- frs_test_tbl("bm_cols_min")
+  on.exit({
+    .frs_test_drop(conn, raw)
+    .frs_test_drop(conn, min)
+  }, add = TRUE, after = FALSE)
+  DBI::dbExecute(conn, sprintf(
+    "CREATE TABLE %s AS SELECT * FROM (VALUES
+       (1, 1, 100::float8, '100'::ltree, '100.3'::ltree, 'fall'),
+       (2, 1, 500::float8, '100'::ltree, '100.2'::ltree, 'steep'))
+     v(id, blue_line_key, downstream_route_measure, wscode_ltree, localcode_ltree, label)", raw))
+  temp_tables <- function() {
+    DBI::dbGetQuery(conn, "SELECT relname FROM pg_class
+      WHERE relnamespace = pg_my_temp_schema() AND relkind = 'r'")$relname
+  }
+  before <- temp_tables()
+  frs_barriers_minimal(conn, from = raw, to = min)
+  out <- DBI::dbReadTable(conn, DBI::SQL(min))
+  expect_identical(names(out), names(DBI::dbReadTable(conn, DBI::SQL(raw))))
+  expect_identical(out$label, "fall")
+  expect_setequal(temp_tables(), before)
+})
+
 # -- tolerance 0: rows at one position (#432) --------------------------------
 
 # Reduce literal rows at tolerance 0 and return the ids kept, numbered in the
@@ -329,4 +444,11 @@ test_that("tolerance 0 keeps three identical rows", {
     .kept_at_0(blk = c(1L, 1L, 1L), drm = c(1000L, 1000L, 1000L)),
     c(1L, 2L, 3L)
   )
+})
+
+test_that("a tolerance too small to move the measure keeps rows at one position too", {
+  conn <- .bm_live_conn()
+  rows <- rbind(.bm_row(1, 1, 1e6, "100", "100"), .bm_row(2, 1, 1e6, "100", "100"),
+                .bm_row(3, 1, 1e6 + 400, "100", "100"))
+  expect_identical(.bm_reduce_rows(conn, rows, tolerance = 1e-12), c(1L, 2L))
 })

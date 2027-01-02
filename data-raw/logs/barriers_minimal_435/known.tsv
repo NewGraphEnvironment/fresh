@@ -1,0 +1,16 @@
+set	read_from	rows_issue	rows	none_below_old_issue	none_below_old	none_below_new	kept_old	kept_new	rings
+TATR ST: wscode_ltree <@ '990.295215.297059.168420'	stored	60	60	51	51	0	2	4	0
+TATR ST: wscode_ltree <@ '990.295215.297059.168420'	fresh_default_minimal	60	60	51	51	0	2	4	0
+TATR ST: wscode_ltree <@ '990.295215.297059.168420'	fresh_default	60	60	51	51	0	2	4	0
+MMUS GR: wscode_ltree <@ '200.692231.350733.577347.402991.245140.841879'	fresh_default_minimal	38	38	35	35	0	1	3	0
+MMUS GR: wscode_ltree <@ '200.692231.350733.577347.402991.245140.841879'	fresh_default	38	38	35	35	0	1	3	0
+ATNA CH: wscode_ltree <@ '910.275583.999439.282241'	fresh_default_minimal	808	808	807	807	0	1	22	0
+ATNA CH: wscode_ltree <@ '910.275583.999439.282241'	fresh_default	808	808	807	807	0	1	22	0
+ELKR WCT: wscode_ltree <@ '300.625474.584724.668704'	stored	40	40	9	9	0	4	5	0
+ELKR WCT: wscode_ltree <@ '300.625474.584724.668704'	fresh_default_minimal	40	40	9	9	0	4	5	0
+ELKR WCT: wscode_ltree <@ '300.625474.584724.668704'	fresh_default	40	40	9	9	0	4	5	0
+TATR ST: blue_line_key = 360827040	stored	16	16	16	16	0	0	1	0
+TATR ST: blue_line_key = 360827040	fresh_default_minimal	16	16	16	16	0	0	1	0
+TATR ST: blue_line_key = 360827040	fresh_default	16	16	16	16	0	0	1	0
+MMUS GR: blue_line_key = 359442812	fresh_default_minimal	13	13	13	13	0	0	1	0
+MMUS GR: blue_line_key = 359442812	fresh_default	13	13	13	13	0	0	1	0

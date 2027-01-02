@@ -1,6 +1,8 @@
 # Re-derive the truth tables and the network counts of
-# research/fwa_upstream_predicate.md (#423). Its counts on a link build and of
-# two rivers' lines come from data-raw/cluster_confluence_link_428.R.
+# research/fwa_upstream_predicate.md (#423), but for two parts: every count in
+# its section on one line comes from data-raw/barriers_minimal_435.R, and the
+# confluence step's on a link build and of two rivers' lines from
+# data-raw/cluster_confluence_link_428.R.
 #
 #   body        the installed FWA_Upstream() and FWA_Downstream(), each arity,
 #               saved beside the logs
