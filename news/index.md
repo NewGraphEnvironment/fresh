@@ -1,5 +1,23 @@
 # Changelog
 
+## fresh 0.68.3
+
+- [`frs_cluster()`](https://newgraphenvironment.github.io/fresh/reference/frs_cluster.md),
+  and
+  [`frs_habitat_connect()`](https://newgraphenvironment.github.io/fresh/reference/frs_habitat_connect.md)
+  which calls it, no longer keep a habitat cluster at the mouth of a
+  top-level river because of spawning on another river
+  ([\#428](https://github.com/NewGraphEnvironment/fresh/issues/428)).
+  Within `confluence_m` of a mouth the upstream check also tries the
+  parent stream, and now does so only where the watershed code has more
+  than one label: a code such as `100` has no parent, and the check then
+  took any river whose code sorts above as upstream. Spawning on the
+  cluster’s own river still counts, and a cluster at a tributary’s mouth
+  is still kept by spawning above it on the river it joins. In the Lower
+  Fraser group (LFRA), run on link’s `default` and `bcfishpass` bundles,
+  no flag changed. Elsewhere a cluster whose only spawning is on another
+  river loses its mark.
+
 ## fresh 0.68.2
 
 - [`frs_barriers_minimal()`](https://newgraphenvironment.github.io/fresh/reference/frs_barriers_minimal.md)

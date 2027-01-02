@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fresh</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.68.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.68.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,11 @@
       <small>Source: <a href="https://github.com/NewGraphEnvironment/fresh/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.68.3" id="fresh-0683">fresh 0.68.3<a class="anchor" aria-label="anchor" href="#fresh-0683"></a></h2>
+<ul><li>
+<code><a href="../reference/frs_cluster.html">frs_cluster()</a></code>, and <code><a href="../reference/frs_habitat_connect.html">frs_habitat_connect()</a></code> which calls it, no longer keep a habitat cluster at the mouth of a top-level river because of spawning on another river (<a href="https://github.com/NewGraphEnvironment/fresh/issues/428" class="external-link">#428</a>). Within <code>confluence_m</code> of a mouth the upstream check also tries the parent stream, and now does so only where the watershed code has more than one label: a code such as <code>100</code> has no parent, and the check then took any river whose code sorts above as upstream. Spawning on the cluster’s own river still counts, and a cluster at a tributary’s mouth is still kept by spawning above it on the river it joins. In the Lower Fraser group (LFRA), run on link’s <code>default</code> and <code>bcfishpass</code> bundles, no flag changed. Elsewhere a cluster whose only spawning is on another river loses its mark.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.68.2" id="fresh-0682">fresh 0.68.2<a class="anchor" aria-label="anchor" href="#fresh-0682"></a></h2>
 <ul><li>
