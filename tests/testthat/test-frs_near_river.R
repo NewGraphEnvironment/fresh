@@ -438,10 +438,12 @@ nr_walk_seen <- function(conn, tbl, to, fail = FALSE, ...) {
     sql <- build(table, ...)
     seen$table <- table
     rel <- DBI::dbGetQuery(conn, sprintf(
-      "SELECT relpersistence::text AS p, array_to_string(reloptions, ',') AS o
-       FROM pg_class WHERE oid = to_regclass('%s')", table))
+      "SELECT relpersistence::text AS p, array_to_string(reloptions, ',') AS o,
+         (SELECT count(*)::int FROM pg_statistic s WHERE s.starelid = c.oid) AS n
+       FROM pg_class c WHERE c.oid = to_regclass('%s')", table))
     seen$temp <- rel$p
     seen$options <- rel$o
+    seen$analyzed <- rel$n
     DBI::dbExecute(conn, "SET enable_seqscan = off")
     seen$plan <- DBI::dbGetQuery(conn, paste("EXPLAIN", sql))[[1]]
     DBI::dbExecute(conn, "RESET enable_seqscan")
@@ -570,6 +572,8 @@ test_that("the copy the walk reads is gone afterwards, failed or not (#444)", {
   expect_identical(done$temp, "u")
   # A copy is too small for PostgreSQL to give it workers unasked.
   expect_identical(done$options, "parallel_workers=3")
+  # Only ANALYZE writes column statistics; CREATE INDEX sets the row count.
+  expect_gt(done$analyzed, 0L)
   expect_false(there(done$table))
 
   # The copy is made before the walk's transaction opens, so only its DROP
@@ -610,8 +614,12 @@ test_that("options(fresh.near_river_plan) prints the walk's own plan (#444)", {
   expect_length(said, 2)
   expect_match(said[1], "^Near river walk plan, >= 3 m3/s within 1000 m, on pg_temp\\.frs_nr_walk_")
   expect_match(said[2], "channel width >= 20 m within 500 m", fixed = TRUE)
-  expect_match(said, "index usable: btree (blue_line_key, downstream_route_measure)",
-               fixed = TRUE, all = TRUE)
+  # The four the walk's plan uses on a real group, each usable.
+  for (on in c("btree (blue_line_key)\n",
+               "btree (blue_line_key, downstream_route_measure)\n",
+               "gist (wscode_ltree)\n", "gist (geom)\n")) {
+    expect_match(said, paste0("index usable: ", on), fixed = TRUE, all = TRUE)
+  }
   expect_match(said, "GroupAggregate", fixed = TRUE, all = TRUE)
   expect_match(said, "frs_nr_walk_[a-z0-9]+ t ", all = TRUE)
   expect_identical(.nr_dist(conn), plain)

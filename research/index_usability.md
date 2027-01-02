@@ -21,7 +21,7 @@ SELECT i.indexrelid::regclass, NOT i.indcheckxmin
 FROM pg_index i WHERE i.indrelid = 'schema.table'::regclass;
 ```
 
-Another session's view is in `pg_stat_activity`: `backend_xmin` is the oldest transaction still open when its snapshot was taken. Where that is older than the transactions that built the indexes (`pg_index.xmin`), the statement was planned without them. `backend_xmin` below the session's own `backend_xid` is not enough: a session that takes its id after its snapshot shows that with no other writer there. PostgreSQL does not show a running statement's plan to another session, and a plan asked for later is made later, with the indexes back. The signs from outside are a statement that only computes, and the same statement quick from a second connection.
+Another session's view is in `pg_stat_activity`: `backend_xmin` is the oldest transaction still open when its snapshot was taken. An index that is marked, and whose `pg_index.xmin` is not older than that, was left out of the statement's plan. An index that is not marked was open to it, whatever the two numbers. `backend_xmin` below the session's own `backend_xid` is not enough: a session that takes its id after its snapshot shows that with no other writer there. PostgreSQL does not show a running statement's plan to another session, and a plan asked for later is made later, with the indexes back. The signs from outside are a statement that only computes, and the same statement quick from a second connection.
 
 ## What helps and what does not
 
