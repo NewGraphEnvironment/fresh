@@ -159,6 +159,15 @@ test, where here an inaccessible segment has no `rearing` to keep; and
 bcfishpass writes coho's known rearing into its coho model, which this
 function does not.
 
+Other differences have nothing to do with `known`. Both cluster checks
+read spawning in every watershed group `table` holds, where bcfishpass's
+queries read one. And for a cluster at a confluence the upstream check
+also tries the parent stream, here only where the watershed code has
+more than one label (see `confluence_m` in
+[`frs_cluster()`](https://newgraphenvironment.github.io/fresh/reference/frs_cluster.md)),
+where bcfishpass's queries for bull trout, chinook, coho, steelhead and
+westslope cutthroat do so on every code.
+
 ## See also
 
 Other habitat:

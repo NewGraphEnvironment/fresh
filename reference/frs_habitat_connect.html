@@ -189,6 +189,12 @@ minimum and does not trigger, where any <code>1</code> triggers here; bcfishpass
 rearing-on-spawning block has no access test, where here an inaccessible
 segment has no <code>rearing</code> to keep; and bcfishpass writes coho's known
 rearing into its coho model, which this function does not.</p>
+<p>Other differences have nothing to do with <code>known</code>. Both cluster checks read
+spawning in every watershed group <code>table</code> holds, where bcfishpass's queries
+read one. And for a cluster at a confluence the upstream check also tries the
+parent stream, here only where the watershed code has more than one label (see
+<code>confluence_m</code> in <code><a href="frs_cluster.html">frs_cluster()</a></code>), where bcfishpass's queries for bull trout, chinook, coho,
+steelhead and westslope cutthroat do so on every code.</p>
 </div>
 
     </div>
