@@ -63,7 +63,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | - [ ] 22 | #420 | 28: the near-river checks name the discharge load they read (1 issue) | **waiting** on NewGraphEnvironment/link#687 (its reload of the discharge table; the guard merged with PR #426) | B | — | sonnet |
 | - [x] 23 | #423 | 29: the record of the upstream function re-verified (1 issue) | done: https://github.com/NewGraphEnvironment/fresh/pull/433 | A | — | sonnet |
 | - [x] 24 | #432 | 30: coincident barriers at zero tolerance (1 issue) | done: https://github.com/NewGraphEnvironment/fresh/pull/441 | A | — | sonnet |
-| - [ ] 25 | #428 | 31: the cluster check's confluence step on a one-label watershed code (1 issue) | open | A | — | opus |
+| - [x] 25 | #428 | 31: the cluster check's confluence step on a one-label watershed code (1 issue) | done: https://github.com/NewGraphEnvironment/fresh/pull/442 | A | — | opus |
 
 Lanes: a shared file is no wait. Moves that share one may run at once, and whichever merges second brings `main` in and resolves it; `waits on` names only a move whose merged code, decision or output another needs. Lane A is the core habitat code and every move that edits `CLAUDE.md`; lane B is documents, vignettes and the `data-raw/` checks, and lane D the docker database. No move waits on another that is open; what a waiting move waits on is in its row.
 
@@ -347,7 +347,7 @@ Five defects in what the connectivity step and the habitat readers take from the
 
 ### 31. The cluster check's confluence step on a one-label watershed code
 
-- [ ] Carried by move 25, #428
+- [x] Carried by move 25, #428 (merged in https://github.com/NewGraphEnvironment/fresh/pull/442)
 
 **Touches:** `R/frs_cluster.R`, `R/frs_habitat.R`, `man/frs_cluster.Rd`, `man/frs_habitat_connect.Rd`, `tests/testthat/test-frs_cluster.R`, `tests/testthat/test-frs_connectivity_wsg.R`, `tests/testthat/test-sql_baseline_323.R`, `tests/testthat/helper-sql_baseline_323.R`, `tests/testthat/fixtures/sql_baseline_323.rds`, `data-raw/sql_baseline_323.R`, `data-raw/parameters_fresh.R`, `data-raw/fwa_upstream_checks_423.R`, `data-raw/logs/fwa_upstream_423/confluence.tsv`, `research/fwa_upstream_predicate.md`, `research/bcfishpass_known_habitat.md`, `research/README.md`
 
