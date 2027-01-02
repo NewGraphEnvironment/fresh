@@ -1,0 +1,8 @@
+"wsg","case","what","seconds","finished","rows","indexes","marked","unusable","dead_rows","updated","in_place","pages"
+"SYNT","a","nobody else",1.2,TRUE,10989,10,0,0,159836,159850,28,16001
+"SYNT","b","nobody else, after VACUUM (ANALYZE)",1.1,TRUE,10989,10,0,0,0,159850,28,16001
+"SYNT","c","a reader open",4.1,TRUE,10989,10,10,0,159850,159850,9,16002
+"SYNT","d","a writer open",20,FALSE,,10,10,10,159850,159850,9,16002
+"SYNT","e","a writer open, after VACUUM (ANALYZE)",20,FALSE,,10,10,10,159850,159850,9,16002
+"SYNT","f","a writer open, on the copy",1.2,TRUE,10989,4,0,0,0,0,0,384
+"SYNT","g","the writer ended, no further cleanup",1.2,TRUE,10989,10,10,0,159841,159850,9,16002

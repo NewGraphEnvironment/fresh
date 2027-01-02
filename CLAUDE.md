@@ -358,6 +358,12 @@ Small durable technical reference for internal behavior worth remembering.
 - On FWA's own codes the blue-line arm is redundant (no blue line carries two wscodes); it keeps a feature table with missing or different codes correct. A test that drops an arm needs a group and features that reach it: `research/fwa_downstream_walk.md`, "Prefiltering the feature side".
 - `result = "exists"` (#281) is the array walk's own join reduced to `SELECT DISTINCT` segment ids. Both results take their FROM, predicate and `aoi` filter from one string, `walk_from`, so the exists mode cannot drift from the array walk; a test pins the two texts equal. Its rows are the array walk's rows, so a segment whose only features have NULL ids counts. A correlated `EXISTS` was 1.1-15x slower: it drives from the segments, against a materialized feature list (`research/fwa_downstream_walk.md`, "Existence walks").
 
+### Indexes built just before a query (#444)
+
+- PostgreSQL leaves an index out of every plan while a writing transaction older than it is open, if the table held rows updated in place when it was built. So updates, then an index, then a large query can read the whole table once per row, and `VACUUM` does not help. Build the index before the updates, or query a fresh copy: `frs_near_river()` walks one (`.frs_near_river_copy()`).
+- A copy is small, so it gets no parallel workers unless made `WITH (parallel_workers = n)`, and a temp table never does.
+- `options(fresh.near_river_plan = TRUE)` prints each walk's plan and the indexes it could use. `research/index_usability.md` has the rule and the measurements.
+
 ### Minimal barriers (`frs_barriers_minimal()`)
 
 - The rule it holds to, whatever the codes: every barrier of the input is kept, or has a kept one at or below it. Three parts give it together (#435): on one blue line `fwa_upstream()`'s answer counts only where the lower barrier has the lower measure, since it also answers from the codes alone there; only a **kept** barrier removes another; and where every barrier left has another below it (a ring), the first position by line, measure and codes is kept, with every row at it, and the loop goes on.

@@ -437,9 +437,11 @@ nr_walk_seen <- function(conn, tbl, to, fail = FALSE, ...) {
   local_mocked_bindings(.frs_near_river_walk_sql = function(table, ...) {
     sql <- build(table, ...)
     seen$table <- table
-    seen$temp <- DBI::dbGetQuery(conn, sprintf(
-      "SELECT relpersistence::text AS p FROM pg_class
-       WHERE oid = to_regclass('%s')", table))$p
+    rel <- DBI::dbGetQuery(conn, sprintf(
+      "SELECT relpersistence::text AS p, array_to_string(reloptions, ',') AS o
+       FROM pg_class WHERE oid = to_regclass('%s')", table))
+    seen$temp <- rel$p
+    seen$options <- rel$o
     DBI::dbExecute(conn, "SET enable_seqscan = off")
     seen$plan <- DBI::dbGetQuery(conn, paste("EXPLAIN", sql))[[1]]
     DBI::dbExecute(conn, "RESET enable_seqscan")
@@ -566,6 +568,8 @@ test_that("the copy the walk reads is gone afterwards, failed or not (#444)", {
   # Beside the streams table, not temp: a temp table gets no parallel workers.
   expect_match(done$table, "^working\\.frs_nr_walk_[a-z0-9]+$")
   expect_identical(done$temp, "u")
+  # A copy is too small for PostgreSQL to give it workers unasked.
+  expect_identical(done$options, "parallel_workers=3")
   expect_false(there(done$table))
 
   # The copy is made before the walk's transaction opens, so only its DROP

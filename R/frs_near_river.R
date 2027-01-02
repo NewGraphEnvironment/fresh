@@ -499,7 +499,11 @@ frs_near_river <- function(conn, table, to, threshold, distance_max,
 #'
 #' A new table has no updated rows, so its indexes are usable at once, in a
 #' caller's transaction too. Not temp unless the streams table is: parallel
-#' workers cannot read a temp table.
+#' workers cannot read a temp table. Without the updates the copy is also a
+#' fraction of the streams table's size, and PostgreSQL gives workers by size:
+#' none, where the same walk on the streams table had three and took half the
+#' time. `parallel_workers` asks for those three. The server's own limits still
+#' apply, and a small walk still runs without them.
 #'
 #' The indexes are the four the walk's plan uses. They carry no name, so
 #' PostgreSQL picks one that is free.
@@ -507,8 +511,9 @@ frs_near_river <- function(conn, table, to, threshold, distance_max,
 #' @param copy A [.frs_near_river_copy_name()].
 #' @noRd
 .frs_near_river_copy <- function(conn, table, copy, measure) {
-  .frs_db_execute(conn, sprintf("CREATE %s TABLE %s AS SELECT %s FROM %s",
+  .frs_db_execute(conn, sprintf("CREATE %s TABLE %s%s AS SELECT %s FROM %s",
     copy$kind, copy$name,
+    if (copy$kind == "TEMP") "" else " WITH (parallel_workers = 3)",
     paste(.frs_near_river_walk_cols(measure), collapse = ", "), table))
   for (on in c("(blue_line_key)", "(blue_line_key, downstream_route_measure)",
                "USING gist (wscode_ltree)", "USING gist (geom)")) {

@@ -1,0 +1,57 @@
+Near river walk plan, case f, on near_river_stall_444.frs_nr_walk_971c5386fffb
+  index usable: btree (blue_line_key)
+  index usable: btree (blue_line_key, downstream_route_measure)
+  index usable: gist (wscode_ltree)
+  index usable: gist (geom)
+  GroupAggregate  (cost=2111.80..2111.88 rows=1 width=25)
+    Group Key: walked.origin_id, walked.watershed_group_code
+    ->  Incremental Sort  (cost=2111.80..2111.84 rows=2 width=25)
+          Sort Key: walked.origin_id, walked.watershed_group_code
+          Presorted Key: walked.origin_id
+          ->  Subquery Scan on walked  (cost=2096.55..2111.79 rows=1 width=25)
+                Filter: ((NOT walked.cut) AND (walked.path_m <= '1000'::double precision) AND (walked.val >= '15'::double precision) AND (walked.edge_type <> ALL ('{1400,1450}'::integer[])) AND ((walked.origin_val IS NULL) OR (walked.origin_val < '15'::double precision)) AND ((walked.path_m - walked.connector_m) <= '1000'::double precision))
+                ->  WindowAgg  (cost=2096.55..2111.74 rows=2 width=90)
+                      ->  Incremental Sort  (cost=2083.12..2083.16 rows=2 width=162)
+                            Sort Key: downstream.origin_id, downstream.wscode_ltree DESC, downstream.downstream_route_measure DESC, downstream.id_segment DESC
+                            Presorted Key: downstream.origin_id
+                            ->  WindowAgg  (cost=2015.13..2083.11 rows=2 width=162)
+                                  ->  Incremental Sort  (cost=1947.16..1947.20 rows=2 width=154)
+                                        Sort Key: downstream.origin_id, downstream.waterbody_key, downstream.wscode_ltree DESC, downstream.downstream_route_measure DESC, downstream.id_segment DESC
+                                        Presorted Key: downstream.origin_id
+                                        ->  Subquery Scan on downstream  (cost=1932.74..1947.15 rows=1 width=154)
+                                              ->  WindowAgg  (cost=1932.74..1947.14 rows=1 width=154)
+                                                    ->  Sort  (cost=1932.74..1932.74 rows=1 width=233)
+                                                          Sort Key: frs_nr_walk_971c5386fffb.id_segment, t.wscode_ltree DESC, t.downstream_route_measure DESC, t.id_segment DESC
+                                                          ->  Gather  (cost=1004.96..1932.73 rows=1 width=233)
+                                                                Workers Planned: 3
+                                                                ->  Nested Loop  (cost=4.96..932.63 rows=1 width=233)
+                                                                      ->  Parallel Seq Scan on frs_nr_walk_971c5386fffb t  (cost=0.00..448.46 rows=26 width=136)
+                                                                            Filter: (blue_line_key = watershed_key)
+                                                                      ->  Bitmap Heap Scan on frs_nr_walk_971c5386fffb  (cost=4.96..18.61 rows=1 width=125)
+                                                                            Recheck Cond: ((blue_line_key = t.blue_line_key) OR (wscode_ltree <@ t.wscode_ltree))
+                                                                            Filter: ((localcode_ltree IS NOT NULL) AND ((channel_width IS NULL) OR (channel_width < '15'::double precision)) AND ((t.blue_line_key <> blue_line_key) OR (t.downstream_route_measure < downstream_route_measure)) AND (((blue_line_key = t.blue_line_key) AND (t.downstream_route_measure <= (downstream_route_measure - '0.001'::double precision))) OR ((wscode_ltree <@ t.wscode_ltree) AND ((subltree(localcode_ltree, 0, nlevel(t.localcode_ltree)) > t.localcode_ltree) OR ((t.wscode_ltree = t.localcode_ltree) AND (wscode_ltree <> t.wscode_ltree)) OR ((wscode_ltree = t.wscode_ltree) AND (blue_line_key <> t.blue_line_key) AND (localcode_ltree > t.localcode_ltree))))) AND st_dwithin(t.geom, geom, '1000'::double precision))
+                                                                            ->  BitmapAnd  (cost=4.96..4.96 rows=1 width=0)
+                                                                                  ->  Bitmap Index Scan on frs_nr_walk_971c5386fffb_geom_idx  (cost=0.00..1.02 rows=2 width=0)
+                                                                                        Index Cond: (geom && st_expand(t.geom, '1000'::double precision))
+                                                                                  ->  BitmapOr  (cost=3.70..3.70 rows=176 width=0)
+                                                                                        ->  Bitmap Index Scan on frs_nr_walk_971c5386fffb_blue_line_key_idx  (cost=0.00..0.67 rows=16 width=0)
+                                                                                              Index Cond: (blue_line_key = t.blue_line_key)
+                                                                                        ->  Bitmap Index Scan on frs_nr_walk_971c5386fffb_wscode_ltree_idx  (cost=0.00..3.03 rows=160 width=0)
+                                                                                              Index Cond: (wscode_ltree <@ t.wscode_ltree)
+                                                    SubPlan 2
+                                                      ->  Subquery Scan on r  (cost=0.29..14.12 rows=1 width=0)
+                                                            Filter: (((r.blue_line_key <> frs_nr_walk_971c5386fffb.blue_line_key) OR (r.downstream_route_measure < frs_nr_walk_971c5386fffb.downstream_route_measure)) AND (((frs_nr_walk_971c5386fffb.blue_line_key = r.blue_line_key) AND (r.downstream_route_measure <= (frs_nr_walk_971c5386fffb.downstream_route_measure - '0.001'::double precision))) OR ((frs_nr_walk_971c5386fffb.wscode_ltree <@ r.wscode_ltree) AND ((subltree(frs_nr_walk_971c5386fffb.localcode_ltree, 0, nlevel(r.localcode_ltree)) > r.localcode_ltree) OR ((r.wscode_ltree = r.localcode_ltree) AND (frs_nr_walk_971c5386fffb.wscode_ltree <> r.wscode_ltree)) OR ((frs_nr_walk_971c5386fffb.wscode_ltree = r.wscode_ltree) AND (frs_nr_walk_971c5386fffb.blue_line_key <> r.blue_line_key) AND (frs_nr_walk_971c5386fffb.localcode_ltree > r.localcode_ltree))))) AND (NOT st_dwithin(r.geom, frs_nr_walk_971c5386fffb.geom, '1000'::double precision)))
+                                                            ->  Limit  (cost=0.29..1.58 rows=1 width=108)
+                                                                  ->  Index Scan using frs_nr_walk_971c5386fffb_blue_line_key_downstream_route_mea_idx on frs_nr_walk_971c5386fffb r_1  (cost=0.29..6.75 rows=5 width=108)
+                                                                        Index Cond: ((blue_line_key = t.blue_line_key) AND (downstream_route_measure > t.downstream_route_measure))
+                                  SubPlan 1
+                                    ->  Aggregate  (cost=54.53..54.54 rows=1 width=8)
+                                          ->  Append  (cost=0.00..0.02 rows=4 width=32)
+                                                ->  Seq Scan on fwa_rivers_poly  (cost=0.00..0.00 rows=1 width=32)
+                                                      Filter: (waterbody_key = downstream.waterbody_key)
+                                                ->  Seq Scan on fwa_lakes_poly  (cost=0.00..0.00 rows=1 width=32)
+                                                      Filter: (waterbody_key = downstream.waterbody_key)
+                                                ->  Seq Scan on fwa_manmade_waterbodies_poly  (cost=0.00..0.00 rows=1 width=32)
+                                                      Filter: (waterbody_key = downstream.waterbody_key)
+                                                ->  Seq Scan on fwa_wetlands_poly  (cost=0.00..0.00 rows=1 width=32)
+                                                      Filter: (waterbody_key = downstream.waterbody_key)

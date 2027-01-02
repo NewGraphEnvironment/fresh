@@ -101,3 +101,10 @@ built on 2027-01-02 by the plan session: PLAN-GATE pass 444-the-near-river-walk-
 ### Phase 1, 2027-01-02
 
 The copy, the plan option and their tests, on a scratch PostgreSQL 17.5 with PostGIS and fwapg's two traversal functions. On v0.69.0 the two tests with a writer (another session's, and the caller's own transaction) are red and the control with nobody else is green; on the branch all three are green. Four changes to the code each turn a named test red: walking the streams table itself, no index on the two columns, the rollback after the drop, a temp copy always. In the eight test files that run the walk or its rules the branch and v0.69.0 give the same answer, ten errors on each side from tests that need real FWA tables. The help was written here, with the code.
+
+### While the database is in use, 2027-01-02
+
+- `data-raw/near_river_stall_444.R` rehearsed in the scratch database on a made-up group of 15,985 segments (`data-raw/logs/near_river_stall_444/rehearsal/`). All seven cases came out as the plan expected: with a writer open the walk is stopped at the bound, before and after a `VACUUM`, and on the copy it takes 1.2 s.
+- The rehearsal found that the copy slowed a healthy walk by half: being small it got no parallel workers. With `parallel_workers = 3` the whole call takes 2.33 s against v0.69.0's 2.22 s, same rows.
+- Written: `research/index_usability.md`, the note in `CLAUDE.md`, the NEWS bullets. Filed: #445. Their boxes stay open where they wait for real rows.
+- Phase 2 on real rows waits for a long build that is using the database.
