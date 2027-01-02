@@ -1,3 +1,7 @@
+# fresh 0.68.2
+
+- `frs_barriers_minimal()` with `tolerance = 0` keeps barriers that share a position; it deleted all of them, so access above them was not blocked ([#432](https://github.com/NewGraphEnvironment/fresh/issues/432)). Rows with one `blue_line_key` and one `downstream_route_measure` are no longer compared with each other, whatever their codes, and a barrier downstream of them still removes them. Nothing changes at the default of 1 m, or at any other tolerance above 0. Pass `0` itself rather than a very small number, which can act as 0 inside the database function without this rule.
+
 # fresh 0.68.1
 
 - No code change: `research/fwa_upstream_predicate.md` no longer says the forms of `FWA_Upstream()` that take measures fall back to the four-argument rule across blue lines; the longer form has its own test there ([#423](https://github.com/NewGraphEnvironment/fresh/issues/423)). The comment on the internal stream guards no longer says the traversal functions always drop placeholder and no-local-code segments.
