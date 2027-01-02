@@ -1,10 +1,8 @@
 # Reduce Barriers to Downstream-Most Per Flow Path
 
-Given a point table on an FWA stream network, remove any points that
-have another point from the same table downstream of them on the same
-upstream flow path. The result is the minimal set of points needed to
-define access blocking per reach — equivalent to bcfishpass's
-"non-minimal removal" step.
+Given a point table on an FWA stream network, remove the points that a
+point from the same table, downstream on the same flow path, makes
+redundant for access blocking.
 
 ## Usage
 
@@ -26,6 +24,9 @@ frs_barriers_minimal(
   [DBI::DBIConnection](https://dbi.r-dbi.org/reference/DBIConnection-class.html)
   object (from
   [`frs_db_conn()`](https://newgraphenvironment.github.io/fresh/reference/frs_db_conn.md)).
+  The call builds session temp tables, so the session must be able to
+  create them, and every statement must reach the same backend (not
+  pgbouncer's transaction pooling).
 
 - from:
 
@@ -44,16 +45,10 @@ frs_barriers_minimal(
 - tolerance:
 
   Numeric. Tolerance in metres when comparing positions on the same
-  reach. Default `1` — two points within 1 m on the same `blue_line_key`
-  are treated as coincident and both are kept. Matches bcfishpass
-  convention; prevents near-coincident gradient barriers (different
-  gradient classes at the same vertex) from cancelling each other out.
-  At `0`, rows at one position (one `blue_line_key` and one
-  `downstream_route_measure`) are not compared with each other, so none
-  of them removes another, whatever their codes. A barrier downstream of
-  them still removes them. A tolerance too small to move the measure it
-  is added to (1e-12 at 1,000,000 m) acts as `0` inside the database
-  function and gets none of this, so pass `0` itself.
+  reach. Default `1`, which matches bcfishpass convention. At `0`, two
+  points on one line are compared however close they are. Two points
+  with the same `blue_line_key` and the same `downstream_route_measure`
+  do not remove each other at any tolerance, whatever their codes.
 
 - overwrite:
 
@@ -65,10 +60,20 @@ frs_barriers_minimal(
 
 ## Details
 
-On a full watershed group this typically reduces ~27,000 raw gradient
-barriers to ~700 downstream-most per reach. Once the downstream-most
-barrier on a path is present, any barrier upstream of it is redundant
-for access-blocking purposes.
+Once the downstream-most barrier on a path is present, any barrier
+upstream of it is redundant for access-blocking purposes.
+
+Every point of `from` is kept, or has a kept one at or below it. A point
+is removed only where a point that is itself **kept** is downstream of
+it. What is downstream is what `FWA_Upstream()` answers, and between two
+points on one `blue_line_key` that counts only where the downstream one
+has the lower measure.
+
+Points on different lines can count as upstream of one another in a
+ring. Where every point left has another one left below it, the first
+position by line, measure and codes is kept, with every point at it, and
+the pass goes on. So a point more than strictly needed can stay. The
+result does not depend on the order of the rows in `from`.
 
 ## Examples
 
@@ -76,8 +81,9 @@ for access-blocking purposes.
 if (FALSE) { # \dontrun{
 conn <- frs_db_conn()
 
-# Typical pipeline: detect gradient barriers, enrich with ltree cols,
-# then reduce to the minimal set for segmentation.
+# Typical pipeline: detect gradient barriers, give each the ltree codes of
+# the segment holding its measure (the upper one where two do), then reduce
+# for segmentation.
 frs_break_find(conn,
   table     = "whse_basemapping.fwa_stream_networks_sp",
   to        = "working.barriers_raw",
@@ -85,9 +91,18 @@ frs_break_find(conn,
   classes   = c("15" = 0.15, "20" = 0.20, "25" = 0.25, "30" = 0.30))
 
 frs_col_join(conn, "working.barriers_raw",
-  from = "whse_basemapping.fwa_stream_networks_sp",
+  from = "(SELECT DISTINCT ON (b.blue_line_key, b.downstream_route_measure)
+                  b.blue_line_key, b.downstream_route_measure,
+                  s.wscode_ltree, s.localcode_ltree
+           FROM working.barriers_raw b
+           JOIN whse_basemapping.fwa_stream_networks_sp s
+             ON s.blue_line_key = b.blue_line_key
+            AND s.downstream_route_measure <= b.downstream_route_measure
+            AND s.upstream_route_measure > b.downstream_route_measure
+           ORDER BY b.blue_line_key, b.downstream_route_measure,
+                    s.downstream_route_measure DESC, s.linear_feature_id)",
   cols = c("wscode_ltree", "localcode_ltree"),
-  by   = "blue_line_key")
+  by   = c("blue_line_key", "downstream_route_measure"))
 
 n_before <- DBI::dbGetQuery(conn,
   "SELECT count(*) FROM working.barriers_raw")[[1]]
