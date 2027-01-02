@@ -23,7 +23,12 @@
 #'   `blue_line_key` are treated as coincident and both are kept. Matches
 #'   bcfishpass convention; prevents near-coincident gradient barriers
 #'   (different gradient classes at the same vertex) from cancelling each
-#'   other out.
+#'   other out. At `0`, rows at one position (one `blue_line_key` and one
+#'   `downstream_route_measure`) are not compared with each other, so none of
+#'   them removes another, whatever their codes. A barrier downstream of them
+#'   still removes them. A tolerance too small to move the measure it is added
+#'   to (1e-12 at 1,000,000 m) acts as `0` inside the database function and
+#'   gets none of this, so pass `0` itself.
 #' @param overwrite Logical. If `TRUE` (default), drop `to` before
 #'   creating.
 #'
@@ -111,6 +116,17 @@ frs_barriers_minimal <- function(conn, from,
 
   .frs_index_working(conn, to)
 
+  # At a tolerance of 0 `fwa_upstream()` counts a position as upstream of
+  # itself, so two rows at one position would each delete the other (#432).
+  # Above 0 the statement is unchanged.
+  same_position <- if (tolerance == 0) {
+    "
+        AND (b.blue_line_key = a.blue_line_key
+             AND b.downstream_route_measure = a.downstream_route_measure) IS NOT TRUE"
+  } else {
+    ""
+  }
+
   # Delete rows that have another row downstream of them on the same flow
   # path. `whse_basemapping.fwa_upstream(A, B)` returns TRUE when B is
   # upstream of A. Here the query-level `a` is passed as the function-level
@@ -121,7 +137,7 @@ frs_barriers_minimal <- function(conn, from,
     DELETE FROM %s a
     WHERE EXISTS (
       SELECT 1 FROM %s b
-      WHERE b.ctid <> a.ctid
+      WHERE b.ctid <> a.ctid%s
         AND whse_basemapping.fwa_upstream(
           b.blue_line_key, b.downstream_route_measure,
           b.wscode_ltree, b.localcode_ltree,
@@ -129,7 +145,7 @@ frs_barriers_minimal <- function(conn, from,
           a.wscode_ltree, a.localcode_ltree,
           false, %s
         )
-    )", to, to, format(tolerance, nsmall = 0, scientific = FALSE))
+    )", to, to, same_position, format(tolerance, nsmall = 0, scientific = FALSE))
 
   .frs_db_execute(conn, sql)
 
