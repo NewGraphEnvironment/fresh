@@ -1,0 +1,16 @@
+"wsg","arm","workers","seconds"
+"SYNT","streams","3",1.01
+"SYNT","copy","3",0.97
+"SYNT","copy_unset","0",1.87
+"SYNT","copy_unset","0",1.85
+"SYNT","copy","3",0.98
+"SYNT","streams","3",1
+"SYNT","streams","3",1
+"SYNT","copy","3",1
+"SYNT","copy_unset","0",1.86
+"SYNT","copy_unset","0",1.85
+"SYNT","copy","3",0.98
+"SYNT","streams","3",1
+"SYNT","streams","3",1
+"SYNT","copy","3",0.97
+"SYNT","copy_unset","0",1.84

@@ -7,4 +7,5 @@
 | `cause_synt.csv` | the seven cases, each walk under a 20 s bound |
 | `plan_synt_d.txt` | the plan with a writer open: no index usable, a sequential scan per look-up |
 | `plan_synt_f.txt` | the plan on the copy, the same writer still open |
+| `workers_synt.csv` | the walk statement alone on the streams table, the copy, and a copy without `parallel_workers`, five runs each in turn |
 | `times.csv`, `same_rows.csv` | v0.69.0 and the branch, five runs each in turn, and the rows they wrote compared |

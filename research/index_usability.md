@@ -21,7 +21,7 @@ SELECT i.indexrelid::regclass, NOT i.indcheckxmin
 FROM pg_index i WHERE i.indrelid = 'schema.table'::regclass;
 ```
 
-Another session's view is in `pg_stat_activity`: a `backend_xmin` older than its own `backend_xid` means an older writer was open when the statement began. PostgreSQL does not show a running statement's plan to another session, and a plan asked for later is made later, with the indexes back. The signs from outside are a statement that only computes, and the same statement quick from a second connection.
+Another session's view is in `pg_stat_activity`: `backend_xmin` is the oldest transaction still open when its snapshot was taken. Where that is older than the transactions that built the indexes (`pg_index.xmin`), the statement was planned without them. `backend_xmin` below the session's own `backend_xid` is not enough: a session that takes its id after its snapshot shows that with no other writer there. PostgreSQL does not show a running statement's plan to another session, and a plan asked for later is made later, with the indexes back. The signs from outside are a statement that only computes, and the same statement quick from a second connection.
 
 ## What helps and what does not
 
@@ -40,7 +40,7 @@ So: build an index before the updates, or on a fresh copy. A copy has costs of i
 
 ## The near-river walk
 
-A link build makes a group's streams table, updates it about ten times over, and indexes it seconds before `frs_near_river()` plans its walk. For each row of its join the walk looks up the row above on the same line. With `blue_line_key, downstream_route_measure` left out, each look-up reads the whole table.
+A link build makes a group's streams table, updates it about ten times over, and indexes it seconds before `frs_near_river()` plans its walk. For each row of its join the walk looks up the row above on the same line. With both indexes that start at `blue_line_key` left out, each look-up reads the whole table.
 
 **One stalled table, read in the catalog before it was dropped.** All ten indexes were marked. The walk was planned with transaction 8002038 still open; nine of the ten, and all four the walk uses, were made by later ones (8002047 to 8002065). Its quick plan makes that look-up 760,334 times.
 
@@ -56,8 +56,8 @@ A link build makes a group's streams table, updates it about ten times over, and
 | a writer, walk on the copy | 0 of 4 | 0 | 1.2 s |
 | the writer has ended, no further cleanup | 10 of 10 | 0 | 1.2 s |
 
-So dead rows alone slow the walk somewhat and do not stall it.
+All but the second and the sixth row had about 160,000 dead rows in the table, so dead rows do not explain the stall. They cost little in the first and the last. The walk beside an open reader took three times as long with the same dead rows and every index usable.
 
-**The copy costs little where nothing is wrong.** The whole of `frs_near_river()`, two pairs, five runs of each in turn: median 2.33 s against 2.22 s, and the same rows both ways. Without `parallel_workers` the walk on the copy took 1.65 s against 0.90 s.
+**The copy costs little where nothing is wrong.** The whole of `frs_near_river()`, two pairs, five runs of each in turn: median 2.33 s against 2.22 s, and the same rows both ways. Without `parallel_workers` the walk on the copy got no workers and took 1.85 s, against 0.98 s with three and 1.00 s on the streams table (medians of five).
 
 **What this does not explain.** Some recorded stalls began while another session was only reading. Nothing recorded whether it held a transaction id. `options(fresh.near_river_plan = TRUE)` prints each walk's plan and its usable indexes, so that the next one can be read.

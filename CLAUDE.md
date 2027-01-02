@@ -361,7 +361,7 @@ Small durable technical reference for internal behavior worth remembering.
 ### Indexes built just before a query (#444)
 
 - PostgreSQL leaves an index out of every plan while a writing transaction older than it is open, if the table held rows updated in place when it was built. So updates, then an index, then a large query can read the whole table once per row, and `VACUUM` does not help. Build the index before the updates, or query a fresh copy: `frs_near_river()` walks one (`.frs_near_river_copy()`).
-- A copy is small, so it gets no parallel workers unless made `WITH (parallel_workers = n)`, and a temp table never does.
+- A copy is small, so it gets fewer parallel workers, or none, unless made `WITH (parallel_workers = n)`, and a temp table never gets any.
 - `options(fresh.near_river_plan = TRUE)` prints each walk's plan and the indexes it could use. `research/index_usability.md` has the rule and the measurements.
 
 ### Minimal barriers (`frs_barriers_minimal()`)

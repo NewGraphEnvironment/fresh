@@ -3,6 +3,7 @@
 #
 #   Rscript data-raw/near_river_stall_444.R cause [WSG]
 #   Rscript data-raw/near_river_stall_444.R time  [WSG ...]
+#   Rscript data-raw/near_river_stall_444.R workers [WSG]
 #
 # Both build a scratch table as a link build leaves one: a watershed group's
 # streams, no index, updated ten times over, then indexed as
@@ -25,6 +26,9 @@
 # turn on one table with nobody else there, and compares the rows they write.
 # NR444_OLD and NR444_NEW name libraries that hold the two installs.
 #
+# `workers` times the walk statement alone, nobody else there, on the streams
+# table, on the copy, and on a copy without its `parallel_workers` setting.
+#
 # Connects through FRESH_PG* (CLAUDE.md, "Tests against a pending fwapg
 # migration"). Stops unless the server is quiet: no other client session, in
 # any database, with a transaction id or a snapshot, and no prepared
@@ -37,9 +41,9 @@ pkgload::load_all(".", quiet = TRUE)
 
 args <- commandArgs(trailingOnly = TRUE)
 mode <- if (length(args)) args[1] else ""
-stopifnot(mode %in% c("cause", "time"))
+stopifnot(mode %in% c("cause", "time", "workers"))
 wsgs <- toupper(args[-1])
-if (!length(wsgs)) wsgs <- if (mode == "cause") "STUL" else c("STUL", "BULK", "LNTH")
+if (!length(wsgs)) wsgs <- if (mode == "time") c("STUL", "BULK", "LNTH") else "STUL"
 stopifnot(all(grepl("^[A-Z]{4}$", wsgs)))
 bound_s <- as.integer(Sys.getenv("NR444_BOUND_S", "180"))
 runs <- as.integer(Sys.getenv("NR444_RUNS", "5"))
@@ -227,9 +231,11 @@ cause <- function(wsg) {
 # --- time --------------------------------------------------------------------
 
 # One call in a fresh process, from the library named, so the two versions
-# never share a namespace. Prints its seconds and version on its last line.
+# never share a namespace. Prints its seconds on its last line. PGHOSTADDR and
+# PGSERVICE are unset as connect() does: libpq takes the address from them first.
 arm_code <- '
 a <- commandArgs(TRUE)
+Sys.unsetenv(c("PGHOSTADDR", "PGSERVICE"))
 library(fresh, lib.loc = a[1])
 conn <- DBI::dbConnect(RPostgres::Postgres(), host = Sys.getenv("FRESH_PGHOST", "localhost"),
   port = as.integer(Sys.getenv("FRESH_PGPORT", "5432")),
@@ -290,8 +296,57 @@ time_one <- function(wsg, libs) {
   list(time = res, same = same)
 }
 
+# --- workers -----------------------------------------------------------------
+
+workers <- function(wsg) {
+  conn <- connect()
+  on.exit({
+    DBI::dbExecute(conn, sprintf("DROP SCHEMA IF EXISTS %s CASCADE", schema))
+    DBI::dbDisconnect(conn)
+  })
+  quiet_or_stop(conn, pid(conn))
+  DBI::dbExecute(conn, sprintf("DROP SCHEMA IF EXISTS %s CASCADE", schema))
+  DBI::dbExecute(conn, sprintf("CREATE SCHEMA %s", schema))
+  tbl <- paste0(schema, ".streams")
+  streams_make(conn, tbl, wsg)
+  streams_update(conn, tbl)
+  streams_index(conn, tbl)
+  copy <- function() {
+    cp <- .frs_near_river_copy_name(conn, tbl)
+    .frs_near_river_copy(conn, tbl, cp, "channel_width")
+    cp$name
+  }
+  arms <- c(streams = tbl, copy = copy(), copy_unset = copy())
+  DBI::dbExecute(conn, sprintf("ALTER TABLE %s RESET (parallel_workers)",
+                               arms[["copy_unset"]]))
+  len <- conn_lengths(conn, tbl)
+  one <- function(arm) {
+    quiet_or_stop(conn, pid(conn))
+    DBI::dbExecute(conn, "DROP TABLE IF EXISTS pg_temp.nr444_walk")
+    sql <- .frs_near_river_walk_sql(arms[[arm]], "pg_temp.nr444_walk", width,
+      dist, conn_max = len$on_path + len$side, entry_max = len$side,
+      col = "channel_width")
+    plan <- DBI::dbGetQuery(conn, paste("EXPLAIN", sql))[[1]]
+    n <- sub(".*Planned: ", "", grep("Workers Planned", plan, value = TRUE))
+    t0 <- proc.time()[["elapsed"]]
+    DBI::dbExecute(conn, sql)
+    data.frame(wsg = wsg, arm = arm, workers = if (length(n)) n[1] else "0",
+               seconds = round(proc.time()[["elapsed"]] - t0, 2))
+  }
+  for (arm in names(arms)) one(arm) # to warm up; thrown away
+  order <- unlist(lapply(seq_len(runs), function(i) {
+    if (i %% 2) names(arms) else rev(names(arms))
+  }))
+  res <- do.call(rbind, lapply(order, one))
+  print(stats::aggregate(seconds ~ arm + workers, res, stats::median))
+  f <- file.path(out, sprintf("workers_%s.csv", tolower(wsg)))
+  utils::write.csv(res, f, row.names = FALSE)
+}
+
 if (mode == "cause") {
   for (w in wsgs) cause(w)
+} else if (mode == "workers") {
+  for (w in wsgs) workers(w)
 } else {
   libs <- list(old = Sys.getenv("NR444_OLD"), new = Sys.getenv("NR444_NEW"))
   for (l in libs) stopifnot(dir.exists(file.path(l, "fresh")))
