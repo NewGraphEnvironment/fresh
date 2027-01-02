@@ -1,5 +1,28 @@
 # Changelog
 
+## fresh 0.69.0
+
+- [`frs_barriers_minimal()`](https://newgraphenvironment.github.io/fresh/reference/frs_barriers_minimal.md)
+  keeps a barrier on every blocked path: every barrier of the input is
+  kept, or has a kept one at or below it, whatever the watershed codes
+  ([\#435](https://github.com/NewGraphEnvironment/fresh/issues/435)). On
+  a line whose local codes do not rise going upstream, two barriers
+  could each count as upstream of the other, and both were deleted, so a
+  segment above them read as accessible. Now the measure decides between
+  two barriers on one line, only a kept barrier removes another, and
+  where every barrier left has another below it, the first position is
+  kept. Measured on 241 watershed groups, at the default tolerance of 1
+  m: barriers come back at 84 places in 19 groups, and no barrier kept
+  before is lost. Accessible stream falls by 2.5 to 2.9 km in all, and
+  rearing can move either way on a segment that is cut where it was not.
+  Barriers that share a position no longer remove each other at any
+  tolerance, so a very small one acts as `0` does. The call now needs a
+  session that can create temp tables, and one backend throughout (not
+  pgbouncer’s transaction pooling), as
+  [`frs_point_snap()`](https://newgraphenvironment.github.io/fresh/reference/frs_point_snap.md)
+  does. The help example now gives each barrier the codes of the segment
+  that holds its measure.
+
 ## fresh 0.68.3
 
 - [`frs_cluster()`](https://newgraphenvironment.github.io/fresh/reference/frs_cluster.md),
