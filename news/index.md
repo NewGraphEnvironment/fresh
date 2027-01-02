@@ -1,5 +1,18 @@
 # Changelog
 
+## fresh 0.68.2
+
+- [`frs_barriers_minimal()`](https://newgraphenvironment.github.io/fresh/reference/frs_barriers_minimal.md)
+  with `tolerance = 0` keeps barriers that share a position; it deleted
+  all of them, so access above them was not blocked
+  ([\#432](https://github.com/NewGraphEnvironment/fresh/issues/432)).
+  Rows with one `blue_line_key` and one `downstream_route_measure` are
+  no longer compared with each other, whatever their codes, and a
+  barrier downstream of them still removes them. Nothing changes at the
+  default of 1 m, or at any other tolerance above 0. Pass `0` itself
+  rather than a very small number, which can act as 0 inside the
+  database function without this rule.
+
 ## fresh 0.68.1
 
 - No code change: `research/fwa_upstream_predicate.md` no longer says

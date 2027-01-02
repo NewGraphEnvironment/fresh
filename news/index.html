@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fresh</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.68.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.68.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,11 @@
       <small>Source: <a href="https://github.com/NewGraphEnvironment/fresh/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.68.2" id="fresh-0682">fresh 0.68.2<a class="anchor" aria-label="anchor" href="#fresh-0682"></a></h2>
+<ul><li>
+<code><a href="../reference/frs_barriers_minimal.html">frs_barriers_minimal()</a></code> with <code>tolerance = 0</code> keeps barriers that share a position; it deleted all of them, so access above them was not blocked (<a href="https://github.com/NewGraphEnvironment/fresh/issues/432" class="external-link">#432</a>). Rows with one <code>blue_line_key</code> and one <code>downstream_route_measure</code> are no longer compared with each other, whatever their codes, and a barrier downstream of them still removes them. Nothing changes at the default of 1 m, or at any other tolerance above 0. Pass <code>0</code> itself rather than a very small number, which can act as 0 inside the database function without this rule.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.68.1" id="fresh-0681">fresh 0.68.1<a class="anchor" aria-label="anchor" href="#fresh-0681"></a></h2>
 <ul><li>No code change: <code>research/fwa_upstream_predicate.md</code> no longer says the forms of <code>FWA_Upstream()</code> that take measures fall back to the four-argument rule across blue lines; the longer form has its own test there (<a href="https://github.com/NewGraphEnvironment/fresh/issues/423" class="external-link">#423</a>). The comment on the internal stream guards no longer says the traversal functions always drop placeholder and no-local-code segments.</li>
