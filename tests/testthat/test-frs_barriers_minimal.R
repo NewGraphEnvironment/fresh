@@ -377,3 +377,78 @@ test_that("the reduced table has the columns of its source and leaves no temp ta
   expect_identical(out$label, "fall")
   expect_setequal(temp_tables(), before)
 })
+
+# -- tolerance 0: rows at one position (#432) --------------------------------
+
+# Reduce literal rows at tolerance 0 and return the ids kept, numbered in the
+# order given. The codes are literals, so no FWA rows are read.
+.kept_at_0 <- function(blk, drm, wscode = "100", localcode = "100") {
+  conn <- frs_db_conn()
+  raw <- frs_test_tbl("test_bm0_raw")
+  out <- frs_test_tbl("test_bm0_min")
+  on.exit({
+    .frs_test_drop(conn, raw)
+    .frs_test_drop(conn, out)
+    DBI::dbDisconnect(conn)
+  })
+  .setup_synthetic_barriers(conn, raw)
+  DBI::dbExecute(conn, sprintf(
+    "INSERT INTO %s VALUES %s",
+    raw,
+    paste(sprintf("(%d, %d, %d, '%s', '%s')",
+                  seq_along(blk), blk, drm, wscode, localcode),
+          collapse = ", ")
+  ))
+  frs_barriers_minimal(conn, from = raw, to = out, tolerance = 0)
+  DBI::dbGetQuery(conn, sprintf("SELECT id FROM %s ORDER BY id", out))$id
+}
+
+test_that("tolerance 0 keeps two rows at one position, not one above them", {
+  skip_if_not(.frs_db_available(), "DB not available")
+  expect_identical(
+    .kept_at_0(blk = c(1L, 1L, 1L), drm = c(1000L, 1000L, 1400L)),
+    c(1L, 2L)
+  )
+})
+
+test_that("tolerance 0 removes two rows at one position above another row", {
+  skip_if_not(.frs_db_available(), "DB not available")
+  expect_identical(
+    .kept_at_0(blk = c(1L, 1L, 1L), drm = c(1000L, 1000L, 600L)),
+    3L
+  )
+})
+
+test_that("tolerance 0 compares the same measure on two blue lines", {
+  skip_if_not(.frs_db_available(), "DB not available")
+  expect_identical(
+    .kept_at_0(blk = c(1L, 1L, 2L), drm = c(1000L, 1000L, 1000L),
+               wscode = c("100", "100", "100.300000"),
+               localcode = c("100", "100", "100.300000")),
+    c(1L, 2L)
+  )
+})
+
+test_that("tolerance 0 keeps two rows at one position with different local codes", {
+  skip_if_not(.frs_db_available(), "DB not available")
+  expect_identical(
+    .kept_at_0(blk = c(1L, 1L), drm = c(1000L, 1000L),
+               localcode = c("100.200000", "100.300000")),
+    c(1L, 2L)
+  )
+})
+
+test_that("tolerance 0 keeps three identical rows", {
+  skip_if_not(.frs_db_available(), "DB not available")
+  expect_identical(
+    .kept_at_0(blk = c(1L, 1L, 1L), drm = c(1000L, 1000L, 1000L)),
+    c(1L, 2L, 3L)
+  )
+})
+
+test_that("a tolerance too small to move the measure keeps rows at one position too", {
+  conn <- .bm_live_conn()
+  rows <- rbind(.bm_row(1, 1, 1e6, "100", "100"), .bm_row(2, 1, 1e6, "100", "100"),
+                .bm_row(3, 1, 1e6 + 400, "100", "100"))
+  expect_identical(.bm_reduce_rows(conn, rows, tolerance = 1e-12), c(1L, 2L))
+})

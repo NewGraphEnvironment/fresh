@@ -68,11 +68,13 @@ In `model/02_habitat_linear/sql/load_habitat_linear_<sp>.sql`, known spawning is
 
 Three differences no fresh argument removes: the `min()` collapse above (fresh counts any truthy row); bcfishpass's rearing-on-spawning block has no access test (in fresh an inaccessible segment has no `rearing` to keep); and `load_habitat_linear_co.sql:367-386` writes coho's known rearing into `habitat_linear_co`, which fresh does not.
 
+Other differences have nothing to do with known spawning. Both of fresh's cluster checks read spawning in every watershed group the streams table holds, where the bcfishpass queries read one (`load_habitat_linear_ch.sql:303` for the downstream trace, and `st.watershed_group_code = :'wsg'` in the upstream check). And for a cluster within 10 m of a mouth the upstream check also tries the parent stream. fresh does so only where the watershed code has more than one label (since 0.68.3, #428); the BT, CH, CO, ST and WCT queries do so on every code (`load_habitat_linear_ch.sql:189` and its siblings). `fwa_upstream_predicate.md` has what that step finds on a one-label code.
+
 ## What the rest of bcfishpass's habitat SQL sets
 
 - **No spawning gradient floor**, any species: every spawning block tests only `s.gradient <= t.spawn_gradient_max`.
 - **No rearing gradient floor**: the rearing blocks test only `s.gradient <= t.rear_gradient_max`.
-- **Bull trout rearing is clustered** like CH, CO, ST and WCT (downstream cluster with a 10 m confluence check; upstream trace capped at 10,000 m with no grade of 5% or more between). CM and PK have no rearing blocks; SK's are lake-based.
+- **Bull trout rearing is clustered** like CH, CO, ST and WCT (downstream cluster with a 10 m confluence check, which fresh runs only where the watershed code has more than one label, #428; upstream trace capped at 10,000 m with no grade of 5% or more between). CM and PK have no rearing blocks; SK's are lake-based.
 - **Access gradients** live in `model/01_access/sql/model_access_<sp>.sql` as barrier classes: BT, CT, DV, RB at `GRADIENT_25` and up; CH, CM, CO, PK, SK at `GRADIENT_15` and up; ST, WCT at `GRADIENT_20` and up.
 
 `data-raw/parameters_fresh.R` cites these per column for the bundled `parameters_fresh.csv`.

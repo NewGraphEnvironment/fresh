@@ -47,8 +47,14 @@
 #'   metres to search for connection downstream. Default `10000` (10 km).
 #' @param confluence_m Numeric. Confluence tolerance in metres. When a
 #'   cluster's most-downstream point is within this distance of a
-#'   confluence, the upstream check also considers the parent stream.
-#'   Default `10`.
+#'   confluence, the upstream check also considers the parent stream. It does
+#'   so only where the watershed code has more than one label: a code of one
+#'   label, such as `100`, has no parent, so a cluster there is never kept by
+#'   `label_connect` on another river. On a longer code, whether any stream
+#'   carries the parent code is not checked. Where none does, as with the `920`
+#'   of `920.388982`, a stretch of coast, the check can still count
+#'   `label_connect` on another river under that code (fresh#438). Default
+#'   `10`.
 #' @param connect_extra Character or `NULL`. Schema-qualified table of
 #'   segments that count as `label_connect` TRUE for the cluster checks
 #'   without being written into it: one row per segment and species, with
@@ -266,7 +272,8 @@ frs_cluster <- function(conn, table, habitat,
 #'
 #' Uses 8-arg `FWA_Upstream()` for positional precision. When the
 #' cluster minimum is within `confluence_m` of a confluence, also
-#' checks the parent stream via `subpath(wscode_ltree, 0, -1)`.
+#' checks the parent stream via `subpath(wscode_ltree, 0, -1)`, where the
+#' watershed code has more than one label (fresh#428).
 #'
 #' Note: upstream check is boolean (spawning exists anywhere upstream),
 #' not path-based. FWA_Upstream returns all upstream segments including
@@ -739,6 +746,14 @@ frs_cluster <- function(conn, table, habitat,
 #' known-spawning branch of each (fresh#189), at the indent each statement
 #' has always carried.
 #'
+#' The parent stream is tried only where the watershed code has more than one
+#' label. On a code of one label `subpath(wscode_ltree, 0, -1)` is the empty
+#' ltree, every code lies under it, and the call is TRUE for any river whose
+#' code sorts above (fresh#428). Nothing on the cluster's own river is lost: on
+#' an empty code the call is never TRUE for a code under the cluster's own.
+#' Whether any stream carries the parent code is not checked (fresh#438). See
+#' `research/fwa_upstream_predicate.md`.
+#'
 #' @param conf_m Character. The confluence distance, as `.frs_sql_num()`
 #'   writes it.
 #' @param ind Integer. Spaces before each line.
@@ -753,6 +768,7 @@ frs_cluster <- function(conn, table, habitat,
     ")",
     "OR (",
     paste0("  cm.downstream_route_measure < ", conf_m),
+    "  AND nlevel(cm.wscode_ltree) > 1",
     "  AND FWA_Upstream(",
     "    subpath(cm.wscode_ltree, 0, -1), cm.wscode_ltree,",
     "    st.wscode_ltree, st.localcode_ltree",

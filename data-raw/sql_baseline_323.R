@@ -12,6 +12,10 @@
 # Run from the repo root on the commit to freeze:
 #   Rscript data-raw/sql_baseline_323.R
 # Run 2026-12-03 at 024767ea (origin/main 17b17718, fresh 0.58.0, unedited R/).
+# Run again 2027-01-01 at 124bd17d, for #428: the upstream check of a cluster
+# tries the parent stream only where the watershed code has more than one label,
+# which adds the line `AND nlevel(cm.wscode_ltree) > 1` in 7 places. With that
+# line taken out, the record is identical() to the one of 2026-12-03.
 pkgload::load_all(".", quiet = TRUE)
 source("tests/testthat/helper-sql_baseline_323.R")
 out <- sql_baseline_323_record()

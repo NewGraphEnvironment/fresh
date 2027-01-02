@@ -27,7 +27,11 @@ columns via \code{\link[=frs_col_join]{frs_col_join()}} if needed.}
 Default \verb{<schema>.barriers_minimal}, where the schema is \code{getOption("fresh.schema_working", "working")}.}
 
 \item{tolerance}{Numeric. Tolerance in metres when comparing positions
-on the same reach. Default \code{1}, which matches bcfishpass convention.}
+on the same reach. Default \code{1}, which matches bcfishpass convention. At
+\code{0}, two points on one line are compared however close they are. Points at
+one position (one \code{blue_line_key} and one \code{downstream_route_measure}) do not
+remove each other at any tolerance, whatever their codes. A kept point
+downstream of them still removes them.}
 
 \item{overwrite}{Logical. If \code{TRUE} (default), drop \code{to} before
 creating.}
