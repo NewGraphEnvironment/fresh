@@ -31,10 +31,9 @@
 #'   Default `<schema>.barriers_minimal`, where the schema is `getOption("fresh.schema_working", "working")`.
 #' @param tolerance Numeric. Tolerance in metres when comparing positions
 #'   on the same reach. Default `1`, which matches bcfishpass convention. At
-#'   `0`, two points on one line are compared however close they are. Points at
-#'   one position (one `blue_line_key` and one `downstream_route_measure`) do not
-#'   remove each other at any tolerance, whatever their codes. A kept point
-#'   downstream of them still removes them.
+#'   `0`, two points on one line are compared however close they are. Two points
+#'   with the same `blue_line_key` and the same `downstream_route_measure` do not
+#'   remove each other at any tolerance, whatever their codes.
 #' @param overwrite Logical. If `TRUE` (default), drop `to` before
 #'   creating.
 #'
