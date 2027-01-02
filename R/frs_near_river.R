@@ -68,6 +68,22 @@
 #'   no row and never passes on `near_river`. Their count is reported
 #'   when `verbose`.
 #'
+#' **The walk reads a copy.** Each call copies the columns it needs from
+#' `table` into a table of its own in the same schema (`frs_nr_walk_` and a
+#' random ending), indexes it, and drops it at the end. PostgreSQL cannot use
+#' an index it has just built on a table that was being updated while another
+#' transaction was writing, and a walk planned then can run for hours; the
+#' indexes of a new table are usable at once. The copy is `UNLOGGED`, or temp
+#' when `table` is temp. A session that is killed can leave it behind, and it
+#' is safe to drop.
+#'
+#' **When a walk runs too long.** PostgreSQL does not show a running
+#' statement's plan to another session, so
+#' `options(fresh.near_river_plan = TRUE)` has each walk print its plan with
+#' `message()` just before it runs, with the indexes that plan could use. It
+#' applies to calls in this R session, [frs_habitat_classify()] included, and
+#' not to the parallel workers of [frs_habitat()].
+#'
 #' @param conn A [DBI::DBIConnection-class] object (from [frs_db_conn()]).
 #' @param table Character. Schema-qualified segmented streams table with
 #'   `id_segment`, `watershed_group_code`, `blue_line_key`,
@@ -163,8 +179,8 @@ frs_near_river <- function(conn, table, to, threshold, distance_max,
   walk_drop <- sprintf("DROP TABLE IF EXISTS %s", walk_tbl)
   on.exit(try(.frs_db_execute(conn, walk_drop), silent = TRUE), add = TRUE)
 
-  # The straight-line prefilter prunes the join only with a GiST on geom,
-  # and the plan needs current statistics (see .frs_bucket_connected()).
+  # Not for the walk, which reads the copy made below: later steps of a build
+  # plan on this index and these statistics (see .frs_bucket_connected()).
   tbl_name <- utils::tail(strsplit(table, ".", fixed = TRUE)[[1]], 1)
   .frs_db_execute(conn, sprintf(
     "CREATE INDEX IF NOT EXISTS %s_geom_gist_idx ON %s USING gist (geom)",
@@ -182,6 +198,16 @@ frs_near_river <- function(conn, table, to, threshold, distance_max,
            WHERE edge_type IN (1400, 1450) AND waterbody_key IS NOT NULL
            GROUP BY waterbody_key, blue_line_key, watershed_key) x", table))
   conn_max <- lens$on_path + lens$side
+
+  # The walk reads a fresh copy, whose indexes PostgreSQL can use at once. The
+  # ones on `table` may not be usable yet: see .frs_near_river_copy(). The drop
+  # is registered before the copy is made, so a copy half made goes too. It is
+  # wrapped in try() for the walk table's reason, above.
+  copy <- .frs_near_river_copy_name(conn, table)
+  on.exit(try(.frs_db_execute(conn, sprintf("DROP TABLE IF EXISTS %s",
+                                            copy$name)),
+              silent = TRUE), add = TRUE)
+  .frs_near_river_copy(conn, table, copy, measure)
 
   shape <- .frs_near_river_table(conn, table, to)
   lfid <- shape$lfid
@@ -219,31 +245,17 @@ frs_near_river <- function(conn, table, to, threshold, distance_max,
   }
   if (began) {
     committed <- FALSE
-    # after = FALSE, so this runs BEFORE the walk table's DROP registered
-    # above: rolling back first ENDS the transaction, so the DROP raises
-    # nothing and the real error is what the caller sees. Without the ordering
-    # the DROP's own 25P02 replaced it, which is what broke four tests two
-    # files away -- each expected a particular message and got "current
-    # transaction is aborted" instead.
+    # after = FALSE, so this runs BEFORE the two DROPs registered above. The
+    # copy of the streams table was made before this transaction opened, so
+    # only its DROP removes it, and in an aborted transaction that DROP fails
+    # quietly inside its try() and the copy is left behind (fresh#444). Rolling
+    # back first ends the transaction, so both DROPs run.
     #
-    # NOT because a failing handler would skip the rollback: measured on R
-    # 4.5.2, an error in one on.exit expression does not stop the others, and
-    # the rollback ran in both orders. Round 2's version of this comment said
-    # otherwise and was wrong (fresh#293 review, round 3).
-    #
-    # The `try()` on the DROP above is what actually makes the error the
-    # caller's, and it covers the branch where the CALLER owns the transaction
-    # and no rollback of ours is registered at all -- which this ordering
-    # cannot reach. So the ordering is now REDUNDANT, and measurably so: the
-    # mutation sweep cannot credit it, because with the `try()` in place both
-    # orders end the same way. Rolling back first leaves the DROP a no-op on a
-    # table the rollback has already un-created; dropping first raises 25P02
-    # into the `try()` and the rollback un-creates it anyway. It stays because
-    # rolling back before touching the database again is the right shape, not
-    # because anything depends on it -- and it carries no row in
-    # dev/mutation_sweep_sites_habitat_293.csv for the same reason: a row that
-    # no test can turn red is not a guard, and the `try()`'s row measures the
-    # property both of these were aimed at.
+    # It is the `try()` on each DROP, not this order, that keeps the error the
+    # caller's: where the CALLER owns the transaction no rollback of ours is
+    # registered, and a DROP's own 25P02 would otherwise replace the error that
+    # actually failed (fresh#293 review, rounds 3 and 4). There the copy was
+    # made inside the caller's transaction, and their rollback removes it.
     on.exit(if (!committed) try(DBI::dbRollback(conn), silent = TRUE),
             add = TRUE, after = FALSE)
   }
@@ -258,8 +270,13 @@ frs_near_river <- function(conn, table, to, threshold, distance_max,
     d <- distance_max[i]
     col <- .frs_near_river_cols()[[measure[i]]]
     .frs_db_execute(conn, sprintf("DROP TABLE IF EXISTS %s", walk_tbl))
-    .frs_db_execute(conn, .frs_near_river_walk_sql(
-      table, walk_tbl, q, d, conn_max, entry_max = lens$side, col = col))
+    walk_sql <- .frs_near_river_walk_sql(
+      copy$name, walk_tbl, q, d, conn_max, entry_max = lens$side, col = col)
+    if (isTRUE(.frs_opt("near_river_plan"))) {
+      message(.frs_near_river_plan(conn, copy$name, walk_sql, sprintf(
+        "%s within %s m", .frs_near_river_label(measure[i], q), d)))
+    }
+    .frs_db_execute(conn, walk_sql)
     # The parent segment and the measures come from the streams table rather
     # than through the walk: `origin_id` is an id_segment, unique within the working table, so
     # the join is exact on it alone and `.frs_near_river_walk_sql()` keeps the
@@ -340,10 +357,7 @@ frs_near_river <- function(conn, table, to, threshold, distance_max,
          call. = FALSE)
   }
   size_cols <- unname(.frs_near_river_cols()[unique(measure)])
-  cols_need <- c("id_segment", "watershed_group_code", "blue_line_key",
-                 "watershed_key", "downstream_route_measure", "wscode_ltree",
-                 "localcode_ltree", "edge_type", "waterbody_key",
-                 "length_metre", size_cols, "geom")
+  cols_need <- .frs_near_river_walk_cols(measure)
   cols_have <- names(DBI::dbGetQuery(conn,
     sprintf("SELECT * FROM %s LIMIT 0", table)))
   missing <- setdiff(cols_need, cols_have)
@@ -428,6 +442,117 @@ frs_near_river <- function(conn, table, to, threshold, distance_max,
 .frs_near_river_cols <- function() {
   c(discharge = "mad_m3s", channel_width = "channel_width",
     stream_order = "stream_order")
+}
+
+
+#' Columns of the streams table the walk reads
+#'
+#' What [.frs_near_river_check()] asks of the streams table and what
+#' [.frs_near_river_copy()] copies, so the two cannot differ.
+#'
+#' @param measure The call's measures.
+#' @return Character vector.
+#' @noRd
+.frs_near_river_walk_cols <- function(measure) {
+  c("id_segment", "watershed_group_code", "blue_line_key", "watershed_key",
+    "downstream_route_measure", "wscode_ltree", "localcode_ltree",
+    "edge_type", "waterbody_key", "length_metre",
+    unname(.frs_near_river_cols()[unique(measure)]), "geom")
+}
+
+
+#' Name and kind of the copy the walk reads
+#'
+#' Beside the streams table, in its schema, where the call already creates an
+#' index and so may create a table. Temp where the streams table is temp, read
+#' from the catalog: an unqualified name can resolve to a temp table too.
+#'
+#' The name is random and never built from the streams table's own: PostgreSQL
+#' cuts a name at 63 bytes, and a long table name with a suffix could be cut
+#' back to the table's own name, which the drop would then remove.
+#' `tempfile()` draws it without touching R's random seed.
+#'
+#' @return List: `name`, schema-qualified, and `kind`, `"TEMP"` or `"UNLOGGED"`.
+#' @noRd
+.frs_near_river_copy_name <- function(conn, table) {
+  src <- DBI::dbGetQuery(conn, sprintf(
+    "SELECT c.relpersistence::text AS kind, quote_ident(n.nspname) AS schema
+     FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+     WHERE c.oid = to_regclass(%s)", .frs_quote_string(table)))
+  temp <- identical(src$kind, "t")
+  name <- gsub("[^a-z0-9_]", "", tolower(basename(tempfile("frs_nr_walk_"))))
+  list(name = paste0(if (temp) "pg_temp" else src$schema, ".", name),
+       kind = if (temp) "TEMP" else "UNLOGGED")
+}
+
+
+#' Copy what the walk reads into a table of its own, indexed
+#'
+#' A build updates its streams table many times and indexes it just before the
+#' walk. PostgreSQL marks an index built over rows that were updated in place
+#' and that an open transaction may still need (`pg_index.indcheckxmin`), and
+#' leaves it out of every plan until each writing transaction older than the
+#' index has ended. A walk planned in that window checks the row above each row
+#' of its join by reading the whole table, and keeps that plan to the end: it
+#' ran until it was cancelled where it normally takes seconds (fresh#444).
+#' `VACUUM` does not clear the mark.
+#'
+#' A new table has no updated rows, so its indexes are usable at once, in a
+#' caller's transaction too. Not temp unless the streams table is: parallel
+#' workers cannot read a temp table.
+#'
+#' The indexes are the four the walk's plan uses. They carry no name, so
+#' PostgreSQL picks one that is free.
+#'
+#' @param copy A [.frs_near_river_copy_name()].
+#' @noRd
+.frs_near_river_copy <- function(conn, table, copy, measure) {
+  .frs_db_execute(conn, sprintf("CREATE %s TABLE %s AS SELECT %s FROM %s",
+    copy$kind, copy$name,
+    paste(.frs_near_river_walk_cols(measure), collapse = ", "), table))
+  for (on in c("(blue_line_key)", "(blue_line_key, downstream_route_measure)",
+               "USING gist (wscode_ltree)", "USING gist (geom)")) {
+    .frs_db_execute(conn, sprintf("CREATE INDEX ON %s %s", copy$name, on))
+  }
+  .frs_db_execute(conn, sprintf("ANALYZE %s", copy$name))
+  invisible(copy)
+}
+
+
+#' The plan a walk is about to run with, as text
+#'
+#' For `options(fresh.near_river_plan = TRUE)`. PostgreSQL does not show a
+#' running statement's plan to another session, so a walk that runs too long
+#' can be explained only by a plan taken here, by the session that runs it,
+#' just before. Beside it, which of the table's indexes that plan could use.
+#' The snapshot horizon only moves forward, so one usable here is usable in the
+#' walk that follows; one that is not may have become so.
+#'
+#' @param table The table the walk reads.
+#' @param walk_sql The walk's `CREATE TEMP TABLE ... AS`, whose target must not
+#'   exist yet: `EXPLAIN` refuses it otherwise.
+#' @param label Character. The pair, for the heading.
+#' @return Character scalar.
+#' @noRd
+.frs_near_river_plan <- function(conn, table, walk_sql, label) {
+  idx <- DBI::dbGetQuery(conn, sprintf(
+    "SELECT pg_get_indexdef(i.indexrelid) AS def,
+       (NOT i.indcheckxmin OR age(i.xmin) >
+          age(pg_snapshot_xmin(pg_current_snapshot())::xid)) AS usable
+     FROM pg_index i WHERE i.indrelid = to_regclass(%s)
+     ORDER BY i.indexrelid", .frs_quote_string(table)))
+  plan <- DBI::dbGetQuery(conn, paste("EXPLAIN", walk_sql))[[1]]
+  .frs_near_river_plan_text(table, label, idx, plan)
+}
+
+
+#' @noRd
+.frs_near_river_plan_text <- function(table, label, idx, plan) {
+  paste(c(
+    sprintf("Near river walk plan, %s, on %s", label, table),
+    sprintf("  index %s: %s", ifelse(idx$usable, "usable", "NOT USABLE YET"),
+            sub("^.* USING ", "", idx$def)),
+    paste0("  ", plan)), collapse = "\n")
 }
 
 

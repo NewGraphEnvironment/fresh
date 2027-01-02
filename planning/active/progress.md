@@ -96,3 +96,8 @@ mandate; the merge stays with me.
 ```
 
 built on 2027-01-02 by the plan session: PLAN-GATE pass 444-the-near-river-walk-sometimes-runs-until base=main sha=d95dfbb2ef081ba46f42c856edb7b03b291e59b8 n=444
+
+
+### Phase 1, 2027-01-02
+
+The copy, the plan option and their tests, on a scratch PostgreSQL 17.5 with PostGIS and fwapg's two traversal functions. On v0.69.0 the two tests with a writer (another session's, and the caller's own transaction) are red and the control with nobody else is green; on the branch all three are green. Four changes to the code each turn a named test red: walking the streams table itself, no index on the two columns, the rollback after the drop, a temp copy always. In the eight test files that run the walk or its rules the branch and v0.69.0 give the same answer, ten errors on each side from tests that need real FWA tables. The help was written here, with the code.

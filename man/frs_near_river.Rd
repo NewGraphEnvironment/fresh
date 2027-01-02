@@ -153,6 +153,22 @@ place in \code{FWA_Downstream()}'s ordering. It never walks, so it gets
 no row and never passes on \code{near_river}. Their count is reported
 when \code{verbose}.
 }
+
+\strong{The walk reads a copy.} Each call copies the columns it needs from
+\code{table} into a table of its own in the same schema (\code{frs_nr_walk_} and a
+random ending), indexes it, and drops it at the end. PostgreSQL cannot use
+an index it has just built on a table that was being updated while another
+transaction was writing, and a walk planned then can run for hours; the
+indexes of a new table are usable at once. The copy is \code{UNLOGGED}, or temp
+when \code{table} is temp. A session that is killed can leave it behind, and it
+is safe to drop.
+
+\strong{When a walk runs too long.} PostgreSQL does not show a running
+statement's plan to another session, so
+\code{options(fresh.near_river_plan = TRUE)} has each walk print its plan with
+\code{message()} just before it runs, with the indexes that plan could use. It
+applies to calls in this R session, \code{\link[=frs_habitat_classify]{frs_habitat_classify()}} included, and
+not to the parallel workers of \code{\link[=frs_habitat]{frs_habitat()}}.
 }
 \examples{
 \dontrun{

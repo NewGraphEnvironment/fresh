@@ -23,7 +23,8 @@
     measure_ds_col = "downstream_route_measure",
     measure_us_col = "upstream_route_measure",
     segment_id_col = "linear_feature_id",
-    schema_working = "working"
+    schema_working = "working",
+    near_river_plan = FALSE
   )
   getOption(paste0("fresh.", name), default = defaults[[name]])
 }

@@ -418,3 +418,214 @@ test_that("frs_near_river validates the measure and refuses a 0.41.0 table", {
   expect_error(frs_near_river(conn, "pg_temp.nr_streams", "pg_temp.nr_old",
     3, 1000, verbose = FALSE), "written by fresh 0.41.0")
 })
+
+# --- The table the walk reads (#444) ----------------------------------------
+#
+# A build updates its streams table, indexes it, and walks it at once. Where
+# another transaction that has written something is open all along, PostgreSQL
+# marks those indexes `indcheckxmin` and leaves them out of the walk's plan.
+# These run on a `working.` table: another session does not hold back the
+# cleanup of a temp table, so the fault cannot show on one.
+
+# Run frs_near_river() with the walk's SQL builder wrapped, and return what
+# the walk was given: the table it reads, and its plan, taken on the same
+# connection with sequential scans discouraged, since a fixture this small
+# would be read whole whatever its indexes.
+nr_walk_seen <- function(conn, tbl, to, fail = FALSE, ...) {
+  build <- .frs_near_river_walk_sql
+  seen <- new.env()
+  local_mocked_bindings(.frs_near_river_walk_sql = function(table, ...) {
+    sql <- build(table, ...)
+    seen$table <- table
+    seen$temp <- DBI::dbGetQuery(conn, sprintf(
+      "SELECT relpersistence::text AS p FROM pg_class
+       WHERE oid = to_regclass('%s')", table))$p
+    DBI::dbExecute(conn, "SET enable_seqscan = off")
+    seen$plan <- DBI::dbGetQuery(conn, paste("EXPLAIN", sql))[[1]]
+    DBI::dbExecute(conn, "RESET enable_seqscan")
+    if (fail) "SELECT no_such_column" else sql
+  })
+  seen$error <- tryCatch({
+    frs_near_river(conn, tbl, to, threshold = 3, distance_max = 1000,
+                   verbose = FALSE, ...)
+    NULL
+  }, error = conditionMessage)
+  seen
+}
+
+# The index condition of the check of the row above, which runs once per row
+# of the join: what sits under the plan's Limit, and nothing else.
+nr_row_above_cond <- function(plan) {
+  indent <- function(x) nchar(sub("^( *).*$", "\\1", x))
+  at <- grep("-> +Limit ", plan)
+  stopifnot(length(at) == 1L)
+  below <- plan[-seq_len(at)]
+  n <- which(indent(below) <= indent(plan[at]))[1] - 1L
+  grep("Index Cond:", if (is.na(n)) below else below[seq_len(n)], value = TRUE)
+}
+
+# The fixture as a build leaves it: updated in place, committed unless the
+# caller holds a transaction, then indexed as frs_habitat_classify() does.
+nr_build_streams <- function(conn, tbl) {
+  for (i in 1:3) {
+    DBI::dbExecute(conn, sprintf("UPDATE %s SET gradient = gradient + 0.001",
+                                 tbl))
+  }
+  .frs_index_working(conn, tbl)
+}
+
+# Whether the index the row-above check needs is marked. The mark alone is not
+# the fault, but without it the fixture has not reached it.
+nr_marked <- function(conn, tbl) {
+  DBI::dbGetQuery(conn, sprintf(
+    "SELECT indcheckxmin AS m FROM pg_index
+     WHERE indexrelid = to_regclass('%s_blk_drm_idx')", tbl))$m
+}
+
+both_columns <- "blue_line_key = .*downstream_route_measure > "
+
+test_that("the walk uses its indexes while an older writer is open (#444)", {
+  skip_if_no_conn()
+  tbl <- frs_test_tbl("nr_writer")
+  to <- frs_test_tbl("nr_writer_near")
+  conn <- frs_db_conn()
+  writer <- frs_db_conn()
+  on.exit({
+    DBI::dbDisconnect(writer)
+    DBI::dbExecute(conn, sprintf("DROP TABLE IF EXISTS %s, %s", tbl, to))
+    DBI::dbDisconnect(conn)
+  })
+  .nr_fixture(conn, .nr_tributary(), tbl = tbl)
+  # A transaction id, and nothing else: it locks no row and no table.
+  DBI::dbBegin(writer)
+  DBI::dbGetQuery(writer, "SELECT pg_current_xact_id()::text")
+  nr_build_streams(conn, tbl)
+  expect_true(nr_marked(conn, tbl))
+
+  seen <- nr_walk_seen(conn, tbl, to)
+  expect_null(seen$error)
+  expect_match(nr_row_above_cond(seen$plan), both_columns, all = FALSE)
+  # And the answer is the fixture's own.
+  expect_identical(.nr_dist(conn, to = to),
+                   c(`10` = 0, `11` = 0, `12` = 400, `13` = 900))
+})
+
+test_that("with nobody else writing the walk uses its indexes (#444 control)", {
+  skip_if_no_conn()
+  tbl <- frs_test_tbl("nr_alone")
+  to <- frs_test_tbl("nr_alone_near")
+  conn <- frs_db_conn()
+  on.exit({
+    DBI::dbExecute(conn, sprintf("DROP TABLE IF EXISTS %s, %s", tbl, to))
+    DBI::dbDisconnect(conn)
+  })
+  .nr_fixture(conn, .nr_tributary(), tbl = tbl)
+  nr_build_streams(conn, tbl)
+  seen <- nr_walk_seen(conn, tbl, to)
+  expect_null(seen$error)
+  expect_match(nr_row_above_cond(seen$plan), both_columns, all = FALSE)
+})
+
+test_that("the walk uses its indexes inside the caller's transaction (#444)", {
+  skip_if_no_conn()
+  tbl <- frs_test_tbl("nr_own")
+  to <- frs_test_tbl("nr_own_near")
+  conn <- frs_db_conn()
+  on.exit({
+    try(DBI::dbRollback(conn), silent = TRUE)
+    DBI::dbExecute(conn, sprintf("DROP TABLE IF EXISTS %s, %s", tbl, to))
+    DBI::dbDisconnect(conn)
+  })
+  .nr_fixture(conn, .nr_tributary(), tbl = tbl)
+  # Updates, indexes and walk in one transaction: its own id holds them back.
+  DBI::dbBegin(conn)
+  nr_build_streams(conn, tbl)
+  expect_true(nr_marked(conn, tbl))
+  seen <- nr_walk_seen(conn, tbl, to)
+  expect_null(seen$error)
+  expect_match(nr_row_above_cond(seen$plan), both_columns, all = FALSE)
+  DBI::dbRollback(conn)
+})
+
+test_that("the copy the walk reads is gone afterwards, failed or not (#444)", {
+  skip_if_no_conn()
+  tbl <- frs_test_tbl("nr_copy")
+  to <- frs_test_tbl("nr_copy_near")
+  conn <- frs_db_conn()
+  on.exit({
+    DBI::dbExecute(conn, sprintf("DROP TABLE IF EXISTS %s, %s", tbl, to))
+    DBI::dbDisconnect(conn)
+  })
+  there <- function(x) {
+    DBI::dbGetQuery(conn, sprintf(
+      "SELECT to_regclass('%s') IS NOT NULL AS x", x))$x
+  }
+  .nr_fixture(conn, .nr_tributary(), tbl = tbl)
+  done <- nr_walk_seen(conn, tbl, to)
+  expect_null(done$error)
+  # Beside the streams table, not temp: a temp table gets no parallel workers.
+  expect_match(done$table, "^working\\.frs_nr_walk_[a-z0-9]+$")
+  expect_identical(done$temp, "u")
+  expect_false(there(done$table))
+
+  # The copy is made before the walk's transaction opens, so only its DROP
+  # removes it, and that has to come after the rollback.
+  failed <- nr_walk_seen(conn, tbl, to, fail = TRUE)
+  expect_match(failed$error, "no_such_column")
+  expect_false(identical(failed$table, done$table))
+  expect_false(there(failed$table))
+
+  # A temp streams table gets a temp copy, its name qualified or not.
+  .nr_fixture(conn, .nr_tributary())
+  DBI::dbExecute(conn, "DROP TABLE IF EXISTS pg_temp.nr_near")
+  for (src in c("pg_temp.nr_streams", "nr_streams")) {
+    temp <- nr_walk_seen(conn, src, "pg_temp.nr_near")
+    expect_null(temp$error)
+    expect_match(temp$table, "^pg_temp\\.")
+    expect_identical(temp$temp, "t")
+    expect_false(there(temp$table))
+  }
+})
+
+test_that("options(fresh.near_river_plan) prints the walk's own plan (#444)", {
+  skip_if_no_conn()
+  conn <- frs_db_conn()
+  on.exit(DBI::dbDisconnect(conn))
+  .nr_fixture(conn, .nr_tributary())
+  DBI::dbExecute(conn, "DROP TABLE IF EXISTS pg_temp.nr_near")
+  # PostgreSQL's own notices reach R as messages too.
+  DBI::dbExecute(conn, "SET client_min_messages = warning")
+  expect_no_message(nr_run(conn))
+  plain <- .nr_dist(conn)
+  withr::local_options(fresh.near_river_plan = TRUE)
+  said <- testthat::capture_messages(
+    frs_near_river(conn, "pg_temp.nr_streams", "pg_temp.nr_near",
+      threshold = c(3, 20), distance_max = c(1000, 500),
+      measure = c("discharge", "channel_width"), verbose = FALSE))
+  # One a pair, each with its heading, its indexes and its plan.
+  expect_length(said, 2)
+  expect_match(said[1], "^Near river walk plan, >= 3 m3/s within 1000 m, on pg_temp\\.frs_nr_walk_")
+  expect_match(said[2], "channel width >= 20 m within 500 m", fixed = TRUE)
+  expect_match(said, "index usable: btree (blue_line_key, downstream_route_measure)",
+               fixed = TRUE, all = TRUE)
+  expect_match(said, "GroupAggregate", fixed = TRUE, all = TRUE)
+  expect_match(said, "frs_nr_walk_[a-z0-9]+ t ", all = TRUE)
+  expect_identical(.nr_dist(conn), plain)
+})
+
+test_that(".frs_near_river_plan_text names the indexes a plan cannot use", {
+  idx <- data.frame(
+    def = c("CREATE INDEX a ON s.t USING btree (blue_line_key)",
+            "CREATE INDEX b ON s.t USING gist (geom)"),
+    usable = c(TRUE, FALSE))
+  out <- strsplit(.frs_near_river_plan_text("s.t", "order >= 4 within 10 m",
+    idx, c("Seq Scan", "  Filter: x")), "\n", fixed = TRUE)[[1]]
+  expect_identical(out, c(
+    "Near river walk plan, order >= 4 within 10 m, on s.t",
+    "  index usable: btree (blue_line_key)",
+    "  index NOT USABLE YET: gist (geom)",
+    "  Seq Scan", "    Filter: x"))
+  # No index at all still prints the plan.
+  expect_length(strsplit(.frs_near_river_plan_text("s.t", "x", idx[0, ],
+    "Seq Scan"), "\n")[[1]], 2)
+})
